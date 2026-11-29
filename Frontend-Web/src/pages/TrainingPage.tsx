@@ -1,5 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
+import { fetchMe } from "@/api/client";
+import { getSessionMarker } from "@/lib/auth";
+import { SESSION_EXPIRED_EVENT, SESSION_RESTORED_EVENT } from "@/lib/sessionEvents";
 import { PlayingCard } from "@/components/PlayingCard";
 import { PokerTable } from "@/components/PokerTable";
 import { CourseSources } from "@/components/CourseSources";
@@ -13,16 +16,23 @@ const variantName: Record<string, string> = { holdem: "Texas Hold’em", short_d
 /** Lugares na mesa de seis para 2, 3 ou 4 jogadores: herói embaixo, os outros no arco de cima. */
 const SEAT_ORDER: Record<number, number[]> = { 2: [0, 3], 3: [0, 2, 4], 4: [0, 2, 3, 4], 5: [0, 1, 2, 4, 5], 6: [0, 1, 2, 3, 4, 5] };
 
+function subscribeSession(onChange: () => void) {
+  const events = ["storage", SESSION_EXPIRED_EVENT, SESSION_RESTORED_EVENT, "pageshow"];
+  for (const event of events) window.addEventListener(event, onChange);
+  return () => { for (const event of events) window.removeEventListener(event, onChange); };
+}
+
 export function TrainingPage() {
+  const session = useSyncExternalStore(subscribeSession, getSessionMarker);
   const { moduleId } = useParams();
   const [params] = useSearchParams();
   const module = COURSE.modules.find(m => m.id === moduleId);
   const scenarios = TRAINING.scenarios.filter(s => s.module === moduleId);
   if (!module || !scenarios.length) return <div className="zt-panel p-6"><h1>Mesa não encontrada</h1><Link to="/curso">Voltar à Academy</Link></div>;
-  return <TrainingSession key={`${moduleId}:${params.get("cenario") ?? ""}`} moduleTitle={module.title} scenarios={scenarios} initialId={params.get("cenario")} />;
+  return <TrainingSession key={JSON.stringify([session, moduleId, params.get("cenario")])} session={session} moduleTitle={module.title} scenarios={scenarios} initialId={params.get("cenario")} />;
 }
 
-function TrainingSession({ moduleTitle, scenarios, initialId }: { moduleTitle: string; scenarios: TrainingScenario[]; initialId: string | null }) {
+function TrainingSession({ session, moduleTitle, scenarios, initialId }: { session: string | null; moduleTitle: string; scenarios: TrainingScenario[]; initialId: string | null }) {
   const [scenarioId, setScenarioId] = useState(scenarios.find(s => s.id === initialId)?.id ?? scenarios[0].id);
   const scenario = scenarios.find(s => s.id === scenarioId) ?? scenarios[0];
   const [seed, setSeed] = useState(newStudySeed);
@@ -38,7 +48,23 @@ function TrainingSession({ moduleTitle, scenarios, initialId }: { moduleTitle: s
   const [closed, setClosed] = useState(false);
   const [replayIndex, setReplayIndex] = useState<number | null>(null);
   const [swapPick, setSwapPick] = useState<number | null>(null);
-  const [records, setRecords] = useState(readStudyRecords);
+  const [owner, setOwner] = useState<string | null>(null);
+  const [profileFailed, setProfileFailed] = useState(false);
+  const [profileAttempt, setProfileAttempt] = useState(0);
+  const [records, setRecords] = useState<StudyRecord[]>([]);
+  useEffect(() => {
+    if (!session) return;
+    let active = true;
+    void fetchMe().then(({ user_id }) => {
+      if (active && user_id && getSessionMarker() === session) {
+        setOwner(user_id);
+        setRecords(readStudyRecords(user_id));
+      }
+    }).catch(() => {
+      if (active && getSessionMarker() === session) setProfileFailed(true);
+    });
+    return () => { active = false; };
+  }, [session, profileAttempt]);
   const requestId = useRef(0);
   const controller = useRef<AbortController | null>(null);
   const restoring = useRef<StudyAction[] | null>(null);
@@ -74,12 +100,13 @@ function TrainingSession({ moduleTitle, scenarios, initialId }: { moduleTitle: s
   }
   function act(action: string, value = amount) { if (!data || busy || replayIndex !== null) return; void load([...actions, { action, amount: value, answer }]); }
   function save() {
-    if (!data) return;
-    const ok = saveStudyRecord({ version: TRAINING.version, id: `${scenario.id}:${seed}`, scenario: scenario.id, seed, when: new Date().toISOString(), decisions: data.reviews.filter(r => r.answer.trim()).length,
+    if (!data || !owner || getSessionMarker() !== session) return;
+    const ok = saveStudyRecord(owner, { version: TRAINING.version, id: `${scenario.id}:${seed}`, scenario: scenario.id, seed, when: new Date().toISOString(), decisions: data.reviews.filter(r => r.answer.trim()).length,
       correct: data.reviews.filter(r => r.correct).length, notes, actions });
-    setSaved(ok ? "Sessão salva neste navegador." : "O navegador não permitiu salvar. Exporte o registro para guardar."); setRecords(readStudyRecords());
+    setSaved(ok ? "Sessão salva neste navegador." : "O navegador não permitiu salvar. Exporte o registro para guardar."); setRecords(readStudyRecords(owner));
   }
   function restore(record: StudyRecord) {
+    if (!owner || getSessionMarker() !== session) return;
     setClosed(false); setNotes(record.notes); setReplayIndex(null);
     if (record.scenario === scenarioId && record.seed === seed) void load(record.actions);
     else {
@@ -88,6 +115,7 @@ function TrainingSession({ moduleTitle, scenarios, initialId }: { moduleTitle: s
     }
   }
   function download() {
+    if (getSessionMarker() !== session) return;
     const url = URL.createObjectURL(new Blob([JSON.stringify({ version: TRAINING.version, scenario: scenarioId, seed, actions, notes, reviews: data?.reviews }, null, 2)], { type: "application/json" }));
     const anchor = document.createElement("a"); anchor.href = url; anchor.download = `zt-treino-${scenarioId}-${seed}.json`; anchor.click(); URL.revokeObjectURL(url);
   }
@@ -163,13 +191,26 @@ function TrainingSession({ moduleTitle, scenarios, initialId }: { moduleTitle: s
           </>}
           {busy && <p role="status">Bots respondendo…</p>}
         </div>}
-        {closed && <div className="study-result"><h2>Treino encerrado</h2><p>Suas decisões continuam disponíveis no replay. Salve o caderno para revisar em outra sessão.</p><button className="zt-btn-secondary" onClick={() => setClosed(false)}>Retomar esta mão</button></div>}
+        {closed && <div className="study-result"><h2>Treino encerrado</h2><p>Suas decisões continuam disponíveis no replay. Exporte o caderno para guardar uma cópia.</p><button className="zt-btn-secondary" onClick={() => setClosed(false)}>Retomar esta mão</button></div>}
         {data?.state.finished && replayIndex === null && <div className="study-result"><h2>Mão encerrada</h2><div className="study-payments">{Object.entries(data.payouts).map(([id, amount]) => <span key={id}>{id === "hero" ? "Você" : id.replace("bot-", "Bot ")}: <strong>{chips(amount)}</strong> fichas recebidas</span>)}</div>{data.pots.map((pot, i) => <p key={i} className="text-xs">{i === 0 ? "Pote principal" : `Pote paralelo ${i}`}: {chips(pot.amount)} · elegíveis: {pot.eligible_players.map(id => id === "hero" ? "você" : id.replace("bot-", "bot ")).join(", ")}</p>)}<p>O resultado da mão e a qualidade da decisão são medidas diferentes.</p></div>}
       </section>
       <aside className="study-side">
         {mode === "guided" && replayIndex === null && <section><p className="study-eyebrow">ANTES DA DECISÃO</p><h2>Um foco por vez</h2><p>{data?.hint ?? scenario.hint}</p><p className="text-xs text-felt-400">Políticas didáticas dos bots, sem promessa de estratégia ótima.</p></section>}
         {latestReview && replayIndex === null && (mode !== "free" || latestReview.answer.trim()) && <section aria-live="polite"><p className="study-eyebrow">DECISÃO {latestReview.decision}</p><h2>{latestReview.correct ? "Leitura conferida" : latestReview.answer ? "Reveja a conta/leitura" : "Resposta não registrada"}</h2><p>{latestReview.prompt}</p><p className="text-gold-bright">Resposta: {latestReview.expected}</p><p>{latestReview.explanation}</p><small>Sua ação: {actionLabel[latestReview.action]}. A nota cobre a pergunta objetiva, não certifica uma estratégia.</small></section>}
-        <section><p className="study-eyebrow">CADERNO DE ESTUDO</p><label htmlFor="study-notes">Qual foi seu plano e o que o faria mudar?</label><textarea id="study-notes" rows={5} maxLength={3000} value={notes} onChange={e => setNotes(e.target.value)} placeholder="Range suposto, preço, alternativas e limite da sessão…" /><div className="flex flex-wrap gap-2"><button className="zt-btn-secondary" disabled={!data || busy} onClick={save}>Salvar sessão</button><button className="zt-btn-secondary" disabled={!data || busy} onClick={download}>Exportar</button></div>{saved && <p role="status">{saved}</p>}<small>Registro neste navegador, sem vínculo com carteira ou certificação.</small></section>
+        <section>
+          <p className="study-eyebrow">CADERNO DE ESTUDO</p>
+          <label htmlFor="study-notes">Qual foi seu plano e o que o faria mudar?</label>
+          <textarea id="study-notes" rows={5} maxLength={3000} value={notes} onChange={e => setNotes(e.target.value)} placeholder="Range suposto, preço, alternativas e limite da sessão…" />
+          <div className="flex flex-wrap gap-2">
+            <button className="zt-btn-secondary" disabled={!owner || !data || busy} onClick={save}>Salvar sessão</button>
+            <button className="zt-btn-secondary" disabled={!data || busy} onClick={download}>Exportar</button>
+          </div>
+          {saved && <p role="status">{saved}</p>}
+          {profileFailed && <p role="status">Não foi possível confirmar sua conta.{" "}
+            <button className="underline" onClick={() => { setProfileFailed(false); setProfileAttempt(n => n + 1); }}>Tentar confirmar a conta</button>
+          </p>}
+          <small>{session ? "As sessões desta conta ficam salvas neste navegador." : "Como visitante, você pode exportar suas anotações. Entre na sua conta para salvar neste navegador."}</small>
+        </section>
         <section><h2>Prática do módulo</h2><p>{records.filter(r => scenarios.some(s => s.id === r.scenario)).length} sessões salvas.</p><p>Refaça o desafio em outro dia e compare suas justificativas.</p><div className="study-saved">{records.filter(r => scenarios.some(s => s.id === r.scenario)).slice(0, 6).map(r => <button key={r.id} disabled={busy} onClick={() => restore(r)}><strong>{scenarios.find(s => s.id === r.scenario)?.title}</strong><small>{new Date(r.when).toLocaleDateString("pt-BR")} · {r.correct}/{r.decisions} leituras conferidas · Reabrir</small></button>)}</div><button className="zt-btn-secondary" disabled={busy || !data} onClick={() => { setClosed(true); save(); }}>Encerrar treino</button></section>
       </aside>
     </div>

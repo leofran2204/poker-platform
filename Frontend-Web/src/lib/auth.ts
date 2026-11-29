@@ -13,8 +13,10 @@ const USER_KEY = "poker_username";
 const SESSION_KEY = "poker_session";
 
 /** Marca a sessão aberta (cookies gravados pela API) e apaga os tokens antigos. */
-export function markSession(): void {
-  localStorage.setItem(SESSION_KEY, "1");
+export function markSession(newLogin = false): void {
+  // Cada login muda o marcador em todas as abas. Renovar o cookie mantém o mesmo marcador.
+  const marker = newLogin ? crypto.getRandomValues(new Uint32Array(4)).join("-") : localStorage.getItem(SESSION_KEY) || "1";
+  localStorage.setItem(SESSION_KEY, marker);
   localStorage.removeItem(LEGACY_TOKEN_KEY);
   localStorage.removeItem(LEGACY_REFRESH_KEY);
 }
@@ -39,7 +41,11 @@ export function clearTokens(): void {
 }
 
 export function isAuthenticated(): boolean {
-  return localStorage.getItem(SESSION_KEY) === "1" || getLegacyToken() !== null;
+  return getSessionMarker() !== null;
+}
+
+export function getSessionMarker(): string | null {
+  return localStorage.getItem(SESSION_KEY) || (getLegacyToken() ? "1" : null);
 }
 
 export function saveUsername(username: string): void {

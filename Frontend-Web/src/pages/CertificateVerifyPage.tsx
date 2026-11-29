@@ -65,28 +65,26 @@ export function CertificateVerifyPage() {
             {result.error ?? "Nenhum certificado com este código. Confira as letras e os números."}
           </p>
         )}
-        {certificate && (
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className={certificate.revoked_at ? "text-sm font-bold text-red-200" : "text-sm font-bold text-emerald-300"}>
-              {certificate.revoked_at
-                ? `Certificado revogado em ${longDate(certificate.revoked_at)}.`
-                : "Certificado verdadeiro, emitido pela Zero Tilt Academy."}
-            </p>
-            {!certificate.revoked_at && (
-              <button type="button" className="zt-btn-secondary" onClick={() => window.print()}>
-                Imprimir ou salvar em PDF
-              </button>
-            )}
+        {certificate && !certificate.revoked_at && (
+          <div className="flex justify-end">
+            <button type="button" className="zt-btn-secondary" onClick={() => window.print()}>
+              Imprimir ou salvar em PDF
+            </button>
           </div>
         )}
       </div>
 
       {certificate && (
         <article className="zt-certificate rounded-2xl border-4 border-double border-gold/70 bg-felt-950 p-8 text-center sm:p-12">
-          <p className="zt-cert-accent text-sm tracking-[0.3em] text-gold-soft uppercase">
+          <p className="zt-cert-accent flex items-center justify-center gap-2 text-sm tracking-[0.3em] text-gold-soft uppercase">
             <BrandMark /> Zero Tilt Academy
           </p>
           <h2 className="mt-4 text-3xl font-bold text-cream">Certificado de conclusão</h2>
+          <p className={`mt-2 text-sm font-bold ${certificate.revoked_at ? "text-red-200" : "text-emerald-300"}`}>
+            {certificate.revoked_at
+              ? `Certificado revogado em ${longDate(certificate.revoked_at)}.`
+              : "Certificado válido, emitido pela Zero Tilt Academy."}
+          </p>
           <p className="mt-6 text-sm text-felt-300">Certificamos que</p>
           <p className="zt-cert-accent mt-2 text-3xl font-semibold text-gold-soft">{certificate.holder_name}</p>
           <p className="mx-auto mt-4 max-w-xl text-sm text-felt-200">
@@ -95,13 +93,13 @@ export function CertificateVerifyPage() {
           </p>
           <p className="mt-6 text-sm text-felt-300">Emitido em {longDate(certificate.issued_at)}</p>
           <p className="mt-6 font-mono text-sm text-cream">{certificate.code}</p>
-          <p className="mt-1 text-xs text-felt-400">
+          <p className="mt-1 text-xs wrap-anywhere text-felt-200">
             Confira em {window.location.origin}/certificado/{certificate.code}
           </p>
-          <p className="mt-1 text-xs text-felt-400">
+          <p className="mt-1 text-xs text-felt-200">
             {certificate.name_source === "kyc" ? "Nome conferido pela verificação de identidade." : "Nome informado pelo aluno."}
           </p>
-          <p className="mt-4 text-[11px] text-felt-500">
+          <p className="mt-4 text-xs text-felt-200">
             Certificado de estudo. Não garante resultado nem ganho em mesas reais (Termos de Uso, cláusula 3).
           </p>
         </article>

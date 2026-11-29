@@ -13,6 +13,24 @@ export interface AnimatedStreet {
   holes?: string[][];
   /** Narração deste passo (MP3). */
   audio?: string;
+  /** Fichas na frente de cada assento neste passo (centavos). Vem junto com `stacks`. */
+  bets?: number[];
+  /**
+   * Fichas atrás de cada assento neste passo (centavos). Com este campo a mão é
+   * mostrada lance a lance: o pote é o que falta para o total da mesa, então
+   * nenhuma ficha aparece nem some.
+   */
+  stacks?: number[];
+  /** Assento da vez (índice em `seats`). */
+  active?: number;
+  /** Assentos que já desistiram neste passo. Sem o campo, vale `seats[].folded`. */
+  folded?: number[];
+  /** Brazilian Pineapple: trocas de cada assento nesta street (null = ainda não decidiu). */
+  drew?: (number | null)[];
+  /** Brazilian Pineapple: carta descartada no river por assento, aberta para todos. */
+  discards?: (string | null)[];
+  /** Texto da faixa da etapa (padrão: deduzido do board). */
+  phase?: string;
 }
 
 export interface AnimatedSeat {
@@ -49,6 +67,8 @@ export interface AnimatedHandData {
   seats?: AnimatedSeat[];
   /** As 5 cartas do jogo vencedor. Ausente = destaca a mão do vencedor (legado). */
   winningFive?: WinningFive;
+  /** Estrutura passada à mesa (ex.: `pineapple_draw_v4`, para as cartas fechadas e o descarte). */
+  bettingStructure?: string;
 }
 
 /** Fichas de quem não tem valor no roteiro. Como todo o resto, é ilustrativo. */
@@ -136,7 +156,18 @@ export function demoTableState(hand: AnimatedHandData, step: number, revealed: b
   const baseStack = (seat: AnimatedSeat) =>
     (seat.stack ? parseBrlToCents(seat.stack) : null) ?? DEFAULT_STACK_CENTS;
 
+  // Mão lance a lance: apostas e fichas de cada passo vêm do roteiro.
+  const scripted = Array.isArray(street.stacks);
+  const tableTotal = seats.reduce((sum, seat) => sum + baseStack(seat), 0);
+  const scriptedPot = scripted ? tableTotal - street.stacks!.reduce((sum, chips) => sum + chips, 0) : 0;
+  const isFolded = (seat: AnimatedSeat, index: number) =>
+    street.folded ? street.folded.includes(index) : !scripted && seat.folded === true;
+
   const chipsOf = (seat: AnimatedSeat, index: number): number => {
+    if (scripted) {
+      const chips = street.stacks![index] ?? baseStack(seat);
+      return chips + (revealed && index === winnerIndex ? scriptedPot : 0);
+    }
     if (seat.folded) return baseStack(seat);
     if (!hasAllIn) return baseStack(seat) + (revealed && index === winnerIndex ? hand.potCents : 0);
     if (revealed) {
@@ -148,23 +179,26 @@ export function demoTableState(hand: AnimatedHandData, step: number, revealed: b
 
   const players: PlayerWsData[] = seats.map((seat, index) => {
     const shown = street.holes?.[index] ?? seat.cards ?? [];
-    const faceUp = !seat.folded && (index === heroIndex || revealed);
+    const folded = isFolded(seat, index);
+    const faceUp = !folded && (index === heroIndex || revealed);
+    const drew = street.drew ? (street.drew[index] ?? null) : draws[index];
     return {
       id: demoSeatId(index),
       name: seat.name,
       chips: chipsOf(seat, index),
-      bet: 0,
+      bet: scripted && !revealed ? (street.bets?.[index] ?? 0) : 0,
       cards: faceUp ? shown : [],
-      folded: seat.folded === true,
-      is_active: false,
+      folded,
+      is_active: !revealed && street.active === index,
       is_dealer: index === seats.length - 1,
       seat: DEMO_SEATS[index],
       is_sitting: true,
-      draw_count: seat.folded || revealed ? null : draws[index],
+      draw_count: folded || revealed ? null : drew,
+      river_discard: street.discards?.[index] ?? null,
     };
   });
 
-  const potNow = revealed ? 0 : hasAllIn && !allInPaid ? openingPot : hand.potCents;
+  const potNow = revealed ? 0 : scripted ? scriptedPot : hasAllIn && !allInPaid ? openingPot : hand.potCents;
   const winnerSeat = seats[winnerIndex];
   const winnerHole = street.holes?.[winnerIndex] ?? winnerSeat.cards ?? [];
   const five = hand.winningFive;

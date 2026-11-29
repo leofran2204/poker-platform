@@ -1006,7 +1006,7 @@ export function hasSession(response: { token?: string; session?: string }): bool
 
 /** Depois do login, da verificação ou do MFA: os cookies já vieram na resposta. */
 export function applyAuthTokens(_tokens?: Partial<TokenResponse>): void {
-  markSession();
+  markSession(true);
   localStorage.setItem(REFRESHED_AT_KEY, String(Date.now()));
   sessionExpiredNotified = false;
   emitSessionRestored();

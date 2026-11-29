@@ -164,7 +164,7 @@ export function AnimatedHand({ hand }: { hand: AnimatedHandData }) {
       AUDIO_END_PAUSE_MS,
     );
   };
-  const phase = phaseOf(street.board.length);
+  const phase = street.phase ?? phaseOf(street.board.length);
   // Board estável como nas plataformas famosas: o que já está na mesa fica
   // parado; só a carta nova anima. prevLen = cartas que já estavam no passo anterior.
   const prevLen = step > 0 ? hand.streets[step - 1].board.length : 0;
@@ -243,7 +243,7 @@ export function AnimatedHand({ hand }: { hand: AnimatedHandData }) {
           </p>
         )}
 
-        <div key={`${hand.id}-phase-${step}`} className="zt-street-banner" aria-live="polite">
+        <div key={`${hand.id}-phase-${phase}`} className="zt-street-banner" aria-live="polite">
           {phase}
         </div>
 
@@ -271,6 +271,7 @@ export function AnimatedHand({ hand }: { hand: AnimatedHandData }) {
             winners={table.winners}
             showdown={table.showdown}
             maxPlayers={DEMO_TABLE_CAP}
+            bettingStructure={hand.bettingStructure}
             boardStaggerFrom={prevLen}
           />
         </ShowcaseFrame>
@@ -290,6 +291,9 @@ export function AnimatedHand({ hand }: { hand: AnimatedHandData }) {
         )}
 
         <p className="text-xs font-semibold text-gold-bright" aria-live="polite">
+          <span className="mr-2 font-mono text-felt-300">
+            {step + 1}/{hand.streets.length}
+          </span>
           {street.label}
         </p>
 
@@ -326,10 +330,11 @@ export function AnimatedHand({ hand }: { hand: AnimatedHandData }) {
           >
             ← Anterior
           </button>
-          <div className="flex gap-1.5" role="tablist" aria-label="Etapas da mão">
+          {/* Barra em segmentos: cabe no celular mesmo com muitos lances. */}
+          <div className="flex min-w-0 max-w-xs flex-1 gap-0.5 sm:gap-1" role="tablist" aria-label="Etapas da mão">
             {hand.streets.map((s, i) => (
               <button
-                key={s.label}
+                key={i}
                 type="button"
                 role="tab"
                 aria-selected={i === step}
@@ -338,8 +343,8 @@ export function AnimatedHand({ hand }: { hand: AnimatedHandData }) {
                   stopForNav();
                   setStep(i);
                 }}
-                className={`h-2 rounded-full transition-all ${
-                  i === step ? "w-6 bg-gold-bright" : "w-2 bg-felt-600 hover:bg-felt-400"
+                className={`h-2 min-w-0 flex-1 rounded-full transition-colors ${
+                  i === step ? "bg-gold-bright" : i < step ? "bg-gold/50 hover:bg-gold/70" : "bg-felt-600 hover:bg-felt-400"
                 }`}
               />
             ))}

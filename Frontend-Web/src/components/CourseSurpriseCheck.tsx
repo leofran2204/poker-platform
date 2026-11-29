@@ -63,7 +63,7 @@ export function CourseSurpriseCheck({
           </button>
         ))}
       </div>
-      <p className="text-[11px] text-felt-400">
+      <p className="text-sm leading-relaxed text-felt-200">
         Sem resposta em 60 s, o vídeo pausa e o trecho desde a pergunta anterior volta a contar do zero.
       </p>
     </div>

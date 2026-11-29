@@ -17,6 +17,7 @@ import { clearTokens, getUsername, isAuthenticated } from "@/lib/auth";
 import { clearMeCache, getMe, isAdminRole } from "@/lib/me";
 import { formatBrlFromCents } from "@/lib/money";
 import { SESSION_EXPIRED_EVENT, SESSION_RESTORED_EVENT } from "@/lib/sessionEvents";
+import { isDarkRoute } from "@/lib/theme";
 import { getWalletMode, setWalletModeLocal } from "@/lib/walletMode";
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
@@ -32,6 +33,8 @@ export function Layout() {
   const username = getUsername();
   const marketingShell = !authed && VISITOR_HOME_PATHS.has(location.pathname);
   const homeBleed = location.pathname === "/";
+  // Tema por rota: claro em tudo, menos lobby, mesa, torneio, treino e admin (src/lib/theme.ts).
+  const lightShell = !isDarkRoute(location.pathname);
   const wideMain =
     location.pathname.startsWith("/admin") || location.pathname.startsWith("/table");
   const [isAdmin, setIsAdmin] = useState(false);
@@ -165,7 +168,7 @@ export function Layout() {
   ) : null;
 
   return (
-    <div className={`zt-shell${homeBleed && !authed ? " zt-shell--home" : ""}`}>
+    <div className={`zt-shell${lightShell ? " zt-shell--light" : ""}${homeBleed && !authed ? " zt-shell--home" : ""}`}>
       <a
         href="#main-content"
         className="fixed left-3 top-3 z-100 -translate-y-24 rounded-sm bg-gold px-3 py-2 text-sm font-bold text-ink transition-transform focus:translate-y-0"
@@ -350,6 +353,7 @@ export function Layout() {
       </header>
       <main
         id="main-content"
+        tabIndex={-1}
         className={
           homeBleed
             ? "w-full min-w-0 flex-1"

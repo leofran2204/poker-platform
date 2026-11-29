@@ -38,7 +38,7 @@ describe("texto da regra do Brazilian Pineapple no site", () => {
   });
 
   it("cartão da home e mesa de treino dizem as três trocas", () => {
-    expect(read("pages/HomePage.tsx")).toContain("3 CARTAS · 3 TROCAS · 1 DESCARTE");
+    expect(read("pages/HomePage.tsx")).toContain("3 cartas · 3 trocas · 1 descarte");
     expect(read("pages/TrainingPage.tsx")).toContain("Na sua vez no flop, no turn e no river");
   });
 });

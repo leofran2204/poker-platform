@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { createSupportTicket, listMySupportTickets } from "@/api/client";
 import type { SupportTicketResponse } from "@/api/types";
 import { isAuthenticated } from "@/lib/auth";
+import { supportStatusLabel } from "@/lib/requestStatus";
 
 const categoryLabels: Record<string, string> = {
   account: "Conta e acesso",
@@ -57,7 +58,7 @@ export function SupportPage() {
         {error && <p className="rounded-sm border border-red-800 bg-red-950/50 p-3 text-sm text-red-200" role="alert">{error}</p>}
         <button type="submit" className="zt-btn-primary" disabled={loading}>{loading ? "Enviando…" : "Abrir chamado"}</button>
       </form>
-      <section><h2 className="text-lg font-bold text-gold-bright">Meus chamados</h2><div className="mt-3 space-y-3">{tickets.length === 0 ? <p className="zt-panel p-4 text-sm text-felt-300">Nenhum chamado aberto.</p> : tickets.map((ticket) => <article key={ticket.id} className="zt-panel p-4"><div className="flex flex-wrap justify-between gap-2"><div><span className="text-xs text-gold-soft">{categoryLabels[ticket.category] ?? ticket.category}</span><h3 className="font-bold text-cream">{ticket.subject}</h3></div><span className="zt-chip">{ticket.status}</span></div><p className="mt-2 whitespace-pre-wrap text-sm text-felt-200">{ticket.message}</p>{ticket.admin_response && <div className="mt-3 rounded-sm border border-gold/40 bg-felt-950/60 p-3"><strong className="text-sm text-gold-bright">Resposta do suporte</strong><p className="mt-1 whitespace-pre-wrap text-sm text-felt-200">{ticket.admin_response}</p></div>}</article>)}</div></section>
+      <section><h2 className="text-lg font-bold text-gold-bright">Meus chamados</h2><div className="mt-3 space-y-3">{tickets.length === 0 ? <p className="zt-panel p-4 text-sm text-felt-300">Nenhum chamado aberto.</p> : tickets.map((ticket) => <article key={ticket.id} className="zt-panel p-4"><div className="flex flex-wrap justify-between gap-2"><div><span className="text-xs text-gold-soft">{categoryLabels[ticket.category] ?? ticket.category}</span><h3 className="font-bold text-cream">{ticket.subject}</h3></div><span className="zt-chip self-start">{supportStatusLabel(ticket.status)}</span></div><p className="mt-2 whitespace-pre-wrap text-sm text-felt-200">{ticket.message}</p>{ticket.admin_response && <div className="mt-3 rounded-sm border border-gold/40 bg-felt-950/60 p-3"><strong className="text-sm text-gold-bright">Resposta do suporte</strong><p className="mt-1 whitespace-pre-wrap text-sm text-felt-200">{ticket.admin_response}</p></div>}</article>)}</div></section>
     </div>
   );
 }

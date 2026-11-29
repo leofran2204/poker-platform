@@ -201,6 +201,9 @@ export function PokerTable({
     };
   })();
   const holeSize = holeCount >= 3 ? "sm" : "md";
+  // Brazilian Pineapple: no river cada um descarta na sua vez; até lá, as
+  // cartas fechadas de quem ainda não descartou continuam sendo três.
+  const hiddenCount = (p: PlayerWsData) => (pineapple ? (p.river_discard ? 2 : 3) : holeCount);
 
   /* ── Ação antecipada: o jogador escolhe antes da vez e a mesa executa quando ela chega ── */
   type PreAction = "check_fold" | "check" | "call";
@@ -634,9 +637,9 @@ export function PokerTable({
                 </div>
               )}
               {!dealing && !isLocal && p.cards.length === 0 && inHand && !p.folded && p.is_sitting !== false && holeCount > 0 && (
-                <div className="zt-seat-cards hidden-hand" aria-label={`${p.name} tem ${holeCount} cartas fechadas`}>
+                <div className="zt-seat-cards hidden-hand" aria-label={`${p.name} tem ${hiddenCount(p)} cartas fechadas`}>
                   <AnimatePresence mode="popLayout" initial={false}>
-                    {Array.from({ length: holeCount }).map((_, i) => (
+                    {Array.from({ length: hiddenCount(p) }).map((_, i) => (
                       <motion.span
                         key={`${p.id}-hidden-${i}`}
                         layout

@@ -28,6 +28,7 @@ import { NoIndex } from "@/components/NoIndex";
 import { isAuthenticated } from "@/lib/auth";
 import { clearMeCache } from "@/lib/me";
 import { formatBrlFromCents } from "@/lib/money";
+import { depositRequestStatusLabel, providerStatusLabel, walletTxStatusLabel } from "@/lib/requestStatus";
 import {
   buildWithdrawPayload,
   PIX_KEY_TYPES,
@@ -91,7 +92,7 @@ export function WalletPage() {
       kind: "Pedido manual",
       amount: r.amount_cents,
       credited: null as number | null,
-      status: r.status,
+      status: depositRequestStatusLabel(r.status),
       info: r.admin_note || "Aguardando revisão",
     }));
     const auto = ledger.map((t) => {
@@ -106,7 +107,7 @@ export function WalletPage() {
         kind: t.kind === "WITHDRAW" ? "Saque DePix" : "Depósito DePix",
         amount: t.amount_cents,
         credited: t.credited_amount_cents ?? null,
-        status: t.status,
+        status: walletTxStatusLabel(t.status),
         info:
           fee > 0 && t.credited_amount_cents != null
             ? `Creditado ${formatBrlFromCents(t.credited_amount_cents)} (taxa ${formatBrlFromCents(fee)})`
@@ -114,7 +115,7 @@ export function WalletPage() {
               ? "Creditado (provisório)"
             : t.status === "COMPLETED"
               ? "Liquidado"
-              : (t.provider_status ?? t.status),
+              : providerStatusLabel(t.provider_status ?? t.status),
       };
     });
     return [...manual, ...auto].sort((a, b) => (a.date < b.date ? 1 : -1));
@@ -261,7 +262,7 @@ export function WalletPage() {
         );
         await load();
       } else {
-        setMsg(`Status atualizado: ${status.provider_status}.`);
+        setMsg(`Situação atualizada: ${providerStatusLabel(status.provider_status ?? status.status)}.`);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Falha ao consultar cobrança");
@@ -680,9 +681,9 @@ export function WalletPage() {
                     <th>Pedido em</th>
                     <th>Tipo</th>
                     <th>Valor</th>
-                    <th>Status</th>
+                    <th>Situação</th>
                     <th>Creditado em</th>
-                    <th>Info</th>
+                    <th>Detalhes</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -696,7 +697,7 @@ export function WalletPage() {
                         <td className="text-xs text-felt-300">{formatDateTime(r.date)}</td>
                         <td className="text-xs">{r.kind}</td>
                         <td className="font-mono text-gold-soft">{formatBrlFromCents(r.amount)}</td>
-                        <td className="font-mono text-xs">{r.status}</td>
+                        <td className="text-xs">{r.status}</td>
                         <td className="text-xs text-felt-300">
                           {r.settled ? formatDateTime(r.settled) : "—"}
                         </td>

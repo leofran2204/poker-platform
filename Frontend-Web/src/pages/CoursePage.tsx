@@ -111,7 +111,7 @@ export function CoursePage() {
             </Link>
           </div>
           {/* Ordem do Brazilian Pineapple: Regras na prática → aulas 1, 2 e 3. */}
-          {m.id === "pineapple" && <div className="mb-4"><PineappleDrawFilm academy /></div>}
+          {m.id === "pineapple" && <div className="mb-4 zt-dark-island overflow-hidden"><PineappleDrawFilm academy /></div>}
           <div className="zt-lesson-grid">
             {m.lessons.map((l, i) => {
               const item = progress[l.id];

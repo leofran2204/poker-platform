@@ -44,7 +44,8 @@ export const profileLabel: Record<string, string> = { caller: "Pagador", passive
 export function newStudySeed(): number { return crypto.getRandomValues(new Uint32Array(1))[0]; }
 
 export interface StudyRecord { version: number; id: string; scenario: string; seed: number; when: string; decisions: number; correct: number; notes: string; actions: StudyAction[] }
-const STORAGE = "zt-academy-practice-v1";
+// A chave antiga era compartilhada e não contém um dono verificável.
+const studyStorageKey = (owner: string) => `zt-academy-practice-v2:${owner}`;
 function validRecord(value: unknown): value is StudyRecord {
   if (!value || typeof value !== "object") return false;
   const r = value as Partial<StudyRecord>;
@@ -60,12 +61,13 @@ function validRecord(value: unknown): value is StudyRecord {
       && (a.amount === undefined || Number.isInteger(a.amount) && a.amount >= 0 && a.amount <= 100000)
       && (a.answer === undefined || typeof a.answer === "string" && a.answer.length <= 80));
 }
-export function readStudyRecords(): StudyRecord[] {
-  try { const value: unknown = JSON.parse(localStorage.getItem(STORAGE) ?? "[]"); return Array.isArray(value) ? value.filter(validRecord).slice(0, 50) : []; }
+export function readStudyRecords(owner: string): StudyRecord[] {
+  if (!owner) return [];
+  try { const value: unknown = JSON.parse(localStorage.getItem(studyStorageKey(owner)) ?? "[]"); return Array.isArray(value) ? value.filter(validRecord).slice(0, 50) : []; }
   catch { return []; }
 }
-export function saveStudyRecord(record: StudyRecord): boolean {
-  if (!validRecord(record)) return false;
-  try { localStorage.setItem(STORAGE, JSON.stringify([record, ...readStudyRecords().filter(x => x.id !== record.id)].slice(0, 50))); return true; }
+export function saveStudyRecord(owner: string, record: StudyRecord): boolean {
+  if (!owner || !validRecord(record)) return false;
+  try { localStorage.setItem(studyStorageKey(owner), JSON.stringify([record, ...readStudyRecords(owner).filter(x => x.id !== record.id)].slice(0, 50))); return true; }
   catch { return false; }
 }

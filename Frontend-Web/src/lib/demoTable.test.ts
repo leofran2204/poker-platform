@@ -81,18 +81,50 @@ describe("demoTableState — mãos da home na mesa do jogo", () => {
     expect(paid.players[1].chips).toBe(0);
   });
 
-  it("Brazilian Pineapple: a mesa mostra quem trocou, quem manteve e o descarte", () => {
+  it.each(variantHands.map((hand) => [hand.id, hand] as const))(
+    "%s: lance a lance, as apostas saem das fichas e o pote só cresce até o showdown",
+    (_id, hand) => {
+      let pot = 0;
+      hand.streets.forEach((street, step) => {
+        expect(street.stacks, `passo ${step}`).toBeDefined();
+        const state = demoTableState(hand, step, false);
+        const potNow = state.pots[0]?.amount ?? 0;
+        const bets = state.players.reduce((sum, player) => sum + player.bet, 0);
+        expect(potNow, `passo ${step}`).toBeGreaterThanOrEqual(pot);
+        expect(bets, `passo ${step}`).toBeLessThanOrEqual(potNow);
+        for (const player of state.players) expect(player.chips).toBeGreaterThanOrEqual(0);
+        pot = potNow;
+      });
+      expect(pot).toBe(hand.potCents);
+    },
+  );
+
+  it("Brazilian Pineapple: na sua vez, cada um troca, descarta aberto no river e só então age", () => {
     const hand = byId("pineapple-demo");
-    const draws = (step: number) => demoTableState(hand, step, false).players.map((p) => p.draw_count);
-    // Troca e descarte na vez de cada jogador, no mesmo passo das apostas da street.
-    expect(draws(1)).toEqual([null, null, null]); // pré-flop: sem troca
-    expect(draws(2)).toEqual([1, 1, 1]); // flop: os três trocam na sua vez
-    expect(draws(3)).toEqual([0, 1, 0]); // turn: só Leo troca
-    expect(draws(4)).toEqual([1, 1, 1]); // river: descarte na vez de cada um
-    expect(demoTableState(hand, 4, false).stage).toBe("river");
-    expect(draws(5)).toEqual([null, null, null]); // showdown
-    // Três cartas até o river, duas depois do descarte.
-    expect(demoTableState(hand, 3, false).players[0].cards).toHaveLength(3);
-    expect(demoTableState(hand, 4, false).players[0].cards).toHaveLength(2);
+    const states = hand.streets.map((_street, step) => demoTableState(hand, step, false));
+    states.forEach((state, step) => {
+      const stage = state.stage;
+      for (const player of state.players) {
+        const where = `passo ${step}, ${player.name}`;
+        if (stage === "preflop") expect(player.draw_count, where).toBeNull(); // sem troca no pré-flop
+        // Aposta na street só depois de decidir a troca (trocou ou manteve).
+        if (player.bet > 0 && stage !== "preflop") expect(player.draw_count, where).not.toBeNull();
+        if (stage === "river") {
+          // No river, o descarte vem depois da troca e antes da ação.
+          if (player.river_discard) expect(player.draw_count, where).not.toBeNull();
+          if (player.bet > 0) expect(player.river_discard, where).toBeTruthy();
+        } else expect(player.river_discard, where).toBeNull();
+      }
+    });
+    // Até descartar, o herói segura três cartas; depois, duas.
+    for (const state of states) {
+      const hero = state.players[0];
+      expect(hero.cards).toHaveLength(hero.river_discard ? 2 : 3);
+    }
+    // Os três descartam abertos, um de cada vez, em passos diferentes.
+    const firstDiscard = [0, 1, 2].map((seat) => states.findIndex((state) => state.players[seat].river_discard));
+    expect(firstDiscard.every((step) => step > 0)).toBe(true);
+    expect(new Set(firstDiscard).size).toBe(3);
+    expect(states[states.length - 1].players.map((p) => p.river_discard)).toEqual(["5c", "3c", "Jh"]);
   });
 });

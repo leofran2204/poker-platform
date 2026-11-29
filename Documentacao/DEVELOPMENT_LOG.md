@@ -1835,3 +1835,39 @@ O proprietário instalou o Node 26.13.1 no notebook e pediu que ele fosse també
 - `rust-ci.yml` e `full-validation.yml`: `setup-node` com `node-version: 26`.
 - `AGENTS.md` (item 2 do ambiente Windows) e `QUALITY.md` aceitam Node ≥ 22.22 (o `engines` do site), incluindo o do PATH. Antes, o `AGENTS.md` mandava não usar o `node` do PATH, que era o Node 18.
 - Verificação local: Vitest 162/162, `tsc`, ESLint, build do Vite e um quadro do Remotion com o Node 26 do PATH. `docker build --target builder` em imagem limpa: `npm ci` (318 pacotes) e build do Vite, com `node --version` v26.13.1 dentro da imagem.
+
+## 2026-11-28 — Home: "Qual mesa é a sua?" com mãos lance a lance (local, sem commit)
+
+- Pedido do dono: título "Quatro jogos. Uma única conta.", texto da seção melhorado e exemplos das 4 modalidades mostrando apostas e fichas a cada clique; no Brazilian Pineapple, no river, cada jogador na sua vez troca, descarta aberto e só depois age.
+- `homeContent.json`: as 4 mãos (`variants[].demoHand`) refeitas lance a lance (Hold'em 11 passos, Omaha 12, Short Deck 11, Pineapple 18), com blinds, apostas, fold, pote e pagamento; valores dentro do limite do pote. No Pineapple, o herói mostra a ordem do river em 3 cliques (troca, descarte aberto, aposta) e Leo e Mari em 2 (troca ou mantém com descarte aberto, depois a ação). Corrigido o Hold'em: Leo tinha trinca de Damas, não par.
+- `demoTable.ts`: campos por passo `bets`, `stacks` (o pote é o que falta para o total da mesa), `active`, `folded`, `drew`, `discards` e `phase`; mãos sem esses campos (Loss Deflator) seguem como antes.
+- `AnimatedHand.tsx`: contador "passo X/N", faixa SHOWDOWN, barra de etapas em segmentos (cabe no celular com 18 passos) e `bettingStructure` repassado à mesa.
+- `PokerTable.tsx` (vale também para a mesa real): no Brazilian Pineapple, quem ainda não descartou no river mostra 3 cartas fechadas; antes copiava a quantidade de cartas do herói.
+- Testes: Vitest 167/167 (novos: pote só cresce e aposta sai das fichas; no Pineapple, aposta só depois da troca e, no river, só depois do descarte aberto), `tsc` e ESLint limpos; conferência visual no Chrome em 1280 px e 390 px.
+
+## 2026-11-28 — Visual claro, etapa 1: base + home (local, sem commit)
+
+- Decisão do dono: páginas de conteúdo claras (home, Academy, conta) e lobby, mesa e treino escuros. A home nova "Quatro jogos. Uma única conta." sai junto com esta etapa.
+- `src/theme-light.css` (novo, importado em `main.tsx`): cores `--lt-*`, cabeçalho, botões, foco e rodapé claros em `.zt-shell--light`; títulos na fonte de texto (Manrope) no lugar da serifada dos vídeos; `zt-dark-island` para mesas e demonstrações dentro de página clara. `Layout.tsx` liga a classe só na home do visitante por enquanto.
+- `HomePage.tsx` e `home-premium.css` refeitos: títulos sem a última palavra em itálico colorido, sem etiquetas "01 /" em maiúsculas, texto mínimo de 13 px (corpo 15–18 px), sem degradês nem brilhos dourados, sem setas nos links, botões verdes lisos. A mesa do desafio, a mão ao vivo do topo e as demonstrações abertas ficam em painéis escuros. Corrigido defeito antigo: as cartas da mão e do adversário no desafio herdavam a regra dos rótulos (`> span`) e saíam deformadas.
+- `pineappleRuleText.test.ts` acompanha a etiqueta nova "3 cartas · 3 trocas · 1 descarte".
+- Testes: Vitest 167/167, `tsc` e ESLint limpos, `vite build` ok, `git diff --check` ok; conferência visual no Chrome em 1280 px e 390 px (com as demonstrações abertas).
+
+## 2026-11-28 — Visual claro, etapa 2: Academy (local, sem commit)
+
+- Páginas claras: `/curso`, aulas (`/curso/:aula`), `/curso/certificado` e `/certificado` (com e sem login). O treino `/curso/mesa` segue escuro.
+- `theme-light.css`: no tema claro, as cores do Tailwind pensadas para o fundo escuro (`cream`, `felt-*`, `gold-*` e os tons de `emerald`/`amber`/`red` usados em textos) recebem valores claros, e `zt-dark-island` devolve os originais. Assim as páginas da Academy mudaram sem trocar classe por classe. Regras claras para painéis, campos, etiquetas, tabelas, cabeçalho da Academy, progresso, trilhas e cartões das aulas (capas seguem escuras), e no cabeçalho de quem está logado (seletor Play Money/Jogo Real e saldos sem quebrar linha).
+- `CourseVideoPlayer.tsx` e o filme do Pineapple em `CoursePage.tsx` ficam em `zt-dark-island`. `Layout.tsx` liga o tema claro nas rotas da Academy.
+- Fundo sem piscar: `public/theme-boot.js` (carregado no `<head>` do `index.html`) marca o `<html>` nas rotas claras antes do React; arquivo separado porque a CSP do Caddy (`script-src 'self'`) bloqueia script inline. Conferido no pacote de produção com o código principal bloqueado: fundo claro em `/curso`, aula, `/certificado/...` e home do visitante; lobby, treino e home logada sem mudança.
+- Testes: Vitest 167/167, `tsc` e ESLint limpos, `vite build` ok, `git diff --check` ok; conferência visual no Chrome em 1280, 1024 e 390 px, com aluno logado simulado (API respondida pelo próprio Chrome: progresso, aula com quiz, situação do certificado e certificado emitido).
+- Fica para a etapa 4 (lobby/mesa): o cabeçalho de quem está logado já era apertado em 1024 px também no tema escuro.
+
+## 2026-11-29 — Visual claro, etapa 3: páginas da conta (local, sem commit)
+
+- A regra se inverteu: o site todo é claro, menos as telas de jogo (`/lobby`, `/table/*`, `/tournament/*`, `/curso/mesa/*` e `/admin*`). A lista mora em `src/lib/theme.ts` (`isDarkRoute`), usada pelo `Layout.tsx`; `public/theme-boot.js` repete a mesma expressão, e `theme.test.ts` roda o script com rotas de exemplo e confere que os dois concordam.
+- Ficaram claras: carteira, verificação, suporte, Agente ZT (`/estrutura`), login, cadastro, recuperar senha, confirmar e-mail, termos, rede, jogo responsável, notícias e dicas.
+- `theme-light.css`: avisos de erro, alerta e sucesso (`red`/`amber`/`emerald`/`sky`) com o par invertido no claro (tons 50–300 viram texto escuro, 700–950 viram fundo e borda claros) e os originais de volta em `zt-dark-island`; rótulos de campo legíveis (13 px, sem caixa-alta); cabeçalho e cartões de saldo da carteira claros; títulos de depósito e saque; barra de rolagem clara; capas das notícias e dicas com o rótulo dourado original.
+- Login e cadastro: a mão de demonstração ao lado do formulário fica em `zt-dark-island`.
+- Testes: Vitest 193/193 (26 novos do tema por rota), `tsc` e ESLint limpos, `vite build` ok, `git diff --check` ok; conferência visual no Chrome em 1280 e 390 px, logado e sem login, com a API simulada pelo próprio Chrome (carteira em Play Money e Jogo Real, verificação, suporte com chamados, Agente ZT com dados e com erro).
+- Fica para a etapa 4: o admin está escuro junto com o lobby e a mesa.
+- Situação dos pedidos em português (pedido do dono): `src/lib/requestStatus.ts` traduz chamados (Aberto, Em atendimento, Respondido, Encerrado), pedidos manuais de depósito (Em análise, Aprovado, Recusado, Cancelado), transações Pix (Em andamento, Concluído, Recusado, Cancelado) e as etapas do provedor DePix e do envio de saque; código desconhecido vira texto genérico em português, nunca o código em inglês. Usado no suporte, na carteira (extrato e aviso de atualização do Pix), no admin de depósitos (lista e filtro) e no admin de chamados. Cabeçalhos "Status"/"Info" do extrato e do painel do agente viraram "Situação"/"Detalhes". Vitest 198/198 (5 novos).

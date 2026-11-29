@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { allLessons, COURSE } from "./course";
 import { newStudySeed, playStudy, readStudyRecords, saveStudyRecord, TRAINING, type StudyRecord } from "./academy";
 
+const owner = "aluno-a";
 const storage = new Map<string, string>();
 const record = (seed = 1): StudyRecord => ({ version: TRAINING.version, id: `primeira-mao:${seed}`, scenario: "primeira-mao", seed, when: "2026-09-28T12:00:00Z", decisions: 1, correct: 1, notes: "Plano antes de agir", actions: [{ action: "call", answer: "50" }] });
 beforeEach(() => { storage.clear(); vi.stubGlobal("localStorage", { getItem: (k: string) => storage.get(k) ?? null, setItem: (k: string, v: string) => storage.set(k, v) }); });
@@ -18,25 +19,39 @@ describe("mesas de estudo", () => {
     }
   });
   it("preserva seed, decisões e notas e substitui a mesma sessão", () => {
-    expect(saveStudyRecord(record())).toBe(true);
-    expect(saveStudyRecord({ ...record(), notes: "Linha alternativa" })).toBe(true);
-    expect(readStudyRecords()).toEqual([{ ...record(), notes: "Linha alternativa" }]);
-    for (let i = 2; i <= 55; i++) saveStudyRecord(record(i));
-    expect(readStudyRecords()).toHaveLength(50);
-    expect(readStudyRecords()[0].seed).toBe(55);
+    expect(saveStudyRecord(owner, record())).toBe(true);
+    expect(saveStudyRecord(owner, { ...record(), notes: "Linha alternativa" })).toBe(true);
+    expect(readStudyRecords(owner)).toEqual([{ ...record(), notes: "Linha alternativa" }]);
+    for (let i = 2; i <= 55; i++) saveStudyRecord(owner, record(i));
+    expect(readStudyRecords(owner)).toHaveLength(50);
+    expect(readStudyRecords(owner)[0].seed).toBe(55);
+  });
+  it("isola contas com o mesmo ID de registro e preserva o caderno antigo sem dono", () => {
+    const legacy = JSON.stringify([{ ...record(), notes: "Nota antiga" }]);
+    storage.set("zt-academy-practice-v1", legacy);
+    expect(readStudyRecords(owner)).toEqual([]);
+    expect(saveStudyRecord(owner, record())).toBe(true);
+    const other = "aluno-b";
+    expect(readStudyRecords(other)).toEqual([]);
+    expect(saveStudyRecord(other, { ...record(), notes: "Segunda conta" })).toBe(true);
+    expect(readStudyRecords(owner)).toEqual([record()]);
+    expect(readStudyRecords(other)[0].notes).toBe("Segunda conta");
+    expect(saveStudyRecord("", record())).toBe(false);
+    expect(readStudyRecords("")).toEqual([]);
+    expect(storage.get("zt-academy-practice-v1")).toBe(legacy);
   });
   it("descarta registros corrompidos ou de outra versão", () => {
     const invalid = [null, {}, { ...record(), version: -1 }, { ...record(), scenario: "absent" }, { ...record(), seed: -1 }, { ...record(), when: "invalid" }, { ...record(), correct: 2 }, { ...record(), actions: [{ action: "raise", amount: 2.5 }] }, { ...record(), actions: [{ action: "unknown" }] }];
-    storage.set("zt-academy-practice-v1", JSON.stringify([...invalid, record()]));
-    expect(readStudyRecords()).toEqual([record()]);
-    storage.set("zt-academy-practice-v1", "not json");
-    expect(readStudyRecords()).toEqual([]);
+    storage.set(`zt-academy-practice-v2:${owner}`, JSON.stringify([...invalid, record()]));
+    expect(readStudyRecords(owner)).toEqual([record()]);
+    storage.set(`zt-academy-practice-v2:${owner}`, "not json");
+    expect(readStudyRecords(owner)).toEqual([]);
   });
   it("trata navegador sem armazenamento sem perder a mesa", () => {
     vi.stubGlobal("localStorage", { getItem: () => { throw Error("blocked"); }, setItem: () => { throw Error("blocked"); } });
-    expect(readStudyRecords()).toEqual([]);
-    expect(saveStudyRecord(record())).toBe(false);
-    expect(saveStudyRecord({ ...record(), notes: "x".repeat(3001) })).toBe(false);
+    expect(readStudyRecords(owner)).toEqual([]);
+    expect(saveStudyRecord(owner, record())).toBe(false);
+    expect(saveStudyRecord(owner, { ...record(), notes: "x".repeat(3001) })).toBe(false);
   });
   it("envia apenas cenário, seed, versão e decisões e propaga cancelamento", async () => {
     const signal = new AbortController().signal;

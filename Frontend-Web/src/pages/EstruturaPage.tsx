@@ -210,7 +210,7 @@ export function EstruturaPage() {
                   <th className="px-3 py-2">NGR</th>
                   <th className="px-3 py-2">Percentual</th>
                   <th className="px-3 py-2">Comissão</th>
-                  <th className="px-3 py-2">Status</th>
+                  <th className="px-3 py-2">Situação</th>
                 </tr>
               </thead>
               <tbody>

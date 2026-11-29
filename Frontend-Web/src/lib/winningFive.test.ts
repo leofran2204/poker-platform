@@ -96,7 +96,7 @@ interface DemoHand {
   id: string;
   heroCards: string[];
   villainCards: string[];
-  streets: { label: string; board: string[]; holes?: string[][] }[];
+  streets: { label: string; board: string[]; holes?: string[][]; discards?: (string | null)[] }[];
   seats?: { name: string; cards?: string[]; isWinner?: boolean; folded?: boolean }[];
   winningFive?: { hole: string[]; board: string[] };
 }
@@ -246,16 +246,24 @@ describe("winningFive — as 5 do jogo vencedor", () => {
       const lastHoles = withHoles[withHoles.length - 1].holes!;
       expect(lastHoles).toEqual(seats.map((s) => s.cards ?? []));
       if (h.id === "pineapple-demo") {
-        // Brazilian Pineapple: 3 cartas até o river e 2 depois do descarte; cada rodada
-        // de troca muda no máximo uma por jogador; o descarte só tira uma carta;
-        // nenhuma carta aparece duas vezes na mão.
+        // Brazilian Pineapple: 3 cartas até o descarte do river e 2 depois; em cada
+        // street, no máximo uma carta nova por jogador (a troca); o descarte só tira
+        // uma carta, que estava na mão; nenhuma carta aparece duas vezes na mão.
         const used = new Set<string>();
-        withHoles.forEach((s, street) => {
+        const streetStart = new Map<number, string[][]>();
+        withHoles.forEach((s, step) => {
+          if (!streetStart.has(s.board.length)) {
+            streetStart.set(s.board.length, withHoles[Math.max(0, step - 1)].holes!);
+          }
+          const start = streetStart.get(s.board.length)!;
           s.holes!.forEach((hole, i) => {
-            const discarded = s.board.length === 5;
-            expect(hole).toHaveLength(discarded ? 2 : 3);
-            const prev = withHoles[Math.max(0, street - 1)].holes![i];
-            expect(hole.filter((card) => !prev.includes(card)).length).toBeLessThanOrEqual(discarded ? 0 : 1);
+            const prev = withHoles[Math.max(0, step - 1)].holes![i];
+            const discard = s.discards?.[i] ?? null;
+            expect(hole).toHaveLength(discard ? 2 : 3);
+            if (discard) expect(hole.includes(discard)).toBe(false);
+            if (discard && prev.length === 3) expect(prev.includes(discard)).toBe(true);
+            if (s.board.length === 0) expect(hole).toEqual(start[i]);
+            expect(hole.filter((card) => !start[i].includes(card)).length).toBeLessThanOrEqual(1);
             hole.forEach((card) => used.add(card));
           });
           s.board.forEach((card) => used.add(card));

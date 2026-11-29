@@ -1,0 +1,476 @@
+/* Tema claro das páginas de conteúdo (decisão do dono em 28/11/2026).
+   Home, Academy e páginas da conta ficam claras; lobby, mesa e treino seguem escuros.
+   O Layout liga a classe `zt-shell--light` por rota. Mesas e demonstrações dentro de
+   uma página clara usam `zt-dark-island`, que devolve o fundo escuro do feltro. */
+
+.zt-shell--light {
+  --lt-bg: #f7f6f2;
+  --lt-surface: #ffffff;
+  --lt-subtle: #efede6;
+  --lt-ink: #161c19;
+  --lt-text: #2b332f;
+  --lt-muted: #59635e;
+  --lt-line: #dfdcd3;
+  --lt-line-strong: #c9c5ba;
+  --lt-accent: #0d6b4b;
+  --lt-accent-hover: #09573c;
+  --lt-accent-soft: #e2efe8;
+  --lt-felt: #12382a;
+  --lt-felt-deep: #0c271d;
+  --lt-radius: 12px;
+  color-scheme: light;
+  background: var(--lt-bg);
+  color: var(--lt-text);
+}
+body:has(.zt-shell--light) {
+  background: #f7f6f2;
+}
+
+/* Cabeçalho */
+.zt-shell--light .zt-nav {
+  border-bottom: 1px solid var(--lt-line);
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: none;
+}
+.zt-shell--light .zt-nav .border-t {
+  border-color: var(--lt-line);
+}
+.zt-shell--light .zt-brand {
+  font-family: var(--font-ui);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--lt-ink);
+}
+.zt-shell--light .zt-nav-link {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--lt-muted);
+}
+.zt-shell--light .zt-nav-link:hover {
+  color: var(--lt-ink);
+}
+.zt-shell--light .zt-nav-link-active {
+  color: var(--lt-accent);
+}
+.zt-shell--light .zt-online-badge {
+  border: 1px solid var(--lt-line);
+  background: var(--lt-surface);
+  box-shadow: none;
+}
+.zt-shell--light .zt-online-count {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--lt-text);
+}
+
+/* Botões */
+.zt-shell--light .zt-btn-primary,
+.zt-shell--light .zt-btn-secondary,
+.zt-shell--light .zt-btn-ghost {
+  border-radius: 8px;
+  box-shadow: none;
+  transform: none;
+}
+.zt-shell--light .zt-btn-primary {
+  border-color: var(--lt-accent);
+  background: var(--lt-accent);
+  color: #fff;
+}
+.zt-shell--light .zt-btn-primary:hover:not(:disabled) {
+  border-color: var(--lt-accent-hover);
+  background: var(--lt-accent-hover);
+  box-shadow: none;
+  transform: none;
+}
+.zt-shell--light .zt-btn-secondary {
+  border-color: var(--lt-line-strong);
+  background: var(--lt-surface);
+  color: var(--lt-ink);
+}
+.zt-shell--light .zt-btn-secondary:hover:not(:disabled) {
+  border-color: var(--lt-ink);
+  background: var(--lt-surface);
+  transform: none;
+}
+.zt-shell--light .zt-btn-ghost {
+  color: var(--lt-text);
+}
+.zt-shell--light .zt-btn-ghost:hover {
+  color: var(--lt-ink);
+}
+.zt-shell--light :is(a, button, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--lt-accent);
+  outline-offset: 3px;
+}
+
+/* Rodapé */
+.zt-shell--light > footer {
+  border-top: 1px solid var(--lt-line);
+  background: var(--lt-subtle);
+  padding-block: 28px;
+  font-size: 14px;
+  line-height: 2;
+  color: var(--lt-muted);
+}
+.zt-shell--light > footer a {
+  color: var(--lt-ink);
+}
+
+/* Ilha escura: mesa de feltro e demonstrações dentro de uma página clara. */
+.zt-shell--light .zt-dark-island {
+  color-scheme: dark;
+  border: 1px solid #22483a;
+  border-radius: var(--lt-radius);
+  background: var(--lt-felt-deep);
+  color: #e9f0eb;
+}
+
+/* Títulos em fonte de texto, não na fonte serifada dos vídeos. */
+.zt-shell--light #main-content :is(h1, h2, h3) {
+  font-family: var(--font-ui);
+  letter-spacing: -0.02em;
+}
+
+/* ---------------------------------------------------------------------------
+   Academy clara (etapa 2, 28/11/2026): /curso, /curso/:aula, /curso/certificado
+   e /certificado. As páginas usam as cores do Tailwind pensadas para o fundo
+   escuro (text-cream, text-felt-*, bg-felt-*, text-gold-*). Em vez de reescrever
+   cada classe, o tema claro troca o valor dessas cores; a ilha escura devolve os
+   valores originais (vídeo, mesa e demonstrações continuam no feltro).
+   --------------------------------------------------------------------------- */
+.zt-shell--light {
+  --color-cream: #161c19;
+  --color-cream-muted: #59635e;
+  --color-felt-200: #2b332f;
+  --color-felt-300: #4f5953;
+  --color-felt-400: #626b66;
+  --color-felt-500: #7d857f;
+  --color-felt-600: #c9c5ba;
+  --color-felt-700: #dfdcd3;
+  --color-felt-800: #efede6;
+  --color-felt-850: #f3f1eb;
+  --color-felt-900: #f3f1eb;
+  --color-felt-950: #ffffff;
+  --color-gold: #a8841f;
+  --color-gold-dim: #7a5f12;
+  --color-gold-soft: #0d6b4b;
+  --color-gold-bright: #0d6b4b;
+  --color-emerald-300: #0f7a4f;
+  --color-amber-300: #94580a;
+  --color-amber-400: #94580a;
+  --color-red-200: #b42318;
+}
+.zt-shell--light .zt-dark-island {
+  --color-cream: #e8e0d0;
+  --color-cream-muted: #c4bba8;
+  --color-felt-200: #a8d0a8;
+  --color-felt-300: #7ab87a;
+  --color-felt-400: #5a8a5a;
+  --color-felt-500: #3a6b3a;
+  --color-felt-600: #2d5a2d;
+  --color-felt-700: #1e4a1e;
+  --color-felt-800: #1a3a1a;
+  --color-felt-850: #132f13;
+  --color-felt-900: #0f2a0f;
+  --color-felt-950: #0a1f0a;
+  --color-gold: #c9a227;
+  --color-gold-dim: #8b6914;
+  --color-gold-soft: #e8d48b;
+  --color-gold-bright: #d4a843;
+  --color-emerald-300: oklch(84.5% 0.143 164.978);
+  --color-amber-300: oklch(87.9% 0.169 91.605);
+  --color-amber-400: oklch(82.8% 0.189 84.429);
+  --color-red-200: oklch(88.5% 0.062 18.334);
+}
+
+/* Painéis, campos, etiquetas e tabelas fora da ilha escura. */
+.zt-shell--light :is(.zt-panel, .zt-card):not(.zt-dark-island, .zt-dark-island *) {
+  border: 1px solid var(--lt-line);
+  border-radius: var(--lt-radius);
+  background: var(--lt-surface);
+  box-shadow: 0 1px 2px rgba(22, 28, 25, 0.04);
+}
+.zt-shell--light .zt-panel-title:not(.zt-dark-island *) {
+  border-bottom-color: var(--lt-line);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--lt-ink);
+}
+.zt-shell--light :is(.zt-input, .zt-panel select, .zt-panel textarea):not(.zt-dark-island *) {
+  border-color: var(--lt-line-strong);
+  background: var(--lt-surface);
+  color: var(--lt-ink);
+}
+.zt-shell--light .zt-input:focus:not(.zt-dark-island *) {
+  border-color: var(--lt-accent);
+  box-shadow: 0 0 0 3px var(--lt-accent-soft);
+}
+.zt-shell--light .zt-chip:not(.zt-dark-island *) {
+  border-color: var(--lt-line);
+  background: var(--lt-subtle);
+  color: var(--lt-text);
+}
+.zt-shell--light .zt-panel table thead th:not(.zt-dark-island *) {
+  border-bottom-color: var(--lt-line);
+  background: var(--lt-subtle);
+  color: var(--lt-muted);
+  letter-spacing: 0;
+}
+.zt-shell--light .zt-panel table tbody tr:not(.zt-dark-island *) {
+  border-bottom-color: var(--lt-line);
+}
+.zt-shell--light .zt-panel table tbody tr:hover:not(.zt-dark-island *) {
+  background: var(--lt-subtle);
+}
+.zt-shell--light .shadow-panel:not(.zt-dark-island *) {
+  box-shadow: 0 8px 24px rgba(22, 28, 25, 0.12);
+}
+
+/* Cabeçalho da Academy e progresso. */
+.zt-shell--light .zt-academy-head {
+  border: 1px solid var(--lt-line);
+  border-radius: var(--lt-radius);
+  background: var(--lt-surface);
+}
+.zt-shell--light .zt-academy-head h1 {
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 800;
+  color: var(--lt-ink);
+}
+.zt-shell--light .zt-academy-head h1 em {
+  font-style: normal;
+  color: inherit;
+}
+.zt-shell--light .zt-lobby-eyebrow {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--lt-accent);
+}
+.zt-shell--light .zt-lobby-sub {
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--lt-muted);
+}
+.zt-shell--light .zt-academy-progress .track {
+  stroke: var(--lt-subtle);
+}
+.zt-shell--light .zt-academy-progress .bar {
+  stroke: var(--lt-accent);
+}
+.zt-shell--light .zt-academy-progress strong {
+  font-family: var(--font-ui);
+  font-weight: 800;
+  color: var(--lt-ink);
+}
+.zt-shell--light .zt-academy-progress span {
+  font-size: 12px;
+  color: var(--lt-muted);
+}
+.zt-shell--light .zt-lesson-title {
+  font-weight: 800;
+  color: var(--lt-ink);
+}
+
+/* Trilhas e cartões das aulas. As capas continuam escuras (são quadros do vídeo). */
+.zt-shell--light .zt-track { --accent: #8a6a12; }
+.zt-shell--light .zt-track.pineapple { --accent: #0d7a5a; }
+.zt-shell--light .zt-track.shortdeck { --accent: #2463a8; }
+.zt-shell--light .zt-track.omaha { --accent: #6e46b0; }
+.zt-shell--light .zt-track-head h2 {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--lt-ink);
+}
+.zt-shell--light .zt-track-head p {
+  font-size: 14px;
+  color: var(--lt-muted);
+}
+.zt-shell--light .zt-track-practice {
+  border-radius: 8px;
+}
+.zt-shell--light .zt-track-practice:hover {
+  color: #fff;
+}
+.zt-shell--light .zt-lesson-card {
+  border: 1px solid var(--lt-line);
+  border-radius: var(--lt-radius);
+  background: var(--lt-surface);
+  box-shadow: 0 1px 2px rgba(22, 28, 25, 0.04);
+}
+.zt-shell--light a.zt-lesson-card:hover,
+.zt-shell--light a.zt-lesson-card:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 6px 18px rgba(22, 28, 25, 0.1), 0 0 0 1px var(--accent);
+}
+.zt-shell--light .zt-lesson-card.locked {
+  opacity: 0.65;
+}
+.zt-shell--light .zt-lesson-cover {
+  background: var(--lt-felt);
+}
+.zt-shell--light .zt-lesson-info h3 {
+  color: var(--lt-ink);
+}
+.zt-shell--light .zt-lesson-info p {
+  font-size: 13px;
+  color: var(--lt-muted);
+}
+.zt-shell--light .zt-lesson-status {
+  font-size: 13px;
+}
+.zt-shell--light .zt-lesson-status.done { color: #0f7a4f; }
+.zt-shell--light .zt-lesson-status.retry { color: #94580a; }
+.zt-shell--light .zt-lesson-status.locked { color: var(--lt-muted); }
+
+/* Cabeçalho de quem está logado: seletor Play Money / Jogo Real e saldos. */
+.zt-shell--light .zt-nav-link,
+.zt-shell--light .zt-nav .zt-chip {
+  white-space: nowrap;
+}
+.zt-shell--light .zt-tab:not(.zt-dark-island *) {
+  color: var(--lt-text);
+}
+.zt-shell--light .zt-tab-active:not(.zt-dark-island *) {
+  border-color: var(--lt-accent);
+  background: var(--lt-accent);
+  color: #fff;
+}
+
+/* ---------------------------------------------------------------------------
+   Páginas da conta (etapa 3, 29/11/2026): carteira, verificação, suporte, Agente ZT,
+   login/cadastro, termos, rede, jogo responsável, notícias e dicas.
+   Avisos usam o par do escuro (texto 50–300 sobre fundo 700–950). No claro o par se
+   inverte: tons 50–300 viram texto escuro e 700–950 viram fundo e borda claros.
+   --------------------------------------------------------------------------- */
+.zt-shell--light {
+  --color-red-50: #8f1d14;
+  --color-red-100: #8f1d14;
+  --color-red-300: #b42318;
+  --color-red-700: #e3a39b;
+  --color-red-800: #ecbcb5;
+  --color-red-950: #f9d7d3;
+  --color-amber-50: #6b4106;
+  --color-amber-100: #6b4106;
+  --color-amber-200: #7a4a06;
+  --color-amber-600: #d9a441;
+  --color-amber-700: #e2b866;
+  --color-amber-950: #f6e3bd;
+  --color-emerald-100: #0b5e3e;
+  --color-emerald-700: #9fd1b8;
+  --color-emerald-800: #b9dfcb;
+  --color-emerald-950: #d4eee0;
+  --color-sky-200: #1d5b8f;
+  --color-sky-800: #b3d3ee;
+  --color-sky-950: #dcebf8;
+}
+.zt-shell--light .zt-dark-island {
+  --color-red-50: oklch(97.1% 0.013 17.38);
+  --color-red-100: oklch(93.6% 0.032 17.717);
+  --color-red-300: oklch(80.8% 0.114 19.571);
+  --color-red-700: oklch(50.5% 0.213 27.518);
+  --color-red-800: oklch(44.4% 0.177 26.899);
+  --color-red-950: oklch(25.8% 0.092 26.042);
+  --color-amber-50: oklch(98.7% 0.022 95.277);
+  --color-amber-100: oklch(96.2% 0.059 95.617);
+  --color-amber-200: oklch(92.4% 0.12 95.746);
+  --color-amber-600: oklch(66.6% 0.179 58.318);
+  --color-amber-700: oklch(55.5% 0.163 48.998);
+  --color-amber-950: oklch(27.9% 0.077 45.635);
+  --color-emerald-100: oklch(95% 0.052 163.051);
+  --color-emerald-700: oklch(50.8% 0.118 165.612);
+  --color-emerald-800: oklch(43.2% 0.095 166.913);
+  --color-emerald-950: oklch(26.2% 0.051 172.552);
+  --color-sky-200: oklch(90.1% 0.058 230.902);
+  --color-sky-800: oklch(44.3% 0.11 240.79);
+  --color-sky-950: oklch(29.3% 0.066 243.157);
+}
+
+/* Rótulos de campo: legíveis, sem caixa-alta espaçada. */
+.zt-shell--light .zt-label:not(.zt-dark-island *) {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--lt-text);
+}
+
+/* Cabeçalho de página (carteira) e cartões de saldo. */
+.zt-shell--light .zt-lobby-head {
+  border: 1px solid var(--lt-line);
+  border-radius: var(--lt-radius);
+  background: var(--lt-surface);
+  box-shadow: none;
+}
+.zt-shell--light .zt-lobby-head::before,
+.zt-shell--light .zt-lobby-head::after {
+  display: none;
+}
+.zt-shell--light .zt-lobby-head h1 {
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 800;
+  color: var(--lt-ink);
+}
+.zt-shell--light .zt-balance-card {
+  --accent: var(--lt-accent);
+  border-color: var(--lt-line);
+  background: var(--lt-surface);
+  box-shadow: 0 1px 2px rgba(22, 28, 25, 0.04);
+}
+.zt-shell--light .zt-balance-card.real {
+  --accent: #8a6a12;
+}
+.zt-shell--light .zt-balance-label {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.zt-shell--light .zt-balance-value {
+  font-family: var(--font-ui);
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--lt-ink);
+}
+.zt-shell--light .zt-balance-note {
+  font-size: 13px;
+  color: var(--lt-muted);
+}
+.zt-shell--light .zt-wallet-step {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--lt-accent);
+}
+.zt-shell--light .zt-wallet-title {
+  font-family: var(--font-ui);
+  font-weight: 800;
+  letter-spacing: 0;
+  color: var(--lt-ink);
+}
+
+/* Capas escuras das notícias e dicas: rótulo dourado original. */
+.zt-shell--light .zt-news-theme-cover {
+  --color-gold-soft: #e8d48b;
+}
+
+/* Barra de rolagem da página. */
+html:has(.zt-shell--light),
+html.zt-boot-light {
+  scrollbar-color: var(--lt-line-strong, #c9c5ba) #f7f6f2;
+}
+html:has(.zt-shell--light) body,
+html.zt-boot-light body {
+  scrollbar-color: #c9c5ba #f7f6f2;
+}
+
+/* Antes do React montar o shell: public/theme-boot.js marca o <html> nas rotas claras. */
+html.zt-boot-light body:not(:has(.zt-shell)) {
+  background: #f7f6f2;
+}

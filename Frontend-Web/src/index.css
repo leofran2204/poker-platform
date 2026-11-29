@@ -2186,6 +2186,9 @@ body {
 
 /* Certificado da Academy: na impressão sai só o certificado, em fundo claro. */
 @media print {
+  body:has(.zt-certificate) {
+    background: #fff;
+  }
   body * {
     visibility: hidden;
   }

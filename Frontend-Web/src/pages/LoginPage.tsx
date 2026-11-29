@@ -173,7 +173,7 @@ export function LoginPage() {
           </p>
         </form>
       </div>
-      <div className="hidden min-w-0 lg:block">
+      <div className="zt-dark-island hidden min-w-0 overflow-hidden lg:block">
         <LiveHandShowcase />
       </div>
     </div>

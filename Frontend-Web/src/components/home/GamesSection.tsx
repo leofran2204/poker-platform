@@ -14,14 +14,16 @@ export function GamesSection() {
     <section aria-labelledby="home-games" id="demonstracao" className="scroll-mt-20 space-y-4">
       <div>
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-soft">
-          4 jogos, 1 conta
+          Quatro jogos. Uma única conta.
         </p>
         <h2 id="home-games" className="mt-1 text-2xl font-bold text-gold-bright">
           Qual mesa é a sua?
         </h2>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-felt-200">
-          Texas tradicional e Short Deck, Omaha e Brazilian Pineapple usam cartas comunitárias,
-          mas mudam o baralho ou a maneira de formar a mão. Escolha uma aba e acompanhe o showdown.
+          Texas Hold&apos;em, Omaha, Short Deck e Brazilian Pineapple usam cartas comunitárias, mas
+          cada um muda uma peça: o baralho, as cartas na mão ou a forma de montar o jogo. Escolha uma
+          modalidade e avance a mão lance a lance, dos blinds ao showdown: apostas, fichas indo para
+          o pote e o pagamento ao vencedor.
         </p>
       </div>
 

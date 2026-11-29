@@ -6,6 +6,7 @@ import {
 } from "@/api/client";
 import type { DepositRequestResponse } from "@/api/types";
 import { formatBrlFromCents } from "@/lib/money";
+import { depositRequestStatusLabel } from "@/lib/requestStatus";
 
 export function AdminDepositsPage() {
   const [rows, setRows] = useState<DepositRequestResponse[]>([]);
@@ -63,9 +64,9 @@ export function AdminDepositsPage() {
           value={status}
           onChange={(e) => setStatus(e.target.value)}
         >
-          <option value="pending">pending</option>
-          <option value="approved">approved</option>
-          <option value="rejected">rejected</option>
+          <option value="pending">Em análise</option>
+          <option value="approved">Aprovados</option>
+          <option value="rejected">Recusados</option>
           <option value="">todos</option>
         </select>
         <button type="button" className="zt-btn-secondary py-1! text-xs!" onClick={() => void load()}>
@@ -88,7 +89,7 @@ export function AdminDepositsPage() {
                   </div>
                   <div className="text-xs text-felt-400">
                     {new Date(r.created_at).toLocaleString("pt-BR")} ·{" "}
-                    <span className="font-mono text-gold-soft">{r.status}</span>
+                    <span className="text-gold-soft">{depositRequestStatusLabel(r.status)}</span>
                   </div>
                 </div>
                 {r.status === "pending" && (

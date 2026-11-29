@@ -179,7 +179,7 @@ export function LessonPage() {
         <>
           {!authed && (
             <p className="rounded-sm border border-felt-700 bg-felt-800 px-3 py-2 text-xs text-felt-200">
-              Você está lendo como visitante. <Link to="/login" className="text-gold-soft">Entre</Link> para
+              Você está lendo como visitante. <Link to="/login" className="text-gold-soft underline underline-offset-2">Entre</Link> para
               fazer o quiz, salvar o progresso e desbloquear as próximas aulas.
             </p>
           )}
