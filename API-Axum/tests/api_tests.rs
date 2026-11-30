@@ -2883,7 +2883,7 @@ async fn test_contract_course_certificate_needs_lessons_and_final_exam() {
 }
 
 /// O tempo de vídeo é contado pelo servidor (até 2x, dentro do relógio) e a
-/// pergunta surpresa errada ou sem resposta apaga o trecho desde a anterior.
+/// pergunta surpresa só desconta o trecho quando a resposta está errada.
 #[tokio::test]
 #[ignore = "Requires PostgreSQL with migration 068 — set DATABASE_URL to run"]
 async fn test_contract_course_video_is_counted_by_the_server() {
@@ -3064,7 +3064,7 @@ async fn test_contract_course_video_is_counted_by_the_server() {
     assert_eq!(body["checks_left"], 1);
     assert!(body["pending_check"].is_null());
 
-    // Reviu o trecho: a pergunta volta; sem resposta em 60 s, também não conta.
+    // Reviu o trecho. Agora a pergunta permanece aberta depois de 60 s.
     sql(rewind_clock).await;
     let (_, body) = call(
         &app,
@@ -3075,6 +3075,9 @@ async fn test_contract_course_video_is_counted_by_the_server() {
     )
     .await;
     assert!(body["pending_check"].is_object(), "{body}");
+    let check = body["pending_check"].clone();
+    let watched_before_pause = body["watched_percent"].clone();
+    assert!(watched_before_pause.as_i64().unwrap() > 0);
     sql(
         "UPDATE course_watch SET check_issued_at = NOW() - INTERVAL '2 minutes', \
            last_beat_at = NOW() - INTERVAL '20 seconds' \
@@ -3089,23 +3092,27 @@ async fn test_contract_course_video_is_counted_by_the_server() {
         Some(watch(20.0, 30.0, 1.0)),
     )
     .await;
-    assert_eq!(
-        (body["check_result"].as_str(), body["accepted"].as_bool()),
-        (Some("expired"), Some(false))
-    );
-    assert_eq!(body["watched_percent"], 0);
-
-    // Terceira passagem com a resposta certa: a pergunta sai da lista.
-    sql(rewind_clock).await;
+    assert_eq!(body["accepted"], false);
+    assert_eq!(body["watched_percent"], watched_before_pause);
+    // O aviso de tempo de um cliente anterior também preserva a pergunta.
     let (_, body) = call(
         &app,
         &token,
         Method::POST,
-        "/api/course/watch",
-        Some(watch(0.0, 20.0, 1.0)),
+        "/api/course/check",
+        Some(reply(&check["id"], serde_json::Value::Null)),
     )
     .await;
-    let check = body["pending_check"].clone();
+    assert_eq!(body["check_result"], "expired");
+    assert!(body["rewind_to"].is_null());
+    let (_, body) = call(&app, &token, Method::GET, get_state, None).await;
+    assert_eq!(body["pending_check"]["id"], check["id"]);
+    assert_eq!(body["pending_check"]["seconds_left"], 0);
+    assert_eq!(body["pending_check"]["resume_at"], 20.0);
+    assert_eq!(body["watched_percent"], watched_before_pause);
+    assert_eq!(body["checks_left"], 1);
+    assert_eq!(body["quiz_open"], false);
+    // A resposta certa depois da pausa resolve a mesma pergunta.
     let right = answer().await;
     let (_, body) = call(
         &app,
@@ -3117,7 +3124,7 @@ async fn test_contract_course_video_is_counted_by_the_server() {
     .await;
     assert_eq!(body["check_result"], "right", "{body}");
     assert_eq!(body["checks_left"], 0);
-    assert!(body["watched_percent"].as_i64().unwrap() > 0);
+    assert_eq!(body["watched_percent"], watched_before_pause);
     // Resposta repetida para pergunta já encerrada não muda nada.
     let (_, body) = call(
         &app,

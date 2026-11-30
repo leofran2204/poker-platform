@@ -197,11 +197,8 @@ export function LessonPage() {
               <CourseSurpriseCheck
                 key={watch.state.pending_check.id}
                 check={watch.state.pending_check}
-                onAnswer={(option) => void watch.answer(watch.state!.pending_check!.id, option)}
-                onTimeout={() => {
-                  watch.videoRef.current?.pause();
-                  void watch.answer(watch.state!.pending_check!.id, null);
-                }}
+                videoRef={watch.videoRef}
+                onAnswer={(option) => watch.answer(watch.state!.pending_check!.id, option)}
               />
             )}
             {watch.notice && (

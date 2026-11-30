@@ -30,15 +30,11 @@ export function useLessonWatch(lessonId: string, enabled: boolean) {
   const apply = useCallback((next: CourseLessonState) => {
     setState(next);
     const video = videoRef.current;
-    if (next.check_result === "wrong" || next.check_result === "expired") {
+    if (next.check_result === "wrong") {
       video?.pause();
       const back = next.rewind_to ?? 0;
       if (video) video.currentTime = back;
-      setNotice(
-        next.check_result === "wrong"
-          ? `Resposta errada. O vídeo voltou para ${clock(back)}: esse trecho precisa ser assistido de novo.`
-          : `Sem resposta em 60 s: o vídeo pausou e voltou para ${clock(back)}. Esse trecho precisa ser assistido de novo.`,
-      );
+      setNotice(`Resposta errada. O vídeo voltou para ${clock(back)}. Assista a esse trecho de novo.`);
     } else if (next.check_result === "right") {
       setNotice("Certo! Pode seguir com o vídeo.");
     }
@@ -181,12 +177,15 @@ export function useLessonWatch(lessonId: string, enabled: boolean) {
   }, [tracking, lessonId, apply]);
 
   const answer = useCallback(
-    async (checkId: string, option: string | null) => {
-      try {
-        apply(await answerCourseCheck(lessonId, checkId, option));
-      } catch {
-        setNotice("Não foi possível enviar a resposta. Tente de novo.");
-      }
+    (checkId: string, option: string) => {
+      queue.current = queue.current.then(async () => {
+        try {
+          apply(await answerCourseCheck(lessonId, checkId, option));
+        } catch {
+          setNotice("Não foi possível enviar a resposta. Tente de novo.");
+        }
+      });
+      return queue.current;
     },
     [lessonId, apply],
   );

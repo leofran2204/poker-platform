@@ -4,7 +4,8 @@
 //! servidor só aceita o trecho que caiba no tempo de relógio desde o último
 //! aviso (no máximo 2x) e marca um bit por segundo assistido. Em 1 a 3 momentos
 //! sorteados por aula, abre uma pergunta sobre o capítulo que acabou de passar;
-//! errar ou deixar 60 s sem resposta apaga o trecho desde a pergunta anterior.
+//! após 60 s o vídeo pausa para o aluno responder no próprio ritmo.
+//! Só uma resposta errada desconta o trecho desde a pergunta anterior.
 //! O quiz abre com 90% do vídeo marcado e todas as perguntas acertadas.
 //! Cada linha guarda o endereço do vídeo em que foi contada: se a aula ganhar
 //! um vídeo novo, a contagem e as perguntas (marcadas em segundos do vídeo
@@ -30,7 +31,7 @@ const MAX_RATE: f64 = 2.0;
 const MAX_SEGMENT_SECONDS: f64 = 30.0;
 const CLOCK_SLACK_SECONDS: f64 = 1.5;
 const CHECK_ANSWER_SECONDS: f64 = 60.0;
-/// Folga de rede para a resposta enviada no último segundo.
+/// Permite receber o último trecho de vídeo enviado quando o player pausa.
 const CHECK_GRACE_SECONDS: f64 = 5.0;
 const CHECK_MIN_GAP_SECONDS: f64 = 75.0;
 /// Capítulos a até 90 s antes (ou 15 s depois) da pergunta não viram alternativa errada.
@@ -400,7 +401,7 @@ fn all_titles() -> &'static [&'static str] {
     })
 }
 
-/// Errou ou deixou passar o tempo: o trecho desde a pergunta anterior deixa de
+/// Resposta errada: o trecho desde a pergunta anterior deixa de
 /// contar e a pergunta volta quando o aluno passar de novo por aquele momento.
 /// Devolve o ponto para onde o vídeo volta.
 fn fail_check(row: &mut WatchRow, total: usize) -> f64 {
@@ -416,10 +417,6 @@ fn fail_check(row: &mut WatchRow, total: usize) -> f64 {
     row.last_position = from;
     row.check = None;
     from
-}
-
-fn check_expired(check: &OpenCheck) -> bool {
-    check.age > CHECK_ANSWER_SECONDS + CHECK_GRACE_SECONDS
 }
 
 fn quiz_ready(row: &WatchRow, video: &VideoKey) -> bool {
@@ -448,6 +445,8 @@ pub struct CheckOut {
     pub prompt: String,
     pub options: Vec<String>,
     pub seconds_left: i64,
+    /// Posição confirmada do vídeo para retomar uma pergunta após recarregar.
+    pub resume_at: f64,
 }
 
 /// Estado da aula para o site: vídeo, perguntas, quiz e espera.
@@ -536,6 +535,7 @@ async fn lesson_state(
             prompt: c.prompt,
             options: c.options,
             seconds_left: (CHECK_ANSWER_SECONDS - c.age).ceil().max(0.0) as i64,
+            resume_at: row.last_position,
         });
     } else if !completed {
         state.checks_left = plan_checkpoints(video, &mut |_| 0).len();
@@ -596,14 +596,13 @@ pub async fn post_watch(
     }
     let total = total_seconds(video);
     let mut row = load_for_update(&mut tx, user_id, lesson_id, video).await?;
-    let mut rewind_to = None;
-    let mut check_result = None;
-    if row.check.as_ref().is_some_and(check_expired) {
-        rewind_to = Some(fail_check(&mut row, total));
-        check_result = Some("expired");
-    }
-    let accepted = segment_accepted(body.from, body.to, body.rate, row.beat_age, video.duration);
-    if accepted && rewind_to.is_none() {
+    let paused_for_answer = row
+        .check
+        .as_ref()
+        .is_some_and(|check| check.age > CHECK_ANSWER_SECONDS + CHECK_GRACE_SECONDS);
+    let accepted = !paused_for_answer
+        && segment_accepted(body.from, body.to, body.rate, row.beat_age, video.duration);
+    if accepted {
         set_range(
             &mut row.watched,
             total,
@@ -625,9 +624,7 @@ pub async fn post_watch(
     save(&mut tx, user_id, lesson_id, &row, true).await?;
     let mut out = lesson_state(&mut tx, user_id, lesson_id, lesson).await?;
     tx.commit().await?;
-    out.accepted = Some(accepted && rewind_to.is_none());
-    out.check_result = check_result;
-    out.rewind_to = rewind_to;
+    out.accepted = Some(accepted);
     Ok(Json(out))
 }
 
@@ -658,8 +655,13 @@ pub async fn post_check(
         out.check_result = Some("stale");
         return Ok(Json(out));
     };
-    let expired = check_expired(check) || body.answer.is_none();
-    let right = !expired && body.answer.as_deref() == Some(check.answer.as_str());
+    let Some(answer) = body.answer else {
+        // Clientes anteriores enviam null ao esgotar o cronômetro.
+        let mut out = lesson_state(&mut tx, user_id, lesson_id, lesson).await?;
+        out.check_result = Some("expired");
+        return Ok(Json(out));
+    };
+    let right = answer == check.answer;
     let at = check.at;
     let mut rewind_to = None;
     let result = if right {
@@ -673,11 +675,7 @@ pub async fn post_check(
         "right"
     } else {
         rewind_to = Some(fail_check(&mut row, total_seconds(video)));
-        if expired {
-            "expired"
-        } else {
-            "wrong"
-        }
+        "wrong"
     };
     save(&mut tx, user_id, lesson_id, &row, false).await?;
     let mut out = lesson_state(&mut tx, user_id, lesson_id, lesson).await?;

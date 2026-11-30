@@ -1,37 +1,50 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import type { CourseSurpriseCheck as Check } from "@/api/client";
 
 /**
- * Pergunta surpresa durante o vídeo. O vídeo segue tocando; sem resposta no
- * prazo, `onTimeout` pausa o vídeo e avisa o servidor. Use com `key={check.id}`.
+ * O cronômetro controla a pausa do vídeo. A pergunta segue disponível.
+ * Monte com key={check.id} para cada nova pergunta.
  */
 export function CourseSurpriseCheck({
   check,
   onAnswer,
-  onTimeout,
+  videoRef,
 }: {
   check: Check;
-  onAnswer: (option: string) => void;
-  onTimeout: () => void;
+  onAnswer: (option: string) => Promise<void>;
+  videoRef: RefObject<HTMLVideoElement | null>;
 }) {
   const [left, setLeft] = useState(check.seconds_left);
-  const [sent, setSent] = useState(false);
-  const timeout = useRef(onTimeout);
+  const [sending, setSending] = useState(false);
+  const deadline = useRef(Infinity);
+  const resumeAt = useRef(check.resume_at);
   useEffect(() => {
-    timeout.current = onTimeout;
-  }, [onTimeout]);
+    const video = videoRef.current;
+    if (video?.paused && video.currentTime === 0 && resumeAt.current) {
+      video.currentTime = resumeAt.current;
+    }
+  }, [videoRef]);
   useEffect(() => {
-    const deadline = Date.now() + check.seconds_left * 1000;
-    const timer = window.setInterval(() => {
-      const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+    deadline.current = Math.min(deadline.current, Date.now() + check.seconds_left * 1000);
+    const tick = () => {
+      const remaining = Math.max(0, Math.ceil((deadline.current - Date.now()) / 1000));
       setLeft(remaining);
-      if (remaining === 0) {
-        window.clearInterval(timer);
-        timeout.current();
-      }
-    }, 500);
+      if (remaining === 0) window.clearInterval(timer);
+    };
+    const timer = window.setInterval(tick, 250);
+    tick();
     return () => window.clearInterval(timer);
   }, [check.seconds_left]);
+
+  const pausedForAnswer = left === 0;
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!pausedForAnswer || !video) return;
+    const pause = () => video.pause();
+    pause();
+    video.addEventListener("play", pause);
+    return () => video.removeEventListener("play", pause);
+  }, [pausedForAnswer, videoRef]);
 
   return (
     <div
@@ -43,19 +56,25 @@ export function CourseSurpriseCheck({
         <p id={`check-${check.id}`} className="text-sm font-semibold text-gold-bright">
           {check.prompt}
         </p>
-        <span aria-live="polite" className="rounded-sm bg-felt-800 px-2 py-1 font-mono text-xs text-cream">
-          {left} s
-        </span>
+        {!pausedForAnswer && (
+          <span role="timer" aria-label="Tempo até a pausa do vídeo" className="rounded-sm bg-felt-800 px-2 py-1 font-mono text-xs text-cream">
+            {left} s
+          </span>
+        )}
       </div>
       <div className="flex flex-wrap gap-2">
         {check.options.map((option) => (
           <button
             key={option}
             type="button"
-            disabled={sent || left === 0}
-            onClick={() => {
-              setSent(true);
-              onAnswer(option);
+            disabled={sending}
+            onClick={async () => {
+              setSending(true);
+              try {
+                await onAnswer(option);
+              } finally {
+                setSending(false);
+              }
             }}
             className="zt-btn-secondary min-h-11 text-left text-xs!"
           >
@@ -63,8 +82,10 @@ export function CourseSurpriseCheck({
           </button>
         ))}
       </div>
-      <p className="text-sm leading-relaxed text-felt-200">
-        Sem resposta em 60 s, o vídeo pausa e o trecho desde a pergunta anterior volta a contar do zero.
+      <p role="status" className="text-sm leading-relaxed text-felt-200">
+        {pausedForAnswer
+          ? "Vídeo pausado. Seu progresso está salvo. Responda no seu tempo e depois dê play para continuar."
+          : "Sem resposta em 60 s, o vídeo pausa. Você pode responder depois, com o tempo assistido preservado."}
       </p>
     </div>
   );

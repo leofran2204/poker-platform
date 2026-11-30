@@ -1091,6 +1091,7 @@ export interface CourseSurpriseCheck {
   prompt: string;
   options: string[];
   seconds_left: number;
+  resume_at?: number;
 }
 
 /** Estado da aula no servidor: vídeo assistido, pergunta surpresa, quiz e espera. */
