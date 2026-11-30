@@ -63,7 +63,7 @@ Data e horário definidos pelo **admin** em `America/Sao_Paulo`, com auto-start 
 
 - **Antes do depósito:** concluir a verificação de identidade. Enquanto a análise estiver pendente, Play Money continua disponível.
 - **Depósito automático (DePix):** até R$ 50 as fichas entram ao confirmar o PIX (`processing`); o saque fica travado até a liquidação (`completed`). Acima de R$ 50 o saldo espera o `completed`. Valor creditado é o líquido (taxa DePix no extrato).
-- **Depósito manual (fallback):** recebedor **Leofran**, chave `6eefcd53-686e-42d4-a062-03751336251c`. Pague no app do banco, cole o comprovante e aguarde aprovação.
+- **Depósito manual (fallback):** recebedor **Leofran**, chave PIX mostrada na tela de depósito. Pague no app do banco, cole o comprovante e aguarde aprovação.
 - **Saque:** exige verificação aprovada e chave Pix do **mesmo CPF da verificação** (chave CPF ou outra chave com o seu CPF informado); chaves de terceiros e CNPJ são recusadas sem reservar saldo. **Recebimento em até 24h**. Com depósito provisório em aberto o saque é recusado.
 
 ## Proteção e suporte

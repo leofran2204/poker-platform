@@ -6,7 +6,7 @@
 //! embaralhadas e uma tentativa a cada 24 h. As perguntas saem de um banco só
 //! da prova (`API-Axum/data/course_exam_bank.json`), que não vai para o site e
 //! não repete o quiz das aulas. O código do certificado é público:
-//! `GET /api/certificate/verify` confirma nome, nota e data.
+//! `GET /api/certificate/verify` confirma nome, data e situação (sem a nota).
 
 use axum::extract::{Query, State};
 use axum::Json;
@@ -697,11 +697,36 @@ pub struct VerifyQuery {
     pub code: String,
 }
 
+/// O que a consulta pública mostra. A nota fica só para o aluno: quem tem o
+/// código confere nome, data e situação, que é o que prova o certificado.
+#[derive(Debug, Serialize)]
+pub struct PublicCertificateOut {
+    pub code: String,
+    pub holder_name: String,
+    pub name_source: String,
+    pub lessons: i16,
+    pub issued_at: String,
+    pub revoked_at: Option<String>,
+}
+
+impl From<CertificateOut> for PublicCertificateOut {
+    fn from(c: CertificateOut) -> Self {
+        Self {
+            code: c.code,
+            holder_name: c.holder_name,
+            name_source: c.name_source,
+            lessons: c.lessons,
+            issued_at: c.issued_at,
+            revoked_at: c.revoked_at,
+        }
+    }
+}
+
 /// GET /api/certificate/verify?code=ZT-XXXX-XXXX-XXXX — página pública de verificação.
 pub async fn verify_certificate(
     State(state): State<AppState>,
     Query(query): Query<VerifyQuery>,
-) -> Result<Json<CertificateOut>, ApiError> {
+) -> Result<Json<PublicCertificateOut>, ApiError> {
     let not_found = || ApiError::NotFound("Certificado não encontrado.".to_string());
     let code = normalize_code(&query.code).ok_or_else(not_found)?;
     let row: Option<CertificateRow> =
@@ -709,7 +734,8 @@ pub async fn verify_certificate(
             .bind(&code)
             .fetch_optional(&state.db)
             .await?;
-    row.map(|r| Json(certificate_out(r))).ok_or_else(not_found)
+    row.map(|r| Json(certificate_out(r).into()))
+        .ok_or_else(not_found)
 }
 
 #[cfg(test)]

@@ -1215,8 +1215,11 @@ export async function submitCourseExam(attemptId: string, answers: Record<string
 }
 
 /** Verificação pública do certificado (sem login). */
-export async function verifyCertificate(code: string): Promise<CourseCertificate> {
-  return request<CourseCertificate>(`/api/certificate/verify?code=${encodeURIComponent(code)}`, {}, false);
+/** Consulta pública: sem a nota, que fica só para o aluno. */
+export type PublicCertificate = Omit<CourseCertificate, "score">;
+
+export async function verifyCertificate(code: string): Promise<PublicCertificate> {
+  return request<PublicCertificate>(`/api/certificate/verify?code=${encodeURIComponent(code)}`, {}, false);
 }
 
 /** Extrato completo da conta: toda mudança de saldo das três carteiras (até 200). */

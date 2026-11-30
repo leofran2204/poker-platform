@@ -374,7 +374,7 @@ function IssuedPanel({ certificate }: { certificate: CourseCertificate }) {
           {copied ? "Link copiado" : "Copiar link de verificação"}
         </button>
       </div>
-      <p className="text-xs text-felt-400">Qualquer pessoa com o código confere o certificado em {link}.</p>
+      <p className="text-xs text-felt-400">Qualquer pessoa com o código confere o certificado em {link}: nome, data e situação. A nota não aparece.</p>
     </div>
   );
 }

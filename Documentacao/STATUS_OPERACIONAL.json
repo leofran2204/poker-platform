@@ -146,7 +146,6 @@
         "vps_mock": false,
         "depix_sandbox_only": false,
         "manual_receiver": "Leofran",
-        "manual_key": "6eefcd53-686e-42d4-a062-03751336251c",
         "withdraw_sla_hours": 24
     },
     "presence": {

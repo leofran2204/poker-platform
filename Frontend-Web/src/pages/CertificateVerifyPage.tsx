@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import { ApiError, verifyCertificate, type CourseCertificate } from "@/api/client";
+import { ApiError, verifyCertificate, type PublicCertificate } from "@/api/client";
 import { BrandMark } from "@/components/BrandMark";
 
 function longDate(iso: string): string {
@@ -12,7 +12,7 @@ export function CertificateVerifyPage() {
   const { code } = useParams();
   const navigate = useNavigate();
   const [typed, setTyped] = useState(code ?? "");
-  const [found, setFound] = useState<{ code: string; certificate: CourseCertificate | null; error?: string } | null>(null);
+  const [found, setFound] = useState<{ code: string; certificate: PublicCertificate | null; error?: string } | null>(null);
 
   useEffect(() => {
     if (!code) return;
@@ -89,7 +89,7 @@ export function CertificateVerifyPage() {
           <p className="zt-cert-accent mt-2 text-3xl font-semibold text-gold-soft">{certificate.holder_name}</p>
           <p className="mx-auto mt-4 max-w-xl text-sm text-felt-200">
             concluiu as {certificate.lessons} aulas obrigatórias do curso de poker da Zero Tilt Academy, com vídeo assistido e quiz de
-            cada aula, e obteve aprovação na prova final com nota {certificate.score}%.
+            cada aula, e obteve aprovação na prova final.
           </p>
           <p className="mt-6 text-sm text-felt-300">Emitido em {longDate(certificate.issued_at)}</p>
           <p className="mt-6 font-mono text-sm text-cream">{certificate.code}</p>

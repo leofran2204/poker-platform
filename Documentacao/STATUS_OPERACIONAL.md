@@ -57,7 +57,7 @@ Zerou a carteira PM: espera o reset. Inscrições sem cota diária, **com saldo*
 
 - Automático em production: **sim (DePix reconciliado)**
 - VPS: não-mock · DePix: fora do sandbox
-- Depósito manual: recebedor **Leofran**, chave `6eefcd53-686e-42d4-a062-03751336251c`
+- Depósito manual: recebedor **Leofran**; a chave PIX fica só no servidor (`PLAY_MONEY_PIX_KEY`) e aparece na tela de depósito
 - Saque: KYC aprovado e chave PIX do **mesmo CPF do KYC** (terceiros e CNPJ recusados); recebimento em até **24h**
 
 ## Presença

@@ -149,7 +149,6 @@ struct Pix {
     vps_mock: bool,
     depix_sandbox_only: bool,
     manual_receiver: String,
-    manual_key: String,
     withdraw_sla_hours: u32,
 }
 
@@ -492,7 +491,6 @@ fn validate_status(status: &OperationalStatus, root: &Path) -> Result<(), String
         }
     }
     require_non_empty("pix.manual_receiver", &status.pix.manual_receiver)?;
-    require_non_empty("pix.manual_key", &status.pix.manual_key)?;
     if status.pix.withdraw_sla_hours == 0 {
         return Err("pix.withdraw_sla_hours deve ser > 0".to_owned());
     }
@@ -800,8 +798,8 @@ fn render_status_md(status: &OperationalStatus) -> String {
         }
     ));
     out.push_str(&format!(
-        "- Depósito manual: recebedor **{}**, chave `{}`{n}",
-        status.pix.manual_receiver, status.pix.manual_key
+        "- Depósito manual: recebedor **{}**; a chave PIX fica só no servidor (`PLAY_MONEY_PIX_KEY`) e aparece na tela de depósito{n}",
+        status.pix.manual_receiver
     ));
     out.push_str(&format!(
         "- Saque: KYC aprovado e chave PIX do **mesmo CPF do KYC** (terceiros e CNPJ recusados); recebimento em até **{}h**{}{}",
@@ -1164,7 +1162,6 @@ mod tests {
                 vps_mock: true,
                 depix_sandbox_only: true,
                 manual_receiver: "Leofran".to_owned(),
-                manual_key: "6eefcd53-686e-42d4-a062-03751336251c".to_owned(),
                 withdraw_sla_hours: 24,
             },
             presence: Presence {
@@ -1252,7 +1249,6 @@ mod tests {
                 "vps_mock": true,
                 "depix_sandbox_only": true,
                 "manual_receiver": "Leofran",
-                "manual_key": "abc",
                 "withdraw_sla_hours": 24
             },
             "presence": {
@@ -1450,7 +1446,7 @@ mod tests {
             .iter()
             .any(|table| table.variant == "pineapple_draw"
                 && table.max_players == 6
-                && table.money_modes.as_deref() == Some(&["play".to_owned()][..])));
+                && table.money_modes.is_none()));
         assert!(status
             .cash_tables
             .iter()

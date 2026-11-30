@@ -41,7 +41,7 @@ Interface do jogador e painel B2B em **TypeScript + React + Vite + Tailwind CSS*
 
 ## Academy e mídia
 
-- Grade: 28 aulas e 65 questões em `src/data/courseContent.json`; pré-requisitos explícitos, modalidades após fundamentos, história opcional com a difusão do Omaha. IDs/progresso anteriores preservados.
+- Grade: 28 aulas e 68 questões em `src/data/courseContent.json`; pré-requisitos explícitos, modalidades após fundamentos, história opcional com a difusão do Omaha. IDs/progresso anteriores preservados.
 - Player: MP4, poster, VTT em português (desligado por padrão; o aluno liga no botão de legendas do player), capítulos com indicação do atual e transcrição real. Carrega sob demanda, sem autoplay; saltos funcionam antes de carregar os metadados. O modal fecha por botão/Escape, desmonta o vídeo e devolve o foco. Estado do player e quiz reinicia ao mudar de aula.
 - Pronúncia: perfil `pt-BR-poker-v1` no renderizador editorial (`render.py`), com grafias aproximadas dos termos ingleses; nos vídeos em Remotion, perfil `pt-BR-poker-v2-lang-en`, em que a voz lê os termos em inglês (escolha do proprietário em 11/11/2026). `narrationHash` versiona as URLs de mídia; texto, legenda e transcrição conservam a grafia original. O hash do conteúdo da aula continua separado da identidade da voz.
 - Vinte e oito aulas têm vídeo publicado, todas no renderizador em Remotion (`renderer: "remotion"`); a apresentação m0l1–m0l3 usa arquivos `zt-intro-*`, abertos ao visitante (os `zt-academy-*` pedem login). A pasta pública contém 90 arquivos (MP4/VTT/WebP das 28 aulas, do teaser e de "Regras na prática"), e a auditoria rejeita mídia sem referência.

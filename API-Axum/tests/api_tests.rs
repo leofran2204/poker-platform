@@ -2861,18 +2861,18 @@ async fn test_contract_course_certificate_needs_lessons_and_final_exam() {
             &cert["code"],
             &cert["holder_name"],
             &cert["name_source"],
-            &cert["score"],
             &cert["lessons"]
         ),
         (
             &serde_json::json!(code),
             &serde_json::json!("Aluna de Teste"),
             &serde_json::json!("declared"),
-            &serde_json::json!(100),
             &serde_json::json!(25)
         )
     );
     assert!(cert["revoked_at"].is_null());
+    // A nota é só do aluno: a consulta pública não a devolve.
+    assert!(cert.get("score").is_none(), "{cert}");
     let (status, _, _) = call(&app, token, Method::POST, start, Some(name.clone())).await;
     assert_eq!(status, StatusCode::CONFLICT);
     let (_, body, _) = call(&app, token, Method::GET, status_uri, None).await;
