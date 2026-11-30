@@ -441,7 +441,7 @@ export function PokerTable({
         </span>
         {clock && (
           <span
-            className={`font-mono font-bold ${clock.urgent ? "text-red-300" : "text-gold-soft"}`}
+            className={`font-bold tabular-nums ${clock.urgent ? "text-red-300" : "text-gold-soft"}`}
             aria-label={clock.aria}
           >
             {clock.text}
@@ -849,7 +849,7 @@ export function PokerTable({
                     <button
                       key={preset.label}
                       type="button"
-                      className="zt-tab px-2! py-1! text-xs!"
+                      className="zt-tab flex-none whitespace-nowrap px-2! py-1! text-xs!"
                       onClick={() => onRaiseChange(preset.amount)}
                     >
                       {preset.label}

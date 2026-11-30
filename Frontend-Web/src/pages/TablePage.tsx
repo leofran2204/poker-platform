@@ -388,7 +388,7 @@ export function TablePage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-gold-bright">{tableName}</h1>
+          <h1 className="text-2xl font-extrabold text-cream">{tableName}</h1>
           <div className="mt-1 flex flex-wrap gap-1">
             {moneyMode === "play" ? (
               <span className="zt-chip">Play Money</span>
@@ -399,7 +399,7 @@ export function TablePage() {
               <span className="zt-chip">{tableMeta.max_players}-max</span>
             ) : null}
             {tableMeta?.small_blind != null && tableMeta?.big_blind != null ? (
-              <span className="zt-chip font-mono">
+              <span className="zt-chip tabular-nums">
                 {formatBrlFromCents(tableMeta.small_blind)}/{formatBrlFromCents(tableMeta.big_blind)}
               </span>
             ) : null}
@@ -423,7 +423,7 @@ export function TablePage() {
             </span>
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="zt-table-tools flex flex-wrap gap-2">
           <button
             type="button"
             className="zt-btn-secondary"

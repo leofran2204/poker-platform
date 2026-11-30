@@ -61,10 +61,10 @@ export function AdminLayout() {
     <div className="space-y-4">
       <NoIndex />
       <div>
-        <h1 className="text-xl font-bold uppercase tracking-wide text-gold-bright">
+        <h1 className="text-2xl font-extrabold text-cream">
           Painel administrativo
         </h1>
-        <p className="text-xs text-felt-300">Operação da plataforma · role admin</p>
+        <p className="text-sm text-felt-300">Operação da plataforma · acesso de administrador</p>
       </div>
       <div className="flex flex-wrap gap-1 rounded-sm border border-felt-600 bg-felt-950/60 p-1">
         <NavLink to="/admin" end className={subLink}>

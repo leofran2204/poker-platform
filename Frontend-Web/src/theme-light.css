@@ -52,6 +52,9 @@ body:has(.zt-shell--light) {
 .zt-shell--light .zt-nav-link-active {
   color: var(--lt-accent);
 }
+.zt-shell--light .zt-nav-link-active::after {
+  background: var(--lt-accent);
+}
 .zt-shell--light .zt-online-badge {
   border: 1px solid var(--lt-line);
   background: var(--lt-surface);

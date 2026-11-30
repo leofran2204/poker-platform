@@ -5,3 +5,31 @@
 .study-live{padding:26px 14px 10px;background:radial-gradient(ellipse at 50% 30%,#12382755,#07140f99)}.study-live-foot{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:center;margin-top:34px;font-size:12px;color:#b6c6bc}.study-live-foot strong{color:#e8c35a;font-size:14px}
 .study-pick{display:flex;gap:8px;width:100%;margin:6px 0}.study-pick button{padding:3px;border-radius:8px;border:2px solid transparent;background:none}.study-pick button.on{border-color:#e8c35a;box-shadow:0 0 14px #e8c35a88}
 @media(max-width:540px){.study-live{padding:18px 4px 8px}}
+
+/* Escuro suave (29/11/2026, etapa 4 do visual): mesma fonte, cores e botões do
+   lobby (variáveis --dk-* em index.css). O feltro da mesa não muda. */
+.study-page{color:var(--dk-text)}
+.study-heading h1{font:800 clamp(24px,3vw,34px)/1.2 var(--font-ui);letter-spacing:-.015em;color:var(--dk-ink)}
+.study-heading p,.study-price{color:var(--dk-muted)}
+.study-eyebrow{font:700 13px/1.5 var(--font-ui);letter-spacing:0;color:var(--dk-accent)!important}
+.study-badge{font-size:12px;border-color:var(--dk-line-strong);border-radius:8px;color:var(--dk-text)}
+.study-toolbar,.study-side section,.study-replay{background:var(--dk-surface);border-color:var(--dk-line)}
+.study-toolbar label{font-size:13px;color:var(--dk-muted)}
+.study-page select,.study-page input,.study-page textarea{background:#0f1412;border-color:var(--dk-line-strong);border-radius:8px}
+.study-page select:focus-visible,.study-page input:focus-visible,.study-page textarea:focus-visible,.study-page button:focus-visible{outline-color:var(--dk-accent)}
+.study-objective a{color:var(--dk-accent)}
+.study-main{border-color:var(--dk-line);border-radius:12px;background:var(--dk-surface)}
+.study-table-head{font:600 12px var(--font-ui);background:#151c18;color:var(--dk-muted)}
+.study-seat-top span,.study-hero-label{font:600 12px var(--font-ui);letter-spacing:0;font-variant-numeric:tabular-nums}
+.study-pot,.study-price b{font-family:var(--font-ui);font-variant-numeric:tabular-nums}
+.study-watermark{font:600 11px var(--font-ui);letter-spacing:3px}
+.study-chip{border-radius:6px;font-size:11px}
+.study-actions button,.study-sizing button{background:var(--dk-accent);border-color:var(--dk-accent);border-radius:8px;color:#06120c;font-size:14px}
+.study-actions .study-fold{background:var(--dk-raised);border-color:var(--dk-line-strong);color:var(--dk-ink)}
+.study-question{background:var(--dk-raised);border-color:var(--dk-line)}
+.study-question small,.study-sizing small,.study-side small{font-size:12px;color:var(--dk-muted)}
+.study-side h2,.study-result h2,.study-replay h2{font:800 18px/1.3 var(--font-ui);color:var(--dk-ink)}
+.study-side p,.study-side label{color:var(--dk-text)}
+.study-events button{background:var(--dk-raised);border-color:var(--dk-line-strong)}
+.study-events button span,.study-events button small{font-size:11px}
+.study-events .is-current{border-color:var(--dk-accent);background:var(--dk-accent-soft)}

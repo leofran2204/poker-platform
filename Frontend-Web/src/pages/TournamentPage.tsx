@@ -185,13 +185,13 @@ export function TournamentPage() {
     <div className="space-y-3">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <p className="text-[11px] uppercase tracking-wider text-felt-400">
+          <p className="text-sm text-felt-300">
             <Link to="/lobby" className="hover:text-gold-soft">
               Lobby
             </Link>{" "}
             / Torneio
           </p>
-          <h1 className="text-xl font-bold text-gold-bright">
+          <h1 className="text-2xl font-extrabold text-cream">
             {gameNameLabel(info, "tournament")}
           </h1>
           <p className="mt-1">
@@ -264,7 +264,7 @@ export function TournamentPage() {
 
       {info.scheduled_start_at ? (
         <div className="rounded-sm border border-gold/40 bg-felt-950/70 px-4 py-3">
-          <p className="text-xs font-bold uppercase tracking-wider text-gold-soft">Relógio</p>
+          <p className="text-sm font-bold text-cream">Relógio</p>
           <p className="mt-1 text-lg font-semibold text-cream">
             {formatCountdown(info.scheduled_start_at, now)}
           </p>
@@ -324,55 +324,55 @@ export function TournamentPage() {
         <div className="zt-panel-title">Resumo</div>
         <dl className="grid gap-2 p-4 text-sm sm:grid-cols-2">
           <div>
-            <dt className="text-xs uppercase text-felt-400">Status</dt>
+            <dt className="text-[13px] text-felt-300">Status</dt>
             <dd className="text-cream">{tournamentStatusLabel(info.status)}</dd>
           </div>
           <div>
-            <dt className="text-xs uppercase text-felt-400">Buy-in</dt>
-            <dd className="font-mono text-gold-soft">
+            <dt className="text-[13px] text-felt-300">Buy-in</dt>
+            <dd className="tabular-nums text-gold-soft">
               {info.is_freeroll ? "Freeroll" : formatBrlFromCents(info.buy_in)}
             </dd>
           </div>
           {!info.is_freeroll && (info.fee_cents ?? 0) > 0 ? (
             <div>
-              <dt className="text-xs uppercase text-felt-400">Taxa (15% p/ a rede)</dt>
-              <dd className="font-mono text-cream">{formatBrlFromCents(info.fee_cents ?? 0)}</dd>
+              <dt className="text-[13px] text-felt-300">Taxa (15% p/ a rede)</dt>
+              <dd className="tabular-nums text-cream">{formatBrlFromCents(info.fee_cents ?? 0)}</dd>
             </div>
           ) : null}
           <div>
-            <dt className="text-xs uppercase text-felt-400">Premiação garantida / premiação atual</dt>
-            <dd className="font-mono text-cream">
+            <dt className="text-[13px] text-felt-300">Premiação garantida / premiação atual</dt>
+            <dd className="tabular-nums text-cream">
               {formatBrlFromCents(info.guaranteed_prize)} / {formatBrlFromCents(info.prize_pool)}
             </dd>
           </div>
           <div>
-            <dt className="text-xs uppercase text-felt-400">Stack inicial</dt>
-            <dd className="font-mono text-cream">{info.starting_stack.toLocaleString("pt-BR")}</dd>
+            <dt className="text-[13px] text-felt-300">Stack inicial</dt>
+            <dd className="tabular-nums text-cream">{info.starting_stack.toLocaleString("pt-BR")}</dd>
           </div>
           <div>
-            <dt className="text-xs uppercase text-felt-400">Inscritos</dt>
-            <dd className="font-mono text-cream">
+            <dt className="text-[13px] text-felt-300">Inscritos</dt>
+            <dd className="tabular-nums text-cream">
               {info.registered_players}/{info.max_players}
             </dd>
           </div>
           <div>
-            <dt className="text-xs uppercase text-felt-400">Formato das mesas</dt>
-            <dd className="font-mono text-cream">
+            <dt className="text-[13px] text-felt-300">Formato das mesas</dt>
+            <dd className="tabular-nums text-cream">
               {info.table_max_players}-max
             </dd>
           </div>
           <div>
-            <dt className="text-xs uppercase text-felt-400">Rebuy</dt>
+            <dt className="text-[13px] text-felt-300">Rebuy</dt>
             <dd className="text-felt-200">{rebuyRuleText(info)}</dd>
           </div>
           <div>
-            <dt className="text-xs uppercase text-felt-400">Add-on</dt>
+            <dt className="text-[13px] text-felt-300">Add-on</dt>
             <dd className="text-felt-200">{addonRuleText(info)}</dd>
           </div>
           {info.status === "running" && (info.allow_rebuy || info.allow_addon) ? (
             <div>
-              <dt className="text-xs uppercase text-felt-400">Nível atual</dt>
-              <dd className="font-mono text-cream">
+              <dt className="text-[13px] text-felt-300">Nível atual</dt>
+              <dd className="tabular-nums text-cream">
                 {info.current_level}
                 {registration?.registered
                   ? ` · seus rebuys: ${registration.rebuys ?? 0}${registration.addon_done ? " · add-on feito" : ""}`
@@ -398,12 +398,12 @@ export function TournamentPage() {
             <tbody>
               {info.blind_levels.map((b) => (
                 <tr key={b.level} className="cursor-default!">
-                  <td className="font-mono text-cream">{b.level}</td>
-                  <td className="font-mono text-gold-soft">
+                  <td className="tabular-nums text-cream">{b.level}</td>
+                  <td className="tabular-nums text-gold-soft">
                     {b.small_blind}/{b.big_blind}
                   </td>
-                  <td className="font-mono text-felt-200">{b.ante || "—"}</td>
-                  <td className="font-mono text-felt-200">{b.duration_minutes}</td>
+                  <td className="tabular-nums text-felt-200">{b.ante || "—"}</td>
+                  <td className="tabular-nums text-felt-200">{b.duration_minutes}</td>
                 </tr>
               ))}
             </tbody>

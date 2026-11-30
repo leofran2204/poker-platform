@@ -418,8 +418,8 @@
       radial-gradient(ellipse at 50% 42%, #2f7a45 0%, #1c5630 48%, #123b20 100%);
     border: 16px solid #4a2f1a;
     box-shadow:
-      0 0 0 3px #c9a227,
-      0 0 0 9px #2a1a0c,
+      0 0 0 2px #8a6d2c,
+      0 0 0 8px #2a1a0c,
       inset 0 0 0 2px rgba(0, 0, 0, 0.35),
       inset 0 0 60px rgba(0, 0, 0, 0.45),
       0 18px 44px rgba(0, 0, 0, 0.55);
@@ -531,7 +531,7 @@
     font-weight: 600;
   }
   .zt-seat-chips {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
     font-size: 12px;
     font-weight: 700;
     color: #ecd99a;
@@ -677,7 +677,7 @@
     background: rgba(5, 14, 9, 0.85);
     border: 1px solid rgba(236, 217, 154, 0.3);
     color: #ecd99a;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
     font-size: 12px;
     font-weight: 700;
     white-space: nowrap;
@@ -694,16 +694,14 @@
     white-space: nowrap;
   }
   .zt-pot-label {
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: #a9bfb2;
+    font-size: 12px;
+    font-weight: 600;
+    color: #b9c3bd;
   }
   .zt-pot-value {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 16px;
     font-weight: 800;
+    font-variant-numeric: tabular-nums;
     color: #ecd99a;
   }
   @media (prefers-reduced-motion: reduce) {
@@ -876,44 +874,37 @@
     gap: 16px;
     padding: 22px 24px;
     border-radius: 14px;
-    border: 1px solid rgba(236, 217, 154, 0.22);
-    background:
-      radial-gradient(ellipse at 15% 0%, rgba(111, 208, 174, 0.14), transparent 55%),
-      linear-gradient(160deg, rgba(11, 33, 22, 0.95), rgba(5, 14, 9, 0.95));
+    border: 1px solid var(--dk-line);
+    background: var(--dk-surface);
   }
   .zt-lobby-head h1 {
-    font-family: "Fraunces", Georgia, serif;
-    font-size: clamp(30px, 5vw, 44px);
-    font-weight: 700;
-    line-height: 1.05;
-    color: #f7f1e3;
+    font-size: clamp(28px, 4vw, 36px);
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--dk-ink);
   }
   .zt-lobby-eyebrow {
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: #6fd0ae;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--dk-accent);
   }
   .zt-mode-dot {
     width: 8px;
     height: 8px;
     border-radius: 9999px;
-    background: #6fd0ae;
-    box-shadow: 0 0 10px #6fd0ae;
+    background: var(--dk-accent);
   }
   .zt-mode-dot.real {
     background: #e8c35a;
-    box-shadow: 0 0 10px #e8c35a;
   }
   .zt-lobby-sub {
     margin-top: 6px;
-    max-width: 520px;
-    font-size: 13px;
-    color: #a9bfb2;
+    max-width: 560px;
+    font-size: 14px;
+    color: var(--dk-muted);
   }
   .zt-lobby-stats {
     display: flex;
@@ -926,52 +917,49 @@
     line-height: 1.1;
   }
   .zt-lobby-stats strong {
-    font-family: "Fraunces", Georgia, serif;
-    font-size: 30px;
-    color: #ecd99a;
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--dk-ink);
     font-variant-numeric: tabular-nums;
   }
   .zt-lobby-stats span {
-    font-size: 11px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: #a9bfb2;
+    font-size: 13px;
+    color: var(--dk-muted);
   }
   .zt-lobby-tabs {
     display: flex;
     align-items: center;
     gap: 6px;
-    border-bottom: 1px solid rgba(236, 217, 154, 0.18);
+    border-bottom: 1px solid var(--dk-line);
   }
   .zt-lobby-tab {
     position: relative;
     padding: 10px 16px;
     font-size: 15px;
     font-weight: 700;
-    color: #a9bfb2;
+    color: var(--dk-muted);
   }
   .zt-lobby-tab.on {
-    color: #f7f1e3;
+    color: var(--dk-ink);
   }
   .zt-lobby-tab-line {
     position: absolute;
     left: 10px;
     right: 10px;
     bottom: -1px;
-    height: 3px;
-    border-radius: 3px;
-    background: linear-gradient(90deg, #8b6914, #e8c35a);
+    height: 2px;
+    border-radius: 2px;
+    background: var(--dk-accent);
   }
   .zt-lobby-refresh {
     margin-left: auto;
     padding: 6px 12px;
-    font-size: 12px;
-    font-weight: 700;
-    color: #ecd99a;
-    opacity: 0.85;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--dk-muted);
   }
   .zt-lobby-refresh:hover {
-    opacity: 1;
+    color: var(--dk-ink);
   }
   .zt-lobby-filters {
     display: flex;
@@ -987,22 +975,22 @@
     gap: 6px;
   }
   .zt-filter-chip {
-    padding: 6px 13px;
-    border-radius: 9999px;
-    border: 1px solid rgba(236, 217, 154, 0.25);
-    background: rgba(5, 14, 9, 0.5);
-    font-size: 12px;
-    font-weight: 700;
-    color: #cfd8d1;
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--dk-line-strong);
+    background: transparent;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--dk-text);
     transition: border-color 0.15s, background 0.15s;
   }
   .zt-filter-chip:hover {
-    border-color: #e8c35a;
+    border-color: rgba(255, 255, 255, 0.32);
   }
   .zt-filter-chip.on {
-    background: #d4a843;
-    border-color: #ffe27a;
-    color: #101010;
+    background: var(--dk-accent-soft);
+    border-color: var(--dk-accent);
+    color: var(--dk-ink);
   }
   .zt-lobby-grid {
     display: grid;
@@ -1016,26 +1004,20 @@
     flex-direction: column;
     gap: 12px;
     padding: 16px;
-    border-radius: 14px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    background: linear-gradient(170deg, rgba(14, 30, 21, 0.96), rgba(6, 15, 10, 0.96));
-    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.4);
+    border-radius: 12px;
+    border: 1px solid var(--dk-line);
+    background: var(--dk-surface);
     cursor: pointer;
     overflow: hidden;
     outline: none;
   }
-  .zt-table-card::before {
-    content: "";
-    position: absolute;
-    inset: 0 0 auto 0;
-    height: 3px;
-    background: var(--accent);
+  .zt-table-card:hover {
+    border-color: var(--dk-line-strong);
   }
-  .zt-table-card:hover,
   .zt-table-card:focus-visible,
   .zt-table-card.selected {
     border-color: var(--accent);
-    box-shadow: 0 16px 34px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
   }
   .zt-table-card.pineapple { --accent: #6fd0ae; }
   .zt-table-card.omaha { --accent: #b48be8; }
@@ -1047,11 +1029,11 @@
   .zt-table-card h2 {
     font-size: 17px;
     font-weight: 800;
-    line-height: 1.2;
-    color: #f7f1e3;
+    line-height: 1.25;
+    color: var(--dk-ink);
   }
   .zt-table-card h2 a:hover {
-    color: #e8c35a;
+    color: var(--dk-accent);
   }
   .zt-table-card-top {
     display: flex;
@@ -1060,21 +1042,20 @@
     gap: 8px;
   }
   .zt-variant-badge {
-    padding: 3px 10px;
-    border-radius: 9999px;
-    border: 1px solid var(--accent);
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 0.04em;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    font-size: 12px;
+    font-weight: 700;
     color: var(--accent);
   }
   .zt-live-dot {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: 11px;
-    font-weight: 700;
-    color: #5fd394;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--dk-accent);
   }
   .zt-live-dot::before {
     content: "";
@@ -1089,10 +1070,8 @@
     50% { box-shadow: 0 0 0 6px rgba(95, 211, 148, 0); }
   }
   .zt-full-tag {
-    font-size: 11px;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+    font-size: 12px;
+    font-weight: 700;
     color: #ef6a5f;
   }
   .zt-full-tag.ok {
@@ -1106,7 +1085,7 @@
     border-radius: 9999px;
     border: 5px solid #4a2f1a;
     background: radial-gradient(ellipse at 50% 42%, #2f7a45 0%, #1c5630 55%, #123b20 100%);
-    box-shadow: 0 0 0 1.5px rgba(201, 162, 39, 0.7), inset 0 0 22px rgba(0, 0, 0, 0.45);
+    box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.45);
   }
   .zt-mini-seat {
     position: absolute;
@@ -1114,39 +1093,44 @@
     height: 15px;
     border-radius: 9999px;
     transform: translate(-50%, -50%);
-    border: 2px solid rgba(236, 217, 154, 0.45);
-    background: rgba(5, 14, 9, 0.85);
+    border: 2px solid rgba(255, 255, 255, 0.28);
+    background: rgba(10, 16, 13, 0.85);
   }
   .zt-mini-seat.on {
-    border-color: #fff3c4;
-    background: linear-gradient(160deg, #ecd99a, #d4a843);
-    box-shadow: 0 0 8px rgba(232, 195, 90, 0.8);
+    border-color: #f3e6bf;
+    background: #e6cf8f;
   }
   .zt-mini-count {
     position: absolute;
     left: 50%;
     top: 50%;
     transform: translate(-50%, -50%);
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 15px;
     font-weight: 800;
-    color: rgba(247, 241, 227, 0.85);
+    font-variant-numeric: tabular-nums;
+    color: rgba(255, 255, 255, 0.88);
   }
+  /* Dados do cartão em linhas "nome ... valor": cabem em qualquer largura sem cortar. */
   .zt-table-card-facts {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .zt-table-card-facts > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
   }
   .zt-table-card-facts dt {
-    font-size: 10px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: #8fa598;
+    font-size: 12px;
+    color: var(--dk-muted);
   }
   .zt-table-card-facts dd {
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 700;
-    color: #ecd99a;
+    font-variant-numeric: tabular-nums;
+    color: var(--dk-ink);
     white-space: nowrap;
   }
   .zt-next-tourney {
@@ -1156,24 +1140,22 @@
     margin-bottom: 14px;
     padding: 14px 18px;
     border-radius: 12px;
-    border: 1px solid rgba(232, 195, 90, 0.4);
-    background: linear-gradient(120deg, rgba(212, 168, 67, 0.16), rgba(5, 14, 9, 0.6));
+    border: 1px solid var(--dk-line);
+    background: var(--dk-surface);
   }
   .zt-next-tourney span {
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: #ecd99a;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--dk-accent);
   }
   .zt-next-tourney strong {
-    font-family: "Fraunces", Georgia, serif;
-    font-size: 24px;
-    color: #f7f1e3;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--dk-ink);
   }
   .zt-next-tourney small {
-    font-size: 12px;
-    color: #a9bfb2;
+    font-size: 13px;
+    color: var(--dk-muted);
   }
   .zt-table-card.tourney {
     cursor: default;
@@ -1181,7 +1163,7 @@
   .zt-tourney-when {
     font-size: 13px;
     font-weight: 700;
-    color: #6fd0ae;
+    color: var(--dk-accent);
   }
   .zt-tourney-prize {
     display: flex;
@@ -1189,26 +1171,25 @@
     justify-content: space-between;
     padding: 10px 12px;
     border-radius: 10px;
-    background: rgba(0, 0, 0, 0.28);
-    border: 1px solid rgba(236, 217, 154, 0.18);
+    background: rgba(0, 0, 0, 0.18);
+    border: 1px solid var(--dk-line);
   }
   .zt-tourney-prize span {
-    font-size: 10px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: #8fa598;
+    font-size: 13px;
+    color: var(--dk-muted);
   }
   .zt-tourney-prize strong {
-    font-family: "Fraunces", Georgia, serif;
-    font-size: 24px;
-    color: #ecd99a;
+    font-size: 22px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--dk-money);
   }
   .zt-tourney-fill {
     display: flex;
     flex-direction: column;
     gap: 4px;
-    font-size: 11px;
-    color: #a9bfb2;
+    font-size: 12px;
+    color: var(--dk-muted);
   }
   .zt-tourney-fill-track {
     height: 6px;
@@ -1219,7 +1200,7 @@
   .zt-tourney-fill-bar {
     height: 100%;
     border-radius: 6px;
-    background: linear-gradient(90deg, #8b6914, #e8c35a);
+    background: var(--dk-accent);
   }
   @media (max-width: 639px) {
     .zt-lobby-head {
@@ -1789,6 +1770,13 @@
       z-index: 30;
       margin-top: 0.75rem;
     }
+
+    /* Botões do topo da mesa (Replay, Mãos, Sit-out, Sair) numa linha só no celular. */
+    .zt-table-tools .zt-btn-secondary {
+      padding: 6px 10px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
   }
 
   .zt-tab {
@@ -2013,141 +2001,228 @@
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   Acabamento geral (13/11/2026): as peças que todas as telas compartilham no
-   mesmo padrão dos vídeos, da mesa e do lobby. Fora das camadas, para valer
-   sobre os estilos antigos sem reescrever cada página.
+   Escuro suave (29/11/2026, etapa 4 do visual): lobby, mesa, torneio, treino e
+   as mesas dentro das páginas claras (`zt-dark-island`). Grafite levemente
+   esverdeado, sem degradê nem brilho dourado; verde como cor de ação, igual ao
+   tema claro. Fora das camadas, para valer sobre os estilos antigos sem
+   reescrever cada página. As páginas claras sobrescrevem em theme-light.css.
    ══════════════════════════════════════════════════════════════════════════ */
+:root {
+  --dk-bg: #121815;
+  --dk-surface: #1a221e;
+  --dk-raised: #212a25;
+  --dk-line: rgba(255, 255, 255, 0.09);
+  --dk-line-strong: rgba(255, 255, 255, 0.18);
+  --dk-ink: #f3f6f4;
+  --dk-text: #dfe6e2;
+  --dk-muted: #9fada6;
+  --dk-accent: #4cc28c;
+  --dk-accent-hover: #66d0a0;
+  --dk-accent-soft: rgba(76, 194, 140, 0.14);
+  --dk-money: #e6cf8f;
+}
+/* Cores do Tailwind nas telas escuras: o verde-musgo e o creme das páginas viram
+   grafite e branco neutros. O feltro da mesa tem cores próprias e não muda; as
+   mesas dentro das páginas claras (`zt-dark-island`) seguem o theme-light.css. */
+.zt-shell:not(.zt-shell--light) {
+  --color-cream: #eef2ef;
+  --color-cream-muted: #b9c3bd;
+  --color-felt-200: #c9d2cd;
+  --color-felt-300: #9fada6;
+  --color-felt-400: #7d8a84;
+  --color-felt-500: #4a5751;
+  --color-felt-600: #34403a;
+  --color-felt-700: #29332e;
+  --color-felt-800: #212a25;
+  --color-felt-850: #1a221e;
+  --color-felt-900: #151c18;
+  --color-felt-950: #0f1412;
+  --color-gold-bright: #e6cf8f;
+  --color-gold-soft: #e6d6ae;
+}
+
 body {
-  background:
-    radial-gradient(ellipse 110% 70% at 50% -10%, rgba(35, 116, 74, 0.32) 0%, transparent 60%),
-    radial-gradient(ellipse 60% 40% at 85% 110%, rgba(111, 208, 174, 0.07) 0%, transparent 70%),
-    linear-gradient(180deg, #0b2116 0%, #050e09 100%);
-  background-attachment: fixed;
-  color: #e9f0eb;
+  background: var(--dk-bg);
+  color: var(--dk-text);
   font-family: var(--font-ui);
+  scrollbar-color: #3a4640 var(--dk-bg);
+}
+*::-webkit-scrollbar-track {
+  background: var(--dk-bg);
+  border-left: 0;
+}
+*::-webkit-scrollbar-thumb {
+  background: #3a4640;
+  border: 2px solid var(--dk-bg);
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: #4b5952;
+}
+*::-webkit-scrollbar-corner {
+  background: var(--dk-bg);
+}
+::selection {
+  background: #2e7d5a;
+  color: #fff;
 }
 
 .zt-nav {
-  border-bottom: 1px solid rgba(236, 217, 154, 0.22);
-  background: rgba(5, 14, 9, 0.82);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--dk-line);
+  background: rgba(14, 19, 16, 0.94);
+  box-shadow: none;
 }
 .zt-brand {
-  font-family: "Fraunces", Georgia, serif;
-  letter-spacing: 0.01em;
+  font-family: var(--font-ui);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--dk-ink);
 }
 .zt-nav-link {
   position: relative;
-  color: #a9bfb2;
+  white-space: nowrap;
+  color: var(--dk-muted);
 }
 .zt-nav-link:hover {
-  color: #f7f1e3;
+  color: var(--dk-ink);
 }
 .zt-nav-link-active {
-  color: #ecd99a;
+  color: var(--dk-ink);
+}
+.zt-nav-link-active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--dk-accent);
+}
+.zt-online-badge {
+  gap: 6px;
+  border: 1px solid var(--dk-line-strong);
+  background: transparent;
+  padding: 3px 10px;
+  box-shadow: none;
+}
+.zt-online-count {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--dk-text);
 }
 
 .zt-panel,
 .zt-card {
-  border: 1px solid rgba(236, 217, 154, 0.16);
-  border-radius: 14px;
-  background: linear-gradient(170deg, rgba(14, 30, 21, 0.94), rgba(6, 15, 10, 0.94));
-  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.38);
+  border: 1px solid var(--dk-line);
+  border-radius: 12px;
+  background: var(--dk-surface);
+  box-shadow: none;
 }
 .zt-panel-title {
   padding: 14px 18px;
-  border-bottom: 1px solid rgba(236, 217, 154, 0.14);
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  color: #ecd99a;
+  border-bottom: 1px solid var(--dk-line);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--dk-ink);
 }
 
 .zt-btn-primary,
 .zt-btn-secondary,
 .zt-btn-danger,
 .zt-btn-ghost {
-  border-radius: 10px;
+  border-radius: 8px;
   border-width: 1px;
-  transition: transform 0.12s ease, box-shadow 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+  box-shadow: none;
+  transform: none;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 .zt-btn-primary {
-  border-color: #f2d98a;
-  background: linear-gradient(180deg, #ecd99a 0%, #d4a843 100%);
-  color: #101010;
-  box-shadow: 0 6px 16px rgba(212, 168, 67, 0.28);
+  border-color: var(--dk-accent);
+  background: var(--dk-accent);
+  color: #06120c;
 }
 .zt-btn-primary:hover:not(:disabled) {
-  background: linear-gradient(180deg, #fff0bd 0%, #e3b94f 100%);
-  box-shadow: 0 10px 22px rgba(212, 168, 67, 0.4);
-  transform: translateY(-1px);
+  border-color: var(--dk-accent-hover);
+  background: var(--dk-accent-hover);
 }
 .zt-btn-secondary {
-  border-color: rgba(236, 217, 154, 0.3);
-  background: rgba(14, 30, 21, 0.9);
-  color: #f7f1e3;
+  border-color: var(--dk-line-strong);
+  background: var(--dk-raised);
+  color: var(--dk-ink);
 }
 .zt-btn-secondary:hover:not(:disabled) {
-  border-color: #e8c35a;
-  background: rgba(24, 48, 34, 0.95);
-  transform: translateY(-1px);
+  border-color: rgba(255, 255, 255, 0.3);
+  background: #29332d;
 }
 .zt-btn-danger {
-  border-color: rgba(239, 106, 95, 0.55);
-  background: rgba(96, 22, 18, 0.85);
+  border-color: rgba(239, 106, 95, 0.5);
+  background: rgba(120, 28, 22, 0.75);
 }
 .zt-btn-danger:hover:not(:disabled) {
-  background: rgba(132, 30, 24, 0.95);
-  transform: translateY(-1px);
+  background: rgba(150, 36, 28, 0.9);
 }
-.zt-btn-primary:active:not(:disabled),
-.zt-btn-secondary:active:not(:disabled),
-.zt-btn-danger:active:not(:disabled) {
-  transform: translateY(0) scale(0.98);
+.zt-btn-ghost {
+  color: var(--dk-muted);
+}
+.zt-btn-ghost:hover:not(:disabled) {
+  color: var(--dk-ink);
 }
 
 .zt-input,
 .zt-panel select,
 .zt-panel textarea {
-  border-radius: 10px;
-  border: 1px solid rgba(236, 217, 154, 0.22);
-  background: rgba(3, 10, 6, 0.75);
+  border-radius: 8px;
+  border: 1px solid var(--dk-line-strong);
+  background: #0f1412;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
-.zt-input:focus {
-  border-color: #e8c35a;
-  box-shadow: 0 0 0 3px rgba(232, 195, 90, 0.18);
+.zt-input:focus,
+.zt-panel select:focus,
+.zt-panel textarea:focus {
+  border-color: var(--dk-accent);
+  box-shadow: 0 0 0 3px rgba(76, 194, 140, 0.2);
 }
 .zt-label {
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  color: #a9bfb2;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--dk-muted);
 }
 
 .zt-tab {
-  border-radius: 8px;
+  border-radius: 6px;
 }
 .zt-tab-active {
-  border-color: #e8c35a;
-  background: rgba(212, 168, 67, 0.16);
-  color: #ecd99a;
+  border-color: var(--dk-accent);
+  background: var(--dk-accent-soft);
+  color: var(--dk-ink);
 }
 .zt-chip {
-  border-radius: 9999px;
-  border-color: rgba(236, 217, 154, 0.28);
-  background: rgba(3, 10, 6, 0.6);
+  border-radius: 6px;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  border-color: var(--dk-line-strong);
+  background: transparent;
+  color: var(--dk-text);
+  font-variant-numeric: tabular-nums;
 }
 
-/* Tabelas (admin, extrato, histórico): cabeçalho discreto e linhas com respiro. */
+/* Tabelas (extrato, histórico, lobby em lista): cabeçalho discreto e linhas com respiro. */
 .zt-lobby-table thead th,
 .zt-panel table thead th {
-  border-bottom: 1px solid rgba(236, 217, 154, 0.2);
-  background: rgba(3, 10, 6, 0.55);
+  border-bottom: 1px solid var(--dk-line);
+  background: rgba(0, 0, 0, 0.18);
   padding-block: 10px;
-  color: #a9bfb2;
-  letter-spacing: 0.1em;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--dk-muted);
 }
 .zt-lobby-table tbody td,
 .zt-panel table tbody td {
@@ -2159,29 +2234,21 @@ body {
 }
 .zt-lobby-table tbody tr:hover,
 .zt-panel table tbody tr:hover {
-  background: rgba(212, 168, 67, 0.06);
+  background: rgba(255, 255, 255, 0.03);
 }
 
 .zt-action-bar {
-  border: 1px solid rgba(236, 217, 154, 0.2);
-  border-radius: 14px;
-  background: rgba(5, 14, 9, 0.9);
-  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.38);
+  border: 1px solid var(--dk-line);
+  border-radius: 12px;
+  background: rgba(16, 21, 18, 0.96);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
 }
 
-/* Títulos de página (h1 dentro do conteúdo) na fonte dos vídeos. */
+/* Títulos de página (h1 dentro do conteúdo): a mesma fonte do resto da interface. */
 #main-content h1 {
-  font-family: "Fraunces", Georgia, serif;
-  letter-spacing: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .zt-btn-primary,
-  .zt-btn-secondary,
-  .zt-btn-danger {
-    transition: none;
-    transform: none !important;
-  }
+  font-family: var(--font-ui);
+  font-weight: 800;
+  letter-spacing: -0.015em;
 }
 
 /* Certificado da Academy: na impressão sai só o certificado, em fundo claro. */

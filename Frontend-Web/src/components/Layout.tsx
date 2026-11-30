@@ -185,7 +185,7 @@ export function Layout() {
             </NavLink>
             <OnlinePresenceNav />
           </div>
-          <nav className="hidden items-center gap-3 md:flex md:gap-4">
+          <nav className="hidden items-center gap-3 md:flex xl:gap-4">
             {authed ? (
               <>
                 <NavLink to="/curso" className={linkClass}>
@@ -210,7 +210,12 @@ export function Layout() {
                     Mais
                   </button>
                   {moreOpen && (
-                    <div className="absolute right-0 z-50 mt-2 min-w-44 rounded-sm border border-felt-600 bg-felt-950 py-1 shadow-panel">
+                    <div className="absolute right-0 z-50 mt-2 min-w-48 rounded-lg border border-felt-600 bg-felt-950 py-1 shadow-panel">
+                      {username && (
+                        <p className="border-b border-felt-700 px-3 pt-1.5 pb-2 text-xs text-felt-300">
+                          Conectado como <span className="font-semibold text-cream">{username}</span>
+                        </p>
+                      )}
                       <NavLink
                         to="/noticias"
                         className="block px-3 py-1.5 text-sm text-felt-200 hover:bg-felt-800 hover:text-cream"
@@ -253,21 +258,20 @@ export function Layout() {
                 </div>
                 {walletToggle}
                 {mode === "real" ? (
-                  <span className="zt-chip hidden font-mono lg:inline-flex">
+                  <span className="zt-chip hidden whitespace-nowrap lg:inline-flex">
                     Real {formatBrlFromCents(me?.balance_real ?? 0)}
                   </span>
                 ) : (
                   <span className="hidden items-center gap-1 lg:inline-flex">
-                    <span className="zt-chip font-mono">
+                    <span className="zt-chip whitespace-nowrap">
                       Cash {formatBrlFromCents(me?.balance_pm_cash ?? me?.balance ?? 0)}
                     </span>
-                    <span className="zt-chip font-mono">
+                    <span className="zt-chip whitespace-nowrap">
                       MTT {formatBrlFromCents(me?.balance_pm_mtt ?? 0)}
                     </span>
                   </span>
                 )}
-                {username && <span className="zt-chip hidden xl:inline-flex">{username}</span>}
-                <button type="button" className="zt-btn-ghost text-sm" onClick={handleLogout}>
+                <button type="button" className="zt-btn-ghost px-2! text-sm" onClick={handleLogout}>
                   Sair
                 </button>
               </>

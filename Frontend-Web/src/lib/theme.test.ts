@@ -25,8 +25,8 @@ const ROUTES: Array<[string, boolean]> = [
   ["/lobby", true],
   ["/table/abc", true],
   ["/tournament/abc", true],
-  ["/admin", true],
-  ["/admin/users", true],
+  ["/admin", false],
+  ["/admin/users", false],
   ["/curso/mesa/m1", true],
   ["/lobbyx", false],
 ];
