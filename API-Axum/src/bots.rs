@@ -528,7 +528,7 @@ impl BotFleet {
         let mut personalities = HashMap::new();
         for (index, (bot_id, bot_name)) in bots.into_iter().enumerate() {
             let personality = profiles.get(index).copied().unwrap_or(Personality::Lag);
-            self.seat_bot(table_id_uuid, &bot_id, buy_in).await?;
+            self.seat_bot(table_id_uuid, &bot_id, buy_in, None).await?;
             // Registra no ator (assento auto).
             let (tx, rx) = tokio::sync::oneshot::channel();
             handle
@@ -546,8 +546,10 @@ impl BotFleet {
                 .map_err(|_| BotError("ator nao respondeu ao Sit".to_string()))?;
             // Task jogadora (perfil próprio por bot).
             let task = tokio::spawn(bot_loop(
+                Arc::clone(self),
                 handle.clone(),
                 bot_id.clone(),
+                bot_name.clone(),
                 table_id.to_string(),
                 variant.clone(),
                 personality,
@@ -1055,7 +1057,7 @@ impl BotFleet {
         };
         let mut last_table = String::new();
         let mut rx_opt: Option<tokio::sync::broadcast::Receiver<serde_json::Value>> = None;
-        let mut last_sig: Option<(String, u64, u64, u64)> = None;
+        let mut last_sig: Option<DecisionSig> = None;
         loop {
             // Deploy removido? Sai.
             let deployed = self
@@ -1126,59 +1128,7 @@ impl BotFleet {
             else {
                 continue;
             };
-            let players = msg
-                .get("players")
-                .and_then(|v| v.as_array())
-                .cloned()
-                .unwrap_or_default();
-            let me = players
-                .iter()
-                .find(|p| p.get("id").and_then(|v| v.as_str()).unwrap_or("") == bot_id);
-            let sig_src = me.map(|p| {
-                (
-                    msg.get("stage")
-                        .and_then(|v| v.as_str())
-                        .unwrap_or("")
-                        .to_string(),
-                    msg.get("pots")
-                        .and_then(|v| v.as_array())
-                        .and_then(|a| a.first())
-                        .and_then(|p| p.get("amount"))
-                        .and_then(|v| v.as_u64())
-                        .unwrap_or(0),
-                    p.get("bet").and_then(|v| v.as_u64()).unwrap_or(0),
-                    p.get("chips").and_then(|v| v.as_u64()).unwrap_or(0),
-                )
-            });
-            if sig_src.is_some() && sig_src == last_sig {
-                continue;
-            }
-            tokio::time::sleep(tokio::time::Duration::from_millis(400 + rnd() % 1100)).await;
-            // Re-resolve o ator (pode ter mudado de mesa no intervalo).
-            let players = msg
-                .get("players")
-                .and_then(|v| v.as_array())
-                .cloned()
-                .unwrap_or_default();
-            let me = players
-                .iter()
-                .find(|p| p.get("id").and_then(|v| v.as_str()).unwrap_or("") == bot_id);
-            let sig_src = me.map(|p| {
-                (
-                    msg.get("stage")
-                        .and_then(|v| v.as_str())
-                        .unwrap_or("")
-                        .to_string(),
-                    msg.get("pots")
-                        .and_then(|v| v.as_array())
-                        .and_then(|a| a.first())
-                        .and_then(|p| p.get("amount"))
-                        .and_then(|v| v.as_u64())
-                        .unwrap_or(0),
-                    p.get("bet").and_then(|v| v.as_u64()).unwrap_or(0),
-                    p.get("chips").and_then(|v| v.as_u64()).unwrap_or(0),
-                )
-            });
+            let sig_src = decision_sig(&msg, &bot_id);
             if sig_src.is_some() && sig_src == last_sig {
                 continue;
             }
@@ -1207,12 +1157,15 @@ impl BotFleet {
     // ─── Internos ───
 
     /// Replica o essencial do join (bots tem banca propria, sem reset diario).
+    /// `preferred_seat`: assento que o bot quer de volta (recompra), se livre.
+    /// Devolve o assento gravado; `None` quando o bot ja estava sentado.
     async fn seat_bot(
         &self,
         table_id: uuid::Uuid,
         bot_id: &str,
         buy_in: u64,
-    ) -> Result<(), BotError> {
+        preferred_seat: Option<i16>,
+    ) -> Result<Option<i16>, BotError> {
         let mut tx = self
             .env
             .db
@@ -1246,7 +1199,7 @@ impl BotFleet {
             tx.commit()
                 .await
                 .map_err(|e| BotError(format!("commit: {e}")))?;
-            return Ok(());
+            return Ok(None);
         }
         let occupied: i64 = sqlx::query_scalar(
             "SELECT COUNT(*) FROM cash_game_seats WHERE table_id = $1 AND status = 'ACTIVE'",
@@ -1262,10 +1215,11 @@ impl BotFleet {
             "SELECT s::INT2 FROM generate_series(0, $1) s WHERE NOT EXISTS ( \
                  SELECT 1 FROM cash_game_seats \
                  WHERE table_id = $2 AND seat = s AND status = 'ACTIVE') \
-             ORDER BY s LIMIT 1",
+             ORDER BY (s = $3) DESC, s LIMIT 1",
         )
         .bind(max_players - 1)
         .bind(table_id)
+        .bind(preferred_seat.unwrap_or(-1))
         .fetch_one(&mut *tx)
         .await
         .map_err(|e| BotError(format!("assento livre: {e}")))?;
@@ -1319,6 +1273,98 @@ impl BotFleet {
         tx.commit()
             .await
             .map_err(|e| BotError(format!("commit: {e}")))?;
+        Ok(Some(seat))
+    }
+
+    /// Bot sem fichas na mesa cash recompra como um jogador: sai do assento
+    /// entre as maos (com 0 fichas nao ha credito), paga o buy-in minimo da
+    /// mesa com a banca dele e senta de novo no mesmo lugar. Sem isso a mesa de
+    /// bots esvaziava em minutos. `Ok(true)` = sentou de novo; `Ok(false)` =
+    /// ainda nao dava (mao em andamento) ou nao precisava; `Err` = ficou fora.
+    async fn rebuy_busted_bot(
+        &self,
+        handle: &TableActorHandle,
+        table_id: &str,
+        bot_id: &str,
+        bot_name: &str,
+        actor_seat: usize,
+    ) -> Result<bool, BotError> {
+        let table_uuid = uuid::Uuid::parse_str(table_id)
+            .map_err(|_| BotError("table_id invalido".to_string()))?;
+        let (tx, rx) = tokio::sync::oneshot::channel();
+        handle
+            .tx_cmd
+            .send(PlayerCommand::CashOut {
+                player_id: bot_id.to_string(),
+                respond_to: tx,
+            })
+            .await
+            .map_err(|_| BotError("ator indisponivel (CashOut)".to_string()))?;
+        let chips = match rx.await {
+            Ok(Ok(Some(chips))) => chips,
+            // Fora do ator: nada a recomprar.
+            Ok(Ok(None)) => return Ok(false),
+            // Mao em andamento (bot all-in): tenta no proximo estado.
+            Ok(Err(_)) => return Ok(false),
+            Err(_) => return Err(BotError("ator nao respondeu ao CashOut".to_string())),
+        };
+        if chips > 0 {
+            // Ganhou o all-in entre o estado lido e a saida: volta com o que
+            // tem; o assento no banco segue o mesmo.
+            self.sit_back(handle, bot_id, bot_name, actor_seat, chips)
+                .await?;
+            return Ok(false);
+        }
+        crate::cash_seats::persist_cash_out_seat(&self.env.db, table_uuid, bot_id, Some(0))
+            .await
+            .map_err(|e| BotError(format!("baixa do assento: {e}")))?;
+        let buy_in: Option<i64> = sqlx::query_scalar(
+            "SELECT min_buy_in FROM tables WHERE id = $1 AND status = 'OPEN' \
+             AND COALESCE(money_mode, 'play') = 'play'",
+        )
+        .bind(table_uuid)
+        .fetch_optional(&self.env.db)
+        .await
+        .map_err(|e| BotError(format!("buy-in da mesa: {e}")))?;
+        let Some(buy_in) = buy_in.filter(|value| *value > 0) else {
+            return Err(BotError("mesa fechou ou sem buy-in".to_string()));
+        };
+        let buy_in = buy_in as u64;
+        if self
+            .seat_bot(table_uuid, bot_id, buy_in, i16::try_from(actor_seat).ok())
+            .await?
+            .is_none()
+        {
+            return Err(BotError("assento do bot seguiu ativo no banco".to_string()));
+        }
+        self.sit_back(handle, bot_id, bot_name, actor_seat, buy_in)
+            .await?;
+        Ok(true)
+    }
+
+    /// Senta o bot de volta no ator, no mesmo lugar.
+    async fn sit_back(
+        &self,
+        handle: &TableActorHandle,
+        bot_id: &str,
+        bot_name: &str,
+        actor_seat: usize,
+        chips: u64,
+    ) -> Result<(), BotError> {
+        let (tx, rx) = tokio::sync::oneshot::channel();
+        handle
+            .tx_cmd
+            .send(PlayerCommand::Sit {
+                player_id: bot_id.to_string(),
+                username: bot_name.to_string(),
+                seat: Some(actor_seat),
+                chips,
+                respond_to: tx,
+            })
+            .await
+            .map_err(|_| BotError("ator indisponivel (Sit)".to_string()))?;
+        rx.await
+            .map_err(|_| BotError("ator nao respondeu ao Sit".to_string()))?;
         Ok(())
     }
 
@@ -1398,16 +1444,70 @@ impl BotFleet {
 // ─── Loop do bot ───
 
 /// Ouve o broadcast da mesa e age quando tem a vez.
+/// Momento da decisão do bot: rua, pote, aposta e fichas dele e as ações
+/// liberadas. As ações entram porque a troca, o descarte e a aposta da mesma
+/// rua do Brazilian Pineapple têm pote e fichas iguais: sem elas o bot achava
+/// que já tinha agido e esperava o tempo acabar.
+type DecisionSig = (String, u64, u64, u64, String);
+
+fn decision_sig(msg: &serde_json::Value, bot_id: &str) -> Option<DecisionSig> {
+    let me = msg
+        .get("players")?
+        .as_array()?
+        .iter()
+        .find(|p| p.get("id").and_then(|v| v.as_str()) == Some(bot_id))?;
+    let actions = me
+        .pointer("/_legal_actions/available_actions")
+        .and_then(|v| v.as_array())
+        .map(|list| {
+            list.iter()
+                .filter_map(|a| a.as_str())
+                .collect::<Vec<_>>()
+                .join(",")
+        })
+        .unwrap_or_default();
+    Some((
+        msg.get("stage")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string(),
+        msg.pointer("/pots/0/amount")
+            .and_then(|v| v.as_u64())
+            .unwrap_or(0),
+        me.get("bet").and_then(|v| v.as_u64()).unwrap_or(0),
+        me.get("chips").and_then(|v| v.as_u64()).unwrap_or(0),
+        actions,
+    ))
+}
+
+/// Assento do bot quando ele esta na mesa sem fichas (quebrou ou esta all-in).
+fn busted_seat(msg: &serde_json::Value, bot_id: &str) -> Option<usize> {
+    let me = msg
+        .get("players")?
+        .as_array()?
+        .iter()
+        .find(|p| p.get("id").and_then(|v| v.as_str()) == Some(bot_id))?;
+    if me.get("chips").and_then(|v| v.as_u64()) != Some(0) {
+        return None;
+    }
+    me.get("seat")
+        .and_then(|v| v.as_u64())
+        .map(|seat| seat as usize)
+}
+
 async fn bot_loop(
+    fleet: Arc<BotFleet>,
     handle: TableActorHandle,
     bot_id: String,
+    bot_name: String,
     table_id: String,
     variant: String,
     personality: Personality,
 ) {
     let mut rx = handle.tx_broadcast.subscribe();
     // Anti-loop: nao repete decisao no mesmo snapshot.
-    let mut last_sig: Option<(String, u64, u64, u64)> = None;
+    let mut last_sig: Option<DecisionSig> = None;
+    let mut last_rebuy: Option<std::time::Instant> = None;
     // RNG proprio (xorshift, sem deps): pensa como gente, 0.4–1.5s.
     let seed = (std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -1436,35 +1536,35 @@ async fn bot_loop(
         if msg.get("type").and_then(|v| v.as_str()) != Some("table_state") {
             continue;
         }
+        if let Some(seat) = busted_seat(&msg, &bot_id) {
+            // No maximo uma tentativa a cada 3 s (all-in tambem mostra 0).
+            if last_rebuy.is_none_or(|at| at.elapsed() >= Duration::from_secs(3)) {
+                last_rebuy = Some(std::time::Instant::now());
+                // Pausa humana antes de recomprar.
+                tokio::time::sleep(Duration::from_millis(1500 + rnd() % 2500)).await;
+                match fleet
+                    .rebuy_busted_bot(&handle, &table_id, &bot_id, &bot_name, seat)
+                    .await
+                {
+                    Ok(true) => {
+                        tracing::info!(bot = %bot_id, table = %table_id, "bot recomprou");
+                        last_sig = None;
+                    }
+                    Ok(false) => {}
+                    Err(e) => {
+                        tracing::warn!(bot = %bot_id, table = %table_id, error = %e.0, "bot sem recompra saiu da mesa");
+                        return;
+                    }
+                }
+            }
+            continue;
+        }
         profile.tick_mood(&mut rnd);
         let params = profile.params(&mut rnd);
         let Some((action, amount)) = decide_for(&msg, &bot_id, &variant, &params, &mut rnd) else {
             continue;
         };
-        let players = msg
-            .get("players")
-            .and_then(|v| v.as_array())
-            .cloned()
-            .unwrap_or_default();
-        let me = players
-            .iter()
-            .find(|p| p.get("id").and_then(|v| v.as_str()).unwrap_or("") == bot_id);
-        let sig_src = me.map(|p| {
-            (
-                msg.get("stage")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("")
-                    .to_string(),
-                msg.get("pots")
-                    .and_then(|v| v.as_array())
-                    .and_then(|a| a.first())
-                    .and_then(|p| p.get("amount"))
-                    .and_then(|v| v.as_u64())
-                    .unwrap_or(0),
-                p.get("bet").and_then(|v| v.as_u64()).unwrap_or(0),
-                p.get("chips").and_then(|v| v.as_u64()).unwrap_or(0),
-            )
-        });
+        let sig_src = decision_sig(&msg, &bot_id);
         if sig_src.is_some() && sig_src == last_sig {
             continue;
         }
@@ -2156,6 +2256,47 @@ mod tests {
             decide_for(&discard, "bot", "pineapple_draw", &params, &mut rnd),
             Some(("discard".to_string(), 0))
         );
+    }
+
+    #[test]
+    fn troca_descarte_e_aposta_da_mesma_rua_sao_decisoes_diferentes() {
+        // Pote e fichas não mudam entre os passos do river do Pineapple:
+        // só as ações liberadas separam um passo do outro.
+        let step = |actions: serde_json::Value| {
+            let state = serde_json::json!({
+                "stage": "river",
+                "pots": [{"amount": 400}],
+                "players": [{
+                    "id": "bot",
+                    "bet": 0,
+                    "chips": 1000,
+                    "_legal_actions": {"available_actions": actions}
+                }]
+            });
+            decision_sig(&state, "bot").expect("bot na mesa")
+        };
+        let swap = step(serde_json::json!(["keep", "swap"]));
+        let discard = step(serde_json::json!(["discard"]));
+        let bet = step(serde_json::json!(["check", "bet", "allin"]));
+        assert_ne!(swap, discard);
+        assert_ne!(discard, bet);
+        assert_eq!(swap, step(serde_json::json!(["keep", "swap"])));
+        assert!(decision_sig(&serde_json::json!({"players": []}), "bot").is_none());
+    }
+
+    #[test]
+    fn bot_sem_fichas_pede_recompra_no_mesmo_assento() {
+        let state = |chips: u64| {
+            serde_json::json!({
+                "players": [
+                    {"id": "outro", "chips": 0, "seat": 1},
+                    {"id": "bot", "chips": chips, "seat": 4}
+                ]
+            })
+        };
+        assert_eq!(busted_seat(&state(0), "bot"), Some(4));
+        assert_eq!(busted_seat(&state(150), "bot"), None);
+        assert_eq!(busted_seat(&state(0), "ausente"), None);
     }
 
     #[test]
