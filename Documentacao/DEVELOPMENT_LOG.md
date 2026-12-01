@@ -1916,3 +1916,13 @@ Pedido do proprietário: exame curto de dinheiro e segurança antes de crescer o
 - **E-03.** O PIX `mock` fica desligado com `ENVIRONMENT=production` (`payment_gateway.rs`, `mock_allowed_in`), com teste. A VPS usa DePix.
 - **E-01.** `GET /api/admin/antifraud/alerts` deixou de devolver dados fixos. O relatório (`antifraud_report.rs`) traz os pares que mais trocam fichas nas mesas cash de Jogo Real, os pares de contas que dividem a mesma sub-rede e os saques `HELD` marcados. A migration 072 (`antifraud_network_seen`) guarda só a impressão HMAC da sub-rede, por 90 dias, gravada na entrada da mesa cash e na inscrição em torneio de Jogo Real. Os Termos 2.3 citam a retenção. Nada é bloqueado automaticamente, e a detecção de robô aparece como inativa.
 - **Testes.** API: `fmt`, `clippy -D warnings`, `api_tests` (26) e `payments_tests` (5) com `--ignored` no banco `poker_test_072`, mais o teste novo do relatório; site: TypeScript, ESLint e build do Vite.
+
+## 2026-12-01 — Saque retido depois de 10 falhas (E-04) e robô de saque destravado
+
+Pedido do proprietário: seguir a fila de pendências «da maneira mais eficaz».
+
+- **Robô de saque travava na primeira falha (achado novo, mais grave que o E-04).** `fail_job` lia `outbox_events.retry_count` (INT4) como `i64`, e a leitura falhava. O saque ficava em `SENDING`, o `claim_next` consumia o evento do outbox e, 10 minutos depois, o `recover_stale` devolvia o saque para `QUEUED`, sem evento nenhum. Resultado: o saque nunca era reenviado e o saldo ficava reservado. Correção: `retry_count::bigint`, e a atualização do outbox entra na mesma transação.
+- **Alcance na produção.** Uma consulta só de leitura de 01/12 achou 0 saques e 1 depósito, então ninguém foi afetado.
+- **E-04.** Depois de 10 falhas seguidas, o saque vai para `HELD` (auditoria `PIX_WITHDRAWAL_HELD`), e não mais para o recrédito automático. O admin confere no DePix e reenvia (com a mesma `Idempotency-Key`) ou recusa (aí o saldo volta).
+- **Painel.** Admin → Depósitos ganhou «Saques retidos», que antes só existia na API. Mostra o motivo (acima do teto ou envio falhando) e os botões Liberar/Reenviar e Recusar e devolver. `GET /api/admin/payouts/held` agora traz `username` e `send_failed`.
+- **Testes.** API: `fmt`, `clippy -D warnings`, unitários do `payout_worker` (3) e `payments_tests` (6, com o teste novo `exhausted_payout_attempts_hold_withdrawal_without_recredit`) com `--ignored` no `poker_test_072`. Antes da correção, o teste novo reproduziu a falha do `i64`. Site: TypeScript, ESLint, Vitest 198 de 198 e build do Vite.

@@ -160,7 +160,7 @@ async fn claim_next(db: &PgPool) -> Result<Option<(uuid::Uuid, String)>, sqlx::E
 }
 
 async fn finish_outbox(
-    db: &PgPool,
+    executor: impl sqlx::PgExecutor<'_>,
     outbox_id: uuid::Uuid,
     ok: bool,
     error: Option<&str>,
@@ -170,7 +170,7 @@ async fn finish_outbox(
             "UPDATE outbox_events SET status = 'PROCESSED', processed_at = NOW() WHERE id = $1",
         )
         .bind(outbox_id)
-        .execute(db)
+        .execute(executor)
         .await?;
     } else {
         sqlx::query(
@@ -178,7 +178,7 @@ async fn finish_outbox(
         )
         .bind(error)
         .bind(outbox_id)
-        .execute(db)
+        .execute(executor)
         .await?;
     }
     Ok(())
@@ -233,27 +233,45 @@ fn parse_pix_blob(blob: &str) -> Result<(String, String), String> {
     Ok((pix_key.to_string(), tax_number.to_string()))
 }
 
+/// Falha no envio: volta para a fila. Esgotadas as tentativas, o saque fica
+/// retido (`HELD`) para revisão manual e o saldo NÃO volta sozinho (E-04):
+/// se uma tentativa chegou ao DePix e só a resposta se perdeu, devolver o
+/// saldo pagaria o jogador duas vezes. O admin confere no DePix e aprova
+/// (reenvio com a mesma `Idempotency-Key`) ou recusa (aí sim recrédito).
 async fn fail_job(db: &PgPool, job: &PayoutJob, reason: &str) -> Result<(), ApiError> {
     let mut tx = db.begin().await?;
-    let attempts: i64 = sqlx::query_scalar("SELECT retry_count FROM outbox_events WHERE id = $1")
-        .bind(job.outbox_id)
-        .fetch_one(&mut *tx)
-        .await?;
+    let attempts: i64 =
+        // `retry_count` é INT4: sem o cast, a leitura em i64 falhava e o saque
+        // ficava preso (SENDING → QUEUED sem evento no outbox), sem reenvio.
+        sqlx::query_scalar("SELECT retry_count::bigint FROM outbox_events WHERE id = $1 FOR UPDATE")
+            .bind(job.outbox_id)
+            .fetch_one(&mut *tx)
+            .await?;
     if attempts + 1 >= MAX_ATTEMPTS {
-        reject_and_recredit(
-            &mut tx,
-            job.wallet_id,
+        sqlx::query(
+            "UPDATE wallet_transactions SET provider_status = 'HELD', updated_at = NOW() \
+             WHERE id = $1 AND status = 'PENDING'",
+        )
+        .bind(job.wallet_id)
+        .execute(&mut *tx)
+        .await?;
+        audit(
+            &mut *tx,
             &job.user_id,
-            &job.tx_key,
-            job.amount_cents,
-            reason,
+            "PIX_WITHDRAWAL_HELD",
+            serde_json::json!({
+                "tx_id": &job.tx_key,
+                "amount_cents": job.amount_cents,
+                "attempts": attempts + 1,
+                "reason": reason,
+            }),
         )
         .await?;
-        finish_outbox(db, job.outbox_id, true, None).await?;
+        finish_outbox(&mut *tx, job.outbox_id, true, None).await?;
         tracing::warn!(
             tx_id = %job.tx_key,
             reason = reason,
-            "payout worker: attempts exhausted, balance recredited"
+            "payout worker: attempts exhausted, held for manual review"
         );
     } else {
         sqlx::query(
@@ -262,10 +280,26 @@ async fn fail_job(db: &PgPool, job: &PayoutJob, reason: &str) -> Result<(), ApiE
         .bind(job.wallet_id)
         .execute(&mut *tx)
         .await?;
-        finish_outbox(db, job.outbox_id, false, Some(reason)).await?;
+        finish_outbox(&mut *tx, job.outbox_id, false, Some(reason)).await?;
     }
     tx.commit().await?;
     Ok(())
+}
+
+/// Gancho de teste de integração: registra uma falha de envio de um saque já
+/// reivindicado (`SENDING`), pelo mesmo caminho do worker.
+#[doc(hidden)]
+pub async fn record_send_failure_for_test(
+    db: &PgPool,
+    outbox_id: uuid::Uuid,
+    tx_key: &str,
+    reason: &str,
+) -> Result<bool, ApiError> {
+    let Some(job) = load_job(db, outbox_id, tx_key).await? else {
+        return Ok(false);
+    };
+    fail_job(db, &job, reason).await?;
+    Ok(true)
 }
 
 async fn send_job(db: &PgPool, job: &PayoutJob) -> Result<(), ApiError> {
@@ -452,19 +486,33 @@ pub async fn list_held_payouts(
     State(state): State<AppState>,
 ) -> Result<Json<serde_json::Value>, ApiError> {
     require_admin(&auth_user)?;
-    let rows: Vec<(String, String, i64, String)> = sqlx::query_as(
-        "SELECT idempotency_key, user_id::text, amount, created_at::text \
-         FROM wallet_transactions \
-         WHERE transaction_type = 'WITHDRAW' AND status = 'PENDING' AND provider_status = 'HELD' \
-         ORDER BY created_at LIMIT 100",
+    // `send_failed`: retido depois de esgotar as tentativas de envio (E-04),
+    // não por estar acima do teto. Pode ter saído no DePix: conferir antes.
+    let rows: Vec<(String, String, String, i64, String, bool)> = sqlx::query_as(
+        "SELECT wt.idempotency_key, wt.user_id::text, u.username, wt.amount, wt.created_at::text, \
+                EXISTS (SELECT 1 FROM outbox_events o \
+                        WHERE o.aggregate_id = wt.idempotency_key AND o.retry_count > 0) \
+         FROM wallet_transactions wt JOIN users u ON u.id = wt.user_id \
+         WHERE wt.transaction_type = 'WITHDRAW' AND wt.status = 'PENDING' \
+           AND wt.provider_status = 'HELD' \
+         ORDER BY wt.created_at LIMIT 100",
     )
     .fetch_all(&state.db)
     .await?;
     let items: Vec<serde_json::Value> = rows
         .into_iter()
-        .map(|(tx_id, user_id, amount_cents, created_at)| {
-            serde_json::json!({"tx_id": tx_id, "user_id": user_id, "amount_cents": amount_cents, "created_at": created_at})
-        })
+        .map(
+            |(tx_id, user_id, username, amount_cents, created_at, send_failed)| {
+                serde_json::json!({
+                    "tx_id": tx_id,
+                    "user_id": user_id,
+                    "username": username,
+                    "amount_cents": amount_cents,
+                    "created_at": created_at,
+                    "send_failed": send_failed,
+                })
+            },
+        )
         .collect();
     Ok(Json(serde_json::json!({"held": items})))
 }

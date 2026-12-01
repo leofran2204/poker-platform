@@ -441,3 +441,128 @@ async fn withdrawal_to_another_holder_is_refused_without_debit() {
     assert_eq!(balance, 10_000);
     cleanup_persistent_user(&state, &user_id).await;
 }
+
+/// E-04: esgotadas as tentativas de envio, o saque fica retido para revisão
+/// e o saldo não volta sozinho (o PIX pode ter saído e só a resposta se perdeu).
+#[tokio::test]
+#[ignore = "Requires PostgreSQL ledger — run with DATABASE_URL"]
+async fn exhausted_payout_attempts_hold_withdrawal_without_recredit() {
+    let username = unique_username("wallet_hold");
+    let (state, user_id, token) = make_persistent_state(&username).await;
+    sqlx::query(
+        "UPDATE users SET balance_real = 10000, ledger_reason = 'test_fixture' WHERE id = $1::uuid",
+    )
+    .bind(&user_id)
+    .execute(&state.db)
+    .await
+    .unwrap();
+    let cpf = verify_kyc_with_unique_cpf(&state, &user_id).await;
+    let response = poker_api::build_router(state.clone())
+        .oneshot(
+            Request::builder()
+                .method(Method::POST)
+                .uri("/api/payments/pix/withdraw")
+                .header("Authorization", format!("Bearer {token}"))
+                .header("Content-Type", "application/json")
+                .body(Body::from(
+                    serde_json::json!({"amount": 8000, "pix_key_type": "cpf", "pix_key": cpf})
+                        .to_string(),
+                ))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::ACCEPTED);
+    let body = axum::body::to_bytes(response.into_body(), usize::MAX)
+        .await
+        .unwrap();
+    let tx_key = serde_json::from_slice::<serde_json::Value>(&body).unwrap()["tx_id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let outbox_id: uuid::Uuid = sqlx::query_scalar(
+        "SELECT id FROM outbox_events WHERE aggregate_id = $1 AND status = 'PENDING'",
+    )
+    .bind(&tx_key)
+    .fetch_one(&state.db)
+    .await
+    .unwrap();
+    // Oito falhas já registradas; cada rodada simula o claim do worker.
+    sqlx::query("UPDATE outbox_events SET retry_count = 8 WHERE id = $1")
+        .bind(outbox_id)
+        .execute(&state.db)
+        .await
+        .unwrap();
+    let claim = || {
+        sqlx::query(
+            "UPDATE wallet_transactions SET provider_status = 'SENDING' WHERE idempotency_key = $1",
+        )
+        .bind(&tx_key)
+        .execute(&state.db)
+    };
+    let snapshot = || {
+        sqlx::query_as::<_, (String, String, i32, String)>(
+            "SELECT wt.status, wt.provider_status, o.retry_count, o.status \
+             FROM wallet_transactions wt JOIN outbox_events o ON o.aggregate_id = wt.idempotency_key \
+             WHERE wt.idempotency_key = $1 AND o.id = $2",
+        )
+        .bind(&tx_key)
+        .bind(outbox_id)
+        .fetch_one(&state.db)
+    };
+
+    claim().await.unwrap();
+    assert!(poker_api::payout_worker::record_send_failure_for_test(
+        &state.db,
+        outbox_id,
+        &tx_key,
+        "provider timeout"
+    )
+    .await
+    .unwrap());
+    let (status, provider_status, retries, outbox_status) = snapshot().await.unwrap();
+    assert_eq!(
+        (
+            status.as_str(),
+            provider_status.as_str(),
+            retries,
+            outbox_status.as_str()
+        ),
+        ("PENDING", "QUEUED", 9, "PENDING")
+    );
+
+    claim().await.unwrap();
+    assert!(poker_api::payout_worker::record_send_failure_for_test(
+        &state.db,
+        outbox_id,
+        &tx_key,
+        "provider timeout"
+    )
+    .await
+    .unwrap());
+    let (status, provider_status, _, outbox_status) = snapshot().await.unwrap();
+    assert_eq!(
+        (
+            status.as_str(),
+            provider_status.as_str(),
+            outbox_status.as_str()
+        ),
+        ("PENDING", "HELD", "PROCESSED")
+    );
+    let balance: i64 = sqlx::query_scalar("SELECT balance_real FROM users WHERE id = $1::uuid")
+        .bind(&user_id)
+        .fetch_one(&state.db)
+        .await
+        .unwrap();
+    assert_eq!(balance, 2_000, "o saldo não pode voltar sozinho");
+    let audits: Vec<String> = sqlx::query_scalar(
+        "SELECT action FROM audit_logs WHERE metadata ->> 'tx_id' = $1 \
+         AND action IN ('PIX_WITHDRAWAL_HELD', 'PIX_WITHDRAWAL_REJECTED') ORDER BY action",
+    )
+    .bind(&tx_key)
+    .fetch_all(&state.db)
+    .await
+    .unwrap();
+    assert_eq!(audits, vec!["PIX_WITHDRAWAL_HELD".to_string()]);
+    cleanup_persistent_user(&state, &user_id).await;
+}

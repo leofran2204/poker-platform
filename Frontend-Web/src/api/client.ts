@@ -23,6 +23,7 @@ import type {
   AuditLogItem,
   DepositInfoResponse,
   DepositRequestResponse,
+  HeldPayout,
   EstruturaResponse,
   PixDepositResponse,
   PixDepositStatusResponse,
@@ -987,6 +988,21 @@ export async function listAdminDepositRequests(params?: {
 
 export async function approveDepositRequest(id: string): Promise<DepositRequestResponse> {
   return request(`/api/admin/deposit-requests/${id}/approve`, { method: "POST" });
+}
+
+export async function listHeldPayouts(): Promise<HeldPayout[]> {
+  const res = await request<{ held: HeldPayout[] }>("/api/admin/payouts/held");
+  return res.held;
+}
+
+/** Volta para a fila automática (reenvio com a mesma chave de idempotência). */
+export async function approveHeldPayout(txId: string): Promise<void> {
+  await request(`/api/admin/payouts/${encodeURIComponent(txId)}/approve`, { method: "POST" });
+}
+
+/** Recusa o saque retido e devolve o saldo ao jogador. */
+export async function rejectHeldPayout(txId: string): Promise<void> {
+  await request(`/api/admin/payouts/${encodeURIComponent(txId)}/reject`, { method: "POST" });
 }
 
 export async function rejectDepositRequest(

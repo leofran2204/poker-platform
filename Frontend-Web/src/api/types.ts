@@ -375,6 +375,17 @@ export interface AntifraudNetworkPair {
   hands_together: number;
 }
 
+/** GET /api/admin/payouts/held — saques retidos para revisão manual. */
+export interface HeldPayout {
+  tx_id: string;
+  user_id: string;
+  username: string;
+  amount_cents: number;
+  created_at: string;
+  /** Retido depois de esgotar as tentativas de envio: pode ter saído no DePix. */
+  send_failed: boolean;
+}
+
 export interface AntifraudHeldWithdrawal {
   tx_id: string;
   user_id: string;
