@@ -916,8 +916,8 @@ export async function listAuditLogs(params?: {
   return request(`/api/admin/audit-logs${qs ? `?${qs}` : ""}`);
 }
 
-export async function fetchAntifraudAlerts(): Promise<AntifraudAlertSummary> {
-  return request<AntifraudAlertSummary>("/api/admin/antifraud/alerts");
+export async function fetchAntifraudAlerts(days = 30): Promise<AntifraudAlertSummary> {
+  return request<AntifraudAlertSummary>(`/api/admin/antifraud/alerts?days=${days}`);
 }
 
 export async function fetchDepositInfo(): Promise<DepositInfoResponse> {

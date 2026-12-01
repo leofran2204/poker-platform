@@ -352,19 +352,50 @@ export interface DepositRequestResponse {
   reviewed_at?: string | null;
 }
 
+export interface AntifraudChipPair {
+  player_a_id: string;
+  player_a_name: string;
+  player_b_id: string;
+  player_b_name: string;
+  hands_together: number;
+  gross_cents: number;
+  net_cents: number;
+  receiver_id: string;
+  one_way_percent: number;
+  alert: boolean;
+}
+
+export interface AntifraudNetworkPair {
+  player_a_id: string;
+  player_a_name: string;
+  player_b_id: string;
+  player_b_name: string;
+  shared_networks: number;
+  last_seen_at: string;
+  hands_together: number;
+}
+
+export interface AntifraudHeldWithdrawal {
+  tx_id: string;
+  user_id: string;
+  username: string;
+  amount_cents: number;
+  created_at: string;
+  flags: ("CHIP_PAIR_RECEIVER" | "SAME_NETWORK")[];
+}
+
+/** GET /api/admin/antifraud/alerts — relatório real do Jogo Real (E-01). */
 export interface AntifraudAlertSummary {
-  bot_suspects_count: number;
-  collusion_alerts_count: number;
-  chip_dumping_alerts_count: number;
-  system_status: string;
-  recent_alerts: {
-    id: string;
-    alert_type: string;
-    player_id: string;
-    risk_score: number;
-    description: string;
-    timestamp: string;
-  }[];
+  window_days: number;
+  network_retention_days: number;
+  bot_detection_active: boolean;
+  system_status: "REVIEW" | "NO_ALERTS";
+  chip_alerts_count: number;
+  same_network_pairs_count: number;
+  flagged_held_withdrawals_count: number;
+  chip_pairs: AntifraudChipPair[];
+  network_pairs: AntifraudNetworkPair[];
+  held_withdrawals: AntifraudHeldWithdrawal[];
 }
 
 export interface TableResponse {

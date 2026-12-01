@@ -3230,3 +3230,175 @@ async fn test_contract_pineapple_draw_opens_in_real_money() {
     assert_eq!(config.rebuy_max_count, 1);
     assert!(!config.blind_levels.is_empty());
 }
+
+/// E-01: o painel antifraude mostra dados reais do Jogo Real. Um par que passa
+/// fichas num sentido só gera alerta, contas que dividem a sub-rede aparecem com
+/// as mãos jogadas juntas, e o saque segurado de quem recebeu as fichas é marcado.
+#[tokio::test]
+#[ignore = "Requires PostgreSQL with migration 072 — set DATABASE_URL to run"]
+async fn test_contract_antifraud_report_uses_real_hands_network_and_held_withdrawals() {
+    let db = sqlx::postgres::PgPoolOptions::new()
+        .max_connections(2)
+        .connect(&std::env::var("DATABASE_URL").expect("DATABASE_URL required"))
+        .await
+        .unwrap();
+    let uid = uuid::Uuid::new_v4().simple().to_string();
+    let users: Vec<uuid::Uuid> = (0..4).map(|_| uuid::Uuid::new_v4()).collect();
+    let (giver, receiver, net_a, net_b) = (users[0], users[1], users[2], users[3]);
+    for (index, id) in users.iter().enumerate() {
+        let name = format!("af{index}_{}", &uid[..10]);
+        sqlx::query(
+            "INSERT INTO users (id, username, email, password_hash) VALUES ($1, $2, $3, 'test')",
+        )
+        .bind(id)
+        .bind(&name)
+        .bind(format!("{name}@test.invalid"))
+        .execute(&db)
+        .await
+        .unwrap();
+    }
+    let table_id = uuid::Uuid::new_v4();
+    sqlx::query(
+        "INSERT INTO tables (id, name, game_type, small_blind, big_blind, min_buy_in, max_buy_in, \
+             max_players, current_players, visibility, status, rake_basis_points, rake_cap, \
+             rake_cap_heads_up, rake_cap_three_to_four, rake_cap_five_plus, poker_variant, money_mode) \
+         VALUES ($1, $2, 'cash', 25, 50, 5000, 5000, 6, 0, 'private', 'OPEN', 0, 0, 0, 0, 0, \
+             'holdem', 'real')",
+    )
+    .bind(table_id)
+    .bind(format!("Antifraude {}", &uid[..8]))
+    .execute(&db)
+    .await
+    .unwrap();
+
+    // Três mãos em que `giver` aposta 3.000.000 e perde tudo para `receiver`.
+    for hand_number in 1..=3 {
+        let settlement = serde_json::json!({
+            "players": [
+                {"player_id": giver.to_string(), "chips_won": 0, "chips_lost": 3_000_000},
+                {"player_id": receiver.to_string(), "chips_won": 5_800_000, "chips_lost": 2_800_000},
+            ]
+        });
+        let (hand_id,): (uuid::Uuid,) = sqlx::query_as(
+            "INSERT INTO hand_history (table_id, hand_number, game_type, small_blind, big_blind, settlement_json) \
+             VALUES ($1, $2, 'cash', 25, 50, $3) RETURNING id",
+        )
+        .bind(table_id)
+        .bind(hand_number)
+        .bind(settlement)
+        .fetch_one(&db)
+        .await
+        .unwrap();
+        for user in [giver, receiver] {
+            sqlx::query("INSERT INTO hand_participants (hand_id, user_id) VALUES ($1, $2)")
+                .bind(hand_id)
+                .bind(user)
+                .execute(&db)
+                .await
+                .unwrap();
+        }
+    }
+    // Uma mão de `net_a` com `net_b`, sem troca de fichas.
+    let (shared_hand,): (uuid::Uuid,) = sqlx::query_as(
+        "INSERT INTO hand_history (table_id, hand_number, game_type, small_blind, big_blind) \
+         VALUES ($1, 4, 'cash', 25, 50) RETURNING id",
+    )
+    .bind(table_id)
+    .fetch_one(&db)
+    .await
+    .unwrap();
+    for user in [net_a, net_b] {
+        sqlx::query("INSERT INTO hand_participants (hand_id, user_id) VALUES ($1, $2)")
+            .bind(shared_hand)
+            .bind(user)
+            .execute(&db)
+            .await
+            .unwrap();
+    }
+
+    let subnet = format!("{uid:0>64}");
+    for user in [net_a, net_b] {
+        poker_api::antifraud_report::record_network_seen(&db, &user.to_string(), &subnet)
+            .await
+            .unwrap();
+    }
+    // Renovar a mesma sub-rede não duplica a linha.
+    poker_api::antifraud_report::record_network_seen(&db, &net_a.to_string(), &subnet)
+        .await
+        .unwrap();
+
+    let held_key = format!("pix_wdr_{uid}");
+    sqlx::query(
+        "INSERT INTO wallet_transactions (user_id, amount, transaction_type, status, provider, \
+             provider_status, idempotency_key) \
+         VALUES ($1, 9000000, 'WITHDRAW', 'PENDING', 'depix', 'HELD', $2)",
+    )
+    .bind(receiver)
+    .bind(&held_key)
+    .execute(&db)
+    .await
+    .unwrap();
+
+    let report = poker_api::antifraud_report::build_report(&db, 30)
+        .await
+        .unwrap();
+
+    let chip = report
+        .chip_pairs
+        .iter()
+        .find(|pair| {
+            [&pair.player_a_id, &pair.player_b_id].contains(&&giver.to_string())
+                && [&pair.player_a_id, &pair.player_b_id].contains(&&receiver.to_string())
+        })
+        .expect("par de fichas no relatório");
+    assert_eq!(chip.net_cents, 9_000_000);
+    assert_eq!(chip.gross_cents, 9_000_000);
+    assert_eq!(chip.hands_together, 3);
+    assert_eq!(chip.receiver_id, receiver.to_string());
+    assert_eq!(chip.one_way_percent, 100);
+    assert!(chip.alert);
+
+    let network = report
+        .network_pairs
+        .iter()
+        .find(|pair| {
+            [&pair.player_a_id, &pair.player_b_id].contains(&&net_a.to_string())
+                && [&pair.player_a_id, &pair.player_b_id].contains(&&net_b.to_string())
+        })
+        .expect("par de mesma rede no relatório");
+    assert_eq!(network.shared_networks, 1);
+    assert_eq!(network.hands_together, 1);
+
+    let held = report
+        .held_withdrawals
+        .iter()
+        .find(|held| held.tx_id == held_key)
+        .expect("saque segurado no relatório");
+    assert_eq!(
+        held.flags,
+        vec![poker_api::antifraud_report::FLAG_CHIP_RECEIVER]
+    );
+    assert_eq!(report.system_status, "REVIEW");
+    assert!(!report.bot_detection_active);
+
+    sqlx::query("DELETE FROM wallet_transactions WHERE idempotency_key = $1")
+        .bind(&held_key)
+        .execute(&db)
+        .await
+        .unwrap();
+    sqlx::query("DELETE FROM hand_history WHERE table_id = $1")
+        .bind(table_id)
+        .execute(&db)
+        .await
+        .unwrap();
+    sqlx::query("DELETE FROM tables WHERE id = $1")
+        .bind(table_id)
+        .execute(&db)
+        .await
+        .unwrap();
+    sqlx::query("DELETE FROM users WHERE id = ANY($1)")
+        .bind(&users)
+        .execute(&db)
+        .await
+        .unwrap();
+}

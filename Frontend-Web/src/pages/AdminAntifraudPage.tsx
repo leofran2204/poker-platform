@@ -1,16 +1,31 @@
 import { useEffect, useState } from "react";
 import { fetchAntifraudAlerts } from "@/api/client";
 import type { AntifraudAlertSummary } from "@/api/types";
+import { formatBrlFromCents } from "@/lib/money";
+
+const WINDOWS = [7, 30, 90] as const;
+
+const FLAG_LABEL: Record<string, string> = {
+  CHIP_PAIR_RECEIVER: "recebeu fichas de um par em alerta",
+  SAME_NETWORK: "divide rede com outra conta",
+};
+
+function name(username: string, id: string) {
+  return username || id.slice(0, 8);
+}
 
 export function AdminAntifraudPage() {
+  const [days, setDays] = useState<number>(30);
   const [data, setData] = useState<AntifraudAlertSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    void fetchAntifraudAlerts()
+    setData(null);
+    setError(null);
+    void fetchAntifraudAlerts(days)
       .then(setData)
       .catch((e) => setError(e instanceof Error ? e.message : "Erro"));
-  }, []);
+  }, [days]);
 
   if (error) return <p className="text-sm text-red-200">{error}</p>;
   if (!data) {
@@ -21,42 +36,121 @@ export function AdminAntifraudPage() {
     );
   }
 
+  const review = data.system_status === "REVIEW";
+
   return (
     <div className="space-y-3">
       <p className="rounded-sm border border-amber-700/50 bg-amber-950/30 px-3 py-2 text-xs text-amber-100">
-        Endpoint de alerts ainda é <strong>stub</strong> — útil para layout; detectors ao vivo vêm depois.
+        Relatório para revisão humana: nada aqui bloqueia conta ou saque sozinho. Só Jogo Real.
+        {!data.bot_detection_active && " A detecção de robô ainda não está ativa."} Histórico de
+        rede guardado por {data.network_retention_days} dias, só como impressão cifrada da sub-rede.
       </p>
+
+      <div className="flex flex-wrap items-center gap-2 text-xs text-felt-300">
+        <span>Janela:</span>
+        {WINDOWS.map((w) => (
+          <button
+            key={w}
+            type="button"
+            onClick={() => setDays(w)}
+            aria-pressed={days === w}
+            className={`rounded-sm border px-2 py-1 ${
+              days === w ? "border-gold-bright text-gold-bright" : "border-felt-700 text-felt-300"
+            }`}
+          >
+            {w} dias
+          </button>
+        ))}
+        <span className={`ml-auto ${review ? "text-amber-200" : "text-felt-300"}`}>
+          {review ? "Há casos para revisar" : "Nenhum alerta"}
+        </span>
+      </div>
+
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="zt-card p-4">
-          <div className="text-[10px] uppercase text-felt-400">Bot suspects</div>
-          <div className="font-mono text-xl text-gold-bright">{data.bot_suspects_count}</div>
+          <div className="text-[10px] uppercase text-felt-400">Pares em alerta de fichas</div>
+          <div className="font-mono text-xl text-gold-bright">{data.chip_alerts_count}</div>
         </div>
         <div className="zt-card p-4">
-          <div className="text-[10px] uppercase text-felt-400">Collusion</div>
-          <div className="font-mono text-xl text-gold-bright">{data.collusion_alerts_count}</div>
+          <div className="text-[10px] uppercase text-felt-400">Pares na mesma rede</div>
+          <div className="font-mono text-xl text-gold-bright">{data.same_network_pairs_count}</div>
         </div>
         <div className="zt-card p-4">
-          <div className="text-[10px] uppercase text-felt-400">Chip dumping</div>
-          <div className="font-mono text-xl text-gold-bright">{data.chip_dumping_alerts_count}</div>
+          <div className="text-[10px] uppercase text-felt-400">Saques em revisão com alerta</div>
+          <div className="font-mono text-xl text-gold-bright">
+            {data.flagged_held_withdrawals_count}
+          </div>
         </div>
       </div>
-      <div className="zt-panel p-4 text-sm text-felt-200">
-        Status: <span className="text-cream">{data.system_status}</span>
-      </div>
+
       <div className="zt-panel overflow-hidden">
-        <div className="zt-panel-title">Recent alerts</div>
+        <div className="zt-panel-title">Saques em revisão ({data.held_withdrawals.length})</div>
         <ul className="divide-y divide-felt-700 text-sm">
-          {data.recent_alerts.length === 0 ? (
-            <li className="p-4 text-felt-400">Nenhum alerta</li>
+          {data.held_withdrawals.length === 0 ? (
+            <li className="p-4 text-felt-400">Nenhum saque segurado para revisão</li>
           ) : (
-            data.recent_alerts.map((a) => (
-              <li key={a.id} className="px-4 py-3">
+            data.held_withdrawals.map((h) => (
+              <li key={h.tx_id} className="px-4 py-3">
                 <div className="font-semibold text-cream">
-                  {a.alert_type} · score {a.risk_score}
+                  {name(h.username, h.user_id)} · {formatBrlFromCents(h.amount_cents)}
                 </div>
-                <div className="text-xs text-felt-300">{a.description}</div>
-                <div className="text-[11px] text-felt-500">
-                  {a.player_id} · {a.timestamp}
+                <div className={`text-xs ${h.flags.length ? "text-amber-200" : "text-felt-400"}`}>
+                  {h.flags.length ? h.flags.map((f) => FLAG_LABEL[f] ?? f).join(" · ") : "sem alerta"}
+                </div>
+                <div className="text-[11px] text-felt-500">{h.created_at}</div>
+              </li>
+            ))
+          )}
+        </ul>
+      </div>
+
+      <div className="zt-panel overflow-hidden">
+        <div className="zt-panel-title">Pares que mais trocam fichas ({data.window_days} dias)</div>
+        <p className="px-4 pt-3 text-[11px] text-felt-400">
+          Alerta: saldo de pelo menos R$ 50,00 num par e pelo menos 80% do volume num sentido só.
+        </p>
+        <ul className="divide-y divide-felt-700 text-sm">
+          {data.chip_pairs.length === 0 ? (
+            <li className="p-4 text-felt-400">Nenhuma troca de fichas no Jogo Real nesta janela</li>
+          ) : (
+            data.chip_pairs.map((p) => {
+              const receiverIsA = p.receiver_id === p.player_a_id;
+              const giver = receiverIsA ? name(p.player_b_name, p.player_b_id) : name(p.player_a_name, p.player_a_id);
+              const receiver = receiverIsA ? name(p.player_a_name, p.player_a_id) : name(p.player_b_name, p.player_b_id);
+              return (
+                <li key={`${p.player_a_id}-${p.player_b_id}`} className="px-4 py-3">
+                  <div className={`font-semibold ${p.alert ? "text-amber-200" : "text-cream"}`}>
+                    {giver} → {receiver} · {formatBrlFromCents(p.net_cents)}
+                    {p.alert && " · alerta"}
+                  </div>
+                  <div className="text-xs text-felt-300">
+                    {p.hands_together} mãos juntos · volume {formatBrlFromCents(p.gross_cents)} ·{" "}
+                    {p.one_way_percent}% num sentido
+                  </div>
+                </li>
+              );
+            })
+          )}
+        </ul>
+      </div>
+
+      <div className="zt-panel overflow-hidden">
+        <div className="zt-panel-title">Contas na mesma rede</div>
+        <p className="px-4 pt-3 text-[11px] text-felt-400">
+          Mesma casa ou mesmo Wi-Fi pode ser legítimo. Atenção maior quando o par jogou junto.
+        </p>
+        <ul className="divide-y divide-felt-700 text-sm">
+          {data.network_pairs.length === 0 ? (
+            <li className="p-4 text-felt-400">Nenhum par de contas na mesma rede</li>
+          ) : (
+            data.network_pairs.map((p) => (
+              <li key={`${p.player_a_id}-${p.player_b_id}`} className="px-4 py-3">
+                <div className={`font-semibold ${p.hands_together > 0 ? "text-amber-200" : "text-cream"}`}>
+                  {name(p.player_a_name, p.player_a_id)} · {name(p.player_b_name, p.player_b_id)}
+                </div>
+                <div className="text-xs text-felt-300">
+                  {p.hands_together} mãos juntos em {data.window_days} dias · {p.shared_networks}{" "}
+                  {p.shared_networks === 1 ? "rede" : "redes"} em comum · visto em {p.last_seen_at}
                 </div>
               </li>
             ))

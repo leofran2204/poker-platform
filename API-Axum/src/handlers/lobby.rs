@@ -327,6 +327,19 @@ pub async fn join_table(
     .fetch_one(&mut *tx)
     .await?;
 
+    // Relatório antifraude (migration 072): no Jogo Real, guarda a sub-rede
+    // cifrada por 90 dias para achar contas que dividem a mesma rede.
+    if mode_is_real {
+        if let Some(network) = &network {
+            crate::antifraud_report::record_network_seen(
+                &mut *tx,
+                &auth_user.user_id,
+                &network.subnet_fingerprint,
+            )
+            .await?;
+        }
+    }
+
     sqlx::query(
         "INSERT INTO cash_game_ledger (user_id, table_id, seat_id, entry_type, amount) \
          VALUES ($1::uuid, $2, $3, 'BUY_IN', $4)",

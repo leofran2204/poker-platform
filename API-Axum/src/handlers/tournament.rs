@@ -480,6 +480,18 @@ pub async fn register_player(
         .execute(&mut *tx)
         .await?;
 
+        // Relatório antifraude (migration 072): sub-rede cifrada por 90 dias, só no Jogo Real.
+        if mode_is_real {
+            if let Some(network) = &network {
+                crate::antifraud_report::record_network_seen(
+                    &mut *tx,
+                    &auth_user.user_id,
+                    &network.subnet_fingerprint,
+                )
+                .await?;
+            }
+        }
+
         let seat = if late {
             let (idx, seat, shared_network) = choose_return_seat(
                 &mut tx,

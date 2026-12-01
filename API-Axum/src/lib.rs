@@ -7,6 +7,7 @@
 pub mod academy;
 pub mod admin_panel;
 pub mod admin_routes;
+pub mod antifraud_report;
 pub mod binary_codec;
 pub mod bots;
 pub mod cash_seats;

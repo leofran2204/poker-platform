@@ -1907,3 +1907,12 @@ Pedido do proprietário: avaliar a pasta `artifacts/raio-x` e limpá-la, aprovei
 - **Teste velho do gerador.** `real_status_json_validates` ainda esperava o Brazilian Pineapple só em Play Money (falhava desde a publicação do Jogo Real em 26/11; o CI roda só o `--check`). Agora espera as duas carteiras.
 - **Pasta.** Relatório guardado em `Documentacao/historico/RAIO_X_ACADEMY_2026-11.md`, com a situação de cada achado e, no anexo, a lista do que o exame não viu (ponto de partida para o exame de dinheiro e segurança). O resto (pedido, checklist, CSV, PDFs, scripts e diário) foi para a Lixeira do Windows.
 - **Testes.** `documentation-sync` `--write`, `--check` e 14 testes; API: `fmt`, `clippy -D warnings`, teste de contrato do certificado com banco e 14 testes de `course`; site: TypeScript, ESLint, 198 testes e build do Vite.
+
+## 2026-12-01 — Exame de dinheiro e segurança: E-02, E-03 e relatório antifraude real (E-01)
+
+Pedido do proprietário: exame curto de dinheiro e segurança antes de crescer o Jogo Real ([resultado](historico/RAIO_X_ACADEMY_2026-11.md#exame-curto-de-dinheiro-e-segurança-em-01122026)). Depois, "ok, 90 dias" para o E-01.
+
+- **E-02.** No saque, a checagem de depósito provisório pendente passou para depois do `FOR UPDATE` da conta (`payments_routes.rs`), fechando a corrida com o crédito provisório do webhook.
+- **E-03.** O PIX `mock` fica desligado com `ENVIRONMENT=production` (`payment_gateway.rs`, `mock_allowed_in`), com teste. A VPS usa DePix.
+- **E-01.** `GET /api/admin/antifraud/alerts` deixou de devolver dados fixos. O relatório (`antifraud_report.rs`) traz os pares que mais trocam fichas nas mesas cash de Jogo Real, os pares de contas que dividem a mesma sub-rede e os saques `HELD` marcados. A migration 072 (`antifraud_network_seen`) guarda só a impressão HMAC da sub-rede, por 90 dias, gravada na entrada da mesa cash e na inscrição em torneio de Jogo Real. Os Termos 2.3 citam a retenção. Nada é bloqueado automaticamente, e a detecção de robô aparece como inativa.
+- **Testes.** API: `fmt`, `clippy -D warnings`, `api_tests` (26) e `payments_tests` (5) com `--ignored` no banco `poker_test_072`, mais o teste novo do relatório; site: TypeScript, ESLint e build do Vite.
