@@ -1943,3 +1943,7 @@ GROUP BY 1, 2, 3, 4 ORDER BY vezes DESC;
 -- total de mãos no mesmo período (hand_history.created_at em segundos):
 SELECT count(*) FROM hand_history WHERE created_at > extract(epoch FROM now() - interval '7 days');
 ```
+
+## 2026-12-01 — Script do ensaio de restauração
+
+- **Ensaio de restauração.** O script novo `scripts/vps-restore-drill.sh` restaura o dump mais recente de `backups/release-*/` num banco isolado, confere saldos, o livro (`wallet_ledger_mismatches`), os saques pendentes, a Academy e os certificados, compara com o banco vivo, mede o tempo e apaga o banco do ensaio. Testado no notebook com um dump do `poker_test_072`: `ENSAIO_OK` em 13 s, livro sem divergências e banco do ensaio apagado. Falta rodar na VPS.

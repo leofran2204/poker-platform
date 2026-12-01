@@ -103,6 +103,7 @@ Licença: o Remotion é gratuito para pessoas físicas e empresas com até 3 pes
 | `verify-public-https.sh` | Checagem HTTPS/Caddy público |
 | `vps-redeploy-frontend.sh` | Redeploy na VPS (`REBUILD_API=1` para API+migration); exige fast-forward, containers saudáveis e API por HTTPS |
 | `vps-release-attested.sh` | Publicação na VPS com as imagens do CI, sem build: `cosign verify` (supply-chain.yml/master/commit) antes de qualquer troca, janela ociosa, dois dumps, rollback automático. `--verify-only` só confere |
+| `vps-restore-drill.sh` | Ensaio de restauração na VPS: restaura o dump mais recente de `backups/release-*/` (ou o indicado) num banco isolado do `poker_postgres`, confere saldos, livro do dinheiro (`wallet_ledger_mismatches` = 0), saques pendentes, progresso da Academy, exames e certificados contra o banco vivo, mede o tempo e apaga o banco do ensaio. Só lê o banco vivo. Termina com `ENSAIO_OK` ou `ENSAIO_FALHOU` |
 | `coverage.ps1` / `.sh` | Cobertura (quando autorizado) |
 | `ws-probe.mjs` | Sonda WS local pontual (`node scripts/ws-probe.mjs <email>`) |
 | `full-catalog-100.mjs` | Catálogo completo local: 100 contas (72 cash + 28 MTT) |
