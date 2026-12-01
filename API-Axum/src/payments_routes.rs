@@ -1472,11 +1472,6 @@ pub async fn create_pix_withdraw_handler(
     };
     let _audit = crate::audit_span!(&auth_user.user_id, "PIX_WITHDRAWAL_RESERVED");
     let mut transaction = state.db.begin().await?;
-    if user_has_provisional_deposit(&mut transaction, &auth_user.user_id).await? {
-        return Err(ApiError::BadRequest(
-            "Saque indisponível enquanto um depósito provisório não liquidar".to_string(),
-        ));
-    }
 
     // AML: saque só para o titular verificado (mesmo CPF do KYC). Trava a
     // linha do usuário até o débito abaixo.
@@ -1486,6 +1481,14 @@ pub async fn create_pix_withdraw_handler(
     .bind(&auth_user.user_id)
     .fetch_one(&mut *transaction)
     .await?;
+    // Só depois da trava: o crédito provisório do webhook também escreve nesta
+    // linha, então ou ele já está visível aqui, ou espera este saque terminar
+    // (e o débito abaixo não alcança o valor provisório).
+    if user_has_provisional_deposit(&mut transaction, &auth_user.user_id).await? {
+        return Err(ApiError::BadRequest(
+            "Saque indisponível enquanto um depósito provisório não liquidar".to_string(),
+        ));
+    }
     ensure_same_holder_payout(&kyc_status, kyc_tax_id_hash.as_deref(), &tax_number)?;
 
     let debited = sqlx::query(

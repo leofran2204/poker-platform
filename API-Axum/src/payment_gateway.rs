@@ -895,6 +895,10 @@ pub(crate) fn pix_live_depositor_is_permitted(user_id: &str) -> bool {
     live_allowlist_permits(&raw, user_id)
 }
 
+fn mock_allowed_in(environment: Option<&str>) -> bool {
+    !environment.is_some_and(|value| value.trim().eq_ignore_ascii_case("production"))
+}
+
 pub fn get_payment_gateway() -> Box<dyn PixGateway> {
     let provider = env::var("PIX_PROVIDER")
         .unwrap_or_else(|_| "mock".to_string())
@@ -906,6 +910,13 @@ pub fn get_payment_gateway() -> Box<dyn PixGateway> {
         .to_ascii_lowercase();
 
     match (provider.as_str(), mode.as_str()) {
+        // O mock aceita webhook assinado com um segredo que pode ser o padrão
+        // público do compose: em produção ele creditaria saldo real forjado.
+        ("mock", "mock") if !mock_allowed_in(env::var("ENVIRONMENT").ok().as_deref()) => {
+            Box::new(DisabledPixGateway::new(
+                "PIX mock is disabled in production; configure the gated DePix adapter",
+            ))
+        }
         ("mock", "mock") => {
             let secret = env::var("PIX_WEBHOOK_SECRET")
                 .unwrap_or_else(|_| "poker-pix-webhook-secret-key-32chars".to_string());
@@ -976,6 +987,15 @@ mod tests {
                 .map(|byte| format!("{byte:02x}"))
                 .collect::<String>()
         )
+    }
+
+    #[test]
+    fn mock_gateway_is_refused_in_production() {
+        assert!(super::mock_allowed_in(None));
+        assert!(super::mock_allowed_in(Some("development")));
+        assert!(super::mock_allowed_in(Some("staging")));
+        assert!(!super::mock_allowed_in(Some("production")));
+        assert!(!super::mock_allowed_in(Some(" Production ")));
     }
 
     #[test]

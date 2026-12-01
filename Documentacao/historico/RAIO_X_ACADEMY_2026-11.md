@@ -304,3 +304,35 @@ Itens da checklist de 87 que ficaram sem verificação ou só com verificação 
   - Testes: cobertura por camada*, testes de propriedade, fuzzing, mutação, simulação determinística, falhas de infraestrutura, navegador e acessibilidade*, carga prolongada, incidentes, homologação*.
   - Liquidez e comunidade: liquidez, formatos, ecologia, conversão para dinheiro real, concorrência, clubes e agentes, informação pública de integridade, moderação, recursos de mesa, distribuição do app, suporte*, indicadores*, proteção do jogador.
   - Academy: monetização (o restante do bloco foi examinado acima).
+
+## Exame curto de dinheiro e segurança em 01/12/2026
+
+Primeiro bloco do anexo acima: dinheiro sob concorrência, pagamentos, antifraude e segurança de software. O exame foi feito pela leitura do código, pelos testes no banco local (`poker_test_071`) e por uma busca de segredos no histórico do git. Nada foi feito na VPS.
+
+### Achados
+
+| Id | Gravidade | Achado | Situação |
+|---|---|---|---|
+| E-01 | Alta antes de crescer o Jogo Real | A detecção de robô e conluio não funciona. O painel `/api/admin/antifraud/alerts` devolve dados fixos (sempre `HEALTHY`, zero alertas e um alerta de exemplo de julho), em `API-Axum/src/admin_routes.rs:345`. O motor só alimenta o tempo de reação, com o conluio fixo em zero (`Motor-Rust/src/antifraud/mod.rs:75-82`). O bloqueio exige nota 75, mas a soma chega no máximo a 60 (robô 100 × 0,6), então nunca dispara. Os detectores de conluio e de despejo de fichas (`collusion.rs`, `chip_dumping.rs`) não recebem dados. Proteções que de fato funcionam: guarda de rede (mesmo IP ou sub-rede fora da mesma mesa e do mesmo torneio), CPF único no KYC (`058_player_protection_controls.sql`) e saque só para o CPF do cadastro. | Decisão do proprietário |
+| E-02 | Média | Corrida entre o saque e o crédito provisório do PIX: a checagem de "depósito provisório pendente" lia o banco antes de travar a conta. Se o webhook creditasse o provisório (até R$ 50) nesse intervalo de milissegundos, o saque podia levar esse valor antes de o PIX liquidar. | Corrigido local em 01/12: a checagem passou para depois do `FOR UPDATE` (`API-Axum/src/payments_routes.rs:1484`) |
+| E-03 | Média | Com `ENVIRONMENT=production` e o PIX em `mock` (por exemplo, sem `PIX_PROVIDER` no `.env`), o webhook do mock aceitava a assinatura feita com o segredo padrão do `docker-compose.yml`, que está público no repositório. Quem lesse o repositório poderia forjar depósito e criar saldo real. | Corrigido local em 01/12: o mock fica desligado em produção (`API-Axum/src/payment_gateway.rs:898`) e ganhou teste. A VPS usa DePix, então nada muda lá |
+| E-04 | Baixa | Depois de 10 falhas seguidas no envio de um saque, o robô devolve o saldo sozinho (`API-Axum/src/payout_worker.rs:242`). Se uma das tentativas chegou ao DePix e só a resposta se perdeu, e o DePix ficou fora do ar nas tentativas seguintes, o jogador recebe o PIX e o saldo de volta. A chave de idempotência (`payment_gateway.rs:472`) protege enquanto o DePix responde. | Sugestão: em vez de devolver, segurar para revisão (`HELD`) e consultar o DePix |
+| E-05 | Baixa | Não há verificação em duas etapas. O estrago de uma conta roubada fica limitado porque o saque só vai para o CPF do próprio titular. | Sugestão para quando o Jogo Real crescer: código por e-mail no saque |
+| E-06 | Informativo | Histórico do git: nenhum `.env` nem arquivo de chave commitado. Sobras: um começo de chave Asaas cortado com "..." em `.env.example` (julho; inutilizável, e o Asaas de produção está desligado no código) e uma `node_modules` commitada em `0543bafc` com o exemplo público do `dotenv`. A chave PIX antiga continua no histórico (F-011). | Nada a fazer além do item F-011 |
+
+### O que foi conferido e está certo
+
+- Carteira: o débito confere o saldo na própria instrução (`wallet.rs:206`) e um crédito que não acha a conta desfaz a transação.
+- Webhook do PIX: a assinatura DePix é conferida em tempo constante, com janela de 5 minutos, e cada evento é processado uma vez só (`payment_gateway.rs:680`, `payments_routes.rs:736`).
+- Saque: reserva atômica, só para o mesmo CPF do KYC (`payments_routes.rs:1384`), acima do teto vai para revisão manual, e o robô de envio pega cada saque uma vez só (`payout_worker.rs:127`, `SKIP LOCKED`), com chave de idempotência no DePix.
+- Queda do servidor: as fichas de quem estava sentado voltam à carteira no boot, e as mesas no meio de uma mão ficam fora disso, com recuperação própria (`main.rs:87`).
+- Limite de tentativas no Redis para login, cadastro, depósito e saque; senhas com bcrypt e trava de conta.
+- Análise automática: o CI roda `cargo audit --deny warnings` e `npm run audit:security`.
+
+### Testes rodados
+
+`payments_tests` (6), `depix_webhook_tests` (4), `red_team_simulation_tests` (4) e os testes de pagamento da biblioteca: todos passaram antes e depois das correções. `concurrency_ws_tests` exige a feature `full-validation` e roda na campanha de [`FULL_VALIDATION.md`](../FULL_VALIDATION.md).
+
+### Fora deste exame
+
+Programa de agentes (transferência disfarçada pela comissão), dinheiro dos torneios (já coberto pelas campanhas de validação), negação de serviço e acesso do admin às mãos.
