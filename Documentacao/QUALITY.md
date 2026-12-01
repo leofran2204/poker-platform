@@ -618,3 +618,15 @@ Conferido em produção sem login: `/` e `/api/health` respondem 200, `/api/admi
 **Ensaio de restauração (primeiro, logo depois da publicação):** `vps-restore-drill.sh` com o dump `backups/release-5b0ce38a3d9b/postgres-before-switch.dump` (1,6 MB). Restauração em 3 s, conferência em 1 s e `ENSAIO_OK` em 4 s. Restaurado igual ao vivo: 131 usuários; saldos real (1.000 centavos), PM cash e PM MTT iguais; livro com 263 linhas e 0 divergências; 0 saques pendentes; 2 progressos da Academy; 0 exames; 0 certificados; 7.073 mãos. A única diferença é a migration (72 no dump, de antes da troca, e 73 no vivo). O banco do ensaio foi apagado.
 
 Não conferido: a tela «Saques retidos» logada como admin em produção (não há saque retido para listar).
+
+## Publicação: código por e-mail no saque (E-05) — 01/12/2026
+
+Publicado `475abc929a712cb11f715aa4b598aca36d5ba76e` às **23:44:40 UTC (20:44 em São Paulo) de 01/12**, por ordem do proprietário («pode conferir o e-mail e publicar o E-05»). O `vps-release-attested.sh` foi rodado por esta sessão via SSH. O Rust CI e o Container Supply Chain ficaram verdes no próprio `475abc92`. Saída: `migrations: 74 ok, max 74`, 0 linhas ERROR no boot, `.env` preservado e `DEPLOY_OK`.
+
+Mudança: `475abc92`, código por e-mail em todo saque, com a migration 074 `withdrawal_codes`. [Registro](DEVELOPMENT_LOG.md#2026-12-01--código-por-e-mail-no-saque-e-05).
+
+**E-mail conferido antes da troca:** na produção, `EMAIL_PROVIDER=resend`, remetente `noreply@zerotiltpoker.net` e chave presente. A chave é restrita a envio, então não lista domínios nem e-mails. Um envio de teste para o endereço de testes do Resend (`delivered@resend.dev`) foi aceito com HTTP 200, o que confirma a chave válida e o domínio verificado.
+
+Conferido em produção sem login: `/` responde 200 e `POST /api/payments/pix/withdraw/code` responde 401, ou seja, a rota existe.
+
+Não conferido: a chegada do código numa caixa de e-mail real durante um saque logado.
