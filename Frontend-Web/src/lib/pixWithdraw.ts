@@ -2,6 +2,7 @@
 // o saque só vai para uma chave do MESMO CPF do KYC do jogador. Para chaves
 // que não são CPF (aleatória, e-mail, telefone) o CPF do titular é enviado em
 // `tax_number`, porque a API e a DePix exigem saber quem recebe.
+// E-05: todo saque leva o código de 6 dígitos que a API manda por e-mail.
 
 export type PixKeyType = "cpf" | "evp" | "email" | "phone";
 
@@ -35,6 +36,8 @@ export interface WithdrawInput {
   key: string;
   /** CPF do titular; ignorado quando a própria chave é CPF. */
   holderCpf: string;
+  /** Código de 6 dígitos recebido por e-mail. */
+  code: string;
 }
 
 export interface WithdrawPayload {
@@ -42,9 +45,15 @@ export interface WithdrawPayload {
   pix_key: string;
   pix_key_type: PixKeyType;
   tax_number: string;
+  code: string;
 }
 
 export type WithdrawBuild = { ok: true; payload: WithdrawPayload } | { ok: false; error: string };
+
+/** Só dígitos, no máximo 6: aceita colar o código com espaço ou traço. */
+export function normalizeWithdrawCode(value: string): string {
+  return digitsOnly(value).slice(0, 6);
+}
 
 export function buildWithdrawPayload(input: WithdrawInput): WithdrawBuild {
   if (!Number.isInteger(input.amountCents) || input.amountCents <= 0) {
@@ -54,14 +63,19 @@ export function buildWithdrawPayload(input: WithdrawInput): WithdrawBuild {
   if (!key) return { ok: false, error: "Informe a sua chave Pix." };
   if (input.keyType === "cpf") {
     if (!isValidCpf(key)) return { ok: false, error: "CPF da chave Pix inválido." };
+  } else if (!isValidCpf(input.holderCpf)) {
+    return { ok: false, error: "Informe o CPF do titular da chave (o mesmo do seu cadastro)." };
+  }
+  const code = normalizeWithdrawCode(input.code);
+  if (code.length !== 6) {
+    return { ok: false, error: "Digite o código de 6 dígitos que enviamos ao seu e-mail." };
+  }
+  if (input.keyType === "cpf") {
     const cpf = digitsOnly(key);
     return {
       ok: true,
-      payload: { amount: input.amountCents, pix_key: cpf, pix_key_type: "cpf", tax_number: cpf },
+      payload: { amount: input.amountCents, pix_key: cpf, pix_key_type: "cpf", tax_number: cpf, code },
     };
-  }
-  if (!isValidCpf(input.holderCpf)) {
-    return { ok: false, error: "Informe o CPF do titular da chave (o mesmo do seu cadastro)." };
   }
   return {
     ok: true,
@@ -70,6 +84,7 @@ export function buildWithdrawPayload(input: WithdrawInput): WithdrawBuild {
       pix_key: key,
       pix_key_type: input.keyType,
       tax_number: digitsOnly(input.holderCpf),
+      code,
     },
   };
 }
@@ -86,6 +101,14 @@ export function translateWithdrawError(message: string): string {
   if (m.includes("pix key is required")) return "Informe a sua chave Pix.";
   if (m.includes("payouts are unavailable")) {
     return "Saques automáticos indisponíveis no momento. Tente novamente mais tarde ou fale com o suporte.";
+  }
+  return message;
+}
+
+/** Erro do pedido de código (E-05) em português claro. */
+export function translateWithdrawCodeError(message: string): string {
+  if (message.toLowerCase().includes("internal server error")) {
+    return "Não conseguimos enviar o e-mail agora. Tente de novo em alguns minutos.";
   }
   return message;
 }

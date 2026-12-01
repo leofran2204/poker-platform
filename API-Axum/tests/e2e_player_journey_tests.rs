@@ -205,11 +205,22 @@ async fn test_e2e_full_player_journey_deposit_lobby_splitpot_withdraw() {
     assert_eq!(*payouts.get("alice").unwrap(), 503);
     assert_eq!(*payouts.get("bob").unwrap(), 502);
 
-    // 6. Saque PIX — só para o CPF do KYC do próprio titular (passo 3).
+    // 6. Saque PIX — só para o CPF do KYC do próprio titular (passo 3), com
+    // o código do e-mail (E-05), gravado aqui como se tivesse chegado.
+    sqlx::query(
+        "INSERT INTO withdrawal_codes (user_id, code_hash, expires_at) \
+         VALUES ($1::uuid, $2, EXTRACT(EPOCH FROM NOW())::BIGINT + 600)",
+    )
+    .bind(&user_id)
+    .bind(poker_api::email_service::hash_withdrawal_code("135790"))
+    .execute(&state.db)
+    .await
+    .expect("withdrawal code must be stored");
     let withdraw_payload = serde_json::json!({
         "amount": 5_000,
         "pix_key_type": "cpf",
-        "pix_key": cpf
+        "pix_key": cpf,
+        "code": "135790"
     });
     let req = Request::builder()
         .method("POST")

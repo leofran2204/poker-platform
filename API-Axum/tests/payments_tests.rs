@@ -142,6 +142,61 @@ async fn cleanup_persistent_user(state: &AppState, user_id: &str) {
         .expect("test user cleanup must succeed");
 }
 
+/// E-05: código de saque fixo dos testes, gravado como se tivesse chegado por e-mail.
+const KNOWN_WITHDRAW_CODE: &str = "246810";
+
+async fn issue_withdraw_code_expiring_in(state: &AppState, user_id: &str, seconds: i64) {
+    sqlx::query(
+        "INSERT INTO withdrawal_codes (user_id, code_hash, expires_at) \
+         VALUES ($1::uuid, $2, EXTRACT(EPOCH FROM NOW())::BIGINT + $3)",
+    )
+    .bind(user_id)
+    .bind(poker_api::email_service::hash_withdrawal_code(
+        KNOWN_WITHDRAW_CODE,
+    ))
+    .bind(seconds)
+    .execute(&state.db)
+    .await
+    .expect("test withdrawal code must be stored");
+}
+
+async fn issue_known_withdraw_code(state: &AppState, user_id: &str) {
+    issue_withdraw_code_expiring_in(state, user_id, 600).await;
+}
+
+fn withdraw_request(token: &str, body: serde_json::Value) -> Request<Body> {
+    Request::builder()
+        .method(Method::POST)
+        .uri("/api/payments/pix/withdraw")
+        .header("Authorization", format!("Bearer {token}"))
+        .header("Content-Type", "application/json")
+        .body(Body::from(body.to_string()))
+        .unwrap()
+}
+
+async fn real_balance(state: &AppState, user_id: &str) -> i64 {
+    sqlx::query_scalar("SELECT balance_real FROM users WHERE id = $1::uuid")
+        .bind(user_id)
+        .fetch_one(&state.db)
+        .await
+        .unwrap()
+}
+
+/// Usuário com R$ 100,00 de saldo real e KYC aprovado; devolve o CPF do KYC.
+async fn funded_verified_user(prefix: &str) -> (AppState, String, String, String) {
+    let username = unique_username(prefix);
+    let (state, user_id, token) = make_persistent_state(&username).await;
+    sqlx::query(
+        "UPDATE users SET balance_real = 10000, ledger_reason = 'test_fixture' WHERE id = $1::uuid",
+    )
+    .bind(&user_id)
+    .execute(&state.db)
+    .await
+    .unwrap();
+    let cpf = verify_kyc_with_unique_cpf(&state, &user_id).await;
+    (state, user_id, token, cpf)
+}
+
 fn webhook_signature(body: &[u8]) -> String {
     let mut mac = Hmac::<Sha256>::new_from_slice(b"poker-pix-webhook-secret-key-32chars")
         .expect("test HMAC key is valid");
@@ -315,6 +370,7 @@ async fn concurrent_withdrawals_cannot_reserve_the_same_balance_twice() {
     .await
     .unwrap();
     let cpf = verify_kyc_with_unique_cpf(&state, &user_id).await;
+    issue_known_withdraw_code(&state, &user_id).await;
     let request = || {
         Request::builder()
             .method(Method::POST)
@@ -322,7 +378,7 @@ async fn concurrent_withdrawals_cannot_reserve_the_same_balance_twice() {
             .header("Authorization", format!("Bearer {token}"))
             .header("Content-Type", "application/json")
             .body(Body::from(
-                serde_json::json!({"amount": 8000, "pix_key_type": "cpf", "pix_key": cpf})
+                serde_json::json!({"amount": 8000, "pix_key_type": "cpf", "pix_key": cpf, "code": KNOWN_WITHDRAW_CODE})
                     .to_string(),
             ))
             .unwrap()
@@ -374,13 +430,14 @@ async fn provisional_deposit_blocks_withdrawals() {
     .await
     .unwrap();
     let cpf = verify_kyc_with_unique_cpf(&state, &user_id).await;
+    issue_known_withdraw_code(&state, &user_id).await;
     let request = Request::builder()
         .method(Method::POST)
         .uri("/api/payments/pix/withdraw")
         .header("Authorization", format!("Bearer {token}"))
         .header("Content-Type", "application/json")
         .body(Body::from(
-            serde_json::json!({"amount": 1000, "pix_key_type": "cpf", "pix_key": cpf}).to_string(),
+            serde_json::json!({"amount": 1000, "pix_key_type": "cpf", "pix_key": cpf, "code": KNOWN_WITHDRAW_CODE}).to_string(),
         ))
         .unwrap();
     let response = poker_api::build_router(state.clone())
@@ -410,6 +467,7 @@ async fn withdrawal_to_another_holder_is_refused_without_debit() {
     .await
     .unwrap();
     let cpf = verify_kyc_with_unique_cpf(&state, &user_id).await;
+    issue_known_withdraw_code(&state, &user_id).await;
     // Chave de outro CPF (terceiro): mesmo comprimento, dígito final trocado.
     let mut other = cpf.into_bytes();
     other[10] = if other[10] == b'9' {
@@ -424,7 +482,7 @@ async fn withdrawal_to_another_holder_is_refused_without_debit() {
         .header("Authorization", format!("Bearer {token}"))
         .header("Content-Type", "application/json")
         .body(Body::from(
-            serde_json::json!({"amount": 1000, "pix_key_type": "cpf", "pix_key": other})
+            serde_json::json!({"amount": 1000, "pix_key_type": "cpf", "pix_key": other, "code": KNOWN_WITHDRAW_CODE})
                 .to_string(),
         ))
         .unwrap();
@@ -457,6 +515,7 @@ async fn exhausted_payout_attempts_hold_withdrawal_without_recredit() {
     .await
     .unwrap();
     let cpf = verify_kyc_with_unique_cpf(&state, &user_id).await;
+    issue_known_withdraw_code(&state, &user_id).await;
     let response = poker_api::build_router(state.clone())
         .oneshot(
             Request::builder()
@@ -465,7 +524,7 @@ async fn exhausted_payout_attempts_hold_withdrawal_without_recredit() {
                 .header("Authorization", format!("Bearer {token}"))
                 .header("Content-Type", "application/json")
                 .body(Body::from(
-                    serde_json::json!({"amount": 8000, "pix_key_type": "cpf", "pix_key": cpf})
+                    serde_json::json!({"amount": 8000, "pix_key_type": "cpf", "pix_key": cpf, "code": KNOWN_WITHDRAW_CODE})
                         .to_string(),
                 ))
                 .unwrap(),
@@ -564,5 +623,148 @@ async fn exhausted_payout_attempts_hold_withdrawal_without_recredit() {
     .await
     .unwrap();
     assert_eq!(audits, vec!["PIX_WITHDRAWAL_HELD".to_string()]);
+    cleanup_persistent_user(&state, &user_id).await;
+}
+
+/// E-05: sem o código do e-mail não há saque, e nada é debitado.
+#[tokio::test]
+#[ignore = "Requires PostgreSQL ledger — run with DATABASE_URL"]
+async fn withdrawal_without_email_code_is_refused_without_debit() {
+    let (state, user_id, token, cpf) = funded_verified_user("wdr_nocode").await;
+    let response = poker_api::build_router(state.clone())
+        .oneshot(withdraw_request(
+            &token,
+            serde_json::json!({"amount": 1000, "pix_key_type": "cpf", "pix_key": cpf}),
+        ))
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+    assert_eq!(real_balance(&state, &user_id).await, 10_000);
+    cleanup_persistent_user(&state, &user_id).await;
+}
+
+/// E-05: cinco erros matam o código; depois disso nem o certo vale.
+#[tokio::test]
+#[ignore = "Requires PostgreSQL ledger — run with DATABASE_URL"]
+async fn fifth_wrong_withdrawal_code_kills_it() {
+    let (state, user_id, token, cpf) = funded_verified_user("wdr_brute").await;
+    issue_known_withdraw_code(&state, &user_id).await;
+    let attempt = |code: &str| {
+        withdraw_request(
+            &token,
+            serde_json::json!({"amount": 1000, "pix_key_type": "cpf", "pix_key": cpf, "code": code}),
+        )
+    };
+    for _ in 0..5 {
+        let response = poker_api::build_router(state.clone())
+            .oneshot(attempt("000000"))
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+    }
+    let response = poker_api::build_router(state.clone())
+        .oneshot(attempt(KNOWN_WITHDRAW_CODE))
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+    assert_eq!(real_balance(&state, &user_id).await, 10_000);
+    cleanup_persistent_user(&state, &user_id).await;
+}
+
+/// E-05: código vencido não vale.
+#[tokio::test]
+#[ignore = "Requires PostgreSQL ledger — run with DATABASE_URL"]
+async fn expired_withdrawal_code_is_refused() {
+    let (state, user_id, token, cpf) = funded_verified_user("wdr_expired").await;
+    issue_withdraw_code_expiring_in(&state, &user_id, -60).await;
+    let response = poker_api::build_router(state.clone())
+        .oneshot(withdraw_request(
+            &token,
+            serde_json::json!({"amount": 1000, "pix_key_type": "cpf", "pix_key": cpf, "code": KNOWN_WITHDRAW_CODE}),
+        ))
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+    assert_eq!(real_balance(&state, &user_id).await, 10_000);
+    cleanup_persistent_user(&state, &user_id).await;
+}
+
+/// E-05: saque recusado por saldo não gasta o código; o saque aceito gasta,
+/// e o mesmo código não serve para um segundo saque.
+#[tokio::test]
+#[ignore = "Requires PostgreSQL ledger — run with DATABASE_URL"]
+async fn withdrawal_code_is_spent_only_by_an_accepted_withdrawal() {
+    let (state, user_id, token, cpf) = funded_verified_user("wdr_once").await;
+    issue_known_withdraw_code(&state, &user_id).await;
+    let attempt = |amount: u64| {
+        withdraw_request(
+            &token,
+            serde_json::json!({"amount": amount, "pix_key_type": "cpf", "pix_key": cpf, "code": KNOWN_WITHDRAW_CODE}),
+        )
+    };
+    let too_much = poker_api::build_router(state.clone())
+        .oneshot(attempt(20_000))
+        .await
+        .unwrap();
+    assert_eq!(too_much.status(), StatusCode::BAD_REQUEST);
+    let accepted = poker_api::build_router(state.clone())
+        .oneshot(attempt(1_000))
+        .await
+        .unwrap();
+    assert_eq!(accepted.status(), StatusCode::ACCEPTED);
+    let reused = poker_api::build_router(state.clone())
+        .oneshot(attempt(1_000))
+        .await
+        .unwrap();
+    assert_eq!(reused.status(), StatusCode::BAD_REQUEST);
+    assert_eq!(real_balance(&state, &user_id).await, 9_000);
+    cleanup_persistent_user(&state, &user_id).await;
+}
+
+/// E-05: o pedido de código exige KYC, mascara o e-mail e espera 60 s
+/// entre um envio e outro.
+#[tokio::test]
+#[ignore = "Requires PostgreSQL ledger — run with DATABASE_URL"]
+async fn withdrawal_code_request_needs_kyc_and_waits_between_sends() {
+    let username = unique_username("wdr_send");
+    let (state, user_id, token) = make_persistent_state(&username).await;
+    let ask = || {
+        Request::builder()
+            .method(Method::POST)
+            .uri("/api/payments/pix/withdraw/code")
+            .header("Authorization", format!("Bearer {token}"))
+            .body(Body::empty())
+            .unwrap()
+    };
+    let without_kyc = poker_api::build_router(state.clone())
+        .oneshot(ask())
+        .await
+        .unwrap();
+    assert_eq!(without_kyc.status(), StatusCode::FORBIDDEN);
+    verify_kyc_with_unique_cpf(&state, &user_id).await;
+    let sent = poker_api::build_router(state.clone())
+        .oneshot(ask())
+        .await
+        .unwrap();
+    assert_eq!(sent.status(), StatusCode::OK);
+    let body = axum::body::to_bytes(sent.into_body(), 10_000)
+        .await
+        .unwrap();
+    let body: serde_json::Value = serde_json::from_slice(&body).unwrap();
+    assert!(body["email_hint"].as_str().unwrap().contains("***@"));
+    assert_eq!(body["expires_in"], 600);
+    let again = poker_api::build_router(state.clone())
+        .oneshot(ask())
+        .await
+        .unwrap();
+    assert_eq!(again.status(), StatusCode::TOO_MANY_REQUESTS);
+    let active: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*) FROM withdrawal_codes WHERE user_id = $1::uuid AND consumed_at IS NULL",
+    )
+    .bind(&user_id)
+    .fetch_one(&state.db)
+    .await
+    .unwrap();
+    assert_eq!(active, 1);
     cleanup_persistent_user(&state, &user_id).await;
 }

@@ -1947,3 +1947,15 @@ SELECT count(*) FROM hand_history WHERE created_at > extract(epoch FROM now() - 
 ## 2026-12-01 — Script do ensaio de restauração
 
 - **Ensaio de restauração.** O script novo `scripts/vps-restore-drill.sh` restaura o dump mais recente de `backups/release-*/` num banco isolado, confere saldos, o livro (`wallet_ledger_mismatches`), os saques pendentes, a Academy e os certificados, compara com o banco vivo, mede o tempo e apaga o banco do ensaio. Testado no notebook com um dump do `poker_test_072`: `ENSAIO_OK` em 13 s, livro sem divergências e banco do ensaio apagado. Falta rodar na VPS.
+
+## 2026-12-01 — Código por e-mail no saque (E-05)
+
+Pedido do proprietário: seguir com o E-05 do exame de 01/12 (sem verificação em duas etapas, uma conta roubada podia pedir saque). Local, sem commit.
+
+- **Migration 074 `withdrawal_codes`.** Mesmo formato de `password_reset_codes`: só o HMAC do código (pepper `EMAIL_CODE_PEPPER`, domínio próprio `zero-tilt-withdrawal-v1`, então um código de outro fluxo não vale aqui), vencimento, tentativas e uso.
+- **`POST /api/payments/pix/withdraw/code`.** Exige login e KYC aprovado, espera 60 s entre envios, invalida o código anterior, grava `WITHDRAWAL_CODE_SENT` em `audit_logs` e manda o e-mail. Se o e-mail falhar, o código é apagado e a resposta é `500`. Devolve o e-mail mascarado (`jo***@exemplo.com`) e a validade (600 s).
+- **`POST /api/payments/pix/withdraw`.** Passa a exigir `code`. Sem código, com código errado ou vencido: `400`, sem débito. Cinco erros matam o código. O código só é gasto na mesma transação do débito: um saque recusado por saldo ou KYC não o queima, e dois saques com o mesmo código se enfileiram na trava do usuário (o segundo é recusado).
+- **Site.** Carteira → Saque: campo «Código de confirmação (e-mail)», botão «Enviar código para o e-mail» com contagem de 60 s para reenviar e aviso para nunca passar o código a ninguém.
+- **`email_service.rs`.** Os três hashes de código passam por uma função só (`peppered_code_hash`), com o mesmo resultado de antes. O envio da redefinição de senha e o do saque usam o mesmo despacho.
+- **Testes.** API: `fmt`, `clippy -D warnings`, `payments_tests` 12 de 12 com `--include-ignored`, três vezes, no banco novo `poker_test_074` (as 74 migrations aplicadas). Os cinco testes novos cobrem saque sem código, quinto erro, código vencido, uso único sem queimar no saque recusado, e o pedido de código (KYC, máscara e espera de 60 s). A jornada `e2e_player_journey_tests` também passou, além de 4 testes de unidade do e-mail. Site: TypeScript, ESLint, Vitest 201 de 201 e build do Vite.
+- **Antes de publicar.** Conferir se o e-mail da produção (Resend) entrega: sem e-mail, ninguém saca. O `scripts/live-sim-full-ritual.mjs` continua passando, porque ele só confere que o saque é recusado (`>= 400`) numa conta sem saldo.

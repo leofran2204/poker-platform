@@ -33,37 +33,59 @@ pub fn generate_numeric_code() -> String {
 }
 
 /// HMAC com pepper impede força bruta offline caso somente a tabela de códigos
-/// seja exposta. Em produção, o boot guardian exige um pepper dedicado.
-pub fn hash_code(code: &str) -> String {
+/// seja exposta. Em produção, o boot guardian exige um pepper dedicado. O
+/// domínio separa os usos: um código de um fluxo nunca vale em outro.
+fn peppered_code_hash(domain: &[u8], code: &str) -> String {
     let pepper = env::var("EMAIL_CODE_PEPPER")
         .unwrap_or_else(|_| "development-email-code-pepper".to_string());
     let mut mac =
         HmacSha256::new_from_slice(pepper.as_bytes()).expect("HMAC accepts keys of any size");
-    mac.update(b"zero-tilt-email-v2\0");
+    mac.update(domain);
     mac.update(code.as_bytes());
     format!("{:x}", mac.finalize().into_bytes())
+}
+
+fn constant_time_str_eq(left: &str, right: &str) -> bool {
+    use subtle::ConstantTimeEq;
+    left.as_bytes().ct_eq(right.as_bytes()).into()
+}
+
+pub fn hash_code(code: &str) -> String {
+    peppered_code_hash(b"zero-tilt-email-v2\0", code)
 }
 
 pub fn codes_equal_hash(code: &str, stored_hash: &str) -> bool {
-    use subtle::ConstantTimeEq;
-    let computed = hash_code(code);
-    computed.as_bytes().ct_eq(stored_hash.as_bytes()).into()
+    constant_time_str_eq(&hash_code(code), stored_hash)
 }
 
 pub fn hash_password_reset_code(code: &str) -> String {
-    let pepper = env::var("EMAIL_CODE_PEPPER")
-        .unwrap_or_else(|_| "development-email-code-pepper".to_string());
-    let mut mac =
-        HmacSha256::new_from_slice(pepper.as_bytes()).expect("HMAC accepts keys of any size");
-    mac.update(b"zero-tilt-password-reset-v1\0");
-    mac.update(code.as_bytes());
-    format!("{:x}", mac.finalize().into_bytes())
+    peppered_code_hash(b"zero-tilt-password-reset-v1\0", code)
 }
 
 pub fn password_reset_codes_equal(code: &str, stored_hash: &str) -> bool {
-    use subtle::ConstantTimeEq;
-    let computed = hash_password_reset_code(code);
-    computed.as_bytes().ct_eq(stored_hash.as_bytes()).into()
+    constant_time_str_eq(&hash_password_reset_code(code), stored_hash)
+}
+
+/// Validade do código de saque em segundos (10 minutos).
+pub const WITHDRAWAL_CODE_TTL_SECS: u64 = 10 * 60;
+
+pub fn hash_withdrawal_code(code: &str) -> String {
+    peppered_code_hash(b"zero-tilt-withdrawal-v1\0", code)
+}
+
+pub fn withdrawal_codes_equal(code: &str, stored_hash: &str) -> bool {
+    constant_time_str_eq(&hash_withdrawal_code(code), stored_hash)
+}
+
+/// Mostra só o começo do usuário e o domínio: `jo***@exemplo.com`.
+pub fn mask_email(email: &str) -> String {
+    match email.split_once('@') {
+        Some((local, domain)) => {
+            let visible: String = local.chars().take(2).collect();
+            format!("{visible}***@{domain}")
+        }
+        None => "***".to_string(),
+    }
 }
 
 /// Subject + texto plano + HTML do e-mail de boas-vindas.
@@ -206,12 +228,40 @@ pub async fn send_password_reset_email(
         html_escape(username),
         code
     );
+    dispatch_code_email(to_email, &subject, &text, &html, code).await
+}
+
+/// Código de uso único para confirmar um saque PIX (E-05).
+pub async fn send_withdrawal_code_email(
+    to_email: &str,
+    username: &str,
+    code: &str,
+) -> Result<(), String> {
+    let subject = "Zero Tilt — código para confirmar seu saque".to_string();
+    let text = format!(
+        "Olá, {username}!\n\nSeu código para confirmar o saque é {code}. Ele vale por 10 minutos e só pode ser usado uma vez.\n\nSe você não pediu um saque, não passe este código a ninguém e troque sua senha agora."
+    );
+    let html = format!(
+        "<html><body style=\"font-family:Segoe UI,sans-serif;background:#0f2a0f;color:#e8e0d0;padding:24px\"><h1 style=\"color:#d4a843\">Confirmação de saque</h1><p>Olá, {}.</p><p>Use o código abaixo em até 10 minutos para confirmar o saque:</p><p style=\"font-size:30px;font-weight:bold;letter-spacing:.3em;color:#d4a843\">{}</p><p>Se você não pediu um saque, não passe este código a ninguém e troque sua senha agora.</p></body></html>",
+        html_escape(username),
+        code
+    );
+    dispatch_code_email(to_email, &subject, &text, &html, code).await
+}
+
+async fn dispatch_code_email(
+    to_email: &str,
+    subject: &str,
+    text: &str,
+    html: &str,
+    code: &str,
+) -> Result<(), String> {
     match resolve_provider().as_str() {
-        "resend" => send_via_resend(to_email, &subject, &text, &html)
+        "resend" => send_via_resend(to_email, subject, text, html)
             .await
             .map(|_| ()),
         "log" if !is_production() => {
-            log_email(to_email, &subject, code, &text);
+            log_email(to_email, subject, code, text);
             Ok(())
         }
         "log" => Err("EMAIL_PROVIDER=log is forbidden in production".to_string()),
@@ -297,7 +347,28 @@ fn log_email(to: &str, subject: &str, code: &str, body: &str) {
 
 #[cfg(test)]
 mod tests {
-    use super::{codes_equal_hash, generate_numeric_code, hash_code};
+    use super::{
+        codes_equal_hash, generate_numeric_code, hash_code, hash_password_reset_code,
+        hash_withdrawal_code, mask_email, withdrawal_codes_equal,
+    };
+
+    #[test]
+    fn withdrawal_code_hash_is_separate_from_other_flows() {
+        let code = "246810";
+        let stored = hash_withdrawal_code(code);
+        assert!(withdrawal_codes_equal(code, &stored));
+        assert!(!withdrawal_codes_equal("246811", &stored));
+        assert_ne!(stored, hash_code(code));
+        assert_ne!(stored, hash_password_reset_code(code));
+        assert!(!withdrawal_codes_equal(code, &hash_code(code)));
+    }
+
+    #[test]
+    fn masked_email_keeps_only_two_letters_and_domain() {
+        assert_eq!(mask_email("jogador@exemplo.com"), "jo***@exemplo.com");
+        assert_eq!(mask_email("a@x.io"), "a***@x.io");
+        assert_eq!(mask_email("sem-arroba"), "***");
+    }
 
     #[test]
     fn verification_code_is_always_six_ascii_digits() {

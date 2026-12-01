@@ -97,6 +97,7 @@ pub fn track_websocket_connection() -> WebSocketConnectionGuard {
 ///   - GET  /api/hand-history/:hand_id
 ///   - POST /api/payments/pix/deposit
 ///   - POST /api/payments/pix/withdraw
+///   - POST /api/payments/pix/withdraw/code (E-05: código por e-mail exigido no saque)
 ///   - WS   /ws/game/:table_id (JWT + funded active seat required)
 ///   - POST /api/admin/tables and PATCH /api/admin/tables/:id/status (admin role)
 pub fn build_router(state: AppState) -> Router {
@@ -273,6 +274,12 @@ pub fn build_router(state: AppState) -> Router {
         .route(
             "/api/payments/pix/withdraw",
             post(payments_routes::create_pix_withdraw_handler).route_layer(
+                from_extractor_with_state::<EnforceRateLimit, AppState>(state.clone()),
+            ),
+        )
+        .route(
+            "/api/payments/pix/withdraw/code",
+            post(payments_routes::request_withdraw_code_handler).route_layer(
                 from_extractor_with_state::<EnforceRateLimit, AppState>(state.clone()),
             ),
         )

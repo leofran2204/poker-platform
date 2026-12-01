@@ -5,6 +5,7 @@ import {
   createDepositRequest,
   createPixDeposit,
   createPixWithdraw,
+  requestPixWithdrawCode,
   fetchDepositInfo,
   fetchKyc,
   fetchMe,
@@ -31,8 +32,10 @@ import { formatBrlFromCents } from "@/lib/money";
 import { depositRequestStatusLabel, providerStatusLabel, walletTxStatusLabel } from "@/lib/requestStatus";
 import {
   buildWithdrawPayload,
+  normalizeWithdrawCode,
   PIX_KEY_TYPES,
   translateWithdrawError,
+  translateWithdrawCodeError,
   type PixKeyType,
 } from "@/lib/pixWithdraw";
 import { ledgerForMode, ledgerReasonLabel, ledgerWalletLabel } from "@/lib/walletLedger";
@@ -72,6 +75,10 @@ export function WalletPage() {
   const [withdrawPixKey, setWithdrawPixKey] = useState("");
   const [withdrawPixKeyType, setWithdrawPixKeyType] = useState<PixKeyType>("cpf");
   const [withdrawHolderCpf, setWithdrawHolderCpf] = useState("");
+  const [withdrawCode, setWithdrawCode] = useState("");
+  const [codeHint, setCodeHint] = useState<string | null>(null);
+  const [codeWait, setCodeWait] = useState(0);
+  const [sendingCode, setSendingCode] = useState(false);
   const [kyc, setKyc] = useState<KycStatusResponse | null>(null);
   const idempotencyKey = useRef(crypto.randomUUID());
   const [error, setError] = useState<string | null>(null);
@@ -183,6 +190,13 @@ export function WalletPage() {
     };
   }, [info?.automated_available, info?.automated_mode, load, pixCharge, pixStatus?.status]);
 
+  // E-05: contagem até poder pedir outro código (a API espera 60 s).
+  useEffect(() => {
+    if (codeWait <= 0) return;
+    const timer = window.setTimeout(() => setCodeWait((left) => left - 1), 1000);
+    return () => window.clearTimeout(timer);
+  }, [codeWait]);
+
   if (!isAuthenticated()) {
     return (
       <div className="zt-panel p-8 text-center">
@@ -279,6 +293,21 @@ export function WalletPage() {
     setError(null);
   }
 
+  async function onSendWithdrawCode() {
+    setSendingCode(true);
+    setError(null);
+    setMsg(null);
+    try {
+      const sent = await requestPixWithdrawCode();
+      setCodeHint(`Enviamos o código para ${sent.email_hint}. Ele vale por ${Math.round(sent.expires_in / 60)} minutos.`);
+      setCodeWait(60);
+    } catch (err) {
+      setError(err instanceof Error ? translateWithdrawCodeError(err.message) : "Falha ao enviar o código");
+    } finally {
+      setSendingCode(false);
+    }
+  }
+
   async function onWithdraw(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
@@ -289,6 +318,7 @@ export function WalletPage() {
       keyType: withdrawPixKeyType,
       key: withdrawPixKey,
       holderCpf: withdrawHolderCpf,
+      code: withdrawCode,
     });
     if (!built.ok) {
       setError(built.error);
@@ -300,6 +330,8 @@ export function WalletPage() {
       setMsg(`Recebimento em até 24h.`);
       setWithdrawPixKey("");
       setWithdrawHolderCpf("");
+      setWithdrawCode("");
+      setCodeHint(null);
       await load();
     } catch (err) {
       setError(err instanceof Error ? translateWithdrawError(err.message) : "Falha no saque");
@@ -665,6 +697,40 @@ export function WalletPage() {
                     </p>
                   </div>
                 )}
+                <div>
+                  <label className="zt-label" htmlFor="withdraw-code">Código de confirmação (e-mail)</label>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <input
+                      id="withdraw-code"
+                      className="zt-input max-w-[10rem] font-mono tracking-[0.3em]"
+                      value={withdrawCode}
+                      onChange={(e) => setWithdrawCode(normalizeWithdrawCode(e.target.value))}
+                      placeholder="000000"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      maxLength={6}
+                      required
+                    />
+                    <button
+                      type="button"
+                      className="zt-btn-secondary"
+                      onClick={() => void onSendWithdrawCode()}
+                      disabled={sendingCode || codeWait > 0}
+                    >
+                      {sendingCode
+                        ? "Enviando…"
+                        : codeWait > 0
+                          ? `Reenviar em ${codeWait} s`
+                          : codeHint
+                            ? "Reenviar código"
+                            : "Enviar código para o e-mail"}
+                    </button>
+                  </div>
+                  <p className="mt-1 text-xs text-felt-300" aria-live="polite">
+                    {codeHint ??
+                      "Por segurança, todo saque pede um código enviado ao e-mail da sua conta. Nunca passe esse código a ninguém."}
+                  </p>
+                </div>
                 <button type="submit" className="zt-btn-primary" disabled={busy}>
                   {busy ? "Enviando…" : "Solicitar saque"}
                 </button>

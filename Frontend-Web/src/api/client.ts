@@ -952,12 +952,24 @@ export async function createPixWithdraw(body: {
   pix_key_type: string;
   /** CPF do titular (o mesmo do KYC); a API recusa outro CPF ou CNPJ. */
   tax_number: string;
+  /** E-05: código de 6 dígitos enviado por e-mail (`requestPixWithdrawCode`). */
+  code: string;
 }): Promise<{ tx_id: string; amount: number; status: string; message: string }> {
   return request("/api/payments/pix/withdraw", {
     method: "POST",
     body: JSON.stringify(body),
   });
 }
+/** E-05: manda ao e-mail do jogador o código que o próximo saque exige. */
+export async function requestPixWithdrawCode(): Promise<{
+  ok: boolean;
+  message: string;
+  email_hint: string;
+  expires_in: number;
+}> {
+  return request("/api/payments/pix/withdraw/code", { method: "POST" });
+}
+
 export async function listMyDepositRequests(): Promise<DepositRequestResponse[]> {
   return request<DepositRequestResponse[]>("/api/wallet/deposit-requests");
 }

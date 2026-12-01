@@ -202,6 +202,19 @@ pub struct WithdrawRequest {
     /// (a chave já é o documento). Exigência DePix desde 01/05/2026.
     /// Tráfego em memória + blob cifrado; nunca em log.
     pub tax_number: Option<String>,
+    /// E-05: código de 6 dígitos enviado por `POST /api/payments/pix/withdraw/code`.
+    #[serde(default)]
+    pub code: Option<String>,
+}
+
+/// Resposta de `POST /api/payments/pix/withdraw/code` (E-05).
+#[derive(Debug, Serialize)]
+pub struct WithdrawCodeResponse {
+    pub ok: bool,
+    pub message: String,
+    /// E-mail mascarado (`jo***@exemplo.com`), para o jogador saber onde olhar.
+    pub email_hint: String,
+    pub expires_in: u64,
 }
 
 #[derive(Debug, Serialize)]
@@ -1408,6 +1421,143 @@ pub(crate) fn ensure_same_holder_payout(
     Ok(())
 }
 
+const WITHDRAW_CODE_INVALID: &str = "Código inválido ou expirado. Peça um novo código.";
+const WITHDRAW_CODE_MAX_ATTEMPTS: i16 = 5;
+const WITHDRAW_CODE_RESEND_SECS: i64 = 60;
+
+fn epoch_secs() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|elapsed| i64::try_from(elapsed.as_secs()).unwrap_or(i64::MAX))
+        .unwrap_or(0)
+}
+
+/// POST /api/payments/pix/withdraw/code — E-05: manda por e-mail o código
+/// que o próximo saque exige. Quem roubou só a senha não recebe o código.
+pub async fn request_withdraw_code_handler(
+    State(state): State<AppState>,
+    RequireAuth(auth_user): RequireAuth,
+) -> Result<Json<WithdrawCodeResponse>, ApiError> {
+    let now = epoch_secs();
+    let mut transaction = state.db.begin().await?;
+    // A trava da linha do usuário serializa pedidos simultâneos de código.
+    let (email, username, kyc_status): (String, String, String) = sqlx::query_as(
+        "SELECT email, username, kyc_status FROM users WHERE id = $1::uuid FOR UPDATE",
+    )
+    .bind(&auth_user.user_id)
+    .fetch_one(&mut *transaction)
+    .await?;
+    if kyc_status != "verified" {
+        return Err(ApiError::Forbidden(
+            "Conclua a verificação KYC antes de sacar.".to_string(),
+        ));
+    }
+    let last_sent: Option<i64> =
+        sqlx::query_scalar("SELECT MAX(created_at) FROM withdrawal_codes WHERE user_id = $1::uuid")
+            .bind(&auth_user.user_id)
+            .fetch_one(&mut *transaction)
+            .await?;
+    if last_sent.is_some_and(|created| now - created < WITHDRAW_CODE_RESEND_SECS) {
+        return Err(ApiError::TooManyRequests(
+            "Aguarde 60 segundos antes de pedir outro código.".to_string(),
+        ));
+    }
+    let code = crate::email_service::generate_numeric_code();
+    let ttl = crate::email_service::WITHDRAWAL_CODE_TTL_SECS;
+    // Só o código mais novo vale.
+    sqlx::query(
+        "UPDATE withdrawal_codes SET consumed_at = $1 WHERE user_id = $2::uuid AND consumed_at IS NULL",
+    )
+    .bind(now)
+    .bind(&auth_user.user_id)
+    .execute(&mut *transaction)
+    .await?;
+    let code_id: uuid::Uuid = sqlx::query_scalar(
+        "INSERT INTO withdrawal_codes (user_id, code_hash, expires_at, created_at) \
+         VALUES ($1::uuid, $2, $3, $4) RETURNING id",
+    )
+    .bind(&auth_user.user_id)
+    .bind(crate::email_service::hash_withdrawal_code(&code))
+    .bind(now + i64::try_from(ttl).unwrap_or(600))
+    .bind(now)
+    .fetch_one(&mut *transaction)
+    .await?;
+    sqlx::query(
+        "INSERT INTO audit_logs (user_id, action, metadata) VALUES ($1, 'WITHDRAWAL_CODE_SENT', '{}'::jsonb)",
+    )
+    .bind(&auth_user.user_id)
+    .execute(&mut *transaction)
+    .await?;
+    transaction.commit().await?;
+
+    if let Err(error) =
+        crate::email_service::send_withdrawal_code_email(&email, &username, &code).await
+    {
+        // Sem e-mail, o código não serve: apaga para não travar o reenvio.
+        sqlx::query("DELETE FROM withdrawal_codes WHERE id = $1")
+            .bind(code_id)
+            .execute(&state.db)
+            .await?;
+        return Err(ApiError::Internal(format!(
+            "withdrawal code email failed: {error}"
+        )));
+    }
+    Ok(Json(WithdrawCodeResponse {
+        ok: true,
+        message: "Enviamos um código de 6 dígitos para o seu e-mail.".to_string(),
+        email_hint: crate::email_service::mask_email(&email),
+        expires_in: ttl,
+    }))
+}
+
+/// Confere o código do saque sem gastá-lo: o gasto acontece na mesma
+/// transação do débito, então um saque recusado (saldo, KYC) não queima o
+/// código. Erro de digitação conta tentativa; na quinta, o código morre.
+async fn check_withdraw_code(
+    state: &AppState,
+    user_id: &str,
+    code: &str,
+) -> Result<uuid::Uuid, ApiError> {
+    let now = epoch_secs();
+    let mut transaction = state.db.begin().await?;
+    let row: Option<(uuid::Uuid, String, i64, i16)> = sqlx::query_as(
+        "SELECT id, code_hash, expires_at, attempts FROM withdrawal_codes \
+         WHERE user_id = $1::uuid AND consumed_at IS NULL \
+         ORDER BY created_at DESC LIMIT 1 FOR UPDATE",
+    )
+    .bind(user_id)
+    .fetch_optional(&mut *transaction)
+    .await?;
+    let Some((id, stored_hash, expires_at, attempts)) = row else {
+        return Err(ApiError::BadRequest(WITHDRAW_CODE_INVALID.to_string()));
+    };
+    if expires_at < now || attempts >= WITHDRAW_CODE_MAX_ATTEMPTS {
+        sqlx::query("UPDATE withdrawal_codes SET consumed_at = $1 WHERE id = $2")
+            .bind(now)
+            .bind(id)
+            .execute(&mut *transaction)
+            .await?;
+        transaction.commit().await?;
+        return Err(ApiError::BadRequest(WITHDRAW_CODE_INVALID.to_string()));
+    }
+    if !crate::email_service::withdrawal_codes_equal(code, &stored_hash) {
+        sqlx::query(
+            "UPDATE withdrawal_codes SET attempts = attempts + 1, \
+             consumed_at = CASE WHEN attempts + 1 >= $1 THEN $2 ELSE consumed_at END \
+             WHERE id = $3",
+        )
+        .bind(WITHDRAW_CODE_MAX_ATTEMPTS)
+        .bind(now)
+        .bind(id)
+        .execute(&mut *transaction)
+        .await?;
+        transaction.commit().await?;
+        return Err(ApiError::BadRequest(WITHDRAW_CODE_INVALID.to_string()));
+    }
+    transaction.commit().await?;
+    Ok(id)
+}
+
 pub async fn create_pix_withdraw_handler(
     State(state): State<AppState>,
     RequireAuth(auth_user): RequireAuth,
@@ -1451,6 +1601,19 @@ pub async fn create_pix_withdraw_handler(
                 )
             })?
     };
+
+    let code = payload.code.as_deref().map(str::trim).unwrap_or_default();
+    if code.is_empty() {
+        return Err(ApiError::BadRequest(
+            "Informe o código de confirmação enviado ao seu e-mail.".to_string(),
+        ));
+    }
+    if code.len() != 6 || !code.bytes().all(|byte| byte.is_ascii_digit()) {
+        return Err(ApiError::BadRequest(
+            "O código de confirmação tem 6 dígitos.".to_string(),
+        ));
+    }
+    let withdraw_code_id = check_withdraw_code(&state, &auth_user.user_id, code).await?;
 
     let tx_id = format!("pix_wdr_{}", uuid::Uuid::new_v4());
     let provider = pix_provider();
@@ -1503,6 +1666,19 @@ pub async fn create_pix_withdraw_handler(
         return Err(ApiError::BadRequest(
             "Insufficient wallet balance for PIX withdrawal".to_string(),
         ));
+    }
+    // Uso único: dois saques com o mesmo código se enfileiram na trava do
+    // usuário, e o segundo encontra o código já gasto.
+    let consumed = sqlx::query(
+        "UPDATE withdrawal_codes SET consumed_at = $1 WHERE id = $2 AND consumed_at IS NULL",
+    )
+    .bind(epoch_secs())
+    .bind(withdraw_code_id)
+    .execute(&mut *transaction)
+    .await?
+    .rows_affected();
+    if consumed != 1 {
+        return Err(ApiError::BadRequest(WITHDRAW_CODE_INVALID.to_string()));
     }
 
     sqlx::query(
