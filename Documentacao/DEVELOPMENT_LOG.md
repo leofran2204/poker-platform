@@ -1926,3 +1926,20 @@ Pedido do proprietário: seguir a fila de pendências «da maneira mais eficaz»
 - **E-04.** Depois de 10 falhas seguidas, o saque vai para `HELD` (auditoria `PIX_WITHDRAWAL_HELD`), e não mais para o recrédito automático. O admin confere no DePix e reenvia (com a mesma `Idempotency-Key`) ou recusa (aí o saldo volta).
 - **Painel.** Admin → Depósitos ganhou «Saques retidos», que antes só existia na API. Mostra o motivo (acima do teto ou envio falhando) e os botões Liberar/Reenviar e Recusar e devolver. `GET /api/admin/payouts/held` agora traz `username` e `send_failed`.
 - **Testes.** API: `fmt`, `clippy -D warnings`, unitários do `payout_worker` (3) e `payments_tests` (6, com o teste novo `exhausted_payout_attempts_hold_withdrawal_without_recredit`) com `--ignored` no `poker_test_072`. Antes da correção, o teste novo reproduziu a falha do `i64`. Site: TypeScript, ESLint, Vitest 198 de 198 e build do Vite.
+
+## 2026-12-01 — Tempo esgotado gravado no banco, migration 073
+
+Pedido do proprietário: medir quantas mãos acabam por tempo esgotado, sobretudo no river do Brazilian Pineapple. Até aqui, isso só existia no log da API (`Player action timed out`), que zera a cada publicação. A consulta de 01/12 achou 0 casos, porque ninguém joga desde 23/11.
+
+- **Tabela `turn_timeouts` (migration 073), só de inclusão.** Grava a mesa, a mão (`hand_id`), o jogador, o jogo, a rua, a fase (`draw` = troca, `discard` = descarte do river, `bet` = aposta), a ação automática e o motivo (`timeout` ou `disconnected`).
+- **`game_actor.rs`.** `record_turn_timeout` fotografa a vez antes da ação automática, nos dois caminhos (tempo esgotado e desconexão). A escrita roda numa tarefa à parte, e uma falha só vira aviso no log, sem atrasar a mesa.
+- **Testes.** `turn_timeout_record_captures_variant_street_and_step` e `turn_timeout_is_persisted` (com `--ignored`, no `poker_test_072` com a 073 aplicada). Também `fmt` e `clippy -D warnings`.
+- **Consulta (últimos 7 dias):**
+
+```sql
+SELECT poker_variant, street, step, reason, count(*) AS vezes, count(DISTINCT hand_id) AS maos
+FROM turn_timeouts WHERE created_at > now() - interval '7 days'
+GROUP BY 1, 2, 3, 4 ORDER BY vezes DESC;
+-- total de mãos no mesmo período (hand_history.created_at em segundos):
+SELECT count(*) FROM hand_history WHERE created_at > extract(epoch FROM now() - interval '7 days');
+```

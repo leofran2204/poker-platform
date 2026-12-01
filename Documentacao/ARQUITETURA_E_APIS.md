@@ -113,7 +113,7 @@ Ações suportadas:
 
 - O estado transmitido é filtrado para cada destinatário: cartas privadas de oponentes e campos sensíveis (`server_seed`, segredos MFA, hashes e tokens) não saem pelo WebSocket.
 - `Ping`/`Pong` é tratado tanto pelo protocolo WebSocket quanto pelo envelope binário; o ping JSON recebe `pong` de aplicação.
-- Atores medem 15 segundos por turno e aplicam `fold` automático apenas a um turno realmente ativo. O turno de quem está conectado ganha mais 5 segundos de tempo extra, renovados a cada jogada (`API-Axum/src/time_bank.rs`; regra em [BUSINESS_RULES.md](BUSINESS_RULES.md), seção 10.2). A rotação do dealer é ancorada no assento físico anterior, inclusive após uma saída.
+- Atores medem 15 segundos por turno e aplicam `fold` automático apenas a um turno realmente ativo. O turno de quem está conectado ganha mais 5 segundos de tempo extra, renovados a cada jogada (`API-Axum/src/time_bank.rs`; regra em [BUSINESS_RULES.md](BUSINESS_RULES.md), seção 10.2). Cada ação automática (tempo esgotado ou jogador desconectado na vez) também é gravada em `turn_timeouts` (migration 073), com a mesa, a mão, o jogo, a rua, a fase (`draw`, `discard` ou `bet`), a ação e o motivo. A gravação roda numa tarefa à parte e não atrasa a mesa. A rotação do dealer é ancorada no assento físico anterior, inclusive após uma saída.
 
 ### Evento `deflator_triggered` (broadcast público)
 

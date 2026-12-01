@@ -508,6 +508,7 @@ impl TableActor {
                 action = automatic,
                 "Disconnected active player; applying automatic action"
             );
+            self.record_turn_timeout(&player_id, "disconnected");
             self.handle_automatic_action(player_id).await;
             return;
         }
@@ -536,6 +537,7 @@ impl TableActor {
                 action = automatic,
                 "Player action timed out; applying automatic action"
             );
+            self.record_turn_timeout(&player_id, "timeout");
             self.handle_automatic_action(player_id).await;
             self.save_snapshot().await;
             return;
@@ -1250,6 +1252,24 @@ impl TableActor {
         automatic_timeout_action(self.game_loop.as_ref())
     }
 
+    /// Grava a ação automática em `turn_timeouts` sem atrasar a mesa: a
+    /// escrita vai numa tarefa à parte e uma falha só vira aviso no log.
+    fn record_turn_timeout(&self, player_id: &str, reason: &'static str) {
+        let Some(db) = self.db.clone() else {
+            return;
+        };
+        let Some(record) =
+            turn_timeout_record(&self.table_id, self.game_loop.as_ref(), player_id, reason)
+        else {
+            return;
+        };
+        tokio::spawn(async move {
+            if let Err(error) = insert_turn_timeout(&db, &record).await {
+                tracing::warn!(table_id = %record.table_id, "turn timeout not recorded: {error}");
+            }
+        });
+    }
+
     /// Aplica a ação automática completa da vez: no Brazilian Pineapple, o
     /// passo de troca (manter ou descarte automático) e logo depois o check ou
     /// a desistência, sem esperar outro tempo esgotado.
@@ -1428,6 +1448,71 @@ pub(crate) async fn resolve_hand_off_runtime(
     }
 }
 
+/// Uma ação automática da mesa (tempo esgotado ou desconexão na vez), gravada
+/// em `turn_timeouts` (migration 073) para medir por jogo, rua e fase.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct TurnTimeoutRecord {
+    pub table_id: String,
+    pub hand_id: String,
+    pub user_id: String,
+    pub poker_variant: &'static str,
+    pub street: &'static str,
+    /// `draw` (troca do Pineapple), `discard` (descarte do river) ou `bet`.
+    pub step: &'static str,
+    pub action: &'static str,
+    /// `timeout` ou `disconnected`.
+    pub reason: &'static str,
+}
+
+/// Fotografa a vez antes da ação automática; `None` sem mão em andamento.
+pub(crate) fn turn_timeout_record(
+    table_id: &str,
+    game_loop: Option<&poker_engine::game_loop::GameLoop>,
+    player_id: &str,
+    reason: &'static str,
+) -> Option<TurnTimeoutRecord> {
+    let gl = game_loop.filter(|gl| !gl.state.is_finished)?;
+    let step = if gl.state.drawing {
+        "draw"
+    } else if gl.state.discarding {
+        "discard"
+    } else {
+        "bet"
+    };
+    Some(TurnTimeoutRecord {
+        table_id: table_id.to_string(),
+        hand_id: gl.hand_id.clone(),
+        user_id: player_id.to_string(),
+        poker_variant: gl.config.poker_variant.as_str(),
+        street: gl.state.phase.as_str(),
+        step,
+        action: automatic_timeout_action(Some(gl)),
+        reason,
+    })
+}
+
+pub(crate) async fn insert_turn_timeout(
+    db: &sqlx::PgPool,
+    record: &TurnTimeoutRecord,
+) -> Result<(), sqlx::Error> {
+    sqlx::query(
+        "INSERT INTO turn_timeouts \
+         (table_id, hand_id, user_id, poker_variant, street, step, action, reason) \
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
+    )
+    .bind(&record.table_id)
+    .bind(&record.hand_id)
+    .bind(&record.user_id)
+    .bind(record.poker_variant)
+    .bind(record.street)
+    .bind(record.step)
+    .bind(record.action)
+    .bind(record.reason)
+    .execute(db)
+    .await?;
+    Ok(())
+}
+
 /// Ação automática (tempo esgotado, saída ou desconexão), igual em todas as
 /// modalidades: com aposta a pagar, desiste; sem aposta, dá check. No
 /// Brazilian Pineapple, com aposta a pagar, desiste já no passo de troca; sem
@@ -1507,8 +1592,8 @@ pub(crate) fn card_to_string(card: &poker_engine::deck::Card) -> String {
 #[cfg(test)]
 mod tests {
     use super::{
-        automatic_timeout_action, settlement_signature_valid, sign_settlement,
-        validate_chip_conservation, TableActor, TablePlayer,
+        automatic_timeout_action, insert_turn_timeout, settlement_signature_valid, sign_settlement,
+        turn_timeout_record, validate_chip_conservation, TableActor, TablePlayer,
     };
     use tokio::sync::{broadcast, mpsc};
 
@@ -1634,6 +1719,67 @@ mod tests {
         }
         let big_blind = active_id(&actor).expect("big blind has the option");
         (actor, big_blind)
+    }
+
+    #[tokio::test]
+    async fn turn_timeout_record_captures_variant_street_and_step() {
+        let (actor, big_blind) = holdem_big_blind_option().await;
+        let record = turn_timeout_record("table", actor.game_loop.as_ref(), &big_blind, "timeout")
+            .expect("hand in progress yields a record");
+        let hand_id = actor.game_loop.as_ref().unwrap().hand_id.clone();
+        assert_eq!(record.table_id, "table");
+        assert_eq!(record.hand_id, hand_id);
+        assert_eq!(record.user_id, big_blind);
+        assert_eq!(
+            (
+                record.poker_variant,
+                record.street,
+                record.step,
+                record.action,
+                record.reason
+            ),
+            ("holdem", "preflop", "bet", "check", "timeout")
+        );
+        assert!(turn_timeout_record("table", None, &big_blind, "timeout").is_none());
+    }
+
+    #[tokio::test]
+    #[ignore = "Requires PostgreSQL with migration 073 — run with DATABASE_URL"]
+    async fn turn_timeout_is_persisted() {
+        let url = std::env::var("DATABASE_URL").expect("DATABASE_URL");
+        let db = sqlx::PgPool::connect(&url).await.unwrap();
+        let (actor, big_blind) = holdem_big_blind_option().await;
+        let mut record = turn_timeout_record(
+            "table",
+            actor.game_loop.as_ref(),
+            &big_blind,
+            "disconnected",
+        )
+        .unwrap();
+        record.table_id = format!("test-{}", uuid::Uuid::new_v4());
+        insert_turn_timeout(&db, &record).await.unwrap();
+        let row: (String, String, String, String, String) = sqlx::query_as(
+            "SELECT poker_variant, street, step, action, reason FROM turn_timeouts WHERE table_id = $1",
+        )
+        .bind(&record.table_id)
+        .fetch_one(&db)
+        .await
+        .unwrap();
+        assert_eq!(
+            row,
+            (
+                "holdem".into(),
+                "preflop".into(),
+                "bet".into(),
+                "check".into(),
+                "disconnected".into()
+            )
+        );
+        sqlx::query("DELETE FROM turn_timeouts WHERE table_id = $1")
+            .bind(&record.table_id)
+            .execute(&db)
+            .await
+            .unwrap();
     }
 
     fn has_folded(actor: &TableActor, player_id: &str) -> bool {
