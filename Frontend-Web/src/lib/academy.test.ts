@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { allLessons, COURSE } from "./course";
-import { newStudySeed, playStudy, readStudyRecords, saveStudyRecord, TRAINING, type StudyRecord } from "./academy";
+import { LESSON_NOTES_MAX, newStudySeed, playStudy, readLessonNotes, readStudyRecords, saveLessonNotes, saveStudyRecord, TRAINING, type StudyRecord } from "./academy";
 
 const owner = "aluno-a";
 const storage = new Map<string, string>();
 const record = (seed = 1): StudyRecord => ({ version: TRAINING.version, id: `primeira-mao:${seed}`, scenario: "primeira-mao", seed, when: "2026-09-28T12:00:00Z", decisions: 1, correct: 1, notes: "Plano antes de agir", actions: [{ action: "call", answer: "50" }] });
-beforeEach(() => { storage.clear(); vi.stubGlobal("localStorage", { getItem: (k: string) => storage.get(k) ?? null, setItem: (k: string, v: string) => storage.set(k, v) }); });
+beforeEach(() => { storage.clear(); vi.stubGlobal("localStorage", { getItem: (k: string) => storage.get(k) ?? null, setItem: (k: string, v: string) => storage.set(k, v), removeItem: (k: string) => storage.delete(k) }); });
 afterEach(() => vi.unstubAllGlobals());
 
 describe("mesas de estudo", () => {
@@ -61,6 +61,16 @@ describe("mesas de estudo", () => {
     expect(fetcher).toHaveBeenCalledWith("/api/academy/play", expect.objectContaining({ signal, body: JSON.stringify({ version: TRAINING.version, scenario: "primeira-mao", seed: 42, actions: [] }) }));
     fetcher.mockResolvedValueOnce({ ok: false, json: async () => ({ error: "Cenário inexistente" }) });
     await expect(playStudy("missing", 42, [])).rejects.toThrow("Cenário inexistente");
+  });
+  it("guarda o caderno da aula por conta e por aula e apaga a nota vazia", () => {
+    expect(saveLessonNotes(owner, "m0l1", "Observação: o flop. Inferência: o range do rival.")).toBe(true);
+    expect(readLessonNotes(owner, "m0l1")).toBe("Observação: o flop. Inferência: o range do rival.");
+    expect(readLessonNotes(owner, "m0l2")).toBe("");
+    expect(readLessonNotes("aluno-b", "m0l1")).toBe("");
+    expect(saveLessonNotes(owner, "m0l1", "   ")).toBe(true);
+    expect(storage.size).toBe(0);
+    expect(saveLessonNotes("", "m0l1", "sem dono")).toBe(false);
+    expect(saveLessonNotes(owner, "m0l1", "x".repeat(LESSON_NOTES_MAX + 1))).toBe(false);
   });
   it("gera seeds inteiras compatíveis com u32", () => {
     for (let i = 0; i < 20; i++) { const seed = newStudySeed(); expect(Number.isInteger(seed)).toBe(true); expect(seed).toBeGreaterThanOrEqual(0); expect(seed).toBeLessThanOrEqual(0xffffffff); }

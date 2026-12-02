@@ -1,5 +1,5 @@
 import React from "react";
-import { C, UI } from "../theme";
+import { T, UI } from "../theme";
 
 const PALETTE: Record<string, [string, string]> = {
   gold: ["#e3b94f", "#8b6914"],
@@ -48,11 +48,11 @@ export const ChipStack: React.FC<{
           padding: "4px 12px",
           borderRadius: 999,
           background: "rgba(5,14,9,0.85)",
-          border: `1px solid ${C.line}`,
-          color: C.goldSoft,
+          border: `1px solid ${T.line}`,
+          color: T.goldSoft,
           fontFamily: UI,
           fontWeight: 800,
-          fontSize: 20,
+          fontSize: 22,
           whiteSpace: "nowrap",
         }}
       >
@@ -85,7 +85,7 @@ export const Pot: React.FC<{ value: string; label?: string; scale?: number; opac
       whiteSpace: "nowrap",
     }}
   >
-    <span style={{ color: C.muted, fontWeight: 700, fontSize: 20, letterSpacing: 3 }}>{label}</span>
-    <span style={{ color: C.goldSoft, fontWeight: 800, fontSize: 38, fontVariantNumeric: "tabular-nums" }}>{value}</span>
+    <span style={{ color: T.muted, fontWeight: 700, fontSize: 20, letterSpacing: 3 }}>{label}</span>
+    <span style={{ color: T.goldSoft, fontWeight: 800, fontSize: 38, fontVariantNumeric: "tabular-nums" }}>{value}</span>
   </div>
 );

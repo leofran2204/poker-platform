@@ -5,6 +5,7 @@ import { CourseQuiz, CourseReview } from "@/components/CourseQuiz";
 import { CourseSources } from "@/components/CourseSources";
 import { CourseSurpriseCheck } from "@/components/CourseSurpriseCheck";
 import { CourseVideoPlayer } from "@/components/CourseVideoPlayer";
+import { LessonNotebook } from "@/components/LessonNotebook";
 import { TipRichText } from "@/components/TipRichText";
 import { allLessons, findLesson, isLessonUnlocked, isMembersOnlyVideo, lessonFormat, lessonPrerequisites, moduleOfLesson, PASS_SCORE } from "@/lib/course";
 import { isAuthenticated } from "@/lib/auth";
@@ -223,6 +224,8 @@ export function LessonPage() {
             )}
             <CourseSources sourceIds={lesson.sources} />
           </div>
+
+          <LessonNotebook key={`caderno-${lesson.id}`} lessonId={lesson.id} lessonTitle={lesson.title} authed={authed} />
 
           {/* Quiz de Fixação Bloqueante */}
           {!authed ? (

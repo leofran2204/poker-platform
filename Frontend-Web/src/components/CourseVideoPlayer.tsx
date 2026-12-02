@@ -41,7 +41,8 @@ export function CourseVideoPlayer({ video, lessonTitle, playerRef, children, hid
   }
 
   return (
-    <div className="zt-panel zt-dark-island overflow-hidden border border-gold-soft/30 bg-felt-950/80 shadow-2xl">
+    // A moldura segue o tema da página (clara na Academy); só o palco do vídeo fica escuro.
+    <div className="zt-panel overflow-hidden border border-gold-soft/30 bg-felt-950/80 shadow-2xl">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-felt-800 bg-felt-900/90 px-4 py-2.5">
         <div>
           <span className="text-xs font-bold text-cream">{lessonTitle}</span>
@@ -54,7 +55,7 @@ export function CourseVideoPlayer({ video, lessonTitle, playerRef, children, hid
         )}
       </div>
 
-      <div className="relative aspect-video w-full min-w-0 max-h-[420px] bg-felt-950">
+      <div className="zt-dark-island zt-video-stage relative aspect-video w-full min-w-0 max-h-[420px] bg-felt-950">
         {video?.url ? (
           <video
             key={videoUrl}

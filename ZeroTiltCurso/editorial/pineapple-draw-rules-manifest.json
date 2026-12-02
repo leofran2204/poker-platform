@@ -12,7 +12,7 @@
   "width": 1920,
   "height": 1080,
   "fps": 30,
-  "bytes": 45509192,
+  "bytes": 92981268,
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
@@ -71,11 +71,11 @@
       "title": "Recapitule e pratique"
     }
   ],
-  "sha256": "0064167d3584cd66ade02f1db9fcc108fbe0f255a8ea26799457fc35c488d1c2",
+  "sha256": "1e34635150f2b651eef4ea779227d613ab5faeee1665ea4041be1b6fecd5cd14",
   "assetHashes": {
-    "mp4": "0064167d3584cd66ade02f1db9fcc108fbe0f255a8ea26799457fc35c488d1c2",
+    "mp4": "1e34635150f2b651eef4ea779227d613ab5faeee1665ea4041be1b6fecd5cd14",
     "vtt": "ebd98a1c27e3cb8e3976834776169addc6cb83d2fcb8be05c7b43671b79cbe7e",
-    "webp": "f575cddf4f16f7455656298c3b3cde18f2e13619ef7e94d0f2fe33f81acb6437"
+    "webp": "b4dc028bd7bcf676ad0e09bdd1f2fd39a85a1b2e459d3310acbea8fe803318fa"
   },
-  "mediaRevision": "af4aef28d77d0bf6ac6ee9e09cad715b1c61966263b1adf0283a912ff1ad3983"
+  "mediaRevision": "adf86a3f9a696c30fa47af2347a8fe3d49d0b184b819d1a524a51b409524ec30"
 }

@@ -22,15 +22,11 @@ Promise.all(
 export const UI = "Manrope";
 export const DISPLAY = "Fraunces";
 
-// Paleta derivada do tema do site (felt/gold em Frontend-Web/src/index.css) e da marca.
-export const C = {
+// Paleta escura original, derivada do tema do site (felt/gold em Frontend-Web/src/index.css) e da marca.
+// O feltro e a borda da mesa têm cores próprias em components/Table.tsx.
+const DARK = {
   bg0: "#050e09",
   bg1: "#0b2116",
-  felt0: "#23744a",
-  felt1: "#155232",
-  felt2: "#0b3420",
-  rail0: "#3a2618",
-  rail1: "#140c07",
   gold: "#d4a843",
   goldSoft: "#ecd99a",
   goldDim: "#8b6914",
@@ -46,7 +42,29 @@ export const C = {
   sky: "#86b4f0",
   panel: "rgba(7, 20, 13, 0.82)",
   line: "rgba(236, 217, 154, 0.22)",
-} as const;
+  glow: "rgba(111,208,174,0.10)",
+  vignette: "rgba(0,0,0,0.55)",
+};
+
+// Fundo verde médio (escolha do dono em 01/12/2026): bem mais claro que o verde quase preto anterior;
+// os textos coloridos foram clareados para manter a leitura sobre o fundo mais claro.
+export const C: typeof DARK = {
+  ...DARK,
+  bg0: "#285a45",
+  bg1: "#3f7e61",
+  gold: "#f0c75a",
+  goldSoft: "#f6e7b4",
+  muted: "#dbe8e0",
+  faint: "rgba(240, 246, 242, 0.80)",
+  mint: "#a6f0d2",
+  panel: "rgba(10, 32, 22, 0.80)",
+  vignette: "rgba(0,0,0,0.20)",
+  glow: "rgba(220,250,235,0.10)",
+};
+
+// Mesa e peças dela (assentos, fichas, botões, cartas): sempre as cores escuras do feltro,
+// como a `zt-dark-island` do site, para o texto continuar claro sobre caixa escura.
+export const T = DARK;
 
 export const W = 1920;
 export const H = 1080;

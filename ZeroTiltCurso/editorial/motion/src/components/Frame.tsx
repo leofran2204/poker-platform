@@ -61,10 +61,10 @@ export const Background: React.FC = () => {
       <AbsoluteFill style={{ background: `radial-gradient(ellipse at 50% 45%, ${C.bg1} 0%, ${C.bg0} 75%)` }} />
       <AbsoluteFill
         style={{
-          background: `radial-gradient(circle at ${x}% ${y}%, rgba(111,208,174,0.10) 0%, rgba(111,208,174,0) 38%)`,
+          background: `radial-gradient(circle at ${x}% ${y}%, ${C.glow} 0%, rgba(111,208,174,0) 38%)`,
         }}
       />
-      <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55) 100%)" }} />
+      <AbsoluteFill style={{ background: `radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, ${C.vignette} 100%)` }} />
     </AbsoluteFill>
   );
 };

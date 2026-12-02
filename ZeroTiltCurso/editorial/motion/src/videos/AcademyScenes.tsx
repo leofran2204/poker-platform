@@ -4,7 +4,7 @@ import { Sfx } from "../components/Frame";
 import { Table } from "../components/Table";
 import { Panel, Pill } from "../components/Text";
 import { ramp } from "../lib/anim";
-import { C, DISPLAY, UI } from "../theme";
+import { C, T, DISPLAY, UI } from "../theme";
 import { SceneMap, SceneProps } from "../Video";
 import { Header, Note, PINEAPPLE_DRAW_SCENES, safeCue, spaced, visualOf } from "./PineappleDrawRules";
 
@@ -112,7 +112,7 @@ const Positions: React.FC<SceneProps> = (props) => {
         const y = center.y + 290 * Math.sin(angle);
         const at = safeCue(props, seat.cue, 6 + i * 3);
         const lit = seat.cue ? ramp(frame, at, 12) : 0;
-        const accent = seat.hero ? C.gold : C.mint;
+        const accent = seat.hero ? T.gold : T.mint;
         return (
           <React.Fragment key={seat.label + i}>
             <div
@@ -131,9 +131,9 @@ const Positions: React.FC<SceneProps> = (props) => {
                 opacity: ramp(frame, 3 + i * 2, 12) * (seat.dim ? 0.45 : 1),
               }}
             >
-              <div style={{ fontFamily: UI, fontWeight: 800, fontSize: 32, color: seat.hero ? C.gold : C.ivory }}>{seat.label}</div>
+              <div style={{ fontFamily: UI, fontWeight: 800, fontSize: 32, color: seat.hero ? T.gold : T.ivory }}>{seat.label}</div>
               {seat.value && (
-                <div style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 30, color: C.goldSoft, marginTop: 4, opacity: seat.cue ? lit : 1 }}>{seat.value}</div>
+                <div style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 30, color: T.goldSoft, marginTop: 4, opacity: seat.cue ? lit : 1 }}>{seat.value}</div>
               )}
             </div>
             {visual.button === i && (

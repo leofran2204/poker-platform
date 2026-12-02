@@ -1,13 +1,16 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import type { PlayerWsData, PotWsData, ShowdownEntry } from "@/api/types";
 import { buzz, playTableSound, setSoundEnabled, soundEnabled } from "@/lib/tableSounds";
 import { parseCard, seatPosition, suitSymbol } from "@/lib/cards";
 import { handNamePt, streetLabel } from "@/lib/gameLabels";
-import { formatChips } from "@/lib/money";
+import { formatTableAmount } from "@/lib/money";
+import { placeOnRay, type Box, type Obstacle } from "@/lib/betPlacement";
+import { railShape, seatRing, type RingPoint } from "@/lib/tableRail";
 import { DISCARD_MUCK_MS, DISCARD_OPEN_MS, freshRiverDiscards } from "@/lib/riverDiscard";
 import { EXTRA_SECONDS, TURN_SECONDS, turnClock, turnTabTitle } from "@/lib/turnClock";
 import { PlayingCard } from "./PlayingCard";
+import { TableRail } from "./TableRail";
 
 export { HAND_NAME_PT, handNamePt } from "@/lib/gameLabels";
 
@@ -85,7 +88,8 @@ export function PokerTable({
   maxPlayers = 9,
   boardStaggerFrom = 0,
 }: Props) {
-  const money = formatAmount ?? formatChips;
+  // Na mesa os valores aparecem sem «R$» (02/12/2026): mais fáceis de ler e sem repetir a moeda.
+  const money = formatAmount ?? formatTableAmount;
   const pineapple = bettingStructure?.startsWith("pineapple_draw") ?? false;
   const wager = raiseAmount;
   const streetBase = pineapple ? (players.find(p => p.id === localPlayerId)?.bet ?? 0) + callAmount : 0;
@@ -183,10 +187,56 @@ export function PokerTable({
     Math.max(0, ...players.map((p) => p.cards.length));
   const heroSeat = players.find((p) => p.id === localPlayerId)?.seat ?? null;
   const cap = Math.max(maxPlayers, ...players.map((p) => p.seat + 1), 2);
+  // Mesa de clube (02/12/2026): o jogador fica apoiado na borda, como os braços de quem joga
+  // ao vivo, e o feltro fica para as apostas, as cartas comunitárias e os potes. Os lugares
+  // são espaçados por igual na borda medida (lib/tableRail.ts), com o herói embaixo.
+  const tableRef = useRef<HTMLDivElement>(null);
+  const [geom, setGeom] = useState<{ width: number; height: number; rail: number; mobile: boolean; ring: RingPoint[] } | null>(null);
+  useLayoutEffect(() => {
+    const table = tableRef.current;
+    if (!table) return;
+    const read = () => {
+      const style = getComputedStyle(table);
+      const rail = parseFloat(style.borderTopWidth) || 0;
+      const width = table.offsetWidth;
+      const height = table.offsetHeight;
+      if (!width || !height) return;
+      const mobile = typeof window.matchMedia === "function" && window.matchMedia("(max-width: 639px)").matches;
+      const ring = seatRing(railShape(width, height, rail, style.borderTopLeftRadius || "0"), cap);
+      setGeom((current) =>
+        current && current.width === width && current.height === height && current.rail === rail && current.mobile === mobile && current.ring.length === ring.length
+          ? current
+          : { width, height, rail, mobile, ring },
+      );
+    };
+    read();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(read);
+    observer.observe(table);
+    return () => observer.disconnect();
+  }, [cap]);
+  /** Centro do quadro do jogador (em % da área do feltro) e o ponto da borda onde ele se apoia. */
+  const seatAt = (seat: number): { top: number; left: number; rail: { x: number; y: number; nx: number; ny: number } | null } => {
+    if (!geom || !geom.ring.length) return { ...seatPosition(seat, heroSeat, cap), rail: null };
+    const v = (((seat - (heroSeat ?? 0)) % cap) + cap) % cap;
+    const p = geom.ring[v] ?? geom.ring[0];
+    const fw = geom.width - 2 * geom.rail;
+    const fh = geom.height - 2 * geom.rail;
+    // Um pouco para fora da linha do meio da borda: o quadro cobre a borda e quase não entra no feltro.
+    // No celular, os das laterais saem mais um pouco, para as cartas comunitárias caberem entre eles.
+    const out = geom.mobile ? 4 + 8 * Math.abs(p.nx) : 12;
+    const x = p.x - geom.rail;
+    const y = p.y - geom.rail;
+    return {
+      top: Math.round(((y + p.ny * out) / fh) * 10000) / 100,
+      left: Math.round(((x + p.nx * out) / fw) * 10000) / 100,
+      rail: { x, y, nx: p.nx, ny: p.ny },
+    };
+  };
   const dealerPos = (() => {
     const dealer = players.find((p) => p.is_dealer);
     if (!dealer) return { top: 12, left: 50 };
-    return seatPosition(dealer.seat, heroSeat, cap);
+    return seatAt(dealer.seat);
   })();
   const blindIds = (() => {
     const seated = [...players].sort((a, b) => a.seat - b.seat);
@@ -278,6 +328,78 @@ export function PokerTable({
     // Assentos do meio (em cima e embaixo): as fichas ficam ao lado das cartas.
     left: Math.abs(layout.left - 50) < 5 ? (layout.top < 45 ? 62 : 38) : layout.left + (50 - layout.left) * 0.36,
   });
+  // As fichas ficam logo depois da linha dourada, na frente do dono (lib/betPlacement.ts).
+  const [measuredBets, setMeasuredBets] = useState<Record<string, { top: number; left: number }>>({});
+  const measuredRef = useRef(measuredBets);
+  const measuredPotRef = useRef<{ top: number; left: number } | null>(null);
+  measuredRef.current = measuredBets;
+  const betLayoutKey = players.map((p) => `${p.id}:${p.seat}:${p.bet}:${p.folded ? 1 : 0}:${p.cards.length}`).join("|")
+    + `#${communityCards.length}#${pots.length}#${potTotal > 0 ? 1 : 0}#${heroSeat ?? ""}#${cap}#${geom ? `${geom.width}x${geom.height}` : "-"}`;
+  useLayoutEffect(() => {
+    const table = tableRef.current;
+    if (!table || !geom) return;
+    const measure = () => {
+      const frame = table.getBoundingClientRect();
+      const ox = frame.left + table.clientLeft;
+      const oy = frame.top + table.clientTop;
+      const width = table.clientWidth;
+      const height = table.clientHeight;
+      if (!width || !height) return;
+      const boxOf = (el: Element): Box => {
+        const r = el.getBoundingClientRect();
+        return { x: r.left - ox, y: r.top - oy, w: r.width, h: r.height };
+      };
+      // Peso: encostar num nome custa mais que encostar nas cartas, no pote ou em outra ficha.
+      const weighted = (selector: string, weight: number): Obstacle[] =>
+        [...table.querySelectorAll(selector)]
+          .map(boxOf)
+          .filter((b) => b.w > 0 && b.h > 0)
+          .map((b) => ({ ...b, weight }));
+      const obstacles = [
+        ...weighted(".zt-seat-plate", 4),
+        ...weighted(".zt-seat-cards, .zt-seat-status, .zt-seat-timer", 2),
+        ...weighted(".zt-pots, .zt-board", 2),
+      ];
+      const pot = table.querySelector(".zt-pots");
+      const potBox = pot ? boxOf(pot) : null;
+      const target = potBox && potBox.w > 0 ? { x: potBox.x + potBox.w / 2, y: potBox.y + potBox.h / 2 } : { x: width / 2, y: height / 2 };
+      measuredPotRef.current = { top: Math.round((target.y / height) * 1000) / 10, left: Math.round((target.x / width) * 1000) / 10 };
+      // A borda de fora da ficha encosta logo depois da linha dourada de dentro (::after da mesa).
+      const start = geom.rail / 2 + (geom.mobile ? 16 : 22);
+      const next: Record<string, { top: number; left: number }> = {};
+      for (const p of players) {
+        if (p.bet <= 0) continue;
+        const rail = seatAt(p.seat).rail;
+        if (!rail) continue;
+        const el = table.querySelector<HTMLElement>(`[data-bet-id="${CSS.escape(p.id)}"]`);
+        const size = { w: el?.offsetWidth || 72, h: el?.offsetHeight || 24 };
+        const spot = placeOnRay({ x: rail.x, y: rail.y }, { x: -rail.nx, y: -rail.ny }, size, obstacles, start, Math.min(width, height) / 2);
+        obstacles.push({ x: spot.x - size.w / 2, y: spot.y - size.h / 2, w: size.w, h: size.h });
+        next[p.id] = { top: Math.round((spot.y / height) * 1000) / 10, left: Math.round((spot.x / width) * 1000) / 10 };
+      }
+      setMeasuredBets((current) => (JSON.stringify(current) === JSON.stringify(next) ? current : next));
+    };
+    measure();
+    const again = window.setTimeout(measure, 450);
+    // Quadro que muda de tamanho (fichas, status, cartas abertas) também pede nova medida.
+    let pending = 0;
+    const observer =
+      typeof ResizeObserver === "undefined"
+        ? null
+        : new ResizeObserver(() => {
+            window.clearTimeout(pending);
+            pending = window.setTimeout(measure, 120);
+          });
+    table.querySelectorAll(".zt-seat, .zt-seat-plate, .zt-pots, .zt-board").forEach((el) => observer?.observe(el));
+    return () => {
+      window.clearTimeout(again);
+      window.clearTimeout(pending);
+      observer?.disconnect();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a chave resume o que muda a posição das fichas
+  }, [betLayoutKey]);
+  const potSpotOf = () => measuredPotRef.current ?? POT_SPOT;
+  const spotOf = (p: { id: string; seat: number }) => measuredRef.current[p.id] ?? betSpot(seatAt(p.seat));
   // Descarte do river aberto (v4): a carta fica virada para cima na frente do
   // jogador por 2 s e depois vai fechada para o muck, ao lado do pote.
   const MUCK_SPOT = { top: 44, left: 57 };
@@ -333,19 +455,19 @@ export function PokerTable({
     const stamp = Date.now();
     for (const p of players) {
       const was = before.bets.get(p.id) ?? 0;
-      const layout = seatPosition(p.seat, heroSeat, cap);
+      const layout = seatAt(p.seat);
       if (p.bet > was) {
         // Aposta: as fichas saem do jogador e param na frente dele.
-        launched.push({ id: `b-${p.id}-${stamp}`, from: layout, to: betSpot(layout) });
+        launched.push({ id: `b-${p.id}-${stamp}`, from: layout, to: spotOf(p) });
       } else if (was > 0 && p.bet === 0 && now.pot >= before.pot) {
         // Rodada fechada: as apostas são recolhidas para o pote.
-        launched.push({ id: `c-${p.id}-${stamp}`, from: betSpot(layout), to: POT_SPOT });
+        launched.push({ id: `c-${p.id}-${stamp}`, from: spotOf(p), to: potSpotOf() });
       }
     }
     if (winnersKey && winnersKey !== before.winners) {
       for (const id of winners) {
         const winner = players.find((p) => p.id === id);
-        if (winner) launched.push({ id: `w-${id}-${stamp}`, from: POT_SPOT, to: seatPosition(winner.seat, heroSeat, cap), gold: true });
+        if (winner) launched.push({ id: `w-${id}-${stamp}`, from: potSpotOf(), to: seatAt(winner.seat), gold: true });
       }
     }
     if (launched.length > 0) {
@@ -449,10 +571,12 @@ export function PokerTable({
         )}
       </div>
 
-      <div className="zt-felt-table">
+      <div className="zt-felt-table" ref={tableRef}>
+        <TableRail />
         {/* Center: pot + board */}
-        <div className="absolute left-1/2 top-1/2 z-20 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-2">
-          <div className={showcase && potTotal === 0 ? "invisible zt-pot" : "zt-pot"}>
+        <div className="zt-table-center">
+          <div className={showcase && potTotal === 0 ? "invisible zt-pots" : "zt-pots"}>
+          <div className="zt-pot">
             {potTotal > 0 && (
               <span className="zt-chip-stack gold" aria-hidden="true">
                 <i />
@@ -471,6 +595,18 @@ export function PokerTable({
             >
               {money(potTotal)}
             </motion.span>
+          </div>
+          {/* Side pots em pilhas separadas, como no centro de uma mesa ao vivo. */}
+          {pots.length > 1 && (
+            <div className="zt-side-pots">
+              {pots.map((pot, i) => (
+                <span key={`pot-${i}`} className="zt-side-pot">
+                  <span className="zt-side-pot-label">{i === 0 ? "Principal" : `Side ${i}`}</span>
+                  <span className="zt-side-pot-value">{money(pot.amount)}</span>
+                </span>
+              ))}
+            </div>
+          )}
           </div>
           <div className="zt-board flex gap-1.5">
             {communityCards.length === 0 ? (
@@ -503,10 +639,11 @@ export function PokerTable({
         <AnimatePresence>
           {players.map((p) => {
             if (p.bet <= 0) return null;
-            const spot = betSpot(seatPosition(p.seat, heroSeat, cap));
+            const spot = measuredBets[p.id] ?? betSpot(seatAt(p.seat));
             return (
               <motion.div
                 key={`bet-${p.id}`}
+                data-bet-id={p.id}
                 className="zt-bet-spot"
                 style={{ top: `${spot.top}%`, left: `${spot.left}%` }}
                 initial={{ opacity: 0, scale: 0.6 }}
@@ -533,7 +670,7 @@ export function PokerTable({
           {discardShows.map((d) => {
             const owner = players.find((p) => p.id === d.playerId);
             if (!owner) return null;
-            const layout = seatPosition(owner.seat, heroSeat, cap);
+            const layout = seatAt(owner.seat);
             const spot = d.muck ? MUCK_SPOT : discardSpot(layout);
             const parsed = parseCard(d.code);
             const label = parsed ? `${parsed.rank}${suitSymbol(parsed.suit)}` : d.code;
@@ -571,9 +708,26 @@ export function PokerTable({
           </motion.span>
         ))}
 
+        {/* Lugar vazio (02/12/2026): um quadro apagado mantém a roda inteira, sem buraco. */}
+        {!showcase &&
+          Array.from({ length: cap }, (_, seat) => seat)
+            .filter((seat) => !players.some((p) => p.seat === seat))
+            .map((seat) => {
+              const layout = seatAt(seat);
+              return (
+                <div
+                  key={`empty-${seat}`}
+                  className="zt-seat zt-seat-ft"
+                  style={{ top: `${layout.top}%`, left: `${layout.left}%` }}
+                >
+                  <div className="zt-seat-plate empty">Vazio</div>
+                </div>
+              );
+            })}
+
         {/* Seats */}
         {players.map((p) => {
-          const layout = seatPosition(p.seat, heroSeat, cap);
+          const layout = seatAt(p.seat);
           const isLocal = p.id === localPlayerId;
           const isHouseBot = /^bot_\d{3}$/.test(p.name);
           const isWinner = winners.includes(p.id);
@@ -654,7 +808,7 @@ export function PokerTable({
                 </div>
               )}
               {dealing && p.cards.length === 0 && !p.folded && p.is_sitting !== false && holeCount > 0 && (
-                <div className="zt-seat-cards" aria-label="Cartas sendo distribuídas">
+                <div className="zt-seat-cards dealing" aria-label="Cartas sendo distribuídas">
                   {Array.from({ length: holeCount }).map((_, i) => (
                     <span
                       key={`${p.id}-back-${i}`}
@@ -676,7 +830,7 @@ export function PokerTable({
           return (
             <div
               key={p.id}
-              className={`zt-seat zt-seat-ft ${layout.left < 20 ? "edge-left" : layout.left > 80 ? "edge-right" : ""}`}
+              className="zt-seat zt-seat-ft"
               style={{ top: `${layout.top}%`, left: `${layout.left}%` }}
             >
               {cards}

@@ -7,7 +7,7 @@ import { Table } from "../components/Table";
 import { Headline, Kicker, Pill } from "../components/Text";
 import { brl, glide, lerp, ramp } from "../lib/anim";
 import { flight, Point } from "../lib/deal";
-import { C, UI } from "../theme";
+import { C, T, UI } from "../theme";
 import { SceneProps } from "../Video";
 
 // Cena "hand": uma mesa oval com quatro (ou seis) jogadores, fichas e cartas, guiada por
@@ -321,7 +321,7 @@ export const HandScene: React.FC<SceneProps> = (props) => {
       stacks[who] -= paid;
       if (t > 0.9) bets[who] = target;
       else flying.push({ from: SEATS[who].plate, to: SEATS[who].bet, at: event.at, key: `b${event.at}`, color: "red" });
-      badges[who] = { text: event.label ?? DEFAULT_LABEL[event.type] ?? "", at: event.at, tone: C.gold };
+      badges[who] = { text: event.label ?? DEFAULT_LABEL[event.type] ?? "", at: event.at, tone: T.gold };
       actor = who;
       actorAt = event.at;
     } else if (event.type === "ante" && who >= 0) {
@@ -330,7 +330,7 @@ export const HandScene: React.FC<SceneProps> = (props) => {
       stacks[who] -= amount;
       if (t > 0.9) pot += amount;
       else flying.push({ from: SEATS[who].plate, to: POT, at: event.at, key: `n${event.at}`, color: "red" });
-      badges[who] = { text: event.label ?? "Ante", at: event.at, tone: C.gold };
+      badges[who] = { text: event.label ?? "Ante", at: event.at, tone: T.gold };
       actor = who;
       actorAt = event.at;
     } else if (event.type === "keep" || event.type === "swap" || event.type === "discard") {
@@ -338,12 +338,12 @@ export const HandScene: React.FC<SceneProps> = (props) => {
       actor = who;
       actorAt = event.at;
     } else if (event.type === "check") {
-      badges[who] = { text: event.label ?? DEFAULT_LABEL.check, at: event.at, tone: C.goldSoft };
+      badges[who] = { text: event.label ?? DEFAULT_LABEL.check, at: event.at, tone: T.goldSoft };
       actor = who;
       actorAt = event.at;
     } else if (event.type === "fold") {
       folded[who] = t;
-      badges[who] = { text: event.label ?? DEFAULT_LABEL.fold, at: event.at, tone: C.danger };
+      badges[who] = { text: event.label ?? DEFAULT_LABEL.fold, at: event.at, tone: T.danger };
       actor = who;
       actorAt = event.at;
     } else if (event.type === "collect") {
@@ -368,7 +368,7 @@ export const HandScene: React.FC<SceneProps> = (props) => {
         winners.push({ player, at: event.at });
         if (t > 0.9) stacks[player] += shares[i];
         else flying.push({ from: POT, to: SEATS[player].plate, at: event.at, key: `a${event.at}-${player}`, color: "gold" });
-        badges[player] = { text: event.label ?? "Vence o pote", at: event.at, tone: C.ok };
+        badges[player] = { text: event.label ?? "Vence o pote", at: event.at, tone: T.ok };
       });
       if (t > 0.35) pot = Math.max(0, pot - shares.reduce((sum, share) => sum + share, 0));
       actor = -1;
@@ -551,7 +551,7 @@ export const HandScene: React.FC<SceneProps> = (props) => {
             fontFamily: UI,
             fontWeight: 800,
             fontSize: 30,
-            color: C.goldSoft,
+            color: T.goldSoft,
             whiteSpace: "nowrap",
             boxShadow: "0 10px 24px rgba(0,0,0,0.45)",
           }}
@@ -825,7 +825,7 @@ const pressedKey = (step: Timed, turn: Turn) => {
   return turn.toCall > 0 || turn.maxBet > 0 ? "raise" : "bet";
 };
 
-const TONES: Record<Button["tone"], string> = { fold: C.danger, call: C.ok, raise: C.gold, draw: C.mint };
+const TONES: Record<Button["tone"], string> = { fold: T.danger, call: T.ok, raise: T.gold, draw: T.mint };
 
 /** Barra de botões da vez, no canto inferior direito, como nas mesas de app. */
 const ActionBar: React.FC<{ name: string; buttons: Button[]; pressed: string | null; opacity: number }> = ({ name, buttons, pressed, opacity }) => (
@@ -847,7 +847,7 @@ const ActionBar: React.FC<{ name: string; buttons: Button[]; pressed: string | n
               fontWeight: 800,
               fontSize: 26,
               whiteSpace: "nowrap",
-              color: on ? C.ink : C.ivory,
+              color: on ? T.ink : T.ivory,
               background: on ? tone : "linear-gradient(180deg, rgba(22,32,27,0.96), rgba(8,14,11,0.96))",
               border: `2px solid ${tone}`,
               opacity: pressed && !on ? 0.45 : 1,
@@ -872,7 +872,7 @@ const ClockBar: React.FC<{ clock: Clock; opacity: number }> = ({ clock, opacity 
       <div style={{ position: "absolute", left: 14, right: 14, bottom: 5, height: 7, borderRadius: 999, background: "rgba(5,14,9,0.9)", overflow: "hidden", opacity }}>
         <div style={{ width: `${Math.max(0, Math.min(1, clock.pct)) * 100}%`, height: "100%", borderRadius: 999, background: color }} />
       </div>
-      <div style={{ position: "absolute", left: "100%", top: "50%", marginLeft: 10, transform: "translateY(-50%)", opacity, fontFamily: UI, fontWeight: 800, fontSize: 20, color, whiteSpace: "nowrap" }}>
+      <div style={{ position: "absolute", left: "100%", top: "50%", marginLeft: 10, transform: "translateY(-50%)", opacity, fontFamily: UI, fontWeight: 800, fontSize: 21, color, whiteSpace: "nowrap", padding: "3px 10px", borderRadius: 999, background: "rgba(4,12,8,0.86)" }}>
         {clock.extra ? `TEMPO EXTRA ${clock.secs} s` : `${clock.secs} s`}
       </div>
     </>
@@ -880,7 +880,7 @@ const ClockBar: React.FC<{ clock: Clock; opacity: number }> = ({ clock, opacity 
 };
 
 /** Placa do jogador: avatar, nome e fichas; abaixo, o selo da troca e a última ação. */
-const Plate: React.FC<PlateProps> = ({ x, y, name, stack, hero, dealer, folded, active, badge, badgeColor = C.gold, badgeOpacity, tag, tagOpacity, opacity, clock, clockOpacity }) => (
+const Plate: React.FC<PlateProps> = ({ x, y, name, stack, hero, dealer, folded, active, badge, badgeColor = T.gold, badgeOpacity, tag, tagOpacity, opacity, clock, clockOpacity }) => (
   <div
     style={{
       position: "absolute",
@@ -898,7 +898,7 @@ const Plate: React.FC<PlateProps> = ({ x, y, name, stack, hero, dealer, folded, 
         display: "flex",
         alignItems: "center",
         gap: 14,
-        width: hero ? 268 : 236,
+        width: hero ? 292 : 258,
         padding: "8px 18px 8px 10px",
         borderRadius: 16,
         background: "linear-gradient(180deg, rgba(16,24,20,0.97), rgba(5,10,8,0.97))",
@@ -918,16 +918,16 @@ const Plate: React.FC<PlateProps> = ({ x, y, name, stack, hero, dealer, folded, 
           fontFamily: UI,
           fontWeight: 800,
           fontSize: 24,
-          color: hero ? C.ink : C.goldSoft,
-          background: hero ? `linear-gradient(160deg, ${C.goldSoft}, ${C.gold})` : "rgba(236,217,154,0.12)",
+          color: hero ? T.ink : T.goldSoft,
+          background: hero ? `linear-gradient(160deg, ${T.goldSoft}, ${T.gold})` : "rgba(236,217,154,0.12)",
           border: hero ? "none" : "1px solid rgba(236,217,154,0.3)",
         }}
       >
         {name.slice(0, 1)}
       </div>
       <div style={{ fontFamily: UI, lineHeight: 1.15, textAlign: "center", flex: 1 }}>
-        <div style={{ color: C.ivory, fontWeight: 700, fontSize: 24 }}>{name}</div>
-        <div style={{ color: C.goldSoft, fontWeight: 800, fontSize: 24 }}>{stack}</div>
+        <div style={{ color: T.ivory, fontWeight: 700, fontSize: 28 }}>{name}</div>
+        <div style={{ color: T.goldSoft, fontWeight: 800, fontSize: 28 }}>{stack}</div>
       </div>
       {dealer && (
         <div
@@ -938,13 +938,13 @@ const Plate: React.FC<PlateProps> = ({ x, y, name, stack, hero, dealer, folded, 
             width: 36,
             height: 36,
             borderRadius: 999,
-            background: C.paper,
-            color: C.ink,
+            background: T.paper,
+            color: T.ink,
             display: "grid",
             placeItems: "center",
             fontFamily: UI,
             fontWeight: 800,
-            fontSize: 18,
+            fontSize: 21,
             boxShadow: "0 6px 14px rgba(0,0,0,0.45)",
           }}
         >
@@ -962,11 +962,11 @@ const Plate: React.FC<PlateProps> = ({ x, y, name, stack, hero, dealer, folded, 
             padding: "4px 14px",
             borderRadius: 999,
             background: "rgba(4,12,8,0.9)",
-            border: `2px solid ${C.mint}`,
-            color: C.mint,
+            border: `2px solid ${T.mint}`,
+            color: T.mint,
             fontFamily: UI,
             fontWeight: 800,
-            fontSize: 18,
+            fontSize: 21,
           }}
         >
           {tag}
@@ -980,10 +980,10 @@ const Plate: React.FC<PlateProps> = ({ x, y, name, stack, hero, dealer, folded, 
             padding: "4px 14px",
             borderRadius: 999,
             background: badgeColor,
-            color: C.ink,
+            color: T.ink,
             fontFamily: UI,
             fontWeight: 800,
-            fontSize: 18,
+            fontSize: 21,
             letterSpacing: 1,
             boxShadow: "0 8px 18px rgba(0,0,0,0.4)",
           }}

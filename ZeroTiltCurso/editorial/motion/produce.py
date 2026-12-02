@@ -278,7 +278,9 @@ def main() -> None:
         subprocess.run(
             [NODE, str(REMOTION), "render", "src/index.ts", args.composition, str(raw),
              "--codec=h264", "--crf=18", "--x264-preset=slow", "--audio-bitrate=320k",
-             f"--concurrency={args.concurrency}", "--log=error"],
+             f"--concurrency={args.concurrency}", "--log=error",
+             # ZT_REMOTION_PORT: porta livre quando a 3000 já está ocupada por outro servidor local.
+             *([f"--port={os.environ['ZT_REMOTION_PORT']}"] if os.environ.get("ZT_REMOTION_PORT") else [])],
             cwd=HERE, check=True,
         )
     final = out / f"{script['id']}.mp4"

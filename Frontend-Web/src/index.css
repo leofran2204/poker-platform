@@ -407,22 +407,41 @@
     @apply mx-auto grid w-full max-w-5xl items-center gap-8 px-4 py-10 lg:grid-cols-2;
   }
 
-  /* Mesa oval (cantos em meia-lua, lados retos) com borda de madeira e filete dourado. */
+  /* Mesa oval (cantos em meia-lua, lados retos) com borda estofada de couro dourado e feltro
+     de tecido, iguais aos dos vídeos da Academy (pedido do dono em 01/12/2026). O couro e o
+     feltro são camadas de fundo: as do feltro ficam na área interna (padding-box) e as do couro
+     só aparecem na borda (border-box). O relevo (capitonê e pesponto) vem de `TableRail`. */
   .zt-felt-table {
     position: relative;
-    width: min(100%, 960px);
+    width: min(100% - 220px, 900px);
     aspect-ratio: 2 / 1;
-    margin-inline: auto;
+    margin: 88px auto 60px;
     border-radius: 9999px;
+    border: 22px solid transparent;
     background:
-      radial-gradient(ellipse at 50% 42%, #2f7a45 0%, #1c5630 48%, #123b20 100%);
-    border: 16px solid #4a2f1a;
+      radial-gradient(ellipse at 50% 34%, rgba(220, 255, 235, 0.06) 0%, rgba(220, 255, 235, 0.02) 32%, rgba(220, 255, 235, 0) 55%) padding-box,
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><g fill='white' fill-opacity='0.045' font-family='serif' font-size='30' text-anchor='middle'><text x='30' y='42'>%E2%99%A0</text><text x='90' y='42'>%E2%99%A5</text><text x='30' y='102'>%E2%99%A6</text><text x='90' y='102'>%E2%99%A3</text></g></svg>") 0 0 / 120px 120px padding-box,
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>") padding-box,
+      repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.02) 0 1px, rgba(255, 255, 255, 0) 1px 5px) padding-box,
+      repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.06) 0 1px, rgba(0, 0, 0, 0) 1px 5px) padding-box,
+      radial-gradient(ellipse at 50% 42%, #1f8a55 0%, #12603a 50%, #08371f 100%) padding-box,
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.32 0 0 0 0 0.22 0 0 0 0 0.04 0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>") border-box,
+      linear-gradient(180deg, #f0d27e 0%, #d6a947 35%, #b3842b 68%, #7f5a17 100%) border-box;
+    /* Fibras em cinza neutro com soft-light: dão trama ao pano sem lavar o verde. */
+    background-blend-mode: normal, normal, soft-light, normal, normal, normal, multiply, normal;
     box-shadow:
-      0 0 0 2px #8a6d2c,
-      0 0 0 8px #2a1a0c,
-      inset 0 0 0 2px rgba(0, 0, 0, 0.35),
-      inset 0 0 60px rgba(0, 0, 0, 0.45),
+      0 0 0 2px rgba(88, 60, 10, 0.85),
+      inset 0 0 0 3px #e7c769,
+      inset 0 0 0 4px rgba(88, 60, 10, 0.9),
+      inset 0 10px 16px rgba(0, 0, 0, 0.35),
+      inset 0 0 60px rgba(0, 0, 0, 0.5),
       0 18px 44px rgba(0, 0, 0, 0.55);
+  }
+  .zt-table-rail {
+    position: absolute;
+    z-index: 0;
+    overflow: visible;
+    pointer-events: none;
   }
 
   /* Assento: cartas junto do jogador e placa com avatar, nome e fichas. */
@@ -453,12 +472,39 @@
     border-color: rgba(201, 162, 39, 0.55);
     max-width: 320px;
   }
+  /* Lugar vazio: o mesmo espaço de um quadro, apagado, para a roda da mesa não ter buraco. */
+  .zt-seat-plate.empty {
+    justify-content: center;
+    min-width: 104px;
+    min-height: 48px;
+    padding: 4px 12px;
+    border: 1px dashed rgba(236, 217, 154, 0.32);
+    background: rgba(4, 12, 8, 0.42);
+    box-shadow: none;
+    color: rgba(247, 241, 227, 0.55);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
   /* Layout das mesas (20/11/2026): as cartas saem de trás da placa. Adversários com
      cartas pequenas e sobrepostas; herói em leque, mostrando o canto de cada carta. */
   .zt-seat.zt-seat-ft .zt-seat-cards {
-    position: relative;
+    position: absolute;
     z-index: 0;
-    margin-bottom: -16px;
+    left: 50%;
+    bottom: calc(100% - 14px);
+    translate: -50% 0;
+  }
+  /* Mesa de clube (02/12/2026): o quadro se apoia na borda e o centro dele é a placa. Status e
+     barra do tempo ficam embaixo, fora do fluxo, para a placa não se mexer quando aparecem. */
+  .zt-seat.zt-seat-ft .zt-seat-timer,
+  .zt-seat.zt-seat-ft .zt-seat-status {
+    position: absolute;
+    z-index: 2;
+    top: calc(100% + 3px);
+    left: 50%;
+    translate: -50% 0;
+    margin-top: 0;
   }
   .zt-seat.zt-seat-ft .zt-seat-plate {
     z-index: 1;
@@ -522,7 +568,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 700;
     color: #f7f1e3;
   }
@@ -532,7 +578,7 @@
   }
   .zt-seat-chips {
     font-variant-numeric: tabular-nums;
-    font-size: 12px;
+    font-size: 15px;
     font-weight: 700;
     color: #ecd99a;
     white-space: nowrap;
@@ -694,12 +740,12 @@
     white-space: nowrap;
   }
   .zt-pot-label {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
     color: #b9c3bd;
   }
   .zt-pot-value {
-    font-size: 16px;
+    font-size: 18px;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
     color: #ecd99a;
@@ -721,34 +767,59 @@
       height: 24px;
       font-size: 11px;
     }
+    /* Mesa de clube no celular: o quadro mostra só nome e stack, sem a bolinha do avatar
+       (cerca de 30 px a menos). Assim os lugares das laterais cabem na tela e os vizinhos não se
+       encostam. */
+    .zt-felt-table .zt-avatar {
+      display: none;
+    }
+    .zt-felt-table .zt-seat-plate {
+      padding: 3px 8px;
+    }
+    .zt-felt-table .zt-seat-name {
+      max-width: 64px;
+    }
+    .zt-seat-plate.empty {
+      min-width: 64px;
+      min-height: 36px;
+      padding: 3px 8px;
+    }
+    /* Legibilidade (02/12/2026): nome, stack e aposta com 13 px no mínimo. */
     .zt-seat-name {
-      font-size: 11px;
+      max-width: 78px;
+      font-size: 13px;
     }
     .zt-seat-chips,
     .zt-bet-amount {
-      font-size: 10px;
+      font-size: 13px;
+      font-weight: 800;
     }
     .zt-seat-cards > * + * {
       margin-left: -10px;
     }
-    /* Assentos das laterais: ancorados pela borda para a placa não sair da tela. */
-    .zt-seat.zt-seat-ft.edge-left {
-      align-items: flex-start;
-      translate: -24% -50%;
+    .zt-pot-label {
+      font-size: 12px;
     }
-    .zt-seat.zt-seat-ft.edge-right {
-      align-items: flex-end;
-      translate: -76% -50%;
+    .zt-pot-value {
+      font-size: 16px;
     }
   }
 
-  .zt-felt-table::before {
+  /* Friso dourado duplo no feltro, como a linha de apostas das mesas de cassino. */
+  .zt-felt-table::before,
+  .zt-felt-table::after {
     content: "";
     position: absolute;
-    inset: 10px;
-    border-radius: 9999px;
-    border: 1px solid rgba(201, 162, 39, 0.25);
+    border-radius: inherit;
     pointer-events: none;
+  }
+  .zt-felt-table::before {
+    inset: 12px;
+    border: 2px solid rgba(236, 205, 120, 0.5);
+  }
+  .zt-felt-table::after {
+    inset: 18px;
+    border: 1px solid rgba(236, 205, 120, 0.3);
   }
 
   .zt-seat {
@@ -760,6 +831,56 @@
     50% { box-shadow: 0 0 18px #ffe27a; }
   }
 
+  /* Centro da mesa: pote em cima das cartas comunitárias. */
+  .zt-table-center {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    translate: -50% -50%;
+  }
+  .zt-pots {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .zt-side-pots {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+  }
+  .zt-side-pot {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 2px 10px;
+    border-radius: 9999px;
+    background: rgba(4, 12, 8, 0.82);
+    border: 1px solid rgba(236, 217, 154, 0.35);
+    white-space: nowrap;
+  }
+  .zt-side-pot-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #b9c3bd;
+  }
+  .zt-side-pot-value {
+    font-size: 16px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: #ecd99a;
+  }
+  @media (max-width: 639px) {
+    .zt-side-pot-value {
+      font-size: 14px;
+    }
+  }
   .zt-card-winner {
     box-shadow: 0 0 0 2px #c9a227, 0 0 10px #ffe27a;
   }
@@ -772,9 +893,9 @@
       font-size: 11px;
     }
     .zt-felt-table .zt-board .zt-playing-card {
-      max-height: 60px;
-      max-width: 42px;
-      font-size: 12px;
+      max-height: 64px;
+      max-width: 46px;
+      font-size: 13px;
     }
     .zt-felt-table .zt-board .zt-card-pip {
       font-size: 24px;
@@ -790,8 +911,15 @@
     .zt-seat-cards.hero-fan > * + * {
       margin-left: -20px;
     }
-    .zt-seat-cards.hidden-hand > * + * {
-      margin-left: -22px;
+    /* Cartas fechadas dos adversários menores: só mostram que ele está na mão. */
+    .zt-felt-table .zt-seat-cards.hidden-hand .zt-playing-card,
+    .zt-felt-table .zt-seat-cards.dealing .zt-playing-card {
+      max-height: 36px;
+      max-width: 26px;
+    }
+    .zt-seat-cards.hidden-hand > * + *,
+    .zt-seat-cards.dealing > * + * {
+      margin-left: -16px;
     }
   }
 
@@ -1758,11 +1886,14 @@
 
   @media (max-width: 639px) {
     .zt-felt-table {
-      width: 100%;
-      aspect-ratio: 5 / 6;
-      border-width: 10px;
+      width: calc(100% - 64px);
+      aspect-ratio: 5 / 6.5;
+      margin: 40px auto 36px;
+      border-width: 14px;
       border-radius: 46% / 30%;
     }
+    .zt-felt-table::before { inset: 8px; }
+    .zt-felt-table::after { inset: 12px; }
 
     .zt-action-bar {
       position: sticky;

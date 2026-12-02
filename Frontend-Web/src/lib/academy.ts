@@ -71,3 +71,20 @@ export function saveStudyRecord(owner: string, record: StudyRecord): boolean {
   try { localStorage.setItem(studyStorageKey(owner), JSON.stringify([record, ...readStudyRecords(owner).filter(x => x.id !== record.id)].slice(0, 50))); return true; }
   catch { return false; }
 }
+
+// Caderno da aula: uma anotação por aula e por conta, só neste navegador.
+export const LESSON_NOTES_MAX = 3000;
+const lessonNotesKey = (owner: string, lessonId: string) => `zt-academy-lesson-notes-v1:${owner}:${lessonId}`;
+export function readLessonNotes(owner: string, lessonId: string): string {
+  if (!owner || !lessonId) return "";
+  try { const value = localStorage.getItem(lessonNotesKey(owner, lessonId)); return typeof value === "string" ? value.slice(0, LESSON_NOTES_MAX) : ""; }
+  catch { return ""; }
+}
+export function saveLessonNotes(owner: string, lessonId: string, notes: string): boolean {
+  if (!owner || !lessonId || notes.length > LESSON_NOTES_MAX) return false;
+  try {
+    if (notes.trim()) localStorage.setItem(lessonNotesKey(owner, lessonId), notes);
+    else localStorage.removeItem(lessonNotesKey(owner, lessonId));
+    return true;
+  } catch { return false; }
+}

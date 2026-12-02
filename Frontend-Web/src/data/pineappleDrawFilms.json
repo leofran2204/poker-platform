@@ -63,7 +63,7 @@
     "rendererVersion": 2,
     "pronunciationVersion": "pt-BR-poker-v3-multilingual",
     "narrationHash": "68353f6c3b4f82ef1db1ae1f5ab02b54c774041cecc4f38040d669dfad166e54",
-    "mediaRevision": "af4aef28d77d0bf6ac6ee9e09cad715b1c61966263b1adf0283a912ff1ad3983",
+    "mediaRevision": "adf86a3f9a696c30fa47af2347a8fe3d49d0b184b819d1a524a51b409524ec30",
     "bettingRuleVersion": "pineapple_draw_v4"
   },
   "pineapple-draw-trailer": {
@@ -82,7 +82,7 @@
     "rendererVersion": 2,
     "pronunciationVersion": "pt-BR-poker-v3-multilingual",
     "narrationHash": "2e55f8f7cff000052d67bd8812324d93a582e3ed7b2c7394efbb87a8fa79d0c5",
-    "mediaRevision": "5a7305f69ced55659dcbbc6a02c4cab0e814cfb55da3312e5b32159d06892459",
+    "mediaRevision": "8d655443a396ff23ee7d956b2ff5b77ddf54cb5b704a820797074b1a2b84c2a9",
     "bettingRuleVersion": "pineapple_draw_v4"
   }
 }

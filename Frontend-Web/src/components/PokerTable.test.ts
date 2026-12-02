@@ -16,15 +16,15 @@ const render = (props: Partial<typeof base> = {}) => renderToStaticMarkup(create
 describe("contrato de apostas do Brazilian Pineapple na mesa", () => {
   it("distingue ante nominal, parcial e pagador sem abater o call", () => {
     const html = render({ ante: 100, antePaid: 50, antePlayerId: "me", availableActions: ["fold", "call"], callAmount: 100 });
-    expect(html).toContain("Ante do BB R$ 1,00");
-    expect(html).toContain("pago R$ 0,50 por Eu");
-    expect(html).toContain("Pagar R$ 1,00");
+    expect(html).toContain("Ante do BB 1,00");
+    expect(html).toContain("pago 0,50 por Eu");
+    expect(html).toContain("Pagar 1,00");
   });
   it("oferece o seletor pré-flop dentro dos limites enviados pelo motor", () => {
     const html = render();
     expect(html).toContain("Todas as rodadas");
     expect(html).toContain('max="3.5"');
-    expect(html).toContain("Aumentar para R$ 3,50");
+    expect(html).toContain("Aumentar para 3,50");
     expect(html).toContain('type="number"');
     expect(html).not.toContain("All-in");
   });
@@ -45,7 +45,7 @@ describe("contrato de apostas do Brazilian Pineapple na mesa", () => {
     ];
     const html = render({ stage: "flop", drawing: true, players, availableActions: ["keep", "swap", "fold"], callAmount: 200, communityCards: ["Ad", "Qc", "2s"] });
     expect(html).toContain("Sua vez: escolha uma carta para trocar ou mantenha as três; depois você aposta.");
-    expect(html).toContain("A pagar: R$ 2,00.");
+    expect(html).toContain("A pagar: 2,00.");
     expect(html).toContain("Manter as três");
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Trocar carta/);
     expect(html).toContain(">Desistir<");

@@ -9,6 +9,11 @@ export function formatBrlFromCents(cents: number | bigint): string {
   return `${sign}R$ ${whole.toLocaleString("pt-BR")},${frac.toString().padStart(2, "0")}`;
 }
 
+/** Valor na mesa de jogo, sem «R$» (02/12/2026): ex. 1.196,00. Carteira e caixa seguem com a moeda. */
+export function formatTableAmount(cents: number | bigint): string {
+  return formatBrlFromCents(cents).replace("R$ ", "");
+}
+
 export function formatChips(cents: number): string {
   return formatBrlFromCents(cents);
 }

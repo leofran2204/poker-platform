@@ -1,17 +1,17 @@
-/* Tema claro das páginas de conteúdo (decisão do dono em 28/11/2026).
+/* Tema claro das páginas de conteúdo (decisão do dono em 28/11/2026; fundo verde-sálvia em 01/12/2026).
    Home, Academy e páginas da conta ficam claras; lobby, mesa e treino seguem escuros.
    O Layout liga a classe `zt-shell--light` por rota. Mesas e demonstrações dentro de
    uma página clara usam `zt-dark-island`, que devolve o fundo escuro do feltro. */
 
 .zt-shell--light {
-  --lt-bg: #f7f6f2;
+  --lt-bg: #eaf1ec;
   --lt-surface: #ffffff;
-  --lt-subtle: #efede6;
+  --lt-subtle: #e1ebe4;
   --lt-ink: #161c19;
   --lt-text: #2b332f;
   --lt-muted: #59635e;
-  --lt-line: #dfdcd3;
-  --lt-line-strong: #c9c5ba;
+  --lt-line: #d2dfd6;
+  --lt-line-strong: #b9c9be;
   --lt-accent: #0d6b4b;
   --lt-accent-hover: #09573c;
   --lt-accent-soft: #e2efe8;
@@ -23,7 +23,7 @@
   color: var(--lt-text);
 }
 body:has(.zt-shell--light) {
-  background: #f7f6f2;
+  background: #eaf1ec;
 }
 
 /* Cabeçalho */
@@ -129,6 +129,12 @@ body:has(.zt-shell--light) {
   background: var(--lt-felt-deep);
   color: #e9f0eb;
 }
+/* Palco do vídeo da aula: escuro como as bordas do próprio vídeo, sem moldura própria. */
+.zt-shell--light .zt-video-stage {
+  border: 0;
+  border-radius: 0;
+  background: #050e09;
+}
 
 /* Títulos em fonte de texto, não na fonte serifada dos vídeos. */
 .zt-shell--light #main-content :is(h1, h2, h3) {
@@ -150,11 +156,11 @@ body:has(.zt-shell--light) {
   --color-felt-300: #4f5953;
   --color-felt-400: #626b66;
   --color-felt-500: #7d857f;
-  --color-felt-600: #c9c5ba;
-  --color-felt-700: #dfdcd3;
-  --color-felt-800: #efede6;
-  --color-felt-850: #f3f1eb;
-  --color-felt-900: #f3f1eb;
+  --color-felt-600: #b9c9be;
+  --color-felt-700: #d2dfd6;
+  --color-felt-800: #e1ebe4;
+  --color-felt-850: #eef4f0;
+  --color-felt-900: #eef4f0;
   --color-felt-950: #ffffff;
   --color-gold: #a8841f;
   --color-gold-dim: #7a5f12;
@@ -466,14 +472,14 @@ body:has(.zt-shell--light) {
 /* Barra de rolagem da página. */
 html:has(.zt-shell--light),
 html.zt-boot-light {
-  scrollbar-color: var(--lt-line-strong, #c9c5ba) #f7f6f2;
+  scrollbar-color: var(--lt-line-strong, #b9c9be) #eaf1ec;
 }
 html:has(.zt-shell--light) body,
 html.zt-boot-light body {
-  scrollbar-color: #c9c5ba #f7f6f2;
+  scrollbar-color: #b9c9be #eaf1ec;
 }
 
 /* Antes do React montar o shell: public/theme-boot.js marca o <html> nas rotas claras. */
 html.zt-boot-light body:not(:has(.zt-shell)) {
-  background: #f7f6f2;
+  background: #eaf1ec;
 }

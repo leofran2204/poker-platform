@@ -1,5 +1,5 @@
 import React from "react";
-import { C, UI } from "../theme";
+import { T, UI } from "../theme";
 
 export type Suit = "h" | "d" | "c" | "s";
 
@@ -7,7 +7,7 @@ const RED: Record<Suit, boolean> = { h: true, d: true, c: false, s: false };
 
 /** Naipes em vetor (viewBox 0 0 100 100) para nitidez em qualquer tamanho. */
 export const SuitIcon: React.FC<{ suit: Suit; size: number; color?: string }> = ({ suit, size, color }) => {
-  const fill = color ?? (RED[suit] ? C.red : C.ink);
+  const fill = color ?? (RED[suit] ? T.red : T.ink);
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" style={{ display: "block" }}>
       {suit === "h" && (
@@ -60,7 +60,7 @@ export const Card: React.FC<CardProps> = ({ code, face = 1, width = 140, glow = 
   const shadow = `0 ${width * 0.06}px ${width * 0.18}px rgba(0,0,0,0.45)`;
   const halo = glow > 0 ? `, 0 0 ${width * 0.28 * glow}px ${width * 0.06 * glow}px rgba(236,200,95,${0.75 * glow})` : "";
   const card = code ? parseCard(code) : null;
-  const color = card && RED[card.suit] ? C.red : C.ink;
+  const color = card && RED[card.suit] ? T.red : T.ink;
   const faceStyle: React.CSSProperties = {
     position: "absolute",
     inset: 0,
@@ -87,7 +87,7 @@ export const Card: React.FC<CardProps> = ({ code, face = 1, width = 140, glow = 
         <div
           style={{
             ...faceStyle,
-            background: `linear-gradient(160deg, #ffffff 0%, ${C.paper} 55%, #efe7d4 100%)`,
+            background: `linear-gradient(160deg, #ffffff 0%, ${T.paper} 55%, #efe7d4 100%)`,
             border: `1px solid rgba(0,0,0,0.12)`,
           }}
         >
@@ -123,7 +123,7 @@ export const Card: React.FC<CardProps> = ({ code, face = 1, width = 140, glow = 
             ...faceStyle,
             transform: "rotateY(180deg)",
             background: `radial-gradient(circle at 50% 40%, #1d6b41 0%, #0f3d25 70%, #0a2a19 100%)`,
-            border: `${Math.max(2, width * 0.035)}px solid ${C.paper}`,
+            border: `${Math.max(2, width * 0.035)}px solid ${T.paper}`,
           }}
         >
           <div
@@ -137,7 +137,7 @@ export const Card: React.FC<CardProps> = ({ code, face = 1, width = 140, glow = 
             }}
           />
           <div style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%, -50%)" }}>
-            <SuitIcon suit="s" size={width * 0.34} color={C.goldSoft} />
+            <SuitIcon suit="s" size={width * 0.34} color={T.goldSoft} />
           </div>
         </div>
       </div>

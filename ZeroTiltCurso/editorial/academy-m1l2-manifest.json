@@ -12,7 +12,7 @@
   "width": 1920,
   "height": 1080,
   "fps": 30,
-  "bytes": 11511101,
+  "bytes": 16510670,
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
@@ -51,11 +51,11 @@
       "title": "Fechamento"
     }
   ],
-  "sha256": "888f99b3434d2e9e13d718caf9f259a8e55f14b6eb8597fd5c5049e98c9006bb",
+  "sha256": "78e741e3c2cb6d81282578a4e22744f4e15706bb5bca664a9c0a65b4e227666b",
   "assetHashes": {
-    "mp4": "888f99b3434d2e9e13d718caf9f259a8e55f14b6eb8597fd5c5049e98c9006bb",
+    "mp4": "78e741e3c2cb6d81282578a4e22744f4e15706bb5bca664a9c0a65b4e227666b",
     "vtt": "333f6af936d354f3d97a2103b1892256442026e80b92205623baf1145af939ea",
-    "webp": "1040ca1f5360ca94d7f88be54c46ebe2d35929fb4623ccc5f05e311c869dbded"
+    "webp": "4da3367eec31150e80542dbcf3417db09acd1ab533cac75987e672cf2b82e437"
   },
-  "mediaRevision": "97fe2eeb1a0cc7700d41d455e84c3077b0bea37d6fa59062743a6801dc414ac1"
+  "mediaRevision": "4e4d3e11ccb90d099623d441ed9dfe82346e7cb76b5052c5262ad0e75264d2c0"
 }

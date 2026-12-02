@@ -1959,3 +1959,26 @@ Pedido do proprietário: seguir com o E-05 do exame de 01/12 (sem verificação 
 - **`email_service.rs`.** Os três hashes de código passam por uma função só (`peppered_code_hash`), com o mesmo resultado de antes. O envio da redefinição de senha e o do saque usam o mesmo despacho.
 - **Testes.** API: `fmt`, `clippy -D warnings`, `payments_tests` 12 de 12 com `--include-ignored`, três vezes, no banco novo `poker_test_074` (as 74 migrations aplicadas). Os cinco testes novos cobrem saque sem código, quinto erro, código vencido, uso único sem queimar no saque recusado, e o pedido de código (KYC, máscara e espera de 60 s). A jornada `e2e_player_journey_tests` também passou, além de 4 testes de unidade do e-mail. Site: TypeScript, ESLint, Vitest 201 de 201 e build do Vite.
 - **Antes de publicar.** Conferir se o e-mail da produção (Resend) entrega: sem e-mail, ninguém saca. Conferido em 01/12 antes da publicação de `475abc92`: o Resend aceitou um envio de teste (HTTP 200); detalhes no [QUALITY](QUALITY.md#publicação-código-por-e-mail-no-saque-e-05--01122026). O `scripts/live-sim-full-ritual.mjs` continua passando, porque ele só confere que o saque é recusado (`>= 400`) numa conta sem saldo.
+
+---
+
+## 2026-12-02 — Mesa de clube e Academy no tema sálvia
+
+Pedido do proprietário: mesa como nas salas famosas, com o jogador apoiado na borda e valores fáceis de ler.
+Local, sem push e sem deploy.
+
+- **Lugares.** `seatRing` (`src/lib/tableRail.ts`) deixa a mesma distância em linha reta entre vizinhos, de 2 a 9 lugares.
+  O herói fica embaixo e o lado direito espelha o esquerdo.
+  Medida: 241 px entre vizinhos no PC com 9 lugares e 132 px no celular, com 0% de diferença.
+- **Quadro do jogador.** Fica sobre a borda; cartas por cima, status e tempo embaixo, fora do fluxo.
+  No celular mostra só nome e stack, sem avatar.
+  Lugar sem jogador aparece como «Vazio».
+- **Apostas e potes.** `placeOnRay` (`src/lib/betPlacement.ts`) põe a ficha logo depois da linha dourada, na frente do dono.
+  O centro mostra o pote total e uma pilha por side pot (`.zt-pots`).
+- **Leitura.** Sem «R$» na tela da mesa (`formatTableAmount`); carteira, caixa e lobby continuam com «R$».
+  Letra mínima no celular: 13 px (nome, stack, aposta), 16 px (pote), 14 px (side pot) e carta comunitária de 46 px.
+- **Academy.** Fundo verde-sálvia, moldura do player no tema claro e caderno da aula (`LessonNotebook`).
+  Os 30 vídeos (`.mp4` e capa `.webp`) foram renderizados de novo com a mesa de couro capitonê, com os manifestos atualizados.
+- **Testes.** Vitest 211 de 211 (26 arquivos), TypeScript, ESLint, build do Vite e `git diff --check`.
+  Fotos com bots nas mesas de 2, 6 e 9 lugares, no PC e no celular: nenhum encosto entre quadros, fichas e cartas.
+- **Fica para depois.** No celular, a barra de ações (cerca de 230 px, fixa embaixo) pode cobrir o quadro do herói com a página rolada para cima.
