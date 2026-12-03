@@ -1,0 +1,1 @@
+origem: github.com/remotion-dev/skills @ 10b5cd071dbddba63e0cf14f651a0dea529eae53 (copiado em 2026-12-03)
