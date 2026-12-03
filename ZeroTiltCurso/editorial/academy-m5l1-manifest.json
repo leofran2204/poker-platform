@@ -7,16 +7,16 @@
   "rendererVersion": 2,
   "composition": "AcademyM5L1",
   "script": "src/data/academy-m5l1.json",
-  "scriptHash": "8a28ebc45a91e8c551488e457fd10cb42ee32ed0adf053046084279b322b0a9d",
-  "durationSeconds": 210.15,
+  "scriptHash": "d8d68a9024006dfe3f9f4ffeaf1267b2d52f043e9f049fff66663a0f8747c71f",
+  "durationSeconds": 210.6,
   "width": 1920,
   "height": 1080,
   "fps": 30,
-  "bytes": 15244146,
+  "bytes": 15298817,
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
-  "narrationHash": "3efe29afff79ef105a6d730a9e5b927223dcc5413c8a8c2c978e32e95cca88eb",
+  "narrationHash": "a30c7f5328118b8c1712287c9f5ee23ed063111381c77eb8aa4361b1c80dabdf",
   "chapters": [
     {
       "start": 0.0,
@@ -43,23 +43,23 @@
       "title": "Não misture modalidades"
     },
     {
-      "start": 136.17,
+      "start": 136.63,
       "title": "Exercício"
     },
     {
-      "start": 172.93,
+      "start": 173.4,
       "title": "Laboratório"
     },
     {
-      "start": 196.07,
+      "start": 196.53,
       "title": "Fechamento"
     }
   ],
-  "sha256": "ae2770a16052c62ed1b8255381adaf5508fec9094a43a8e2fcd7a5847118af96",
+  "sha256": "b1629a219c475277dc209844283e15740e4c55acf630b097696d07231564cf6a",
   "assetHashes": {
-    "mp4": "ae2770a16052c62ed1b8255381adaf5508fec9094a43a8e2fcd7a5847118af96",
-    "vtt": "c14d69187e3a159ba18f2f845ac1b22f3897318e10f1d46d97d2a1e71562a5ab",
-    "webp": "089212a2f1cfffe3de740c2256a4f2c29930f723f0f7cdaac585a474c5ab16c8"
+    "mp4": "b1629a219c475277dc209844283e15740e4c55acf630b097696d07231564cf6a",
+    "vtt": "caf5ef66a25f552159b56e07573eab28dfd7c861e4938f7e50a4688df13c72e0",
+    "webp": "a26c820e54219bff7493fbe20667bfd87a65234d12614fd19ab7312c04cf5093"
   },
-  "mediaRevision": "d1c47f5da39db054a9779dd1c69c268f07bff3f29fb6cbd327bad0be08bbb3d2"
+  "mediaRevision": "1c9e2873af848920958a43aa5deba61d7ea7311d3cb803946e3cc55d225dc85b"
 }

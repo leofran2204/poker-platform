@@ -316,6 +316,10 @@ Demo: [zerotiltpoker.net](https://zerotiltpoker.net) — staging, **sem** certif
     restaurado igual ao vivo em usuários, saldos, livro (0 divergências), saques, Academy, certificados e mãos.
     [Evidências](QUALITY.md#publicação-saque-retido-após-10-falhas-e-04-robô-de-saque-destravado-e-tempo-esgotado-gravado--01122026).
     Repetir depois de cada mudança grande no banco.
+  - [x] Nome da modalidade (03/12, pedido do proprietário): sempre «Brazilian Pineapple», nunca só «Pineapple».
+    Corrigido nas aulas m0l4 e m6l3 (texto na tela) e m5l1 (texto na tela e narração, regravada na voz Macerio).
+    «Pineapple» sozinho fica para a família clássica (Crazy, Lazy, Ultimate) e para nomes no código.
+    Os nomes das mesas no lobby já estavam certos desde a migration 057.
   - [x] Exame curto de dinheiro e segurança antes de crescer o Jogo Real:
     feito em 01/12 ([resultado](historico/RAIO_X_ACADEMY_2026-11.md#exame-curto-de-dinheiro-e-segurança-em-01122026)).
     Carteira, webhook, saque e queda do servidor estão certos.

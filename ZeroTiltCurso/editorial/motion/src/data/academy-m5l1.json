@@ -169,7 +169,7 @@
    "id": "m5l1-06",
    "chapter": "Não misture modalidades",
    "title": "Baralho, ranking e seleção",
-   "voice": "O nome Short Deck não altera a formação do Texas: você pode usar zero, uma ou duas privadas. Já o Omaha e o Brazilian Pineapple da plataforma usam cinquenta e duas cartas: o Omaha exige exatamente duas privadas, e o Pineapple termina com duas e forma a mão como no Texas. No treino, identifique baralho, ranking e seleção antes de calcular preços.",
+   "voice": "O nome Short Deck não altera a formação do Texas: você pode usar zero, uma ou duas privadas. Já o Omaha e o Brazilian Pineapple da plataforma usam cinquenta e duas cartas: o Omaha exige exatamente duas privadas, e o Brazilian Pineapple termina com duas e forma a mão como no Texas. No treino, identifique baralho, ranking e seleção antes de calcular preços.",
    "visual": {
     "mode": "compare",
     "columns": [
@@ -186,7 +186,7 @@
       "tone": "gold"
      },
      {
-      "title": "Omaha e Pineapple",
+      "title": "Omaha e Brazilian Pineapple",
       "items": [
        "52 cartas",
        "Omaha: exatamente 2"

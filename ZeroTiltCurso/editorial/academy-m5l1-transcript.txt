@@ -8,7 +8,7 @@ Veja o ás abaixo do seis. A mesa mostra sete, oito, nove, rei e dama. Você tem
 
 Agora refaça o denominador. No turn, você conhece duas privadas e quatro comunitárias. Do baralho de trinta e seis, restam trinta desconhecidas. Se quatro copas estão entre as seis conhecidas, restam cinco copas, porque cada naipe tem nove cartas. A chance de uma copa no river é cinco sobre trinta, cerca de dezesseis vírgula sete por cento.
 
-O nome Short Deck não altera a formação do Texas: você pode usar zero, uma ou duas privadas. Já o Omaha e o Brazilian Pineapple da plataforma usam cinquenta e duas cartas: o Omaha exige exatamente duas privadas, e o Pineapple termina com duas e forma a mão como no Texas. No treino, identifique baralho, ranking e seleção antes de calcular preços.
+O nome Short Deck não altera a formação do Texas: você pode usar zero, uma ou duas privadas. Já o Omaha e o Brazilian Pineapple da plataforma usam cinquenta e duas cartas: o Omaha exige exatamente duas privadas, e o Brazilian Pineapple termina com duas e forma a mão como no Texas. No treino, identifique baralho, ranking e seleção antes de calcular preços.
 
 Exercício. No Short Deck, ainda no flop, você conhece as suas duas cartas e as três comunitárias. Quantas cartas continuam desconhecidas? A: quarenta e sete. B: trinta e uma. C: trinta. Pause o vídeo e responda.
 

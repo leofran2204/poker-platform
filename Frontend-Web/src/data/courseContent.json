@@ -63,7 +63,7 @@
             "rendererVersion": 2,
             "pronunciationVersion": "pt-BR-poker-v3-multilingual",
             "narrationHash": "368065dd0c7b1af47cc5f0bda44f98632a660ad44699fd56b7610b1cccf89298",
-            "mediaRevision": "4be579ae929e1ba63a46e6e308e93ecce8cd623b01cac76c8207671b236332bb",
+            "mediaRevision": "24f6810a5dddf3a331e8f66678ad096fb854e50f6ff708ca8a4a897288958641",
             "contentHash": "781cc6917ef137fcc4e3ba74c03b9a1bf7aebfa45529b9a540e122542d775a1a"
           },
           "handExample": {
@@ -943,8 +943,8 @@
             "url": "/videos/zt-academy-m5l1-v4.mp4",
             "captionsUrl": "/videos/zt-academy-m5l1-v4.vtt",
             "posterUrl": "/videos/zt-academy-m5l1-v4.webp",
-            "durationSeconds": 210.15,
-            "transcript": "Esta é a Zero Tilt Academy. Na aula um do módulo cinco, vamos estudar o Texas Hold'em Short Deck, com trinta e seis cartas. O objetivo é refazer o ranking e o denominador com o baralho curto, sem importar probabilidades do Texas tradicional.\n\nNo Short Deck da ZT, para até oito jogadores, o baralho tem trinta e seis cartas: saem os dois, os três, os quatros e os cincos. Cada jogador recebe duas cartas fechadas, como no Texas tradicional, e no showdown vale a melhor combinação de cinco entre as duas da mão e as cinco da mesa. Mas o ranking muda: trinca vence sequência, e flush vence full house. As regras de Short Deck variam entre plataformas, e aqui estudamos as da ZT.\n\nA ordem local, do menor para o maior, é carta alta, par, dois pares, sequência, trinca, full house, flush, quadra, straight flush e royal flush.\n\nVeja o ás abaixo do seis. A mesa mostra sete, oito, nove, rei e dama. Você tem ás e seis: a sequência baixa do Short Deck, ás, seis, sete, oito e nove, que termina no nove. Ela não vira uma sequência de ás alto. O rival tem dez e seis: seis, sete, oito, nove e dez, que termina no dez e vence.\n\nAgora refaça o denominador. No turn, você conhece duas privadas e quatro comunitárias. Do baralho de trinta e seis, restam trinta desconhecidas. Se quatro copas estão entre as seis conhecidas, restam cinco copas, porque cada naipe tem nove cartas. A chance de uma copa no river é cinco sobre trinta, cerca de dezesseis vírgula sete por cento.\n\nO nome Short Deck não altera a formação do Texas: você pode usar zero, uma ou duas privadas. Já o Omaha e o Brazilian Pineapple da plataforma usam cinquenta e duas cartas: o Omaha exige exatamente duas privadas, e o Pineapple termina com duas e forma a mão como no Texas. No treino, identifique baralho, ranking e seleção antes de calcular preços.\n\nExercício. No Short Deck, ainda no flop, você conhece as suas duas cartas e as três comunitárias. Quantas cartas continuam desconhecidas? A: quarenta e sete. B: trinta e uma. C: trinta. Pause o vídeo e responda.\n\nResposta: B. O baralho tem trinta e seis cartas, e você conhece cinco: restam trinta e uma. Quarenta e sete seria a conta do baralho de cinquenta e duas, e trinta é o número do turn.\n\nAgora leve a aula para a mesa de treino. Leia ás, seis, sete, oito e nove como a sequência baixa do Short Deck, que termina no nove. Uma sequência até o dez é maior, e a trinca supera a sequência na ZT. Comece pelo treino guiado, repita no modo desafio e use o replay para comparar a outra linha na mesma distribuição.\n\nRegistre sua justificativa no caderno: acertar a leitura e respeitar as hipóteses importa mais do que ganhar a mão. O treino usa fichas sem valor, e este curso não promete lucro.",
+            "durationSeconds": 210.6,
+            "transcript": "Esta é a Zero Tilt Academy. Na aula um do módulo cinco, vamos estudar o Texas Hold'em Short Deck, com trinta e seis cartas. O objetivo é refazer o ranking e o denominador com o baralho curto, sem importar probabilidades do Texas tradicional.\n\nNo Short Deck da ZT, para até oito jogadores, o baralho tem trinta e seis cartas: saem os dois, os três, os quatros e os cincos. Cada jogador recebe duas cartas fechadas, como no Texas tradicional, e no showdown vale a melhor combinação de cinco entre as duas da mão e as cinco da mesa. Mas o ranking muda: trinca vence sequência, e flush vence full house. As regras de Short Deck variam entre plataformas, e aqui estudamos as da ZT.\n\nA ordem local, do menor para o maior, é carta alta, par, dois pares, sequência, trinca, full house, flush, quadra, straight flush e royal flush.\n\nVeja o ás abaixo do seis. A mesa mostra sete, oito, nove, rei e dama. Você tem ás e seis: a sequência baixa do Short Deck, ás, seis, sete, oito e nove, que termina no nove. Ela não vira uma sequência de ás alto. O rival tem dez e seis: seis, sete, oito, nove e dez, que termina no dez e vence.\n\nAgora refaça o denominador. No turn, você conhece duas privadas e quatro comunitárias. Do baralho de trinta e seis, restam trinta desconhecidas. Se quatro copas estão entre as seis conhecidas, restam cinco copas, porque cada naipe tem nove cartas. A chance de uma copa no river é cinco sobre trinta, cerca de dezesseis vírgula sete por cento.\n\nO nome Short Deck não altera a formação do Texas: você pode usar zero, uma ou duas privadas. Já o Omaha e o Brazilian Pineapple da plataforma usam cinquenta e duas cartas: o Omaha exige exatamente duas privadas, e o Brazilian Pineapple termina com duas e forma a mão como no Texas. No treino, identifique baralho, ranking e seleção antes de calcular preços.\n\nExercício. No Short Deck, ainda no flop, você conhece as suas duas cartas e as três comunitárias. Quantas cartas continuam desconhecidas? A: quarenta e sete. B: trinta e uma. C: trinta. Pause o vídeo e responda.\n\nResposta: B. O baralho tem trinta e seis cartas, e você conhece cinco: restam trinta e uma. Quarenta e sete seria a conta do baralho de cinquenta e duas, e trinta é o número do turn.\n\nAgora leve a aula para a mesa de treino. Leia ás, seis, sete, oito e nove como a sequência baixa do Short Deck, que termina no nove. Uma sequência até o dez é maior, e a trinca supera a sequência na ZT. Comece pelo treino guiado, repita no modo desafio e use o replay para comparar a outra linha na mesma distribuição.\n\nRegistre sua justificativa no caderno: acertar a leitura e respeitar as hipóteses importa mais do que ganhar a mão. O treino usa fichas sem valor, e este curso não promete lucro.",
             "chapters": [
               {
                 "start": 0.0,
@@ -971,23 +971,23 @@
                 "title": "Não misture modalidades"
               },
               {
-                "start": 136.17,
+                "start": 136.63,
                 "title": "Exercício"
               },
               {
-                "start": 172.93,
+                "start": 173.4,
                 "title": "Laboratório"
               },
               {
-                "start": 196.07,
+                "start": 196.53,
                 "title": "Fechamento"
               }
             ],
             "renderer": "remotion",
             "rendererVersion": 2,
             "pronunciationVersion": "pt-BR-poker-v3-multilingual",
-            "narrationHash": "3efe29afff79ef105a6d730a9e5b927223dcc5413c8a8c2c978e32e95cca88eb",
-            "mediaRevision": "d1c47f5da39db054a9779dd1c69c268f07bff3f29fb6cbd327bad0be08bbb3d2",
+            "narrationHash": "a30c7f5328118b8c1712287c9f5ee23ed063111381c77eb8aa4361b1c80dabdf",
+            "mediaRevision": "1c9e2873af848920958a43aa5deba61d7ea7311d3cb803946e3cc55d225dc85b",
             "contentHash": "e7f0a57b7d2415a82e5f84c364ed3f952b2928ffbd3d3ffa927b11ad77727ca8"
           },
           "handExample": {
@@ -2668,7 +2668,7 @@
             "rendererVersion": 2,
             "pronunciationVersion": "pt-BR-poker-v3-multilingual",
             "narrationHash": "073725ee870e392c6ce473bdbc7551b17bd1d922b5595eabfc9a2b9c635b085e",
-            "mediaRevision": "770312569a55acfa4d3d2db26b53f69b40a7d2a35e7bc4017d95887a09a128ae",
+            "mediaRevision": "1ff0e83c5263702f54568a69c9c84791cea8fefb1c9b2b2fb282c4664f31b1cc",
             "contentHash": "db96b2a0c4185fd6f5099a6a81bbf0fa333d84cbdae2597603a44adff63b7eee"
           },
           "body": "## Método de revisão\n1. Identifique a modalidade e as regras de formação da mão.\n2. Registre fase, posição, stacks, ações e informações disponíveis.\n3. Defina ranges ou hipóteses; não atribua equity sem um modelo.\n4. Compare ações legais, preço e possíveis continuações.\n5. Respeite orçamento e tempo; avalie a decisão separadamente do resultado.\n\n## Prática distribuída\nResponda aos exercícios antes de abrir as explicações. Volte em outra sessão e explique o raciocínio com suas próprias palavras. Dunlosky e colaboradores classificam testes de prática e estudo distribuído como técnicas de alta utilidade em uma revisão educacional; ela não mediu ganhos financeiros neste curso.\n\n## Pratique e revise\nAs mesas de cada módulo oferecem treino guiado, desafio e prática variada, com bots e replay. Uma nota neste curso é registro de estudo, não certificação profissional ou prova de domínio estratégico.\n\n## Aprofundamento aplicado\n### Revise em duas passagens\nNa primeira passagem, esconda o resultado e reconstrua a informação disponível: modalidade, cartas próprias, board, posições, stacks e ações. Escreva pelo menos duas alternativas legais e a condição que faria preferir cada uma. Na segunda passagem, veja a continuação e identifique o que foi resultado aleatório, mudança de informação ou falha no raciocínio. Essa separação reduz a tendência de chamar toda vitória de boa decisão.\n\n### Use os quatro jogos como teste de regras\nNo Hold’em, pergunte se o board pode jogar sozinho. No Short Deck, refaça universo e ranking. No Omaha, confirme duas privadas entre quatro. No Brazilian Pineapple, decida a troca na sua vez, antes de agir, no flop, no turn e no river; no river, depois da troca, escolha as duas privadas que ficam. Só depois de acertar essas bases avance para preço, ranges e tamanhos.\n\n### Um ciclo de aprendizagem\nAssista ao capítulo, resolva o exemplo sem ajuda e jogue o cenário correspondente. Salve a justificativa e volte em outra sessão no modo desafio. Se errar o preço ou a formação da mão, refaça a conta antes de aumentar a dificuldade. O registro de estudo mostra tentativas e respostas objetivas; ele não certifica habilidade profissional nem prevê lucro contra pessoas.\n\n## Laboratório: Explique a decisão antes do river\nObjetivo: Registrar informação, alternativas e justificativa em cada decisão. Abra a mesa deste módulo e comece pelo treino guiado. Use o modo desafio e escreva sua justificativa. Depois reveja a mesma distribuição com outra linha. Depois repita no modo desafio, respondendo à pergunta objetiva antes de cada ação. Use o replay para comparar uma alternativa na mesma distribuição. Uma nova distribuição preserva as cartas que definem o cenário e varia as demais. Registre sua justificativa no caderno; acertar a leitura e respeitar as hipóteses importam mais que ganhar esta mão.",

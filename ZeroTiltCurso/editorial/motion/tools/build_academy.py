@@ -1464,7 +1464,7 @@ def m6l3():
               "Use os quatro jogos como teste de regras. No Hold'em, pergunte se a mesa pode jogar sozinha. No Short Deck, refaça o universo de cartas e o ranking. "
               "No Omaha, confirme duas privadas entre quatro. "
               "E no Brazilian Pineapple, decida a troca na sua vez, antes de agir, no flop, no turn e no river; no river, depois da troca, escolha as duas privadas que ficam.",
-              ["Hold'em: a mesa joga sozinha?", "Short Deck: universo e ranking", "Omaha: duas privadas entre quatro", "Pineapple: troca na sua vez"],
+              ["Hold'em: a mesa joga sozinha?", "Short Deck: universo e ranking", "Omaha: duas privadas entre quatro", "Brazilian Pineapple: troca na sua vez"],
               ["pergunte se a mesa", "No Short Deck", "No Omaha", "no Brazilian Pineapple"]),
         steps(f"{p}-07", "Prática distribuída", "Teste antes de reler",
               "Responda aos exercícios antes de abrir as explicações, e volte em outra sessão para explicar o raciocínio com as suas palavras. "
@@ -1689,7 +1689,7 @@ def m0l4():
               "O Short Deck usa trinta e seis cartas, do seis ao ás, e na ZT a trinca vence a sequência e o flush vence o full house. "
               "O Omaha de quatro cartas usa o ranking clássico e exige exatamente duas privadas e três comunitárias. "
               "E o Brazilian Pineapple começa com três privadas, termina com duas e forma a mão como no Hold'em.",
-              ["Texas: 52 cartas, usa 0, 1 ou 2 privadas", "Short Deck: 36 cartas, ranking próprio", "Omaha 4: exatamente 2 + 3", "Pineapple: começa com 3, termina com 2"],
+              ["Texas: 52 cartas, usa 0, 1 ou 2 privadas", "Short Deck: 36 cartas, ranking próprio", "Omaha 4: exatamente 2 + 3", "Brazilian Pineapple: começa com 3, termina com 2"],
               ["cinquenta e duas cartas", "O Short Deck", "O Omaha de quatro cartas", "o Brazilian Pineapple"]),
         steps(f"{p}-06", "Modalidades e ações", "Ações e ordem de ação",
               "Check só existe quando não há valor a pagar. Call cobre a aposta, bet inicia uma aposta na rodada e raise aumenta uma aposta existente. "
@@ -2055,9 +2055,9 @@ def m5l1():
         compare(f"{p}-06", "Não misture modalidades", "Baralho, ranking e seleção",
                 "O nome Short Deck não altera a formação do Texas: você pode usar zero, uma ou duas privadas. "
                 "Já o Omaha e o Brazilian Pineapple da plataforma usam cinquenta e duas cartas: o Omaha exige exatamente duas privadas, "
-                "e o Pineapple termina com duas e forma a mão como no Texas. No treino, identifique baralho, ranking e seleção antes de calcular preços.",
+                "e o Brazilian Pineapple termina com duas e forma a mão como no Texas. No treino, identifique baralho, ranking e seleção antes de calcular preços.",
                 [("Short Deck", [("36 cartas, ranking próprio", "não altera a formação"), ("Usa 0, 1 ou 2 privadas", "zero, uma ou duas")], "gold"),
-                 ("Omaha e Pineapple", [("52 cartas", "cinquenta e duas cartas"), ("Omaha: exatamente 2", "exige exatamente duas")], "mint")],
+                 ("Omaha e Brazilian Pineapple", [("52 cartas", "cinquenta e duas cartas"), ("Omaha: exatamente 2", "exige exatamente duas")], "mint")],
                 note="Baralho, ranking e seleção antes do preço", note_cue="identifique baralho"),
     ]
     scenes += quiz(p, "Short Deck, flop: você conhece as suas duas cartas e as três comunitárias. Quantas cartas continuam desconhecidas?",
