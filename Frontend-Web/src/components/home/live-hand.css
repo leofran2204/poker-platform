@@ -5,6 +5,8 @@
 .hp-live-stage { position:absolute; left:0; top:0; transform-origin:top left; padding:34px 10px 0; }
 .hp-live-stage.native { position:static; padding:26px 6px 34px; }
 .hp-live .zt-felt-table { width:100%; }
+/* No celular a mesa deixa 32 px de cada lado, como no jogo, para os lugares das laterais não serem cortados. */
+@media (max-width:639px) { .hp-live .zt-felt-table { width:calc(100% - 64px); } }
 .hp-live-caption { display:flex; align-items:baseline; gap:10px; min-height:44px; margin:14px 12px 0; color:#f3ead6; font-size:15px; line-height:1.45; }
 /* Botões da vez, como nos vídeos: o escolhido aparece apertado. */
 .hp-live-bar { display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:6px; min-height:34px; margin:10px 12px 0; }

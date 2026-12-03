@@ -15,7 +15,7 @@ import { BrandMark } from "@/components/BrandMark";
 import { SessionConnectivity } from "@/components/SessionConnectivity";
 import { clearTokens, getUsername, isAuthenticated } from "@/lib/auth";
 import { clearMeCache, getMe, isAdminRole } from "@/lib/me";
-import { formatBrlFromCents } from "@/lib/money";
+import { formatBrlFromCents, formatTableAmount } from "@/lib/money";
 import { SESSION_EXPIRED_EVENT, SESSION_RESTORED_EVENT } from "@/lib/sessionEvents";
 import { isDarkRoute } from "@/lib/theme";
 import { getWalletMode, setWalletModeLocal } from "@/lib/walletMode";
@@ -257,6 +257,7 @@ export function Layout() {
                   )}
                 </div>
                 {walletToggle}
+                {/* «R$» só no saldo do Jogo Real; o Play Money mostra só o número (02/12/2026). */}
                 {mode === "real" ? (
                   <span className="zt-chip hidden whitespace-nowrap lg:inline-flex">
                     Real {formatBrlFromCents(me?.balance_real ?? 0)}
@@ -264,10 +265,10 @@ export function Layout() {
                 ) : (
                   <span className="hidden items-center gap-1 lg:inline-flex">
                     <span className="zt-chip whitespace-nowrap">
-                      Cash {formatBrlFromCents(me?.balance_pm_cash ?? me?.balance ?? 0)}
+                      Cash {formatTableAmount(me?.balance_pm_cash ?? me?.balance ?? 0)}
                     </span>
                     <span className="zt-chip whitespace-nowrap">
-                      MTT {formatBrlFromCents(me?.balance_pm_mtt ?? 0)}
+                      MTT {formatTableAmount(me?.balance_pm_mtt ?? 0)}
                     </span>
                   </span>
                 )}

@@ -69,16 +69,44 @@ Interface do jogador e painel B2B em **TypeScript + React + Vite + Tailwind CSS*
 - Carteira (`/wallet`): saque Real só com verificação aprovada e para chave PIX do mesmo CPF do KYC; o formulário mostra o final do CPF verificado, valida o CPF antes do envio, envia `tax_number` quando a chave não é CPF e traduz os erros da API (`src/lib/pixWithdraw.ts`)
 - Admin, visão geral: passivo com jogadores no Jogo Real (carteiras, fichas em cash, prêmios de MTT abertos, saques pendentes, total devido e crédito provisório à parte), comparado só na tela com o saldo informado da conta recebedora (`src/lib/liabilities.ts`, `GET /api/admin/liabilities`)
 - Home pública: hero editorial e presença no header (GET público)
-- Mesa de jogo (`.zt-felt-table`, desde 02/12/2026): borda de couro dourado com capitonê e pesponto (`TableRail`, geometria em `src/lib/tableRail.ts`) e feltro com trama, igual aos vídeos da Academy.
-- Mesa de clube (desde 02/12/2026): o quadro do jogador (avatar, nome, stack e cartas) fica apoiado na borda, e o feltro fica só para apostas, cartas comunitárias e potes.
+- Mesa de jogo (`.zt-felt-table`, desde 02/12/2026): borda de couro dourado com capitonê e pesponto (`TableRail`, geometria em `src/lib/tableRail.ts`) e feltro aveludado.
+  - Feltro (03/12/2026): verde esmeralda, brilho suave no centro, sombra funda junto à borda e grão fino de veludo.
+    Saiu a trama de linhas cruzadas; os vídeos da Academy ainda mostram o feltro antigo.
+  - Cartas (03/12/2026): naipes desenhados (`SuitIcon` em `PlayingCard.tsx`), finos e iguais em todo aparelho.
+    Vermelho `#c62828` e grafite `#1f2328` fixos, porque a face da carta é clara em qualquer tema.
+- Mesa de clube (desde 02/12/2026): o lugar do jogador é um avatar redondo apoiado na borda.
+  Embaixo dele fica uma placa compacta com nome e fichas, e o feltro fica só para apostas, cartas comunitárias e potes.
+  - Modelo: as mesas finais dos torneios online, com o desenho da casa, sem coroa, bandeira nem nível.
+  - O ponto do lugar é o centro do avatar (`seatAt` em `PokerTable.tsx`), e a placa pende para baixo.
+  - A cor do avatar vem do nome (`avatarColor`), e o herói tem o avatar dourado.
   - Lugares: `seatRing` em `src/lib/tableRail.ts` deixa a mesma distância em linha reta entre vizinhos, com o herói embaixo e o lado direito espelhando o esquerdo.
   - Apostas: `placeOnRay` em `src/lib/betPlacement.ts` põe a ficha logo depois da linha dourada, na frente do dono; se ali houver algo, ela desliza para o lado ou entra um pouco no feltro.
-  - Potes: pote total no centro e, com side pot, uma pilha por pote (`.zt-pots`).
-  - Cartas ficam por cima do quadro, e status e barra do tempo embaixo, fora do fluxo, para o quadro não se mexer.
-  - Valores sem «R$» na tela da mesa (`formatTableAmount` em `src/lib/money.ts`); carteira, caixa e lobby continuam com «R$».
-  - Letra mínima: no celular, 13 px para nome, stack e aposta, 16 px para o pote e 14 px para o side pot; no PC, 15, 15, 14, 18 e 16 px.
-  - Celular: o quadro mostra só nome e stack, sem o avatar, para os lugares das laterais caberem na tela.
-  - Lugar vazio aparece como um quadro apagado («Vazio»), para a roda da mesa não ter buraco.
+  - Pote (03/12/2026): três pilhas de fichas (vermelha, azul e preta) com o valor logo acima, sem a palavra «Pote».
+    Com side pot, cada pote vira um monte igual, lado a lado, o principal primeiro (`.zt-pots`).
+    A altura das pilhas cresce com o pote em relação às fichas de cada jogador na mão.
+  - As cartas saem de trás do avatar, em cima dele.
+    Tempo extra e status ficam embaixo da placa, fora do fluxo, para o lugar não se mexer.
+  - Vez do jogador: o anel do avatar vira o relógio (verde, âmbar nos últimos 5 s e vermelho no tempo extra).
+  - Regra do «R$» (`formatAmountForMode` em `src/lib/money.ts`): ele só aparece no dinheiro de verdade fora da mesa.
+    No Jogo Real: saldo, extratos, entrada das mesas, buy-in e garantido dos torneios, e o PIX.
+    Na mesa (blinds, potes, stacks e o painel «Mãos», inclusive o TXT) e em todo o Play Money fica só o número.
+    O Play Money fala em fichas, como «150 fichas».
+    As listas de mesas e torneios do admin ficam sem «R$», porque a API não manda o modo delas.
+  - Letra mínima: no celular, 13 px para nome, stack e aposta, 16 px para cada pote; no PC, 14, 15, 14 e 18 px.
+  - Avatar de 56 px no PC e 38 px no celular.
+    No celular a placa tem até 80 px, e a do herói até 124 px, sem o «· você».
+  - Lugar vazio aparece como um círculo claro do tamanho do avatar («Vazio»), sem fundo escuro sobre a borda.
+    Desde 03/12/2026 a borda tracejada e o texto são mais fortes, para o lugar aparecer sobre o couro.
+  - Vitrines (página inicial e curso): a moldura (`ShowcaseFrame`) acompanha a altura real da mesa.
+    As fichas são medidas descontando a escala da vitrine.
+  - Barra de ações no celular em 2 linhas: valor e atalhos em cima, botões embaixo dividindo a largura (cerca de 100 px de altura, antes 230 px).
+    O título «Total na rodada» fica só para leitor de tela, e a letra do atalho de teclado some.
+  - A street não aparece na tela da mesa, nem em cima nem no feltro: o jogador vê pelas cartas comunitárias.
+    Ela fica escrita só para leitor de tela.
+  - O topo não repete o que o jogador já sabe: sem «Mesa ao vivo», sem a linha da modalidade e sem «Sem board» no feltro.
+  - A conexão só aparece quando cai, numa etiqueta amarela («reconectando») ou vermelha («desconectada», «com problema»).
+  - Blinds sem «R$», etiquetas do topo com 13 px e «Sua vez» com 16 px.
+  - No celular, Replay, Mãos, Sit-out e Sair ficam numa linha; o botão mostra «Sair», e o leitor de tela lê «Sair da mesa».
 
 ## Desenvolvimento local
 

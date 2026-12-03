@@ -73,22 +73,6 @@ export function handNamePt(name: string | null | undefined): string {
   return HAND_NAME_PT[name] ?? name;
 }
 
-export function variantHint(variant?: string | null): string | null {
-  switch (variant) {
-    case "omaha":
-    case "short_deck_omaha":
-      return "Omaha 4 cartas · baralho 52 · exatamente 2 hole + 3 board";
-    case "pineapple_draw":
-      return "Brazilian Pineapple · baralho 52 · 3 cartas · na sua vez no flop, no turn e no river, troca opcional de uma antes de apostar · no river, depois da troca, descarte de uma · all-in não troca · showdown com 2 cartas, como no Hold’em · ranking clássico · sem ante, só small e big blind · todas as rodadas: aumento limitado ao pote antes do call";
-    case "short_deck":
-      return "Texas Hold’em Short Deck · baralho 36 (6 a A) · flush vence full house";
-    case "holdem":
-      return "Texas Hold’em · 2 cartas · ranking clássico";
-    default:
-      return null;
-  }
-}
-
 export function deckTypeLabel(game: GameDescriptor): string {
   const variant = game.poker_variant ?? "";
   const gameType = (game.game_type ?? "").toLowerCase();

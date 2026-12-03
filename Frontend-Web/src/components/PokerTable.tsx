@@ -43,7 +43,7 @@ interface Props {
   turnLeft?: number | null;
   /** Tempo extra do jogador (5 s por jogada), usado depois do tempo normal. */
   reserveLeft?: number;
-  /** Relógio de quem está na vez (qualquer assento): vira a barra sob a placa. */
+  /** Relógio de quem está na vez (qualquer assento): vira o anel em volta do avatar. */
   seatClock?: { left: number; reserve: number } | null;
   /** Tempo normal de cada jogada, em segundos (BUSINESS_RULES 10.2). */
   turnSeconds?: number;
@@ -56,6 +56,23 @@ interface Props {
 }
 
 const winnersKeyEarly = (winners: string[]) => winners.join("+");
+
+// Cor do avatar pelo nome (02/12/2026): a mesma pessoa tem sempre a mesma cor na mesa.
+const AVATAR_COLORS = ["#4f8a6a", "#2f7d74", "#8a3d4c", "#3f5f8f", "#6f4b8a", "#a3762f", "#56646e", "#a2583d"];
+function avatarColor(name: string): string {
+  let hash = 0;
+  for (const ch of name) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  return AVATAR_COLORS[hash % AVATAR_COLORS.length];
+}
+
+// Pote como numa mesa ao vivo (03/12/2026): três pilhas de cores diferentes. A altura cresce com o
+// pote em relação às fichas de cada jogador na mão, então vale igual para cash, torneio e curso.
+const POT_CHIP_COLORS = ["red", "blue", "black"] as const;
+function potStackHeights(amount: number, chipsPerPlayer: number): number[] {
+  const ratio = chipsPerPlayer > 0 ? amount / chipsPerPlayer : 0;
+  const tallest = Math.min(7, Math.max(2, 2 + Math.round(1.5 * Math.log2(1 + 8 * ratio))));
+  return [tallest - 1, tallest, Math.max(1, tallest - 2)];
+}
 
 export function PokerTable({
   players,
@@ -94,6 +111,9 @@ export function PokerTable({
   const wager = raiseAmount;
   const streetBase = pineapple ? (players.find(p => p.id === localPlayerId)?.bet ?? 0) + callAmount : 0;
   const potTotal = pots.reduce((s, p) => s + p.amount, 0);
+  const shownPots = pots.map((p) => p.amount).filter((amount) => amount > 0);
+  // Fichas de cada jogador na mão, em média (pilha + aposta + parte do pote): régua das pilhas do pote.
+  const chipsPerPlayer = players.length ? (players.reduce((s, p) => s + p.chips + p.bet, 0) + potTotal) / players.length : 0;
   const clampWager = (amount: number) => {
     const withMinimum = Math.max(minimumWager || 0, amount);
     return maximumWager > 0 ? Math.min(maximumWager, withMinimum) : withMinimum;
@@ -215,16 +235,17 @@ export function PokerTable({
     observer.observe(table);
     return () => observer.disconnect();
   }, [cap]);
-  /** Centro do quadro do jogador (em % da área do feltro) e o ponto da borda onde ele se apoia. */
+  /** Centro do avatar do jogador (em % da área do feltro) e o ponto da borda onde ele se apoia. */
   const seatAt = (seat: number): { top: number; left: number; rail: { x: number; y: number; nx: number; ny: number } | null } => {
     if (!geom || !geom.ring.length) return { ...seatPosition(seat, heroSeat, cap), rail: null };
     const v = (((seat - (heroSeat ?? 0)) % cap) + cap) % cap;
     const p = geom.ring[v] ?? geom.ring[0];
     const fw = geom.width - 2 * geom.rail;
     const fh = geom.height - 2 * geom.rail;
-    // Um pouco para fora da linha do meio da borda: o quadro cobre a borda e quase não entra no feltro.
-    // No celular, os das laterais saem mais um pouco, para as cartas comunitárias caberem entre eles.
-    const out = geom.mobile ? 4 + 8 * Math.abs(p.nx) : 12;
+    // O avatar fica na linha do meio da borda e a placa pende para baixo (02/12/2026). No celular,
+    // os das laterais saem um pouco, para as cartas comunitárias caberem entre eles, e os de baixo
+    // entram um pouco, para a placa não passar da margem da mesa.
+    const out = geom.mobile ? (p.ny > 0.6 ? -4 : 4) + 8 * Math.abs(p.nx) : 2;
     const x = p.x - geom.rail;
     const y = p.y - geom.rail;
     return {
@@ -340,14 +361,17 @@ export function PokerTable({
     if (!table || !geom) return;
     const measure = () => {
       const frame = table.getBoundingClientRect();
-      const ox = frame.left + table.clientLeft;
-      const oy = frame.top + table.clientTop;
+      // Nas vitrines a mesa vem reduzida por escala (ShowcaseFrame): as medidas da tela voltam
+      // para o tamanho de projeto antes de virar porcentagem.
+      const scale = table.offsetWidth ? frame.width / table.offsetWidth : 1;
+      const ox = frame.left + table.clientLeft * scale;
+      const oy = frame.top + table.clientTop * scale;
       const width = table.clientWidth;
       const height = table.clientHeight;
-      if (!width || !height) return;
+      if (!width || !height || !scale) return;
       const boxOf = (el: Element): Box => {
         const r = el.getBoundingClientRect();
-        return { x: r.left - ox, y: r.top - oy, w: r.width, h: r.height };
+        return { x: (r.left - ox) / scale, y: (r.top - oy) / scale, w: r.width / scale, h: r.height / scale };
       };
       // Peso: encostar num nome custa mais que encostar nas cartas, no pote ou em outra ficha.
       const weighted = (selector: string, weight: number): Obstacle[] =>
@@ -357,7 +381,7 @@ export function PokerTable({
           .map((b) => ({ ...b, weight }));
       const obstacles = [
         ...weighted(".zt-seat-plate", 4),
-        ...weighted(".zt-seat-cards, .zt-seat-status, .zt-seat-timer", 2),
+        ...weighted(".zt-seat-cards, .zt-seat-below", 2),
         ...weighted(".zt-pots, .zt-board", 2),
       ];
       const pot = table.querySelector(".zt-pots");
@@ -541,8 +565,8 @@ export function PokerTable({
         </div>
       )}
       <div className={showcase ? "hidden" : "mb-3 flex items-center justify-between text-sm"}>
+        {/* Sem «Mesa ao vivo» (02/12/2026): o jogador sabe que está jogando. */}
         <span className="flex items-center gap-2 font-semibold text-gold-bright">
-          Mesa ao vivo
           <button
             type="button"
             className="zt-sound-toggle"
@@ -558,12 +582,12 @@ export function PokerTable({
             {sound ? "🔊" : "🔇"}
           </button>
         </span>
-        <span className="text-felt-300">
-          Street: <strong className="text-cream">{streetLabel(stage)}</strong>
-        </span>
+        {/* A street não aparece (02/12/2026): o jogador vê pelas cartas na mesa, e o rótulo só
+            tomava espaço. Fica escrita só para leitor de tela. */}
+        <span className="sr-only">Street: {streetLabel(stage)}</span>
         {clock && (
           <span
-            className={`font-bold tabular-nums ${clock.urgent ? "text-red-300" : "text-gold-soft"}`}
+            className={`text-base font-bold tabular-nums ${clock.urgent ? "text-red-300" : "text-gold-soft"}`}
             aria-label={clock.aria}
           >
             {clock.text}
@@ -575,48 +599,40 @@ export function PokerTable({
         <TableRail />
         {/* Center: pot + board */}
         <div className="zt-table-center">
-          <div className={showcase && potTotal === 0 ? "invisible zt-pots" : "zt-pots"}>
-          <div className="zt-pot">
-            {potTotal > 0 && (
-              <span className="zt-chip-stack gold" aria-hidden="true">
-                <i />
-                <i />
-                <i />
-                <i />
-              </span>
-            )}
-            <span className="zt-pot-label">Pote total</span>
-            <motion.span
-              key={potTotal}
-              className="zt-pot-value"
-              initial={{ scale: 1.22, color: "#fff3c4" }}
-              animate={{ scale: 1, color: "#ecd99a" }}
-              transition={{ duration: 0.35 }}
-            >
-              {money(potTotal)}
-            </motion.span>
-          </div>
-          {/* Side pots em pilhas separadas, como no centro de uma mesa ao vivo. */}
-          {pots.length > 1 && (
-            <div className="zt-side-pots">
-              {pots.map((pot, i) => (
-                <span key={`pot-${i}`} className="zt-side-pot">
-                  <span className="zt-side-pot-label">{i === 0 ? "Principal" : `Side ${i}`}</span>
-                  <span className="zt-side-pot-value">{money(pot.amount)}</span>
+          {/* Pote (03/12/2026): três pilhas de fichas com o valor logo acima, sem texto. Com side pot,
+              cada pote vira um monte igual, lado a lado, o principal primeiro. Sem pote, o lugar fica
+              reservado e invisível, para as cartas comunitárias não pularem. */}
+          <div className={potTotal === 0 ? "invisible zt-pots" : "zt-pots"}>
+            {(shownPots.length > 0 ? shownPots : [0]).map((amount, i) => (
+              <div key={`pot-${i}`} className="zt-pot">
+                <span className="sr-only">{shownPots.length > 1 ? (i === 0 ? "Pote principal" : `Side pot ${i}`) : "Pote"}</span>
+                <motion.span
+                  key={amount}
+                  className="zt-pot-value"
+                  initial={{ scale: 1.22, color: "#fff3c4" }}
+                  animate={{ scale: 1, color: "#ecd99a" }}
+                  transition={{ duration: 0.35 }}
+                >
+                  {money(amount)}
+                </motion.span>
+                <span className="zt-pot-chips" aria-hidden="true">
+                  {potStackHeights(amount, chipsPerPlayer).map((height, k) => (
+                    <span key={k} className={`zt-pot-stack ${POT_CHIP_COLORS[k]}`} style={{ ["--n" as string]: height }}>
+                      {Array.from({ length: height }, (_, j) => (
+                        <i key={j} style={{ ["--k" as string]: j }} />
+                      ))}
+                    </span>
+                  ))}
                 </span>
-              ))}
-            </div>
-          )}
+              </div>
+            ))}
           </div>
           <div className="zt-board flex gap-1.5">
+            {/* Sem cartas na mesa, o feltro fica limpo (02/12/2026): só avisa quando falta jogador. */}
             {communityCards.length === 0 ? (
-              <span className="text-xs italic text-felt-200/60">
-                {players.filter((p) => p.is_sitting !== false).length < 2
-                  ? "Precisa de 2 na mesa"
-                  : stage === "preflop"
-                    ? "Pré-flop"
-                    : "Sem board"}
-              </span>
+              players.filter((p) => p.is_sitting !== false).length < 2 ? (
+                <span className="text-[13px] font-semibold text-felt-200">Precisa de 2 na mesa</span>
+              ) : null
             ) : (
               communityCards.map((c, i) => (
                 <motion.span
@@ -708,7 +724,7 @@ export function PokerTable({
           </motion.span>
         ))}
 
-        {/* Lugar vazio (02/12/2026): um quadro apagado mantém a roda inteira, sem buraco. */}
+        {/* Lugar vazio (02/12/2026): um círculo claro do tamanho do avatar mantém a roda inteira. */}
         {!showcase &&
           Array.from({ length: cap }, (_, seat) => seat)
             .filter((seat) => !players.some((p) => p.seat === seat))
@@ -745,7 +761,7 @@ export function PokerTable({
           const dealDx = `${((dealerPos.left - layout.left) * 6).toFixed(0)}px`;
           const dealDy = `${((dealerPos.top - layout.top) * 4).toFixed(0)}px`;
           const blindTag = blindIds.sb === p.id ? "SB" : blindIds.bb === p.id ? "BB" : null;
-          // Layout das mesas (20/11/2026): as cartas saem de trás da placa, em cima dela;
+          // Layout das mesas (20/11/2026): as cartas saem de trás do avatar, em cima dele;
           // as do herói em leque, mostrando o canto; as dos adversários, pequenas e sobrepostas.
           const fanAngle = (i: number) => (isLocal ? (i - (p.cards.length - 1) / 2) * 6 : 0);
           const status = sittingOut
@@ -757,8 +773,8 @@ export function PokerTable({
                   ? "Manteve"
                   : `Trocou ${p.draw_count}`
                 : null;
-          // Barra de tempo de quem está na vez: tempo normal e, depois, o tempo
-          // extra (barra vermelha com "TEMPO EXTRA" e a contagem dos 5 s).
+          // Relógio de quem está na vez, no anel do avatar: tempo normal e, depois, o tempo
+          // extra (anel vermelho, com "TEMPO EXTRA" e a contagem dos 5 s embaixo da placa).
           const timer =
             p.is_active && seatClock && inHand
               ? seatClock.left > 0
@@ -835,8 +851,39 @@ export function PokerTable({
             >
               {cards}
               <div className={classes}>
-                <span className="zt-avatar" aria-hidden="true">
-                  {isHouseBot ? "🤖" : p.name.slice(0, 1).toUpperCase()}
+                <span className="zt-avatar-wrap">
+                  <span
+                    className="zt-avatar"
+                    aria-hidden="true"
+                    style={isLocal ? undefined : { ["--zt-av" as string]: avatarColor(p.name) }}
+                  >
+                    {isHouseBot ? "🤖" : p.name.slice(0, 1).toUpperCase()}
+                  </span>
+                  {timer && (
+                    <span
+                      className={`zt-seat-timer${timer.extra ? " extra" : ""}${!timer.extra && timer.secs <= 5 ? " urgent" : ""}`}
+                      role="timer"
+                      aria-label={`${p.name}: ${timer.secs} segundos${timer.extra ? " de tempo extra" : " para agir"}`}
+                    >
+                      <svg viewBox="0 0 40 40" aria-hidden="true">
+                        <circle className="track" cx="20" cy="20" r="18" />
+                        <circle
+                          className="left"
+                          cx="20"
+                          cy="20"
+                          r="18"
+                          pathLength={100}
+                          style={{ strokeDashoffset: Math.round((100 - timer.pct) * 10) / 10 }}
+                        />
+                      </svg>
+                    </span>
+                  )}
+                  {p.is_dealer && (
+                    <span className="zt-dealer-button" title="Botão do dealer" aria-label="Dealer">
+                      D
+                    </span>
+                  )}
+                  {blindTag && <span className="zt-blind-tag">{blindTag}</span>}
                 </span>
                 <span className="zt-seat-info">
                   <span className="zt-seat-name" title={isHouseBot ? "Bot da casa — garante ação na mesa" : p.name}>
@@ -845,24 +892,13 @@ export function PokerTable({
                   </span>
                   <span className="zt-seat-chips">{money(p.chips)}</span>
                 </span>
-                {p.is_dealer && (
-                  <span className="zt-dealer-button" title="Botão do dealer" aria-label="Dealer">
-                    D
-                  </span>
-                )}
-                {blindTag && <span className="zt-blind-tag">{blindTag}</span>}
               </div>
-              {timer && (
-                <div
-                  className={`zt-seat-timer${timer.extra ? " extra" : ""}${!timer.extra && timer.secs <= 5 ? " urgent" : ""}`}
-                  role="timer"
-                  aria-label={`${p.name}: ${timer.secs} segundos${timer.extra ? " de tempo extra" : " para agir"}`}
-                >
-                  <span style={{ width: `${timer.pct}%` }} />
-                  {timer.extra && <em>TEMPO EXTRA {timer.secs}s</em>}
+              {(timer?.extra || status) && (
+                <div className="zt-seat-below">
+                  {timer?.extra && <span className="zt-seat-extra">TEMPO EXTRA {timer.secs}s</span>}
+                  {status && <span className={`zt-seat-status ${isWinner ? "winner" : ""}`}>{status}</span>}
                 </div>
               )}
-              {status && <div className={`zt-seat-status ${isWinner ? "winner" : ""}`}>{status}</div>}
             </div>
           );
         })}
@@ -972,7 +1008,7 @@ export function PokerTable({
                 <button
                   key={raw}
                   type="button"
-                  className={danger ? "zt-btn-danger" : "zt-btn-secondary"}
+                  className={`zt-act ${danger ? "zt-btn-danger" : "zt-btn-secondary"}`}
                   onClick={() => onAction(a)}
                 >
                   {label}
@@ -981,9 +1017,11 @@ export function PokerTable({
               );
             })}
             {wagerAction && (
-              <div className="flex flex-wrap items-end gap-2">
+              <div className="zt-wager flex flex-wrap items-end gap-2">
+                {/* Celular (02/12/2026): valor e atalhos numa linha, botões na outra (ver .zt-wager no CSS). */}
+                <div className="zt-wager-size flex flex-wrap items-end gap-2">
                 <label className="text-xs font-semibold text-felt-200">
-                  Total na rodada
+                  <span className="zt-wager-label">Total na rodada</span>
                   <input
                     type="number"
                     min={(minimumWager || 0) / 100}
@@ -1010,10 +1048,11 @@ export function PokerTable({
                     </button>
                   ))}
                 </div>
+                </div>
                 <button
                   type="button"
                   disabled={!Number.isInteger(wager) || wager < minimumWager || wager > maximumWager}
-                  className="zt-btn-primary"
+                  className="zt-act zt-btn-primary"
                   onClick={() => onAction(wagerAction, wager)}
                 >
                   {wagerAction === "bet" ? `Apostar ${money(wager)}` : `Aumentar para ${money(wager)}`}
@@ -1024,7 +1063,7 @@ export function PokerTable({
             {canAllIn && (
               <button
                 type="button"
-                className="zt-btn-secondary"
+                className="zt-act zt-btn-secondary"
                 onClick={() => onAction("allin", 0)}
               >
                 All-in

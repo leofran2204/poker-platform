@@ -5,7 +5,8 @@ import {
   patchAdminTableStatus,
 } from "@/api/client";
 import type { AdminTableListItem, AdminTableSeat } from "@/api/types";
-import { formatBrlFromCents } from "@/lib/money";
+import { formatTableAmount } from "@/lib/money";
+// Valores sem «R$» (02/12/2026): a lista do admin não traz o modo da mesa, e o Play Money fica só com o número.
 
 export function AdminTablesPage() {
   const [tables, setTables] = useState<AdminTableListItem[]>([]);
@@ -81,11 +82,11 @@ export function AdminTablesPage() {
           <input name="name" className="zt-input" required maxLength={100} />
         </div>
         <div>
-          <label className="zt-label">SB (R$)</label>
+          <label className="zt-label">SB</label>
           <input name="sb" type="number" step="0.01" className="zt-input" required defaultValue={0.25} />
         </div>
         <div>
-          <label className="zt-label">BB (R$)</label>
+          <label className="zt-label">BB</label>
           <input name="bb" type="number" step="0.01" className="zt-input" required defaultValue={0.5} />
         </div>
         <div>
@@ -142,10 +143,10 @@ export function AdminTablesPage() {
                   </td>
                   <td className="font-mono text-xs text-gold-soft">{t.status}</td>
                   <td className="font-mono text-felt-200">
-                    {formatBrlFromCents(t.small_blind)}/{formatBrlFromCents(t.big_blind)}
+                    {formatTableAmount(t.small_blind)}/{formatTableAmount(t.big_blind)}
                   </td>
                   <td className="font-mono text-felt-200">
-                    {formatBrlFromCents(t.min_buy_in)}–{formatBrlFromCents(t.max_buy_in)}
+                    {formatTableAmount(t.min_buy_in)}–{formatTableAmount(t.max_buy_in)}
                   </td>
                   <td className="font-mono">
                     {t.current_players}/{t.max_players}

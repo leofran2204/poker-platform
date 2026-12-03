@@ -85,8 +85,8 @@ export function RegisterPage() {
         </div>
         <form className="space-y-4 p-5" onSubmit={onSubmit}>
           <p className="text-sm text-felt-200">
-            Dois minutos. Você entra com <strong className="text-gold-soft">R$ 150</strong> de
-            Play Money para cash e <strong className="text-gold-soft">R$ 150</strong> para
+            Dois minutos. Você entra com <strong className="text-gold-soft">150 fichas</strong> de
+            Play Money para cash e <strong className="text-gold-soft">150</strong> para
             torneio. O código de e-mail vem depois.
           </p>
           {inviteCode && (

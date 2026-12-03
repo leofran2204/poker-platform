@@ -76,22 +76,22 @@ describe("contrato de apostas do Brazilian Pineapple na mesa", () => {
     expect(discard.match(/Selecionar carta \d para descartar/g)).toHaveLength(3);
   });
 
-  it("mostra a barra de tempo sob a placa de quem está na vez", () => {
+  it("mostra o relógio no anel do avatar de quem está na vez", () => {
     const players = [
       { ...base.players[0], is_active: false },
       { id: "op", name: "Oponente", chips: 9800, bet: 0, cards: [], is_active: true, is_dealer: false, seat: 1 },
     ];
-    // 15 s normais: com 9 s restantes, a barra está em 60%.
+    // 15 s normais: com 9 s restantes, o anel está em 60% (faltam 40 para fechar).
     const normal = render({ stage: "flop", players, availableActions: [], seatClock: { left: 9, reserve: 5 } });
     expect(normal.match(/role="timer"/g)).toHaveLength(1);
     expect(normal).toContain("Oponente: 9 segundos para agir");
-    expect(normal).toContain("width:60%");
+    expect(normal).toContain("stroke-dashoffset:40");
     expect(normal).not.toContain("TEMPO EXTRA");
-    // Tempo extra: barra vermelha com o aviso e a contagem dos 5 s.
+    // Tempo extra: anel vermelho, com o aviso e a contagem dos 5 s embaixo da placa.
     const extra = render({ stage: "flop", players, availableActions: [], seatClock: { left: 0, reserve: 4 } });
     expect(extra).toContain('class="zt-seat-timer extra"');
     expect(extra).toContain("Oponente: 4 segundos de tempo extra");
-    expect(extra).toContain("width:80%");
+    expect(extra).toContain("stroke-dashoffset:20");
     expect(extra).toMatch(/TEMPO EXTRA (<!-- -->)?4(<!-- -->)?s/);
     expect(render({ stage: "flop", players, availableActions: [] })).not.toContain('role="timer"');
   });
@@ -103,5 +103,30 @@ describe("contrato de apostas do Brazilian Pineapple na mesa", () => {
     const capped = render({ availableActions: ["fold", "call"], minimumWager: 0, maximumWager: 0 });
     expect(capped).not.toContain("All-in");
     expect(capped).not.toContain("Aumentar para");
+  });
+});
+
+describe("pote no centro da mesa", () => {
+  it("mostra cada pote como três pilhas de fichas com o valor em cima, sem a palavra «Pote total»", () => {
+    const pots = [
+      { name: "Main", amount: 3000, eligible_players: ["me"] },
+      { name: "Side 1", amount: 1200, eligible_players: ["me"] },
+    ];
+    const html = render({ stage: "flop", pots });
+    expect(html).not.toContain("Pote total");
+    expect(html.match(/class="zt-pot"/g)).toHaveLength(2);
+    expect(html).toContain("30,00");
+    expect(html).toContain("12,00");
+    // Leitor de tela continua sabendo qual é o principal e qual é o side pot.
+    expect(html).toContain("Pote principal");
+    expect(html).toContain("Side pot 1");
+    // Vermelha, azul e preta em cada pote; o maior pote tem as pilhas mais altas.
+    expect(html.match(/zt-pot-stack (red|blue|black)/g)).toEqual(["zt-pot-stack red", "zt-pot-stack blue", "zt-pot-stack black", "zt-pot-stack red", "zt-pot-stack blue", "zt-pot-stack black"]);
+    expect(html.match(/--n:\d/g)).toEqual(["--n:3", "--n:4", "--n:2", "--n:2", "--n:3", "--n:1"]);
+  });
+
+  it("sem pote, guarda o lugar invisível para as cartas comunitárias não pularem", () => {
+    const html = render({ pots: [] });
+    expect(html).toContain('class="invisible zt-pots"');
   });
 });

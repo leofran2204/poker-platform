@@ -9,13 +9,17 @@ export function formatBrlFromCents(cents: number | bigint): string {
   return `${sign}R$ ${whole.toLocaleString("pt-BR")},${frac.toString().padStart(2, "0")}`;
 }
 
-/** Valor na mesa de jogo, sem «R$» (02/12/2026): ex. 1.196,00. Carteira e caixa seguem com a moeda. */
+/** Valor sem «R$» (02/12/2026): ex. 1.196,00. Vale na mesa e em todo o Play Money. */
 export function formatTableAmount(cents: number | bigint): string {
   return formatBrlFromCents(cents).replace("R$ ", "");
 }
 
-export function formatChips(cents: number): string {
-  return formatBrlFromCents(cents);
+/**
+ * Regra do «R$» (02/12/2026): ele só aparece no dinheiro de verdade fora da mesa
+ * (saldo, extrato e entrada do Jogo Real, e o PIX). No Play Money fica só o número.
+ */
+export function formatAmountForMode(cents: number | bigint, mode: string | null | undefined): string {
+  return mode === "real" ? formatBrlFromCents(cents) : formatTableAmount(cents);
 }
 
 export function parseBrlToCents(input: string): number | null {

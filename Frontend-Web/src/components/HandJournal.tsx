@@ -9,7 +9,7 @@ import {
   streetPt,
   type JournalHand,
 } from "@/lib/handJournal";
-import { formatChips } from "@/lib/money";
+import { formatTableAmount } from "@/lib/money";
 
 interface Props {
   tableId: string;
@@ -181,13 +181,13 @@ export function HandJournal({ tableId, tableName, initialHand = null, onClose }:
               ) : (
                 snap.heroCards.map((c, i) => <PlayingCard key={i} code={c} size="sm" />)
               )}
-              <span className="ml-2 text-cream">Pote {formatChips(snap.pot)}</span>
+              <span className="ml-2 text-cream">Pote {formatTableAmount(snap.pot)}</span>
             </div>
             <ul className="mb-3 space-y-1 text-xs text-felt-200">
               {snap.bets.map((b) => (
                 <li key={b.name}>
-                  {b.name}: aposta {formatChips(b.bet)}
-                  {b.folded ? " (fold)" : ""} — stack {formatChips(b.chips)}
+                  {b.name}: aposta {formatTableAmount(b.bet)}
+                  {b.folded ? " (fold)" : ""} — stack {formatTableAmount(b.chips)}
                 </li>
               ))}
             </ul>

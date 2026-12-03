@@ -11,7 +11,7 @@ import {
 } from "@/api/client";
 import type { BotTableStatus, BotTournamentDeploy } from "@/api/client";
 import type { TableResponse, TournamentInfoResponse } from "@/api/types";
-import { formatBrlFromCents } from "@/lib/money";
+import { formatTableAmount } from "@/lib/money";
 
 export function AdminBotsPage() {
   const [tables, setTables] = useState<TableResponse[]>([]);
@@ -104,7 +104,7 @@ export function AdminBotsPage() {
     setError(null);
     try {
       const r = await stopBots(tableId);
-      setMsg(`Bots desligados (${formatBrlFromCents(r.refunded_chips)} devolvidos)`);
+      setMsg(`Bots desligados (${formatTableAmount(r.refunded_chips)} devolvidos)`);
       await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Erro");
@@ -238,7 +238,7 @@ export function AdminBotsPage() {
           <div className="zt-panel-title flex flex-wrap items-center justify-between gap-2">
             <span>
               {t.table_name} · {t.variant} · {t.bots_alive}/{t.bots_total} vivos · {t.hands_played} mãos
-              {t.leader ? ` · líder ${t.leader.username} (${formatBrlFromCents(t.leader.chips)})` : ""}
+              {t.leader ? ` · líder ${t.leader.username} (${formatTableAmount(t.leader.chips)})` : ""}
             </span>
             <button className="zt-btn-secondary text-xs!" disabled={busy} onClick={() => onStop(t.table_id, t.table_name)}>
               Desligar
@@ -257,7 +257,7 @@ export function AdminBotsPage() {
               {t.seats.map((s) => (
                 <tr key={s.username} className="border-t border-felt-700">
                   <td className="px-3 py-2 font-mono" title="Bot da casa">🤖 {s.username}</td>
-                  <td className="px-3 py-2 font-mono">{formatBrlFromCents(s.chips)}</td>
+                  <td className="px-3 py-2 font-mono">{formatTableAmount(s.chips)}</td>
                   <td className="px-3 py-2">{s.chips > 0 ? "vivo" : "quebrado"}</td>
                   <td className="px-3 py-2 font-mono text-xs text-gold-soft">{s.personality ?? "—"}</td>
                 </tr>

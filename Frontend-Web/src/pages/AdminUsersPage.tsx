@@ -11,7 +11,7 @@ import {
   previewAgentCycle,
 } from "@/api/client";
 import type { AdminUserResponse, AgentModeSummary, EstruturaBackfillPreview } from "@/api/types";
-import { formatBrlFromCents } from "@/lib/money";
+import { formatAmountForMode, formatBrlFromCents, formatTableAmount } from "@/lib/money";
 
 type AgentMoneyMode = "play" | "real";
 
@@ -148,11 +148,11 @@ export function AdminUsersPage() {
       setError("Escolha a carteira (PM cash, PM torneio ou Real).");
       return;
     }
-    if (!window.confirm(`Ajustar ${wallet} em R$ ${reais.toFixed(2)}?`)) return;
+    if (!window.confirm(`Ajustar ${wallet} em ${formatAmountForMode(Math.round(reais * 100), wallet)}?`)) return;
     setMsg(null);
     try {
       const res = await adjustUserBalance(id, Math.round(reais * 100), reason, wallet);
-      setMsg(`Novo saldo (${res.wallet}): ${formatBrlFromCents(res.balance)}`);
+      setMsg(`Novo saldo (${res.wallet}): ${formatAmountForMode(res.balance, res.wallet)}`);
       form.reset();
       await load();
     } catch (err) {
@@ -422,7 +422,7 @@ export function AdminUsersPage() {
                     </button>
                   </div>
                 </td>
-                <td className="font-mono text-gold-soft">{formatBrlFromCents(u.balance)}</td>
+                <td className="font-mono text-gold-soft">{formatTableAmount(u.balance)}</td>
                 <td className="text-xs text-felt-300">{u.email_verified ? "ok" : "não"}</td>
                 <td className="min-w-[20rem] text-xs">
                   <div className="flex flex-wrap items-center gap-2">
@@ -501,7 +501,7 @@ export function AdminUsersPage() {
                       <option value="pm_mtt">PM torneio</option>
                       <option value="real">Jogo Real</option>
                     </select>
-                    <input name="reais" type="number" step="0.01" placeholder="± R$" className="zt-input w-20! py-1! text-xs" required />
+                    <input name="reais" type="number" step="0.01" placeholder="± valor" className="zt-input w-20! py-1! text-xs" required />
                     <input name="reason" placeholder="motivo" className="zt-input w-28! py-1! text-xs" required maxLength={200} />
                     <button type="submit" className="zt-btn-primary px-2! py-1! text-[10px]!">
                       Ajustar

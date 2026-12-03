@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatBrlFromCents, parseBrlToCents } from "./money";
+import { formatAmountForMode, formatBrlFromCents, parseBrlToCents } from "./money";
 
 describe("formatBrlFromCents", () => {
   it("formata centavos em pt-BR", () => {
@@ -23,5 +23,14 @@ describe("parseBrlToCents", () => {
     expect(parseBrlToCents("")).toBeNull();
     expect(parseBrlToCents("-1")).toBeNull();
     expect(parseBrlToCents("abc")).toBeNull();
+  });
+});
+
+describe("formatAmountForMode", () => {
+  it("põe «R$» só no Jogo Real", () => {
+    expect(formatAmountForMode(15000, "real")).toBe("R$ 150,00");
+    expect(formatAmountForMode(15000, "play")).toBe("150,00");
+    expect(formatAmountForMode(-1050, "pm_cash")).toBe("-10,50");
+    expect(formatAmountForMode(100, undefined)).toBe("1,00");
   });
 });

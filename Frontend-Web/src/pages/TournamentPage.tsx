@@ -12,7 +12,7 @@ import type { TournamentInfoResponse } from "@/api/types";
 import { isAuthenticated } from "@/lib/auth";
 import { formatCountdown, liveTableIds } from "@/lib/countdown";
 import { deckTypeLabel, gameNameLabel, tournamentStatusLabel } from "@/lib/gameLabels";
-import { formatBrlFromCents } from "@/lib/money";
+import { formatAmountForMode } from "@/lib/money";
 import { getWalletMode } from "@/lib/walletMode";
 
 /** Texto da regra de rebuy do evento (0 na quantidade = sem limite). */
@@ -23,13 +23,13 @@ export function rebuyRuleText(info: TournamentInfoResponse): string {
     info.rebuy_stack_threshold > 0
       ? `após eliminação ou com stack até ${info.rebuy_stack_threshold.toLocaleString("pt-BR")}`
       : "após eliminação";
-  return `${times}, até o nível ${info.rebuy_max_level}, ${when}: ${formatBrlFromCents(info.rebuy_cost)} → ${info.rebuy_chips.toLocaleString("pt-BR")} fichas, sem taxa`;
+  return `${times}, até o nível ${info.rebuy_max_level}, ${when}: ${formatAmountForMode(info.rebuy_cost, info.money_mode)} → ${info.rebuy_chips.toLocaleString("pt-BR")} fichas, sem taxa`;
 }
 
 /** Texto da regra de add-on do evento (uma compra por jogador). */
 export function addonRuleText(info: TournamentInfoResponse): string {
   if (!info.allow_addon) return "Não";
-  return `1× por jogador, até o nível ${info.addon_max_level}: ${formatBrlFromCents(info.addon_cost)} → ${info.addon_chips.toLocaleString("pt-BR")} fichas, sem taxa`;
+  return `1× por jogador, até o nível ${info.addon_max_level}: ${formatAmountForMode(info.addon_cost, info.money_mode)} → ${info.addon_chips.toLocaleString("pt-BR")} fichas, sem taxa`;
 }
 
 export function TournamentPage() {
@@ -119,7 +119,7 @@ export function TournamentPage() {
     try {
       const res = await unregisterTournament(id);
       setRegisteredMsg(
-        `Inscrição cancelada. Devolvidos ${formatBrlFromCents(res.refunded_buy_in_cents + res.refunded_fee_cents)}.`,
+        `Inscrição cancelada. Devolvidos ${formatAmountForMode(res.refunded_buy_in_cents + res.refunded_fee_cents, info?.money_mode)}.`,
       );
       setRegistered(false);
       await load();
@@ -137,7 +137,7 @@ export function TournamentPage() {
     const label = kind === "rebuy" ? "Rebuy" : "Add-on";
     if (
       !window.confirm(
-        `${label}: ${formatBrlFromCents(cost)} por ${chips.toLocaleString("pt-BR")} fichas, sem taxa. O valor vai inteiro para a premiação. Confirmar?`,
+        `${label}: ${formatAmountForMode(cost, info.money_mode)} por ${chips.toLocaleString("pt-BR")} fichas, sem taxa. O valor vai inteiro para a premiação. Confirmar?`,
       )
     )
       return;
@@ -227,7 +227,7 @@ export function TournamentPage() {
                 ? "Inscrito"
                 : info.is_freeroll
                   ? "Inscrever (grátis)"
-                  : `Inscrever (${formatBrlFromCents(info.buy_in + (info.fee_cents ?? 0))})`}
+                  : `Inscrever (${formatAmountForMode(info.buy_in + (info.fee_cents ?? 0), info.money_mode)})`}
           </button>
         )}
         {registration?.can_rebuy ? (
@@ -237,7 +237,7 @@ export function TournamentPage() {
             disabled={busy}
             onClick={() => void handleBuy("rebuy")}
           >
-            {`Rebuy (${formatBrlFromCents(info.rebuy_cost)} → ${info.rebuy_chips.toLocaleString("pt-BR")} fichas)`}
+            {`Rebuy (${formatAmountForMode(info.rebuy_cost, info.money_mode)} → ${info.rebuy_chips.toLocaleString("pt-BR")} fichas)`}
           </button>
         ) : null}
         {registration?.can_addon ? (
@@ -247,7 +247,7 @@ export function TournamentPage() {
             disabled={busy}
             onClick={() => void handleBuy("addon")}
           >
-            {`Add-on (${formatBrlFromCents(info.addon_cost)} → ${info.addon_chips.toLocaleString("pt-BR")} fichas)`}
+            {`Add-on (${formatAmountForMode(info.addon_cost, info.money_mode)} → ${info.addon_chips.toLocaleString("pt-BR")} fichas)`}
           </button>
         ) : null}
         {registered && info.status === "registering" ? (
@@ -330,19 +330,19 @@ export function TournamentPage() {
           <div>
             <dt className="text-[13px] text-felt-300">Buy-in</dt>
             <dd className="tabular-nums text-gold-soft">
-              {info.is_freeroll ? "Freeroll" : formatBrlFromCents(info.buy_in)}
+              {info.is_freeroll ? "Freeroll" : formatAmountForMode(info.buy_in, info.money_mode)}
             </dd>
           </div>
           {!info.is_freeroll && (info.fee_cents ?? 0) > 0 ? (
             <div>
               <dt className="text-[13px] text-felt-300">Taxa (15% p/ a rede)</dt>
-              <dd className="tabular-nums text-cream">{formatBrlFromCents(info.fee_cents ?? 0)}</dd>
+              <dd className="tabular-nums text-cream">{formatAmountForMode(info.fee_cents ?? 0, info.money_mode)}</dd>
             </div>
           ) : null}
           <div>
             <dt className="text-[13px] text-felt-300">Premiação garantida / premiação atual</dt>
             <dd className="tabular-nums text-cream">
-              {formatBrlFromCents(info.guaranteed_prize)} / {formatBrlFromCents(info.prize_pool)}
+              {formatAmountForMode(info.guaranteed_prize, info.money_mode)} / {formatAmountForMode(info.prize_pool, info.money_mode)}
             </dd>
           </div>
           <div>

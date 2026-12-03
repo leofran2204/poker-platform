@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { fetchAdminLiabilities, fetchAdminStats } from "@/api/client";
 import type { AdminLiabilitiesResponse, AdminStatsResponse } from "@/api/types";
 import { computeCoverage } from "@/lib/liabilities";
-import { formatBrlFromCents, parseBrlToCents } from "@/lib/money";
+import { formatBrlFromCents, formatTableAmount, parseBrlToCents } from "@/lib/money";
 
 function LiabilityRow({ label, cents, hint }: { label: string; cents: number; hint?: string }) {
   return (
@@ -155,7 +155,7 @@ export function AdminOverviewPage() {
         <StatCard label="Users" value={stats.users_total} />
         <StatCard label="E-mail verificado" value={stats.users_verified} />
         <StatCard label="Online agora" value={stats.online_count} />
-        <StatCard label="Saldo total play-money" value={formatBrlFromCents(stats.wallet_balance_sum)} />
+        <StatCard label="Saldo total play-money" value={formatTableAmount(stats.wallet_balance_sum)} />
         <StatCard label="Mesas OPEN" value={stats.tables_open} />
         <StatCard label="Mesas PAUSED" value={stats.tables_paused} />
         <StatCard label="Torneios abertos" value={stats.tournaments_open} />

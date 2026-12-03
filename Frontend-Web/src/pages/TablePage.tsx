@@ -14,8 +14,7 @@ import {
   type JournalHand,
 } from "@/lib/handJournal";
 import { isAuthenticated } from "@/lib/auth";
-import { formatBrlFromCents } from "@/lib/money";
-import { variantHint } from "@/lib/gameLabels";
+import { formatTableAmount } from "@/lib/money";
 import { TURN_SECONDS } from "@/lib/turnClock";
 
 function connectionLabel(status: string): string {
@@ -34,6 +33,9 @@ export function TablePage() {
 
   const [status, setStatus] = useState<WsStatus>("disconnected");
   const [statusDetail, setStatusDetail] = useState<string | null>(null);
+  // A conexão só aparece quando cai (02/12/2026). Antes da primeira conexão o estado inicial
+  // é "disconnected", e mostrar isso piscaria um aviso falso ao abrir a mesa.
+  const [wasConnected, setWasConnected] = useState(false);
   const [localPlayerId, setLocalPlayerId] = useState<string | null>(null);
   const [players, setPlayers] = useState<PlayerWsData[]>([]);
   const [community, setCommunity] = useState<string[]>([]);
@@ -113,6 +115,7 @@ export function TablePage() {
       onStatus: (s, detail) => {
         setStatus(s);
         setStatusDetail(detail ?? null);
+        if (s === "connected") setWasConnected(true);
       },
       onMessage: (msg: ServerMessage) => {
         switch (msg.type) {
@@ -279,7 +282,7 @@ export function TablePage() {
             break;
           case "deflator_triggered":
             setDeflatorMsg(
-              `Loss Deflator: ${msg.loser_name} recebeu ${formatBrlFromCents(msg.cashback_amount)} de volta.`,
+              `Loss Deflator: ${msg.loser_name} recebeu ${formatTableAmount(msg.cashback_amount)} de volta.`,
             );
             break;
           case "error":
@@ -389,7 +392,9 @@ export function TablePage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold text-cream">{tableName}</h1>
-          <div className="mt-1 flex flex-wrap gap-1">
+          {/* Topo enxuto (02/12/2026): sem a linha da modalidade (o jogador escolheu a mesa no
+              lobby) e sem «Conexão: estável». A conexão só aparece quando cai, numa etiqueta. */}
+          <div className="zt-table-meta mt-1 flex flex-wrap gap-1">
             {moneyMode === "play" ? (
               <span className="zt-chip">Play Money</span>
             ) : moneyMode === "real" ? (
@@ -400,28 +405,18 @@ export function TablePage() {
             ) : null}
             {tableMeta?.small_blind != null && tableMeta?.big_blind != null ? (
               <span className="zt-chip tabular-nums">
-                {formatBrlFromCents(tableMeta.small_blind)}/{formatBrlFromCents(tableMeta.big_blind)}
+                {formatTableAmount(tableMeta.small_blind)}/{formatTableAmount(tableMeta.big_blind)}
               </span>
             ) : null}
-          </div>
-          {variantHint(tableMeta?.poker_variant) ? (
-            <p className="mt-1 text-[11px] text-felt-300">{variantHint(tableMeta?.poker_variant)}</p>
-          ) : null}
-          <p className="text-xs text-felt-400">
-            Conexão:{" "}
-            <span
-              className={
-                status === "connected"
-                  ? "text-felt-300"
-                  : status === "error"
-                    ? "text-red-300"
-                    : "text-gold-soft"
-              }
-            >
-              {connectionLabel(status)}
-              {statusDetail ? ` — ${statusDetail}` : ""}
+            <span aria-live="polite">
+              {(status === "error" || (wasConnected && status !== "connected")) && (
+                <span className={`zt-chip zt-conn ${status === "error" || status === "disconnected" ? "bad" : "warn"}`}>
+                  Conexão: {connectionLabel(status)}
+                  {statusDetail ? ` — ${statusDetail}` : ""}
+                </span>
+              )}
             </span>
-          </p>
+          </div>
         </div>
         <div className="zt-table-tools flex flex-wrap gap-2">
           <button
@@ -461,8 +456,12 @@ export function TablePage() {
           >
             {sittingOut ? "Voltar a jogar" : "Sit-out"}
           </button>
-          <button type="button" className="zt-btn-secondary" onClick={() => void handleLeave()}>
-            Sair da mesa
+          <button type="button" className="zt-btn-secondary" aria-label="Sair da mesa" onClick={() => void handleLeave()}>
+            {/* No celular fica só «Sair», para os quatro botões caberem numa linha. Um span só por
+                fora: o botão é flex, e dois pedaços soltos ganhariam o espaço do gap entre eles. */}
+            <span>
+              Sair<span className="zt-tool-long"> da mesa</span>
+            </span>
           </button>
         </div>
       </div>

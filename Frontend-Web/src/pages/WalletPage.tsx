@@ -28,7 +28,7 @@ import type {
 import { NoIndex } from "@/components/NoIndex";
 import { isAuthenticated } from "@/lib/auth";
 import { clearMeCache } from "@/lib/me";
-import { formatBrlFromCents } from "@/lib/money";
+import { formatAmountForMode, formatBrlFromCents } from "@/lib/money";
 import { depositRequestStatusLabel, providerStatusLabel, walletTxStatusLabel } from "@/lib/requestStatus";
 import {
   buildWithdrawPayload,
@@ -389,16 +389,17 @@ export function WalletPage() {
             transition={{ duration: 0.3, delay: index * 0.06 }}
           >
             <span className="zt-balance-label">{label}</span>
-            <strong className="zt-balance-value">{value === null ? "…" : formatBrlFromCents(value)}</strong>
+            {/* «R$» só no saldo do Jogo Real; o Play Money mostra só o número (02/12/2026). */}
+            <strong className="zt-balance-value">{value === null ? "…" : formatAmountForMode(value, kind)}</strong>
             <span className="zt-balance-note">
-              {kind === "play" && value === 0 ? "Zerou. Aguarde a renovação diária à 00:00 (Brasília) para R$ 150." : note}
+              {kind === "play" && value === 0 ? "Zerou. Aguarde a renovação diária à 00:00 (Brasília) para 150 fichas." : note}
             </span>
           </motion.div>
         ))}
       </div>
 
       <p className="text-[11px] text-felt-500">
-        Play Money renova todo dia à meia-noite (Brasília): R$ 150 para cash e R$ 150 para torneio.
+        Play Money renova todo dia à meia-noite (Brasília): 150 fichas para cash e 150 para torneio.
         Sem rebuy — zerou, espera virar o dia. Entradas e reentradas são ilimitadas enquanto houver
         saldo (freerolls grátis; rebuy de torneio até o nível 6).
       </p>
@@ -813,10 +814,10 @@ export function WalletPage() {
                     <td className="text-xs">{ledgerReasonLabel(row.reason)}</td>
                     <td className={`font-mono ${row.amount_cents < 0 ? "text-red-300" : "text-gold-soft"}`}>
                       {row.amount_cents > 0 ? "+" : "−"}
-                      {formatBrlFromCents(Math.abs(row.amount_cents))}
+                      {formatAmountForMode(Math.abs(row.amount_cents), row.wallet)}
                     </td>
                     <td className="font-mono text-xs text-felt-300">
-                      {formatBrlFromCents(row.balance_after_cents)}
+                      {formatAmountForMode(row.balance_after_cents, row.wallet)}
                     </td>
                   </tr>
                 ))

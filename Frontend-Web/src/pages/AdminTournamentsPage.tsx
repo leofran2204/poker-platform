@@ -9,7 +9,8 @@ import {
   type RebuyAddonInput,
 } from "@/api/client";
 import type { AdminTournamentItem, AdminTournamentPlayer } from "@/api/types";
-import { formatBrlFromCents } from "@/lib/money";
+import { formatTableAmount } from "@/lib/money";
+// Valores da lista sem «R$» (02/12/2026): a lista do admin não traz o modo do torneio, e o Play Money fica só com o número.
 
 function maxSeatsForVariant(variant: string): number {
   return variant === "holdem" ? 9 : variant === "short_deck" ? 8 : 6;
@@ -56,7 +57,7 @@ function rebuyAddonSummary(t: AdminTournamentItem): string {
   return `${rebuy} · ${addon}`;
 }
 
-function RebuyAddonFields({ item }: { item?: AdminTournamentItem }) {
+function RebuyAddonFields({ item, real = false }: { item?: AdminTournamentItem; real?: boolean }) {
   return (
     <div className="space-y-2 border-t border-felt-800 pt-3">
       <div className="flex flex-wrap items-end gap-3">
@@ -65,7 +66,7 @@ function RebuyAddonFields({ item }: { item?: AdminTournamentItem }) {
           Rebuy
         </label>
         <label className="flex flex-col gap-1 text-sm">
-          Preço R$
+          Preço{real ? " R$" : ""}
           <input name="rebuy_cost" type="number" min={0} step="0.01" placeholder="= buy-in" defaultValue={item ? item.rebuy_cost / 100 : undefined} className="zt-input w-24" />
         </label>
         <label className="flex flex-col gap-1 text-sm">
@@ -91,7 +92,7 @@ function RebuyAddonFields({ item }: { item?: AdminTournamentItem }) {
           Add-on (1 por jogador)
         </label>
         <label className="flex flex-col gap-1 text-sm">
-          Preço R$
+          Preço{real ? " R$" : ""}
           <input name="addon_cost" type="number" min={0} step="0.01" placeholder="= buy-in" defaultValue={item ? item.addon_cost / 100 : undefined} className="zt-input w-24" />
         </label>
         <label className="flex flex-col gap-1 text-sm">
@@ -134,6 +135,8 @@ export function AdminTournamentsPage() {
   const [busy, setBusy] = useState(false);
   const [newVariant, setNewVariant] = useState("holdem");
   const [newTableMax, setNewTableMax] = useState(9);
+  // Os rótulos de valor seguem o modo escolhido: «R$» só no Jogo Real (02/12/2026).
+  const [newMode, setNewMode] = useState<"play" | "real">("play");
   const [editing, setEditing] = useState<AdminTournamentItem | null>(null);
 
   const load = useCallback(async () => {
@@ -255,10 +258,10 @@ export function AdminTournamentsPage() {
         <div className="flex flex-wrap gap-3">
           <label className="flex flex-col gap-1 text-sm">
             Nome
-            <input name="name" className="zt-input" placeholder="Ex.: Noite Texas R$20" required />
+            <input name="name" className="zt-input" placeholder="Ex.: Noite Texas" required />
           </label>
           <label className="flex flex-col gap-1 text-sm">
-            Buy-in R$
+            Buy-in{newMode === "real" ? " R$" : ""}
             <input name="buyin" type="number" min={0} step="0.01" defaultValue={10} className="zt-input w-24" />
           </label>
           <label className="flex flex-col gap-1 text-sm">
@@ -284,13 +287,13 @@ export function AdminTournamentsPage() {
           </label>
           <label className="flex flex-col gap-1 text-sm">
             Modo
-            <select name="mode" className="zt-input" defaultValue="play">
+            <select name="mode" className="zt-input" value={newMode} onChange={(event) => setNewMode(event.target.value === "real" ? "real" : "play")}>
               <option value="play">Play Money</option>
               <option value="real">Jogo Real</option>
             </select>
           </label>
           <label className="flex flex-col gap-1 text-sm">
-            GTD R$
+            GTD{newMode === "real" ? " R$" : ""}
             <input name="gtd" type="number" min={0} step="0.01" defaultValue={100} className="zt-input w-24" />
           </label>
           <label className="flex flex-col gap-1 text-sm">
@@ -298,7 +301,7 @@ export function AdminTournamentsPage() {
             <input name="when" type="datetime-local" className="zt-input" required />
           </label>
         </div>
-        <RebuyAddonFields />
+        <RebuyAddonFields real={newMode === "real"} />
         <button type="submit" className="zt-btn-primary" disabled={busy}>
           Criar torneio
         </button>
@@ -322,9 +325,9 @@ export function AdminTournamentsPage() {
               <tr key={t.id} className="cursor-default!">
                 <td className="font-semibold text-cream">{t.name}</td>
                 <td className="font-mono text-gold-soft">
-                  {t.is_freeroll ? "Grátis" : formatBrlFromCents(t.buy_in)}
+                  {t.is_freeroll ? "Grátis" : formatTableAmount(t.buy_in)}
                 </td>
-                <td className="font-mono">{formatBrlFromCents(t.guaranteed_prize)}</td>
+                <td className="font-mono">{formatTableAmount(t.guaranteed_prize)}</td>
                 <td className="font-mono">
                   {t.registered_players}/{t.max_players} · {t.table_max_players}-max
                 </td>
@@ -333,7 +336,7 @@ export function AdminTournamentsPage() {
                   {rebuyAddonSummary(t)}
                   {t.total_rebuys + t.total_addons > 0 ? (
                     <span className="block text-felt-400">
-                      {formatBrlFromCents(t.total_rebuys)} · {formatBrlFromCents(t.total_addons)}
+                      {formatTableAmount(t.total_rebuys)} · {formatTableAmount(t.total_addons)}
                     </span>
                   ) : null}
                 </td>

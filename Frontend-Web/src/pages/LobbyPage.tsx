@@ -15,7 +15,7 @@ import { isAuthenticated } from "@/lib/auth";
 import { layoutForCap } from "@/lib/cards";
 import { formatCountdown, liveTableIds, nextStartEpoch } from "@/lib/countdown";
 import { deckTypeLabel, gameNameLabel } from "@/lib/gameLabels";
-import { formatBrlFromCents } from "@/lib/money";
+import { formatAmountForMode, formatTableAmount } from "@/lib/money";
 import { getWalletMode } from "@/lib/walletMode";
 
 type LobbyTab = "cash" | "tournaments";
@@ -30,9 +30,11 @@ const STAKE_OPTIONS: { id: StakeFilter; label: string }[] = [
   { id: "pineapple050", label: "Brazilian Pineapple 0,50/0,50" },
 ];
 
-function formatBuyInRange(min: number, max: number): string {
-  if (min === max) return formatBrlFromCents(min);
-  return `${formatBrlFromCents(min)}–${formatBrlFromCents(max)}`;
+// «R$» só na entrada, no buy-in e no garantido do Jogo Real (02/12/2026).
+// O Play Money e os blinds ficam só com o número, como na mesa.
+function formatBuyInRange(min: number, max: number, mode: string): string {
+  const range = min === max ? formatTableAmount(min) : `${formatTableAmount(min)}–${formatTableAmount(max)}`;
+  return mode === "real" ? `R$ ${range}` : range;
 }
 
 function occupancyPct(players: number, max: number): number {
@@ -43,9 +45,9 @@ function occupancyPct(players: number, max: number): number {
 function buyInLabel(t: TournamentInfoResponse): string {
   if (t.is_freeroll) return "Grátis";
   if ((t.fee_cents ?? 0) > 0) {
-    return `${formatBrlFromCents(t.buy_in)} + ${formatBrlFromCents(t.fee_cents)}`;
+    return `${formatAmountForMode(t.buy_in, t.money_mode)} + ${formatTableAmount(t.fee_cents)}`;
   }
-  return formatBrlFromCents(t.buy_in);
+  return formatAmountForMode(t.buy_in, t.money_mode);
 }
 
 /** Identidade visual de cada modalidade no lobby. */
@@ -228,7 +230,7 @@ export function LobbyPage() {
     try {
       const res = await unregisterTournament(t.id);
       setInfo(
-        `Inscrição cancelada. Devolvidos ${formatBrlFromCents(res.refunded_buy_in_cents + res.refunded_fee_cents)}.`,
+        `Inscrição cancelada. Devolvidos ${formatAmountForMode(res.refunded_buy_in_cents + res.refunded_fee_cents, t.money_mode)}.`,
       );
       await load();
     } catch (e) {
@@ -384,12 +386,12 @@ export function LobbyPage() {
                       <div>
                         <dt>Blinds</dt>
                         <dd>
-                          {formatBrlFromCents(t.small_blind)}/{formatBrlFromCents(t.big_blind)}
+                          {formatTableAmount(t.small_blind)}/{formatTableAmount(t.big_blind)}
                         </dd>
                       </div>
                       <div>
                         <dt>Entrada</dt>
-                        <dd>{formatBuyInRange(t.min_buy_in, t.max_buy_in)}</dd>
+                        <dd>{formatBuyInRange(t.min_buy_in, t.max_buy_in, t.money_mode)}</dd>
                       </div>
                       <div>
                         <dt>Baralho</dt>
@@ -462,7 +464,7 @@ export function LobbyPage() {
                     </p>
                     <div className="zt-tourney-prize">
                       <span>{t.guaranteed_prize > 0 ? "Garantido" : "Buy-in"}</span>
-                      <strong>{t.guaranteed_prize > 0 ? formatBrlFromCents(t.guaranteed_prize) : buyInLabel(t)}</strong>
+                      <strong>{t.guaranteed_prize > 0 ? formatAmountForMode(t.guaranteed_prize, t.money_mode) : buyInLabel(t)}</strong>
                     </div>
                     <dl className="zt-table-card-facts">
                       <div>

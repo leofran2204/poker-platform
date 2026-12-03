@@ -112,10 +112,11 @@ export function streetPt(street: string): string {
   return STREET_PT[street] ?? street;
 }
 
+// Sem «R$», como na mesa (02/12/2026).
 function fmtCents(cents: number): string {
   const sign = cents < 0 ? "-" : "";
   const abs = Math.abs(Math.trunc(cents));
-  return `${sign}R$ ${Math.floor(abs / 100).toLocaleString("pt-BR")},${(abs % 100)
+  return `${sign}${Math.floor(abs / 100).toLocaleString("pt-BR")},${(abs % 100)
     .toString()
     .padStart(2, "0")}`;
 }

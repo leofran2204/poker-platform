@@ -1982,3 +1982,27 @@ Local, sem push e sem deploy.
 - **Testes.** Vitest 211 de 211 (26 arquivos), TypeScript, ESLint, build do Vite e `git diff --check`.
   Fotos com bots nas mesas de 2, 6 e 9 lugares, no PC e no celular: nenhum encosto entre quadros, fichas e cartas.
 - **Fica para depois.** No celular, a barra de ações (cerca de 230 px, fixa embaixo) pode cobrir o quadro do herói com a página rolada para cima.
+
+---
+
+## 2026-12-03 — Lugar com avatar, pote em fichas, naipes desenhados, feltro aveludado e «R$» só no dinheiro real
+
+Pedidos do proprietário em 02 e 03/12, com um vídeo de mesa final de torneio online como modelo, sem copiar a marca.
+Commit, push e deploy por ordem do proprietário («pode commitar, push e deploy»); o registro da publicação fica no QUALITY.
+
+- **Lugar do jogador.** Avatar redondo sobre a borda e placa compacta embaixo, com nome e fichas, no lugar das cápsulas escuras.
+  O anel do avatar é o relógio da vez: verde, âmbar nos últimos 5 s e vermelho no tempo extra.
+  Lugar vazio: círculo claro e tracejado, do tamanho do avatar.
+- **Pote.** Três pilhas de fichas (vermelha, azul e preta) com o valor em cima, sem a palavra «Pote».
+  Side pot no mesmo modelo, um monte por pote, lado a lado; as pilhas crescem com o pote.
+- **Cartas.** Naipes desenhados (`SuitIcon`): a Manrope não tem naipes, e o navegador engrossava o naipe de outra fonte.
+  Vermelho `#c62828` e grafite `#1f2328` fixos: o tema claro trocava o red-700 por rosa, e as cartas da página inicial e da Academy saíam rosadas.
+- **Feltro.** Veludo verde-esmeralda, com brilho suave no centro, sombra funda junto à borda e grão fino, sem a trama de linhas cruzadas.
+  Os vídeos da Academy ainda mostram o feltro e as cartas antigos.
+- **«R$».** `formatAmountForMode` (`src/lib/money.ts`): «R$» só no dinheiro de verdade fora da mesa, como saldo, extratos, lobby, torneios e PIX do Jogo Real.
+  Na mesa e em todo o Play Money fica só o número, e o Play Money fala em fichas.
+- **Tela da mesa.** Sem street, sem a linha da modalidade e sem «Mesa ao vivo»; a conexão só aparece quando cai.
+  Barra de ações do celular em 2 linhas, com cerca de 100 px (antes 230 px).
+- **Vitrines.** A moldura (`ShowcaseFrame`) acompanha a altura real da mesa, e as fichas são medidas descontando a escala.
+- **Testes.** Vitest 215 de 215 (27 arquivos), TypeScript, ESLint, build do Vite e `git diff --check`.
+  Fotos com bots nas mesas de 2, 6 e 9 lugares, no PC e no celular, e uma cena só para foto com dois side pots.
