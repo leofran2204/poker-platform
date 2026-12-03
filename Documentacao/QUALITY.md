@@ -630,3 +630,23 @@ Mudança: `475abc92`, código por e-mail em todo saque, com a migration 074 `wit
 Conferido em produção sem login: `/` responde 200 e `POST /api/payments/pix/withdraw/code` responde 401, ou seja, a rota existe.
 
 Não conferido: a chegada do código numa caixa de e-mail real durante um saque logado.
+
+## Publicação: mesa com avatar, pote em fichas, naipes desenhados e feltro aveludado — 03/12/2026
+
+Publicado `1091f7811ae72bf7eb9410aeb18ab314f43f8fe7` às **05:34:55 UTC (02:34 em São Paulo) de 03/12**, por ordem do proprietário («pode commitar, push e deploy» e «pode seguir o plano»).
+O `vps-release-attested.sh` foi rodado por esta sessão via SSH.
+O Rust CI e o Container Supply Chain ficaram verdes no próprio `1091f781`.
+Saída: `migrations: 74 ok, max 74`, 0 linhas ERROR no boot, `.env` preservado e os quatro contêineres saudáveis.
+
+Mudança: `3fbc081b` (mesa com avatar e placa, pote em fichas com side pot, naipes desenhados, feltro aveludado e «R$» só no dinheiro real) e `1091f781` (alertas de segurança), sem migration nova.
+Também entraram `1cdc26df` (mesa de clube e Academy no tema sálvia) e `26e3d34d` (DASHBOARD), que ainda não estavam no GitHub.
+[Registro](DEVELOPMENT_LOG.md#2026-12-03--lugar-com-avatar-pote-em-fichas-naipes-desenhados-feltro-aveludado-e-r-só-no-dinheiro-real).
+
+**CI barrado antes:** o `3fbc081b` ficou vermelho só nas varreduras de segurança: busybox e OpenSSL do Alpine, `pin-project-lite` 0.2.17 retirada pelo autor e `ws` 8.21.0 do projeto dos vídeos.
+O `1091f781` corrigiu os três sem exceção no `audit.toml`.
+
+Conferido em produção sem login: `/` e `/api/health` respondem 200, e o CSS servido (`index-BuOebUHD.css`) já tem as classes novas do pote e dos naipes.
+
+Para voltar: rodar o mesmo script com `475abc929a712cb11f715aa4b598aca36d5ba76e`; não há migration nova.
+
+Não conferido: a mesa logada em produção, com jogadores de verdade.
