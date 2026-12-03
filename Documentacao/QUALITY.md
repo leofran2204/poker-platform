@@ -649,4 +649,18 @@ Conferido em produção sem login: `/` e `/api/health` respondem 200, e o CSS se
 
 Para voltar: rodar o mesmo script com `475abc929a712cb11f715aa4b598aca36d5ba76e`; não há migration nova.
 
+## Publicação: nome «Brazilian Pineapple» por extenso nas aulas — 03/12/2026
+
+Publicado `97ab217b4d14b42198519a25fe8cc2b559884988` às **14:26:08 UTC (11:26 em São Paulo) de 03/12**, por ordem do proprietário («faça commit, push e deploy»).
+O `vps-release-attested.sh` foi rodado por esta sessão via SSH.
+O Rust CI e o Container Supply Chain ficaram verdes no próprio `97ab217b`.
+Saída: `migrations: 74 ok, max 74`, 0 linhas ERROR no boot e `.env` preservado.
+
+Mudança: aulas m0l4 e m6l3 (texto na tela) e m5l1 (texto na tela e narração regravada na voz Macerio), sem migration nova.
+Antes do commit: `vitest` 215 de 215, `test_narration.py` 13 de 13 e `render.py --check` com as 30 publicações em acordo.
+
+Conferido em produção sem login: `/` e `/api/health` respondem 200; os vídeos das aulas pedem login (401), como esperado.
+
+Para voltar: rodar o mesmo script com `1091f7811ae72bf7eb9410aeb18ab314f43f8fe7`; não há migration nova.
+
 Não conferido: a mesa logada em produção, com jogadores de verdade.
