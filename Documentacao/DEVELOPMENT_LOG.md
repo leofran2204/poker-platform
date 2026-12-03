@@ -2006,3 +2006,18 @@ Commit, push e deploy por ordem do proprietário («pode commitar, push e deploy
 - **Vitrines.** A moldura (`ShowcaseFrame`) acompanha a altura real da mesa, e as fichas são medidas descontando a escala.
 - **Testes.** Vitest 215 de 215 (27 arquivos), TypeScript, ESLint, build do Vite e `git diff --check`.
   Fotos com bots nas mesas de 2, 6 e 9 lugares, no PC e no celular, e uma cena só para foto com dois side pots.
+
+---
+
+## 2026-12-03 — Alertas de segurança que barraram o CI do `3fbc081b`
+
+O CI do `3fbc081b` ficou vermelho só nas varreduras de segurança, com 3 alertas novos em pacotes de terceiros; nenhum teste falhou.
+Correção por ordem do proprietário («pode seguir o plano»), sem exceção no `audit.toml`.
+
+- **Imagem do site.** O `apk upgrade` do `Frontend-Web/Dockerfile` passa a incluir busybox, busybox-binsh, ssl_client, libcrypto3 e libssl3.
+  O Trivy achou 7 falhas altas já corrigidas no Alpine: CVE-2026-140044 no busybox, e CVE-2026-107494 e CVE-2026-124709 no OpenSSL.
+- **Rust.** A `pin-project-lite` 0.2.17 foi retirada do ar pelo autor (yanked), e o `cargo audit --deny warnings` barra.
+  Subiu para 0.2.19 nos `Cargo.lock` da API e do motor; `cargo check --locked` passou nos dois.
+- **Vídeos.** O `@remotion/renderer` fixa o `ws` em 8.21.0, que tem uma falha alta (CVE-2026-140009).
+  O `package.json` de `ZeroTiltCurso/editorial/motion` ganhou `overrides` para o 8.23.0, e o lockfile mudou só nessa entrada.
+  O `npm ci` numa cópia instalou 254 pacotes, e o `npm ls` mostra `ws@8.23.0 overridden`.

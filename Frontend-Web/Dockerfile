@@ -37,7 +37,7 @@ COPY Infraestrutura-Docker/Caddyfile /etc/caddy/Caddyfile
 # bind 80/443 while Compose continues to drop every other Linux capability.
 # A imagem base é fixada por digest; pacotes do Alpine com correção de
 # segurança publicada depois dela são atualizados aqui (Trivy HIGH/CRITICAL).
-RUN apk upgrade --no-cache brotli-libs curl libcurl musl musl-utils zlib
+RUN apk upgrade --no-cache brotli-libs busybox busybox-binsh curl libcrypto3 libcurl libssl3 musl musl-utils ssl_client zlib
 
 RUN addgroup -S -g 10001 appgroup \
     && adduser -S -D -H -u 10001 -G appgroup appuser \
