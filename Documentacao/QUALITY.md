@@ -686,3 +686,18 @@ Para voltar: rodar o mesmo script com `97ab217b4d14b42198519a25fe8cc2b559884988`
 A tabela `integrity_holds` fica no banco e não atrapalha a versão anterior.
 
 Não conferido: a fila do painel logado como admin em produção e o e-mail de aviso, que só sai quando houver uma trava.
+
+## Publicação: nome «No Limit Omaha» — 04/12/2026
+
+Publicado `c2578d3cd87715ab7433dbe9028b344f9478fa49` às **21:30:22 UTC (18:30 em São Paulo) de 04/12**, por ordem do proprietário («faça commit, push e deploy»).
+O `vps-release-attested.sh` foi rodado por esta sessão via SSH.
+O Rust CI e o Container Supply Chain ficaram verdes no próprio `c2578d3c`.
+Saída: 1 «Migrations applied», 0 linhas ERROR no boot e `.env` preservado.
+
+Mudança: «Omaha 4» e «Omaha 4 Cartas» viraram «No Limit Omaha» no lobby, na home, no treino, no admin de torneios, no nome da mesa e no item 6.4 dos Termos.
+Sem migration: continuam 75.
+Antes do commit: 215 de 215 testes do site e o TypeScript sem erro.
+
+Conferido em produção sem login: `/` e `/api/health` respondem 200, e o pacote do site já traz «No Limit Omaha».
+
+Para voltar: rodar o mesmo script com `ed7e63475d201cdc489ead7344a73522fc5b382f`.

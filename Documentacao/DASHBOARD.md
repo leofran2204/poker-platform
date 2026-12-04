@@ -324,6 +324,9 @@ Demo: [zerotiltpoker.net](https://zerotiltpoker.net) — staging, **sem** certif
   - [x] Trava preventiva do cashback cruzado (04/12, pedido do proprietário): o par suspeito fica sem Jogo Real até um admin liberar ou banir.
     Regra em `BUSINESS_RULES.md` § 11.2 e Termos 2.4; simulação em `FULL_VALIDATION.md`.
     Publicado em `ed7e6347` (04/12, 16:42 BRT).
+  - [x] Nome «No Limit Omaha» no lugar de «Omaha 4» no site e no item 6.4 dos Termos (04/12, pedido do proprietário).
+    As aulas da Academy ficam como estão, porque a narração fala «Omaha de quatro cartas».
+    Publicado em `c2578d3c` (04/12, 18:30 BRT).
   - [x] Exame curto de dinheiro e segurança antes de crescer o Jogo Real:
     feito em 01/12 ([resultado](historico/RAIO_X_ACADEMY_2026-11.md#exame-curto-de-dinheiro-e-segurança-em-01122026)).
     Carteira, webhook, saque e queda do servidor estão certos.
