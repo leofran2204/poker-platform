@@ -392,7 +392,58 @@ export interface AntifraudHeldWithdrawal {
   username: string;
   amount_cents: number;
   created_at: string;
-  flags: ("CHIP_PAIR_RECEIVER" | "SAME_NETWORK")[];
+  flags: ("CHIP_PAIR_RECEIVER" | "DEFLATOR_PAIR" | "SAME_NETWORK")[];
+}
+
+/** Par com cashback cruzado do Loss Deflator (regra de 04/12/2026). */
+export interface AntifraudDeflatorPair {
+  player_a_id: string;
+  player_a_name: string;
+  player_b_id: string;
+  player_b_name: string;
+  /** Mãos em que um dos dois recebeu o cashback jogando contra o outro. */
+  deflator_hands: number;
+  cashback_cents: number;
+  /** Volume trocado entre os dois em todas as mãos da janela. */
+  gross_cents: number;
+  net_cents: number;
+  one_way_percent: number;
+  same_network: boolean;
+  alert: boolean;
+  severity: "HIGH" | "MEDIUM" | "NONE";
+}
+
+/** GET /api/admin/antifraud/holds — trava preventiva de integridade (regra de 04/12/2026). */
+export interface IntegrityHold {
+  id: string;
+  user_id: string;
+  username: string;
+  partner_user_id: string | null;
+  partner_username: string | null;
+  reason: "DEFLATOR_PAIR" | string;
+  evidence: {
+    deflator_hands?: number;
+    /** Mãos de Jogo Real que os dois jogaram juntos (base da frequência da trava). */
+    hands_together?: number;
+    cashback_cents?: number;
+    gross_cents?: number;
+    net_cents?: number;
+    window_days?: number;
+  };
+  status: "OPEN" | "RELEASED" | "BANNED";
+  opened_at: string;
+  review_due_at: string;
+  /** Aberta e com o prazo de 48 horas vencido. */
+  overdue: boolean;
+  decided_at: string | null;
+  decision_note: string | null;
+}
+
+/** GET /api/me/integrity-hold — o jogador vê se a conta está em análise. */
+export interface MyIntegrityHold {
+  on_hold: boolean;
+  review_due_at: string | null;
+  message: string | null;
 }
 
 /** GET /api/admin/antifraud/alerts — relatório real do Jogo Real (E-01). */
@@ -404,9 +455,11 @@ export interface AntifraudAlertSummary {
   chip_alerts_count: number;
   same_network_pairs_count: number;
   flagged_held_withdrawals_count: number;
+  deflator_alerts_count: number;
   chip_pairs: AntifraudChipPair[];
   network_pairs: AntifraudNetworkPair[];
   held_withdrawals: AntifraudHeldWithdrawal[];
+  deflator_pairs: AntifraudDeflatorPair[];
 }
 
 export interface TableResponse {

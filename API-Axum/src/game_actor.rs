@@ -759,6 +759,61 @@ impl TableActor {
         }
     }
 
+    /// Conta travada para análise de integridade (`crate::integrity_hold`) sai da mesa
+    /// de Jogo Real antes da próxima mão. As fichas voltam para a carteira, que segue
+    /// travada até a decisão do admin. Mesa de Play Money não é afetada.
+    async fn cash_out_integrity_holds(&mut self) {
+        let Some(db) = self.db.clone() else {
+            return;
+        };
+        let Ok(table_id) = uuid::Uuid::parse_str(&self.table_id) else {
+            return;
+        };
+        let seated: Vec<String> = self.players.iter().map(|p| p.id.clone()).collect();
+        if seated.is_empty() {
+            return;
+        }
+        let held: Vec<String> = match sqlx::query_scalar(
+            "SELECT h.user_id::text FROM integrity_holds h \
+             JOIN tables t ON t.id = $1 AND t.money_mode = 'real' \
+             WHERE h.status = 'OPEN' AND h.user_id::text = ANY($2)",
+        )
+        .bind(table_id)
+        .bind(&seated)
+        .fetch_all(&db)
+        .await
+        {
+            Ok(rows) => rows,
+            Err(error) => {
+                error!(?error, table_id = %self.table_id, "Integrity hold lookup failed");
+                return;
+            }
+        };
+        for player_id in held {
+            let chips = self
+                .players
+                .iter()
+                .find(|player| player.id == player_id)
+                .map(|player| player.chips);
+            match crate::cash_seats::persist_cash_out_seat(&db, table_id, &player_id, chips).await {
+                Ok(_) => {
+                    let _ = self.handle_cash_out(&player_id);
+                    info!(
+                        table_id = %self.table_id,
+                        player_id = %player_id,
+                        "Cashed out player under integrity review"
+                    );
+                }
+                Err(error) => error!(
+                    ?error,
+                    table_id = %self.table_id,
+                    player_id = %player_id,
+                    "Failed to cash out player under integrity review"
+                ),
+            }
+        }
+    }
+
     fn handle_cash_out(&mut self, player_id: &str) -> Result<Option<u64>, String> {
         if let Some(game_loop) = &self.game_loop {
             if !game_loop.state.is_finished
@@ -1055,6 +1110,21 @@ impl TableActor {
                     }
                 }
 
+                // Trava preventiva: par com cashback cruzado fica em análise (regra de
+                // 04/12/2026). A mão já foi gravada, então a conta inclui esta mão.
+                let deflator_pairs: Vec<(String, String)> = res
+                    .loss_deflators
+                    .iter()
+                    .filter(|deflator| deflator.cashback > 0)
+                    .map(|deflator| (deflator.loser_id.clone(), deflator.winner_id.clone()))
+                    .collect();
+                if !deflator_pairs.is_empty() {
+                    if let Some(db) = self.db.clone() {
+                        crate::integrity_hold::check_deflator_pairs_after_hand(&db, deflator_pairs)
+                            .await;
+                    }
+                }
+
                 // Um evento público por perdedor elegível (multi-all-in).
                 for deflator in &res.loss_deflators {
                     let loser_name = self
@@ -1124,6 +1194,7 @@ impl TableActor {
         if self.persistence_halted {
             return;
         }
+        self.cash_out_integrity_holds().await;
 
         let mut active_players: Vec<(String, u64, usize)> = self
             .players

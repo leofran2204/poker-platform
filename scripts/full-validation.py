@@ -614,6 +614,28 @@ class Campaign:
         if unspecified: problems.append(f"wallet ledger: {unspecified} balance changes without reason")
         return problems
 
+    def integrity_hold_audit(self):
+        """Trava preventiva (migration 075): nenhuma conta sintética pode terminar travada.
+
+        As etapas de rede jogam só cash de Play Money; `real_cash_hands` mostra a exposição
+        real. Zero exposição não mede falso positivo da regra do cashback cruzado.
+        """
+        row=self.sql("SELECT (SELECT count(*) FROM integrity_holds)||'|'||"
+                     "(SELECT count(*) FROM integrity_holds WHERE status='OPEN')||'|'||"
+                     "(SELECT count(*) FROM hand_history hh JOIN tables t ON t.id=hh.table_id "
+                     " WHERE t.money_mode='real' AND hh.big_blind>0)||'|'||"
+                     "(SELECT count(*) FROM hand_history hh JOIN tables t ON t.id=hh.table_id "
+                     " WHERE t.money_mode='real' AND hh.big_blind>0 "
+                     " AND jsonb_typeof(hh.loss_deflators_json)='array' "
+                     " AND jsonb_array_length(hh.loss_deflators_json)>0);").strip()
+        holds,open_holds,real_hands,real_deflator_hands=(int(value) for value in row.split("|"))
+        save(self.out/"integrity-hold-audit.json",dict(holds=holds,open_holds=open_holds,
+             real_cash_hands=real_hands,real_cash_hands_with_deflator=real_deflator_hands,
+             note="Network stages seat Play Money cash only; real exposure comes from DB tests."))
+        problems=[]
+        if open_holds: problems.append(f"integrity hold: {open_holds} accounts still held after the campaign")
+        return problems
+
     def close(self):
         for process in (self.api,self.gateway):
             if process and process.poll() is None:
@@ -662,6 +684,7 @@ def main():
         missing=campaign.matrix()
         ledger=campaign.ledger_audit()
         campaign.gaps.extend(ledger)
+        campaign.gaps.extend(campaign.integrity_hold_audit())
         campaign.status="incomplete" if missing or campaign.gaps else "passed"
     except (Exception,KeyboardInterrupt) as error:
         campaign.status="incomplete" if isinstance(error,(KeyboardInterrupt,TimeoutError,subprocess.TimeoutExpired)) else "failed"

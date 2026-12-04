@@ -2021,3 +2021,26 @@ Correção por ordem do proprietário («pode seguir o plano»), sem exceção n
 - **Vídeos.** O `@remotion/renderer` fixa o `ws` em 8.21.0, que tem uma falha alta (CVE-2026-140009).
   O `package.json` de `ZeroTiltCurso/editorial/motion` ganhou `overrides` para o 8.23.0, e o lockfile mudou só nessa entrada.
   O `npm ci` numa cópia instalou 254 pacotes, e o `npm ls` mostra `ws@8.23.0 overridden`.
+
+---
+
+## 2026-12-04 — Trava preventiva do cashback cruzado (Termos 2.4)
+
+Pedido do proprietário: travar na hora as duas contas do par suspeito de cashback cruzado do Loss Deflator, até a análise humana em até 48 h.
+
+- **Relatório antifraude.** Novo alerta `DEFLATOR_PAIR`: 3 ou mais mãos com cashback entre o par, cashback acima de R$ 20 e saldo abaixo de 50% do volume.
+  Mesma rede vira severidade alta.
+- **Migration 075 `integrity_holds`.** Uma trava aberta por conta, prazo de 48 h, evidência em JSON e decisão (`RELEASED` ou `BANNED`).
+- **Trava.** Ao fim de cada mão cash de Jogo Real com cashback, o par é medido só nas mãos que os dois jogaram juntos.
+  Trava quando há o alerta e cashback em 10 ou mais de cada 100 mãos juntos.
+  `ANTIFRAUD_AUTO_HOLD=false` desliga só a trava; o relatório continua.
+- **Efeito.** Conta travada não senta, não entra em torneio, não deposita e não saca no Jogo Real.
+  O payout worker retém (`HELD`) saque já na fila, e quem está sentado sai antes da mão seguinte.
+  Torneio em andamento continua, e os admins recebem e-mail a cada trava.
+- **Painel e site.** Fila em Admin → Antifraude com prazo e botões «Liberar» e «Banir», tudo em `audit_logs`.
+  O jogador travado vê um aviso no topo do site.
+- **Termos.** Novo item 2.4 «Análise preventiva de integridade», aprovado pelo proprietário; «Penalidades» virou 2.5.
+- **Testes.** API: `fmt`, `clippy -D warnings`, 4 testes de unidade e 5 de banco (antifraude e trava).
+  Site: TypeScript, ESLint, Vitest 215 de 215 e build do Vite.
+  Campanha massiva 47 de 47 e simulação de falso positivo em [FULL_VALIDATION](FULL_VALIDATION.md).
+  Na simulação, 72 mil mãos honestas deram 2 de 240 pares travados, e o conluio foi pego em 8 de 8 até a mão 20.

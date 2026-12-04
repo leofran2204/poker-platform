@@ -249,6 +249,28 @@ pub async fn send_withdrawal_code_email(
     dispatch_code_email(to_email, &subject, &text, &html, code).await
 }
 
+/// Aviso ao admin: contas travadas por suspeita de cashback cruzado (regra de 04/12/2026).
+pub async fn send_integrity_hold_email(
+    to_email: &str,
+    usernames: &[String],
+    deflator_hands: i64,
+    cashback_cents: i64,
+) -> Result<(), String> {
+    let who = usernames.join(" e ");
+    let cashback = format!("R$ {},{:02}", cashback_cents / 100, cashback_cents % 100);
+    let subject = "Zero Tilt — contas travadas para análise (48 h)".to_string();
+    let text = format!(
+        "As contas {who} foram travadas no Jogo Real por suspeita de cashback cruzado do Loss Deflator: {deflator_hands} mãos com cashback entre os dois, {cashback} no total.\n\nAbra Painel admin › Antifraude e decida em até 48 horas: liberar ou banir."
+    );
+    let html = format!(
+        "<html><body style=\"font-family:Segoe UI,sans-serif;background:#0f2a0f;color:#e8e0d0;padding:24px\"><h1 style=\"color:#d4a843\">Contas travadas para análise</h1><p>As contas <b>{}</b> foram travadas no Jogo Real por suspeita de cashback cruzado do Loss Deflator.</p><p>{} mãos com cashback entre os dois, {} no total.</p><p>Abra Painel admin › Antifraude e decida em até 48 horas: liberar ou banir.</p></body></html>",
+        html_escape(&who),
+        deflator_hands,
+        cashback
+    );
+    dispatch_code_email(to_email, &subject, &text, &html, "").await
+}
+
 async fn dispatch_code_email(
     to_email: &str,
     subject: &str,

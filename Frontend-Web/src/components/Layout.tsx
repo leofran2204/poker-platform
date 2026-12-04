@@ -12,6 +12,7 @@ import {
   reflectPresenceLogout,
 } from "@/components/OnlinePresence";
 import { BrandMark } from "@/components/BrandMark";
+import { IntegrityHoldBanner } from "@/components/IntegrityHoldBanner";
 import { SessionConnectivity } from "@/components/SessionConnectivity";
 import { clearTokens, getUsername, isAuthenticated } from "@/lib/auth";
 import { clearMeCache, getMe, isAdminRole } from "@/lib/me";
@@ -356,6 +357,7 @@ export function Layout() {
           </div>
         )}
       </header>
+      {authed && <IntegrityHoldBanner />}
       <main
         id="main-content"
         tabIndex={-1}

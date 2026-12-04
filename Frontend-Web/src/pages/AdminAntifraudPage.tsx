@@ -1,13 +1,137 @@
-import { useEffect, useState } from "react";
-import { fetchAntifraudAlerts } from "@/api/client";
-import type { AntifraudAlertSummary } from "@/api/types";
+import { useCallback, useEffect, useState } from "react";
+import { decideIntegrityHold, fetchAntifraudAlerts, fetchIntegrityHolds } from "@/api/client";
+import type { AntifraudAlertSummary, IntegrityHold } from "@/api/types";
 import { formatBrlFromCents } from "@/lib/money";
+
+const HOLD_STATUS_LABEL: Record<IntegrityHold["status"], string> = {
+  OPEN: "em análise",
+  RELEASED: "liberada",
+  BANNED: "banida",
+};
+
+function formatWhen(iso: string | null) {
+  if (!iso) return "";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return date.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+}
+
+function hoursLeft(iso: string) {
+  const ms = new Date(iso).getTime() - Date.now();
+  return Math.ceil(ms / 3_600_000);
+}
+
+/** Fila da trava preventiva: cada conta travada espera liberar ou banir (prazo de 48 h). */
+function IntegrityHoldQueue() {
+  const [holds, setHolds] = useState<IntegrityHold[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+
+  const load = useCallback(() => {
+    void fetchIntegrityHolds()
+      .then(setHolds)
+      .catch((e) => setError(e instanceof Error ? e.message : "Erro"));
+  }, []);
+
+  useEffect(load, [load]);
+
+  async function decide(hold: IntegrityHold, decision: "release" | "ban") {
+    const verb = decision === "release" ? "Liberar" : "Banir";
+    const note = window.prompt(`${verb} ${hold.username || hold.user_id}? Motivo (opcional):`, "");
+    if (note === null) return;
+    setBusy(hold.id);
+    setError(null);
+    try {
+      await decideIntegrityHold(hold.id, decision, note);
+      load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Erro");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  const open = holds?.filter((h) => h.status === "OPEN") ?? [];
+  const decided = holds?.filter((h) => h.status !== "OPEN") ?? [];
+
+  return (
+    <div className="zt-panel overflow-hidden">
+      <div className="zt-panel-title">Contas travadas para análise ({open.length})</div>
+      <p className="px-4 pt-3 text-[11px] text-felt-400">
+        Travadas na hora por cashback cruzado em 10 ou mais de cada 100 mãos jogadas juntos: sem
+        mesa, torneio, depósito ou saque no Jogo Real
+        até a sua decisão. Prazo prometido ao jogador: 48 horas. Passado o prazo, a trava continua.
+      </p>
+      {error && <p className="px-4 pt-2 text-xs text-red-200">{error}</p>}
+      <ul className="divide-y divide-felt-700 text-sm">
+        {holds === null ? (
+          <li className="p-4 text-felt-400">Carregando…</li>
+        ) : open.length === 0 ? (
+          <li className="p-4 text-felt-400">Nenhuma conta em análise</li>
+        ) : (
+          open.map((h) => {
+            const left = hoursLeft(h.review_due_at);
+            return (
+              <li key={h.id} className="px-4 py-3">
+                <div className={`font-semibold ${h.overdue ? "text-red-200" : "text-amber-200"}`}>
+                  {name(h.username, h.user_id)}
+                  {h.partner_username || h.partner_user_id
+                    ? ` · par com ${name(h.partner_username ?? "", h.partner_user_id ?? "")}`
+                    : ""}
+                  {" · "}
+                  {h.overdue ? `prazo vencido há ${-left} h` : `faltam ${left} h`}
+                </div>
+                <div className="text-xs text-felt-300">
+                  {h.evidence.deflator_hands ?? 0} mãos com cashback
+                  {h.evidence.hands_together ? ` em ${h.evidence.hands_together} juntos` : ""} ·{" "}
+                  {formatBrlFromCents(h.evidence.cashback_cents ?? 0)} de cashback · volume{" "}
+                  {formatBrlFromCents(h.evidence.gross_cents ?? 0)} · travada em{" "}
+                  {formatWhen(h.opened_at)}
+                </div>
+                <div className="mt-2 flex gap-2">
+                  <button
+                    type="button"
+                    disabled={busy === h.id}
+                    onClick={() => void decide(h, "release")}
+                    className="rounded-sm border border-felt-600 px-3 py-1 text-xs text-cream disabled:opacity-50"
+                  >
+                    Liberar
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy === h.id}
+                    onClick={() => void decide(h, "ban")}
+                    className="rounded-sm border border-red-700 px-3 py-1 text-xs text-red-200 disabled:opacity-50"
+                  >
+                    Banir
+                  </button>
+                </div>
+              </li>
+            );
+          })
+        )}
+        {decided.map((h) => (
+          <li key={h.id} className="px-4 py-2 text-xs text-felt-400">
+            {name(h.username, h.user_id)} · {HOLD_STATUS_LABEL[h.status]} em {formatWhen(h.decided_at)}
+            {h.decision_note && ` · ${h.decision_note}`}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 const WINDOWS = [7, 30, 90] as const;
 
 const FLAG_LABEL: Record<string, string> = {
   CHIP_PAIR_RECEIVER: "recebeu fichas de um par em alerta",
+  DEFLATOR_PAIR: "está num par com cashback cruzado",
   SAME_NETWORK: "divide rede com outra conta",
+};
+
+const SEVERITY_LABEL: Record<string, string> = {
+  HIGH: "alerta alto (mesma rede)",
+  MEDIUM: "alerta",
 };
 
 function name(username: string, id: string) {
@@ -40,8 +164,11 @@ export function AdminAntifraudPage() {
 
   return (
     <div className="space-y-3">
+      <IntegrityHoldQueue />
+
       <p className="rounded-sm border border-amber-700/50 bg-amber-950/30 px-3 py-2 text-xs text-amber-100">
-        Relatório para revisão humana: nada aqui bloqueia conta ou saque sozinho. Só Jogo Real.
+        Relatório para revisão humana. Só o cashback cruzado trava contas sozinho (fila acima);
+        os outros alertas só apontam. Só Jogo Real.
         {!data.bot_detection_active && " A detecção de robô ainda não está ativa."} Histórico de
         rede guardado por {data.network_retention_days} dias, só como impressão cifrada da sub-rede.
       </p>
@@ -66,10 +193,14 @@ export function AdminAntifraudPage() {
         </span>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="zt-card p-4">
           <div className="text-[10px] uppercase text-felt-400">Pares em alerta de fichas</div>
           <div className="font-mono text-xl text-gold-bright">{data.chip_alerts_count}</div>
+        </div>
+        <div className="zt-card p-4">
+          <div className="text-[10px] uppercase text-felt-400">Pares com cashback cruzado</div>
+          <div className="font-mono text-xl text-gold-bright">{data.deflator_alerts_count}</div>
         </div>
         <div className="zt-card p-4">
           <div className="text-[10px] uppercase text-felt-400">Pares na mesma rede</div>
@@ -130,6 +261,39 @@ export function AdminAntifraudPage() {
                 </li>
               );
             })
+          )}
+        </ul>
+      </div>
+
+      <div className="zt-panel overflow-hidden">
+        <div className="zt-panel-title">Cashback cruzado do Loss Deflator ({data.window_days} dias)</div>
+        <p className="px-4 pt-3 text-[11px] text-felt-400">
+          Alerta: 3 ou mais mãos com cashback entre os dois, cashback acima de R$ 20,00 e fichas
+          que vão e voltam (saldo abaixo de 50% do volume). Mesma rede agrava o alerta. Se o par
+          também tem cashback em 10 ou mais de cada 100 mãos juntos, é travado na hora e vai para
+          a fila de análise.
+        </p>
+        <ul className="divide-y divide-felt-700 text-sm">
+          {data.deflator_pairs.length === 0 ? (
+            <li className="p-4 text-felt-400">Nenhum cashback entre pares no Jogo Real nesta janela</li>
+          ) : (
+            data.deflator_pairs.map((p) => (
+              <li key={`${p.player_a_id}-${p.player_b_id}`} className="px-4 py-3">
+                <div
+                  className={`font-semibold ${
+                    p.severity === "HIGH" ? "text-red-200" : p.alert ? "text-amber-200" : "text-cream"
+                  }`}
+                >
+                  {name(p.player_a_name, p.player_a_id)} · {name(p.player_b_name, p.player_b_id)} ·{" "}
+                  {formatBrlFromCents(p.cashback_cents)} de cashback
+                  {SEVERITY_LABEL[p.severity] && ` · ${SEVERITY_LABEL[p.severity]}`}
+                </div>
+                <div className="text-xs text-felt-300">
+                  {p.deflator_hands} mãos com cashback · volume {formatBrlFromCents(p.gross_cents)} ·{" "}
+                  {p.one_way_percent}% num sentido{p.same_network && " · mesma rede"}
+                </div>
+              </li>
+            ))
           )}
         </ul>
       </div>

@@ -137,6 +137,30 @@ async fn claim_next(db: &PgPool) -> Result<Option<(uuid::Uuid, String)>, sqlx::E
         tx.rollback().await?;
         return Ok(None);
     };
+    // Conta em análise de integridade (`crate::integrity_hold`): o saque na fila não
+    // sai; fica segurado para o admin decidir na lista de saques retidos.
+    let held: Option<uuid::Uuid> = sqlx::query_scalar(
+        "UPDATE wallet_transactions wt SET provider_status = 'HELD', updated_at = NOW() \
+         WHERE wt.idempotency_key = $1 AND wt.transaction_type = 'WITHDRAW' \
+           AND wt.status = 'PENDING' AND wt.provider_status = 'QUEUED' \
+           AND EXISTS (SELECT 1 FROM integrity_holds h \
+                       WHERE h.user_id = wt.user_id AND h.status = 'OPEN') \
+         RETURNING wt.id",
+    )
+    .bind(&tx_key)
+    .fetch_optional(&mut *tx)
+    .await?;
+    if held.is_some() {
+        sqlx::query(
+            "UPDATE outbox_events SET status = 'PROCESSED', processed_at = NOW() WHERE id = $1",
+        )
+        .bind(outbox_id)
+        .execute(&mut *tx)
+        .await?;
+        tx.commit().await?;
+        tracing::warn!(tx_id = %tx_key, "Withdrawal held: account under integrity review");
+        return Ok(None);
+    }
     let claimed: Option<uuid::Uuid> = sqlx::query_scalar(
         "UPDATE wallet_transactions SET provider_status = 'SENDING', updated_at = NOW() \
          WHERE idempotency_key = $1 AND transaction_type = 'WITHDRAW' AND status = 'PENDING' \

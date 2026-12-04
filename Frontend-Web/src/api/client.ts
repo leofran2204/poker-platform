@@ -20,6 +20,8 @@ import type {
   EstruturaBackfillPreview,
   EstruturaBackfillResult,
   AntifraudAlertSummary,
+  IntegrityHold,
+  MyIntegrityHold,
   AuditLogItem,
   DepositInfoResponse,
   DepositRequestResponse,
@@ -919,6 +921,25 @@ export async function listAuditLogs(params?: {
 
 export async function fetchAntifraudAlerts(days = 30): Promise<AntifraudAlertSummary> {
   return request<AntifraudAlertSummary>(`/api/admin/antifraud/alerts?days=${days}`);
+}
+
+export async function fetchIntegrityHolds(): Promise<IntegrityHold[]> {
+  return request<IntegrityHold[]>("/api/admin/antifraud/holds");
+}
+
+export async function decideIntegrityHold(
+  holdId: string,
+  decision: "release" | "ban",
+  note?: string,
+): Promise<IntegrityHold> {
+  return request<IntegrityHold>(
+    `/api/admin/antifraud/holds/${encodeURIComponent(holdId)}/${decision}`,
+    { method: "POST", body: JSON.stringify({ note: note ?? null }) },
+  );
+}
+
+export async function fetchMyIntegrityHold(): Promise<MyIntegrityHold> {
+  return request<MyIntegrityHold>("/api/me/integrity-hold");
 }
 
 export async function fetchDepositInfo(): Promise<DepositInfoResponse> {

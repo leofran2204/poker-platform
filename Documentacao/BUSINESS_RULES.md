@@ -361,6 +361,26 @@ No Monte Carlo, a semente vem das cartas conhecidas: a mesma mão sempre gera a 
 - **Teto compartilhado por pote:** Quando vários perdedores all-in se qualificam no mesmo pote, a maior faixa elegível define o teto percentual único daquele pote líquido. Os perdedores dividem esse teto proporcionalmente aos pedidos individuais; faixas iguais dividem em partes iguais. Centavos residuais seguem a ordem dos assentos a partir do botão. Um side pot só entra no rateio dos perdedores elegíveis a ele.
 - **Limite Máximo:** o teto é de até 35% de cada pote líquido elegível, compartilhado conforme a regra acima. A base não é o aporte individual nem uma garantia de ressarcimento de 35% da perda pessoal.
 - **Anti-abuso:** módulos antifraude produzem sinais para revisão. Não existe garantia de detectar toda perda proposital.
+- **Cashback cruzado (regra de 04/12/2026):** o relatório antifraude do painel aponta, só no Jogo Real e para revisão humana, o par de jogadores que combina all-ins para receber o cashback.
+  O par entra em alerta quando, na janela do relatório, tem 3 ou mais mãos em que um dos dois recebeu cashback jogando contra o outro, cashback somado acima de R$ 20,00 e fichas que vão e voltam (saldo líquido abaixo de 50% do volume trocado entre os dois).
+  Se os dois também dividiram a mesma sub-rede, a gravidade sobe para alta.
+  Contrato em `ARQUITETURA_E_APIS.md` § 5.
+- **Trava preventiva do cashback cruzado (regra de 04/12/2026, Termos 2.4):** ao fim de cada mão cash de Jogo Real com cashback, o par perdedor/ganhador é medido com a mesma regra, só nas mãos que os dois jogaram juntos.
+  A trava exige o alerta e mais uma condição: cashback em pelo menos 10 de cada 100 mãos que os dois jogaram juntos.
+  A frequência entrou depois da simulação de falso positivo de 04/12 (`FULL_VALIDATION.md`).
+  Na simulação, o alerta sozinho travava 10 de 18 pares honestos de heads-up.
+  Com a frequência, 72 mil mãos honestas deram 2 de 240 pares travados, e o conluio foi pego até a mão 20.
+  Par em alerta abaixo dessa frequência fica só no relatório, para revisão humana.
+  Se passar da regra, as duas contas travam na hora até a análise humana, com prazo prometido de 48 horas.
+  - Conta travada não senta em mesa, não entra em torneio, não deposita e não saca no Jogo Real.
+    O saque que já estava na fila fica retido (`HELD`).
+  - Quem está sentado sai da mesa no começo da mão seguinte; as fichas voltam para a carteira travada.
+  - Torneio em andamento segue até o fim; o prêmio cai na carteira travada.
+  - Passado o prazo sem decisão, a trava continua e o painel mostra o atraso.
+  - Cada trava manda e-mail aos admins ativos e grava auditoria.
+  - O admin decide: liberar (a conta volta ao normal e só mãos posteriores contam de novo) ou banir (conta `banned`, sessões revogadas).
+  - Play Money não é afetado.
+    `ANTIFRAUD_AUTO_HOLD=false` desliga a trava automática; o relatório continua.
 
 ### 11.3 📐 Exemplos
 

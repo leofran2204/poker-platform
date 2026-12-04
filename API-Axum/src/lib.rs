@@ -18,6 +18,7 @@ pub mod error;
 pub mod estrutura;
 pub mod game_actor;
 pub mod handlers;
+pub mod integrity_hold;
 pub mod kyc;
 pub mod middleware;
 pub mod payment_gateway;
@@ -664,6 +665,34 @@ pub fn build_router(state: AppState) -> Router {
             get(admin_routes::get_antifraud_alerts_handler).route_layer(
                 from_extractor_with_state::<RequireAuth, AppState>(state.clone()),
             ),
+        )
+        .route(
+            "/api/admin/antifraud/holds",
+            get(integrity_hold::list_holds_handler)
+                .route_layer(from_extractor_with_state::<RequireAuth, AppState>(
+                    state.clone(),
+                )),
+        )
+        .route(
+            "/api/admin/antifraud/holds/:id/release",
+            post(integrity_hold::release_hold_handler)
+                .route_layer(from_extractor_with_state::<RequireAuth, AppState>(
+                    state.clone(),
+                )),
+        )
+        .route(
+            "/api/admin/antifraud/holds/:id/ban",
+            post(integrity_hold::ban_hold_handler)
+                .route_layer(from_extractor_with_state::<RequireAuth, AppState>(
+                    state.clone(),
+                )),
+        )
+        .route(
+            "/api/me/integrity-hold",
+            get(integrity_hold::my_hold_handler)
+                .route_layer(from_extractor_with_state::<RequireAuth, AppState>(
+                    state.clone(),
+                )),
         )
         .route(
             "/api/admin/tables",

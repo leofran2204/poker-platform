@@ -533,6 +533,7 @@ pub async fn ensure_deposit_allowed(
             "Conclua a verificação KYC antes de depositar em Jogo Real.".into(),
         ));
     }
+    crate::integrity_hold::ensure_no_open_hold(&mut **tx, user_id).await?;
     let settings: Option<SettingsRow> = sqlx::query_as(
         "SELECT deposit_limit_daily_cents, deposit_limit_weekly_cents, deposit_limit_monthly_cents, \
          loss_limit_daily_cents, loss_limit_weekly_cents, loss_limit_monthly_cents, play_time_limit_daily_minutes, \
@@ -624,6 +625,7 @@ pub async fn ensure_real_money_allowed(pool: &PgPool, user_id: &str) -> Result<(
             "Conclua a verificação KYC antes de jogar com dinheiro real.".into(),
         ));
     }
+    crate::integrity_hold::ensure_no_open_hold(pool, user_id).await?;
     let settings = load_settings(pool, user_id).await?;
     if settings.10 || settings.9.is_some_and(|until| until > crate::clock::now()) {
         return Err(ApiError::Forbidden(

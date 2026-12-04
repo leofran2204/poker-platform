@@ -220,3 +220,72 @@ Etapa 6 do plano do proprietário de 23/11 ("livro único do dinheiro, com campa
 - Cash nas cinco configurações: 26.000 mãos; MTT até o campeão nas cinco; HTTPS/WSS com 1, 5 e 20 mesas, liquidação assinada e fichas conservadas.
 - Livro único: 1.205 linhas, nenhuma divergência entre saldo e livro, nenhuma linha `unspecified` ([auditoria](../artifacts/full-validation/20261124T022220Z-2ff8d1/wallet-ledger-audit.json)). Motivos vistos: abertura de conta, entrada e saída de mesa (inclusive na reinicialização), inscrição, fee, rebuy, add-on e prêmio de torneio, depósito e saque PIX, depósito manual, ajuste do admin e montagens dos testes (`test_fixture`).
 - Antes de passar, duas rodadas reprovaram por defeitos dos validadores, não do produto: os cinco testes de torneio com banco apagavam as sobras uns dos outros quando rodavam em paralelo (agora uma trava os serializa), e a conferência de fichas da rede de 20 mesas lia só assentos ativos e quebrava quando todos já tinham saído (agora soma assentos ativos e encerrados dos jogadores da rodada contra as compras deles). A auditoria do livro também precisou do `;` que o `psql` exige no stdin.
+
+## Campanha completa com a trava de integridade — 04/12/2026
+
+Autorizada pelo proprietário em 04/12 depois da trava preventiva do cashback cruzado (`integrity_hold.rs`, migration `075_integrity_holds.sql`).
+Fase `all`, 30 minutos de orçamento, banco e rede exclusivos.
+Estágio novo `integrity_hold_audit`: nenhuma conta sintética pode terminar a campanha travada.
+
+**Aprovada**: [campanha](../artifacts/full-validation/20261204T131049Z-0e0818/campaign.json), 47 de 47 estágios em 549,6 s.
+- Matriz: 440 de 440 pares obrigatórios e os 7 casos críticos.
+- Cash nas cinco configurações: 26.000 mãos; MTT até o campeão nas cinco; HTTPS/WSS com 1, 5 e 20 mesas e reinício controlado.
+- Livro único: 1.279 linhas, nenhuma divergência e nenhuma linha `unspecified`.
+- 75 migrations aplicadas, a 075 incluída.
+- Os 2 testes de banco da trava passaram dentro da campanha: o par cruzado trava as duas contas, liberar devolve o acesso, banir fecha a conta, e o par de sentido único não trava.
+- [Auditoria da trava](../artifacts/full-validation/20261204T131049Z-0e0818/integrity-hold-audit.json): 0 travas abertas.
+
+**Limite:** as etapas de rede só sentam jogadores em cash de Play Money (0 mãos cash de Jogo Real na campanha).
+Por isso esta campanha prova que a trava não quebrou o jogo, mas não mede falso positivo da regra com jogadores honestos.
+O cache do Node Linux foi reposto a partir de `node-v22.23.5-linux-x64.tar.xz`, conferido contra o `SHASUMS256.txt` oficial (`runtime/node-source.json`).
+
+## Falso positivo da trava do cashback cruzado — 04/12/2026
+
+Autorizada pelo proprietário em 04/12.
+Simulação com o motor de verdade e o Loss Deflator ligado: `API-Axum/tests/integrity_hold_false_positive_sim.rs` (ignorada na rotina; rode em `--release`).
+Jogadores honestos com 3 estilos (tranquilo, padrão e agressivo), nas mesas de Hold'em de R$ 25 e R$ 150, com 6 jogadores e no heads-up.
+O par conta como travado na primeira mão com cashback em que passa da regra, como faz o ator da mesa.
+[Resultado](../artifacts/integrity-hold-sim/result-250-regra-antiga.json): 38 mesas, 7.500 mãos honestas, 1.892 s em 8 núcleos.
+
+- **Heads-up honesto:** 10 de 18 pares travados em até 250 mãos juntos.
+  - Padrão: 1 de 3 (R$ 25) e 3 de 3 (R$ 150).
+  - Agressivo: 3 de 3 nas duas mesas; na de R$ 150, 2 de 3 antes de 100 mãos.
+  - Tranquilo: 0 de 6.
+- **6 jogadores honestos:** 3 de 180 pares travados em até 250 mãos, todos no estilo agressivo.
+- **Conluio** (os dois vão all-in em toda mão): 8 de 8 pegos, mediana de 13 a 17 mãos, pior caso 22.
+- Cashback por 100 mãos na mesa: de 0,27 (tranquilo) a 4,53 (agressivo).
+  O conluio tem pelo menos 13,6 (3 mãos com cashback em até 22 mãos).
+
+**Leitura:** a regra pega o conluio rápido, mas trava a maioria dos regulares honestos de heads-up em poucas sessões.
+O número só cresce com mais mãos juntos.
+Amostra pequena (3 pares de heads-up por cenário) e estilos sintéticos: serve para decidir a regra, não como taxa exata.
+Custo medido: cerca de 2,3 s de CPU por mão, quase tudo na equity de 500 mil sorteios do all-in pré-flop.
+
+---
+
+## Regra nova da trava com frequência — 04/12/2026
+
+Autorizada pelo proprietário em 04/12.
+A trava passa a exigir o alerta e cashback em 10 ou mais de cada 100 mãos jogadas juntos.
+O relatório antifraude continua com a regra do alerta.
+Mesma simulação, com mais mãos e mais pares de heads-up: `SIM_HANDS=1000`, 2 mesas de 6 e 10 de heads-up por cenário.
+[Resultado](../artifacts/integrity-hold-sim/result.json): 80 mesas, 72.000 mãos honestas, 7.396 s em 8 núcleos.
+
+- **Honestos travados pela regra nova:** 2 de 240 pares.
+  - Os 2 são de heads-up agressivo, 1 em cada mesa (R$ 25 e R$ 150).
+  - Os 2 travaram antes de 100 mãos juntos.
+  - Tranquilo, padrão e todas as mesas de 6: nenhum.
+- **Regra antiga nos mesmos pares, com 1.000 mãos juntos:** 103 de 240.
+  - Heads-up: 50 de 60.
+  - 6 jogadores: 53 de 180.
+- **Conluio:** 8 de 8 pegos.
+  - R$ 25: mediana e pior caso na mão 20.
+  - R$ 150: mediana na mão 12, pior caso na 18.
+- Cashback por 100 mãos na mesa: de 0,28 (tranquilo) a 5,20 (agressivo).
+
+**Leitura:** a frequência corta o falso positivo de 103 para 2 pares e não atrasa o conluio.
+A meta de zero honesto travado não foi atingida.
+O resíduo está no heads-up agressivo, com amostra curta, quando 3 cashbacks caem perto um do outro por sorte.
+A análise humana em até 48 horas é a rede para esses casos.
+Decisão do proprietário em 04/12: manter a regra assim, sem trava mais exigente.
+O arquivo guarda só a contagem por marco; a mão exata da trava não ficou registrada.

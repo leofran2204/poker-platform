@@ -1452,6 +1452,7 @@ pub async fn request_withdraw_code_handler(
             "Conclua a verificação KYC antes de sacar.".to_string(),
         ));
     }
+    crate::integrity_hold::ensure_no_open_hold(&mut *transaction, &auth_user.user_id).await?;
     let last_sent: Option<i64> =
         sqlx::query_scalar("SELECT MAX(created_at) FROM withdrawal_codes WHERE user_id = $1::uuid")
             .bind(&auth_user.user_id)
@@ -1564,6 +1565,7 @@ pub async fn create_pix_withdraw_handler(
     Json(payload): Json<WithdrawRequest>,
 ) -> Result<(StatusCode, Json<WithdrawResponse>), ApiError> {
     let amount = cents_to_i64(payload.amount, "Withdraw amount")?;
+    crate::integrity_hold::ensure_no_open_hold(&state.db, &auth_user.user_id).await?;
     if payload.pix_key.trim().is_empty() {
         return Err(ApiError::BadRequest("PIX key is required".to_string()));
     }

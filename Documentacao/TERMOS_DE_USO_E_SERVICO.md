@@ -18,7 +18,14 @@ Este contrato de Termos de Uso ("Contrato") rege o uso da plataforma de poker on
 2.1. **Proibição de Assistência em Tempo Real (RTA) e Bots:** É expressamente vedado o uso de robôs (*bots*), inteligência artificial em tempo real (RTA), softwares de automação ou assistência ilícita durante o jogo ao vivo em mesas com outros jogadores humanos. Ferramentas de estudo restringem-se à área de treino da Zero Tilt Academy (quiz e exercícios), nunca durante mãos ao vivo.
 2.2. **Proibição de Conluio (*Collusion*):** É proibida qualquer combinação prévia, compartilhamento de informações de cartas ou cooperação ilícita entre Jogadores na mesma mesa para obter vantagem indevida sobre terceiros.
 2.3. **Restrição de IP e Sub-Rede:** Nas mesas cash, o sistema antifraude da Plataforma recusa automaticamente a entrada de um Jogador na mesa em que outra conta já tenha assento ativo a partir do mesmo endereço IP público ou da mesma sub-rede (/24 em IPv4; /64 em IPv6). Nos torneios, a rede considerada é a da inscrição: contas da mesma rede são sentadas em mesas diferentes enquanto o torneio tiver mais de uma mesa, e a inscrição é recusada quando já houver uma conta da mesma rede em cada mesa. Quando os jogadores restantes cabem numa mesa só (a mesa final, ou desde o início em torneios pequenos), essas contas podem jogar na mesma mesa, e a Plataforma registra o fato para revisão. Jogadores que compartilham a mesma rede, como o mesmo Wi-Fi, devem escolher mesas diferentes. A Plataforma guarda apenas impressões criptográficas desses endereços, nunca o endereço em si. Para essa restrição, as impressões ficam guardadas só enquanto o assento estiver ativo ou o torneio estiver em andamento. No Jogo Real, a impressão da sub-rede também fica guardada por até 90 dias desde o último uso, para a revisão antifraude de contas que compartilham a mesma rede.
-2.4. **Penalidades:** O descumprimento destas regras resultará na suspensão imediata da conta, perda do saldo de prêmios obtidos ilicitamente e congelamento dos fundos no Ledger imutável para investigação.
+2.4. **Análise preventiva de integridade:** Quando o sistema antifraude identificar padrão compatível com conluio entre contas, inclusive a troca combinada de cashback do Loss Deflator, as contas envolvidas terão o acesso ao Jogo Real suspenso de forma preventiva até a conclusão de análise humana.
+Durante a análise, o Jogador não poderá entrar em mesas ou torneios, depositar ou sacar, e o saldo permanece integralmente preservado na carteira.
+Torneio já iniciado segue normalmente, e eventual prêmio é creditado na carteira em análise.
+A Plataforma se compromete a concluir a análise em até 48 (quarenta e oito) horas.
+Concluída a análise, a conta é liberada sem penalidade ou, constatada a infração, aplicam-se as penalidades do item 2.5.
+A suspensão preventiva não constitui acusação nem penalidade.
+
+2.5. **Penalidades:** O descumprimento destas regras resultará na suspensão imediata da conta, perda do saldo de prêmios obtidos ilicitamente e congelamento dos fundos no Ledger imutável para investigação.
 
 ---
 

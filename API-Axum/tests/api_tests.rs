@@ -3402,3 +3402,487 @@ async fn test_contract_antifraud_report_uses_real_hands_network_and_held_withdra
         .await
         .unwrap();
 }
+
+/// Cashback cruzado do Loss Deflator (regra de 04/12/2026): dois jogadores da mesma
+/// rede fazem all-ins entre si, as fichas vão e voltam e quem perde recebe cashback.
+/// O par entra em alerta com gravidade alta e o saque segurado de um deles é marcado.
+#[tokio::test]
+#[ignore = "Requires PostgreSQL with migration 072 — set DATABASE_URL to run"]
+async fn test_contract_antifraud_report_flags_cross_deflator_cashback_pair() {
+    let db = sqlx::postgres::PgPoolOptions::new()
+        .max_connections(2)
+        .connect(&std::env::var("DATABASE_URL").expect("DATABASE_URL required"))
+        .await
+        .unwrap();
+    let uid = uuid::Uuid::new_v4().simple().to_string();
+    let users: Vec<uuid::Uuid> = (0..2).map(|_| uuid::Uuid::new_v4()).collect();
+    let (a, b) = (users[0], users[1]);
+    for (index, id) in users.iter().enumerate() {
+        let name = format!("ld{index}_{}", &uid[..10]);
+        sqlx::query(
+            "INSERT INTO users (id, username, email, password_hash) VALUES ($1, $2, $3, 'test')",
+        )
+        .bind(id)
+        .bind(&name)
+        .bind(format!("{name}@test.invalid"))
+        .execute(&db)
+        .await
+        .unwrap();
+    }
+    let table_id = uuid::Uuid::new_v4();
+    sqlx::query(
+        "INSERT INTO tables (id, name, game_type, small_blind, big_blind, min_buy_in, max_buy_in, \
+             max_players, current_players, visibility, status, rake_basis_points, rake_cap, \
+             rake_cap_heads_up, rake_cap_three_to_four, rake_cap_five_plus, poker_variant, money_mode) \
+         VALUES ($1, $2, 'cash', 25, 50, 5000, 5000, 6, 0, 'private', 'OPEN', 0, 0, 0, 0, 0, \
+             'holdem', 'real')",
+    )
+    .bind(table_id)
+    .bind(format!("Deflator {}", &uid[..8]))
+    .execute(&db)
+    .await
+    .unwrap();
+
+    // Três all-ins de R$ 100: A perde, B perde, A perde. Cada perdedor recebe cashback.
+    let hands = [(a, b, 1_000), (b, a, 1_000), (a, b, 500)];
+    for (hand_number, (loser, winner, cashback)) in hands.into_iter().enumerate() {
+        let settlement = serde_json::json!({
+            "players": [
+                {"player_id": loser.to_string(), "chips_won": 0, "chips_lost": 10_000},
+                {"player_id": winner.to_string(), "chips_won": 20_000, "chips_lost": 10_000},
+            ]
+        });
+        let deflators = serde_json::json!([{
+            "loser_id": loser.to_string(),
+            "winner_id": winner.to_string(),
+            "cashback": cashback,
+            "loser_equity": 0.8,
+            "tier_percent": 25,
+            "phase": "Flop",
+            "opponents_counted": 1,
+        }]);
+        sqlx::query(
+            "INSERT INTO hand_history (table_id, hand_number, game_type, small_blind, big_blind, \
+                 settlement_json, loss_deflators_json) \
+             VALUES ($1, $2, 'cash', 25, 50, $3, $4)",
+        )
+        .bind(table_id)
+        .bind(hand_number as i64 + 1)
+        .bind(settlement)
+        .bind(deflators)
+        .execute(&db)
+        .await
+        .unwrap();
+    }
+
+    let subnet = format!("{uid:0>64}");
+    for user in [a, b] {
+        poker_api::antifraud_report::record_network_seen(&db, &user.to_string(), &subnet)
+            .await
+            .unwrap();
+    }
+
+    let held_key = format!("pix_wdr_{uid}");
+    sqlx::query(
+        "INSERT INTO wallet_transactions (user_id, amount, transaction_type, status, provider, \
+             provider_status, idempotency_key) \
+         VALUES ($1, 20000, 'WITHDRAW', 'PENDING', 'depix', 'HELD', $2)",
+    )
+    .bind(a)
+    .bind(&held_key)
+    .execute(&db)
+    .await
+    .unwrap();
+
+    let report = poker_api::antifraud_report::build_report(&db, 30)
+        .await
+        .unwrap();
+
+    let pair = report
+        .deflator_pairs
+        .iter()
+        .find(|pair| {
+            [&pair.player_a_id, &pair.player_b_id].contains(&&a.to_string())
+                && [&pair.player_a_id, &pair.player_b_id].contains(&&b.to_string())
+        })
+        .expect("par de cashback cruzado no relatório");
+    assert_eq!(pair.deflator_hands, 3);
+    assert_eq!(pair.cashback_cents, 2_500);
+    assert_eq!(pair.gross_cents, 30_000);
+    assert_eq!(pair.net_cents, 10_000);
+    assert_eq!(pair.one_way_percent, 33);
+    assert!(pair.same_network);
+    assert!(pair.alert);
+    assert_eq!(pair.severity, "HIGH");
+    assert!(report.deflator_alerts_count >= 1);
+
+    // R$ 100 líquidos em R$ 300 trocados: o alerta de fichas (80% num sentido) não dispara.
+    assert!(report
+        .chip_pairs
+        .iter()
+        .filter(|chip| {
+            [&chip.player_a_id, &chip.player_b_id].contains(&&a.to_string())
+                && [&chip.player_a_id, &chip.player_b_id].contains(&&b.to_string())
+        })
+        .all(|chip| !chip.alert));
+
+    let held = report
+        .held_withdrawals
+        .iter()
+        .find(|held| held.tx_id == held_key)
+        .expect("saque segurado no relatório");
+    assert_eq!(
+        held.flags,
+        vec![
+            poker_api::antifraud_report::FLAG_DEFLATOR_PAIR,
+            poker_api::antifraud_report::FLAG_SAME_NETWORK,
+        ]
+    );
+    assert_eq!(report.system_status, "REVIEW");
+
+    sqlx::query("DELETE FROM wallet_transactions WHERE idempotency_key = $1")
+        .bind(&held_key)
+        .execute(&db)
+        .await
+        .unwrap();
+    sqlx::query("DELETE FROM antifraud_network_seen WHERE user_id = ANY($1)")
+        .bind(&users)
+        .execute(&db)
+        .await
+        .unwrap();
+    sqlx::query("DELETE FROM hand_history WHERE table_id = $1")
+        .bind(table_id)
+        .execute(&db)
+        .await
+        .unwrap();
+    sqlx::query("DELETE FROM tables WHERE id = $1")
+        .bind(table_id)
+        .execute(&db)
+        .await
+        .unwrap();
+    sqlx::query("DELETE FROM users WHERE id = ANY($1)")
+        .bind(&users)
+        .execute(&db)
+        .await
+        .unwrap();
+}
+
+/// Monta um par num cash de Jogo Real com mãos de cashback (perdedor, ganhador,
+/// cashback) já gravadas, com `hand_participants`. Devolve (usuários, mesa).
+async fn seed_deflator_pair(
+    db: &sqlx::PgPool,
+    prefix: &str,
+    hands: impl Fn(uuid::Uuid, uuid::Uuid) -> Vec<(uuid::Uuid, uuid::Uuid, i64)>,
+) -> (Vec<uuid::Uuid>, uuid::Uuid) {
+    let uid = uuid::Uuid::new_v4().simple().to_string();
+    let users: Vec<uuid::Uuid> = (0..3).map(|_| uuid::Uuid::new_v4()).collect();
+    for (index, id) in users.iter().enumerate() {
+        let name = format!("{prefix}{index}_{}", &uid[..10]);
+        sqlx::query(
+            "INSERT INTO users (id, username, email, password_hash, role) \
+             VALUES ($1, $2, $3, 'test', $4)",
+        )
+        .bind(id)
+        .bind(&name)
+        .bind(format!("{name}@test.invalid"))
+        .bind(if index == 2 { "admin" } else { "player" })
+        .execute(db)
+        .await
+        .unwrap();
+    }
+    let table_id = uuid::Uuid::new_v4();
+    sqlx::query(
+        "INSERT INTO tables (id, name, game_type, small_blind, big_blind, min_buy_in, max_buy_in, \
+             max_players, current_players, visibility, status, rake_basis_points, rake_cap, \
+             rake_cap_heads_up, rake_cap_three_to_four, rake_cap_five_plus, poker_variant, money_mode) \
+         VALUES ($1, $2, 'cash', 25, 50, 5000, 5000, 6, 0, 'private', 'OPEN', 0, 0, 0, 0, 0, \
+             'holdem', 'real')",
+    )
+    .bind(table_id)
+    .bind(format!("Hold {}", &uid[..8]))
+    .execute(db)
+    .await
+    .unwrap();
+    for (hand_number, (loser, winner, cashback)) in
+        hands(users[0], users[1]).into_iter().enumerate()
+    {
+        let settlement = serde_json::json!({
+            "players": [
+                {"player_id": loser.to_string(), "chips_won": 0, "chips_lost": 10_000},
+                {"player_id": winner.to_string(), "chips_won": 20_000, "chips_lost": 10_000},
+            ]
+        });
+        let deflators = serde_json::json!([{
+            "loser_id": loser.to_string(),
+            "winner_id": winner.to_string(),
+            "cashback": cashback,
+            "loser_equity": 0.8,
+            "tier_percent": 25,
+            "phase": "Flop",
+            "opponents_counted": 1,
+        }]);
+        let hand_id: uuid::Uuid = sqlx::query_scalar(
+            "INSERT INTO hand_history (table_id, hand_number, game_type, small_blind, big_blind, \
+                 settlement_json, loss_deflators_json) \
+             VALUES ($1, $2, 'cash', 25, 50, $3, $4) RETURNING id",
+        )
+        .bind(table_id)
+        .bind(hand_number as i64 + 1)
+        .bind(settlement)
+        .bind(deflators)
+        .fetch_one(db)
+        .await
+        .unwrap();
+        for user in [loser, winner] {
+            sqlx::query("INSERT INTO hand_participants (hand_id, user_id) VALUES ($1, $2)")
+                .bind(hand_id)
+                .bind(user)
+                .execute(db)
+                .await
+                .unwrap();
+        }
+    }
+    (users, table_id)
+}
+
+async fn cleanup_deflator_pair(db: &sqlx::PgPool, users: &[uuid::Uuid], table_id: uuid::Uuid) {
+    let ids: Vec<String> = users.iter().map(uuid::Uuid::to_string).collect();
+    sqlx::query("DELETE FROM audit_logs WHERE user_id = ANY($1)")
+        .bind(&ids)
+        .execute(db)
+        .await
+        .unwrap();
+    sqlx::query("DELETE FROM integrity_holds WHERE user_id = ANY($1)")
+        .bind(users)
+        .execute(db)
+        .await
+        .unwrap();
+    sqlx::query("DELETE FROM hand_history WHERE table_id = $1")
+        .bind(table_id)
+        .execute(db)
+        .await
+        .unwrap();
+    sqlx::query("DELETE FROM tables WHERE id = $1")
+        .bind(table_id)
+        .execute(db)
+        .await
+        .unwrap();
+    sqlx::query("DELETE FROM users WHERE id = ANY($1)")
+        .bind(users)
+        .execute(db)
+        .await
+        .unwrap();
+}
+
+/// Regra de 04/12/2026: o par de cashback cruzado trava as duas contas na hora;
+/// liberar devolve o acesso e banir fecha a conta.
+#[tokio::test]
+#[ignore = "Requires PostgreSQL with migration 075 — set DATABASE_URL to run"]
+async fn test_contract_integrity_hold_locks_cross_deflator_pair_until_review() {
+    let db = sqlx::postgres::PgPoolOptions::new()
+        .max_connections(2)
+        .connect(&std::env::var("DATABASE_URL").expect("DATABASE_URL required"))
+        .await
+        .unwrap();
+    let (users, table_id) = seed_deflator_pair(&db, "ih", |a, b| {
+        vec![(a, b, 1_000), (b, a, 1_000), (a, b, 500)]
+    })
+    .await;
+    let (a, b, admin) = (
+        users[0].to_string(),
+        users[1].to_string(),
+        users[2].to_string(),
+    );
+
+    let stats = poker_api::antifraud_report::pair_deflator_stats(&db, &b, &a, 0)
+        .await
+        .unwrap();
+    assert_eq!(stats.deflator_hands, 3);
+    assert_eq!(stats.cashback_cents, 2_500);
+    assert_eq!(stats.gross_cents, 30_000);
+    assert_eq!(stats.net_cents, 10_000);
+    assert_eq!(stats.hands_together, 3);
+    assert!(stats.alert());
+    assert!(stats.hold());
+
+    let mut held = poker_api::integrity_hold::check_deflator_pairs_after_hand(
+        &db,
+        vec![(a.clone(), b.clone()), (b.clone(), a.clone())],
+    )
+    .await;
+    held.sort();
+    let mut expected = vec![a.clone(), b.clone()];
+    expected.sort();
+    assert_eq!(held, expected);
+    for user in [&a, &b] {
+        assert!(poker_api::integrity_hold::ensure_no_open_hold(&db, user)
+            .await
+            .is_err());
+    }
+    // A mesma mão de novo não abre segunda trava.
+    assert!(poker_api::integrity_hold::check_deflator_pairs_after_hand(
+        &db,
+        vec![(a.clone(), b.clone())]
+    )
+    .await
+    .is_empty());
+
+    let holds = poker_api::integrity_hold::list_holds(&db).await.unwrap();
+    let hold_a = holds
+        .iter()
+        .find(|hold| hold.user_id == a && hold.status == "OPEN")
+        .expect("trava de A na fila");
+    assert_eq!(hold_a.partner_user_id.as_deref(), Some(b.as_str()));
+    assert_eq!(hold_a.evidence["deflator_hands"], 3);
+    assert!(!hold_a.overdue);
+    let hold_b_id = holds
+        .iter()
+        .find(|hold| hold.user_id == b && hold.status == "OPEN")
+        .expect("trava de B na fila")
+        .id
+        .clone();
+
+    let released = poker_api::integrity_hold::decide(
+        &db,
+        &hold_a.id,
+        &admin,
+        poker_api::integrity_hold::Decision::Release,
+        Some("conferido"),
+    )
+    .await
+    .unwrap();
+    assert_eq!(released.status, "RELEASED");
+    poker_api::integrity_hold::ensure_no_open_hold(&db, &a)
+        .await
+        .unwrap();
+    // Liberada, as mãos já analisadas não travam A de novo.
+    assert!(poker_api::integrity_hold::check_deflator_pairs_after_hand(
+        &db,
+        vec![(a.clone(), b.clone())]
+    )
+    .await
+    .is_empty());
+
+    let banned = poker_api::integrity_hold::decide(
+        &db,
+        &hold_b_id,
+        &admin,
+        poker_api::integrity_hold::Decision::Ban,
+        None,
+    )
+    .await
+    .unwrap();
+    assert_eq!(banned.status, "BANNED");
+    let status: String = sqlx::query_scalar("SELECT status FROM users WHERE id = $1")
+        .bind(users[1])
+        .fetch_one(&db)
+        .await
+        .unwrap();
+    assert_eq!(status, "banned");
+    assert!(poker_api::integrity_hold::decide(
+        &db,
+        &hold_b_id,
+        &admin,
+        poker_api::integrity_hold::Decision::Release,
+        None,
+    )
+    .await
+    .is_err());
+
+    cleanup_deflator_pair(&db, &users, table_id).await;
+}
+
+/// Amigos em que o cashback vai sempre para o mesmo lado (fichas num sentido só)
+/// não travam.
+#[tokio::test]
+#[ignore = "Requires PostgreSQL with migration 075 — set DATABASE_URL to run"]
+async fn test_contract_integrity_hold_skips_one_way_deflator_pair() {
+    let db = sqlx::postgres::PgPoolOptions::new()
+        .max_connections(2)
+        .connect(&std::env::var("DATABASE_URL").expect("DATABASE_URL required"))
+        .await
+        .unwrap();
+    let (users, table_id) = seed_deflator_pair(&db, "iw", |a, b| {
+        vec![(a, b, 1_000), (a, b, 1_000), (a, b, 1_000)]
+    })
+    .await;
+    let (a, b) = (users[0].to_string(), users[1].to_string());
+
+    let stats = poker_api::antifraud_report::pair_deflator_stats(&db, &a, &b, 0)
+        .await
+        .unwrap();
+    assert_eq!(stats.deflator_hands, 3);
+    assert_eq!(stats.net_cents, stats.gross_cents);
+    assert_eq!(stats.hands_together, 3);
+    assert!(!stats.alert());
+    assert!(
+        poker_api::integrity_hold::check_deflator_pairs_after_hand(&db, vec![(a.clone(), b)])
+            .await
+            .is_empty()
+    );
+    poker_api::integrity_hold::ensure_no_open_hold(&db, &a)
+        .await
+        .unwrap();
+
+    cleanup_deflator_pair(&db, &users, table_id).await;
+}
+
+/// Regulares honestos: o mesmo cashback cruzado do conluio, mas espalhado em 33 mãos
+/// jogadas juntos (9 por 100), fica só no relatório e não trava.
+#[tokio::test]
+#[ignore = "Requires PostgreSQL with migration 075 — set DATABASE_URL to run"]
+async fn test_contract_integrity_hold_skips_regulars_below_cashback_frequency() {
+    let db = sqlx::postgres::PgPoolOptions::new()
+        .max_connections(2)
+        .connect(&std::env::var("DATABASE_URL").expect("DATABASE_URL required"))
+        .await
+        .unwrap();
+    let (users, table_id) = seed_deflator_pair(&db, "ir", |a, b| {
+        vec![(a, b, 1_000), (b, a, 1_000), (a, b, 500)]
+    })
+    .await;
+    for hand_number in 100..130_i64 {
+        let settlement = serde_json::json!({
+            "players": [
+                {"player_id": users[0].to_string(), "chips_won": 0, "chips_lost": 0},
+                {"player_id": users[1].to_string(), "chips_won": 0, "chips_lost": 0},
+            ]
+        });
+        let hand_id: uuid::Uuid = sqlx::query_scalar(
+            "INSERT INTO hand_history (table_id, hand_number, game_type, small_blind, big_blind,                  settlement_json, loss_deflators_json)              VALUES ($1, $2, 'cash', 25, 50, $3, '[]'::jsonb) RETURNING id",
+        )
+        .bind(table_id)
+        .bind(hand_number)
+        .bind(settlement)
+        .fetch_one(&db)
+        .await
+        .unwrap();
+        for user in &users[..2] {
+            sqlx::query("INSERT INTO hand_participants (hand_id, user_id) VALUES ($1, $2)")
+                .bind(hand_id)
+                .bind(user)
+                .execute(&db)
+                .await
+                .unwrap();
+        }
+    }
+    let (a, b) = (users[0].to_string(), users[1].to_string());
+
+    let stats = poker_api::antifraud_report::pair_deflator_stats(&db, &a, &b, 0)
+        .await
+        .unwrap();
+    assert_eq!(stats.deflator_hands, 3);
+    assert_eq!(stats.hands_together, 33);
+    assert!(stats.alert());
+    assert!(!stats.hold());
+    assert!(
+        poker_api::integrity_hold::check_deflator_pairs_after_hand(&db, vec![(a.clone(), b)])
+            .await
+            .is_empty()
+    );
+    poker_api::integrity_hold::ensure_no_open_hold(&db, &a)
+        .await
+        .unwrap();
+
+    cleanup_deflator_pair(&db, &users, table_id).await;
+}
