@@ -11,7 +11,7 @@ import { actionLabel, newStudySeed, phaseLabel, playStudy, profileLabel, readStu
 import "./training.css";
 
 const chips = (n: number) => n.toLocaleString("pt-BR");
-const variantName: Record<string, string> = { holdem: "Texas Hold’em", short_deck: "Texas Hold’em Short Deck", omaha: "Omaha 4", pineapple_draw: "Brazilian Pineapple" };
+const variantName: Record<string, string> = { holdem: "Texas Hold’em", short_deck: "Texas Hold’em Short Deck", omaha: "No Limit Omaha", pineapple_draw: "Brazilian Pineapple" };
 
 /** Lugares na mesa de seis para 2, 3 ou 4 jogadores: herói embaixo, os outros no arco de cima. */
 const SEAT_ORDER: Record<number, number[]> = { 2: [0, 3], 3: [0, 2, 4], 4: [0, 2, 3, 4], 5: [0, 1, 2, 4, 5], 6: [0, 1, 2, 3, 4, 5] };

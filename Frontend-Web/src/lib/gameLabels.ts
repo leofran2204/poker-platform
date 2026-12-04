@@ -22,7 +22,7 @@ export function gameNameLabel(
 ): string {
   const formatName = format === "cash" ? "Cash Game" : "Torneio";
   if (isPineappleDraw(game)) return `Brazilian Pineapple — ${formatName}`;
-  if (isOmaha(game)) return `Omaha 4 Cartas — ${formatName}`;
+  if (isOmaha(game)) return `No Limit Omaha — ${formatName}`;
   if (game.poker_variant === "short_deck") return `Texas Hold’em Short Deck — ${formatName}`;
   return `Texas Hold’em — ${formatName}`;
 }

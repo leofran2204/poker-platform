@@ -8,7 +8,7 @@ describe("gameNameLabel", () => {
       "Texas Hold’em — Cash Game",
     );
     expect(gameNameLabel({ poker_variant: "omaha" }, "tournament")).toBe(
-      "Omaha 4 Cartas — Torneio",
+      "No Limit Omaha — Torneio",
     );
     expect(gameNameLabel({ poker_variant: "pineapple_draw" }, "cash")).toBe(
       "Brazilian Pineapple — Cash Game",
@@ -21,7 +21,7 @@ describe("gameNameLabel", () => {
       "Texas Hold’em Short Deck — Cash Game",
     );
     expect(gameNameLabel({ poker_variant: "short_deck_omaha" }, "tournament")).toBe(
-      "Omaha 4 Cartas — Torneio",
+      "No Limit Omaha — Torneio",
     );
   });
 });

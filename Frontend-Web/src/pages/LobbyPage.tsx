@@ -26,7 +26,7 @@ const STAKE_OPTIONS: { id: StakeFilter; label: string }[] = [
   { id: "nl025", label: "NL 0,25/0,25" },
   { id: "nl075150", label: "NL 0,75/1,50" },
   { id: "shortdeck050", label: "Short Deck 0,50/0,50" },
-  { id: "omaha050", label: "Omaha 0,50/0,50" },
+  { id: "omaha050", label: "No Limit Omaha 0,50/0,50" },
   { id: "pineapple050", label: "Brazilian Pineapple 0,50/0,50" },
 ];
 

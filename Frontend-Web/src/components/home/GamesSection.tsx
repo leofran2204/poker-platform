@@ -20,7 +20,7 @@ export function GamesSection() {
           Qual mesa é a sua?
         </h2>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-felt-200">
-          Texas Hold&apos;em, Omaha, Short Deck e Brazilian Pineapple usam cartas comunitárias, mas
+          Texas Hold&apos;em, No Limit Omaha, Short Deck e Brazilian Pineapple usam cartas comunitárias, mas
           cada um muda uma peça: o baralho, as cartas na mão ou a forma de montar o jogo. Escolha uma
           modalidade e avance a mão lance a lance, dos blinds ao showdown: apostas, fichas indo para
           o pote e o pagamento ao vencedor.

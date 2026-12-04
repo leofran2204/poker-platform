@@ -1,6 +1,6 @@
 {
   "deflator": {
-    "intro": "Em todas as modalidades da ZT (Texas Hold’em, Short Deck, Omaha 4 e Brazilian Pineapple), no cash e nos torneios, em Play Money e Jogo Real, o Loss Deflator pode redistribuir parte de potes líquidos para perdedores de all-in elegíveis, conforme a equity e as regras do mecanismo. Não elimina perdas e não usa saldo da casa.",
+    "intro": "Em todas as modalidades da ZT (Texas Hold’em, Short Deck, No Limit Omaha e Brazilian Pineapple), no cash e nos torneios, em Play Money e Jogo Real, o Loss Deflator pode redistribuir parte de potes líquidos para perdedores de all-in elegíveis, conforme a equity e as regras do mecanismo. Não elimina perdas e não usa saldo da casa.",
     "steps": [
       {
         "title": "1. All-in pago",
@@ -152,7 +152,7 @@
     },
     {
       "id": "omaha",
-      "name": "Omaha 4 Cartas",
+      "name": "No Limit Omaha",
       "deck": "52 cartas (baralho tradicional)",
       "hole": "4 cartas só suas",
       "make": "Obrigatório usar exatamente 2 da sua mão + 3 da mesa. Nem 1+4, nem 3+2.",

@@ -276,7 +276,7 @@ export function AdminTournamentsPage() {
               setNewTableMax(maxSeatsForVariant(variant));
             }}>
               <option value="holdem">Texas Hold'em (9)</option>
-              <option value="omaha">Omaha 4 (6)</option>
+              <option value="omaha">No Limit Omaha (6)</option>
               <option value="pineapple_draw">Brazilian Pineapple (6)</option>
               <option value="short_deck">Texas Hold’em Short Deck (8)</option>
             </select>
