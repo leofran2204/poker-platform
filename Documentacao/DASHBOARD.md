@@ -321,6 +321,9 @@ Demo: [zerotiltpoker.net](https://zerotiltpoker.net) — staging, **sem** certif
     «Pineapple» sozinho fica para a família clássica (Crazy, Lazy, Ultimate) e para nomes no código.
     Os nomes das mesas no lobby já estavam certos desde a migration 057.
     Publicado em `97ab217b` (03/12, 11:26 BRT).
+  - [x] Trava preventiva do cashback cruzado (04/12, pedido do proprietário): o par suspeito fica sem Jogo Real até um admin liberar ou banir.
+    Regra em `BUSINESS_RULES.md` § 11.2 e Termos 2.4; simulação em `FULL_VALIDATION.md`.
+    Publicado em `ed7e6347` (04/12, 16:42 BRT).
   - [x] Exame curto de dinheiro e segurança antes de crescer o Jogo Real:
     feito em 01/12 ([resultado](historico/RAIO_X_ACADEMY_2026-11.md#exame-curto-de-dinheiro-e-segurança-em-01122026)).
     Carteira, webhook, saque e queda do servidor estão certos.

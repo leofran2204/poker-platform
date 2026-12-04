@@ -664,3 +664,25 @@ Conferido em produção sem login: `/` e `/api/health` respondem 200; os vídeos
 Para voltar: rodar o mesmo script com `1091f7811ae72bf7eb9410aeb18ab314f43f8fe7`; não há migration nova.
 
 Não conferido: a mesa logada em produção, com jogadores de verdade.
+
+## Publicação: trava preventiva do cashback cruzado e Termos 2.4 — 04/12/2026
+
+Publicado `ed7e63475d201cdc489ead7344a73522fc5b382f` às **19:42:59 UTC (16:42 em São Paulo) de 04/12**, por ordem do proprietário («pode commitar, push e deploy»).
+O `vps-release-attested.sh` foi rodado por esta sessão via SSH.
+O Rust CI e o Container Supply Chain ficaram verdes no próprio `ed7e6347`.
+Saída: 1 «Migrations applied», 0 linhas ERROR no boot e `.env` preservado.
+
+Mudança: migration 075 `integrity_holds`, trava automática do par com cashback cruzado (regra em `BUSINESS_RULES.md` § 11.2), fila no painel antifraude e novo item 2.4 dos Termos.
+Antes do commit: `fmt`, `clippy -D warnings`, testes de banco da trava, Vitest 215 de 215 e build do Vite, só com os arquivos desta mudança.
+Campanha massiva e simulação de falso positivo em [FULL_VALIDATION](FULL_VALIDATION.md).
+
+Conferido em produção:
+- `_sqlx_migrations` com a 075 aplicada (`success`), e `integrity_holds` existe com 0 travas.
+- API e site saudáveis.
+- Sem login, `/api/me/integrity-hold` e `/api/admin/antifraud/holds` respondem 401.
+- `ANTIFRAUD_AUTO_HOLD` não está no `.env` da VPS, então a trava fica ligada (padrão).
+
+Para voltar: rodar o mesmo script com `97ab217b4d14b42198519a25fe8cc2b559884988`.
+A tabela `integrity_holds` fica no banco e não atrapalha a versão anterior.
+
+Não conferido: a fila do painel logado como admin em produção e o e-mail de aviso, que só sai quando houver uma trava.
