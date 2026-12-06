@@ -32,39 +32,18 @@ export function HandJournal({ tableId, tableName, initialHand = null, onClose }:
   const [hands, setHands] = useState<JournalHand[]>(() => loadHands(tableId));
   const [view, setView] = useState<JournalHand | null>(initialHand);
   const [step, setStep] = useState(0);
-  const panelRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
 
+  // <dialog> nativo: o navegador fecha com Esc, prende o foco e trava o fundo.
   useEffect(() => {
-    const root = panelRef.current;
-    const focusables = () =>
-      root
-        ? Array.from(
-            root.querySelectorAll<HTMLElement>(
-              'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
-            ),
-          )
-        : [];
-    focusables()[0]?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onClose();
-        return;
-      }
-      if (e.key !== "Tab") return;
-      const list = focusables();
-      if (list.length === 0) return;
-      const i = list.indexOf(document.activeElement as HTMLElement);
-      if (e.shiftKey && i <= 0) {
-        e.preventDefault();
-        list[list.length - 1]?.focus();
-      } else if (!e.shiftKey && (i === list.length - 1 || i < 0)) {
-        e.preventDefault();
-        list[0]?.focus();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose, view]);
+    const dialog = dialogRef.current;
+    if (dialog && !dialog.open) dialog.showModal();
+    // Trocar entre lista e replay apaga o botão focado; o foco volta ao "Fechar".
+    closeRef.current?.focus();
+  }, [view]);
+
+  const close = () => dialogRef.current?.close();
 
   function openReplay(h: JournalHand) {
     setView(h);
@@ -86,23 +65,22 @@ export function HandJournal({ tableId, tableName, initialHand = null, onClose }:
   const snap = view?.snapshots[Math.min(step, (view?.snapshots.length ?? 1) - 1)] ?? null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
-      role="dialog"
-      aria-modal="true"
+    <dialog
+      ref={dialogRef}
+      className="m-auto max-h-[85vh] w-[min(42rem,calc(100vw-2rem))] overflow-y-auto rounded-sm border-2 border-gold bg-felt-950 p-0 text-inherit backdrop:bg-black/70"
       aria-label="Minhas mãos"
-      onClick={onClose}
+      onClose={onClose}
+      onClick={(e) => {
+        // O clique fora do quadro cai no próprio <dialog> (a área escura).
+        if (e.target === e.currentTarget) close();
+      }}
     >
-      <div
-        ref={panelRef}
-        className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-sm border-2 border-gold bg-felt-950 p-4"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className="p-4">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-bold text-gold-bright">
             {view ? "↺ Replay da mão" : `📥 Minhas mãos — ${tableName}`}
           </h2>
-          <button type="button" className="zt-btn-secondary" onClick={onClose}>
+          <button ref={closeRef} type="button" className="zt-btn-secondary" onClick={close}>
             Fechar
           </button>
         </div>
@@ -252,6 +230,6 @@ export function HandJournal({ tableId, tableName, initialHand = null, onClose }:
           </>
         )}
       </div>
-    </div>
+    </dialog>
   );
 }
