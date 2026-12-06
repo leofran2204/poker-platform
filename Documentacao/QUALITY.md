@@ -701,3 +701,20 @@ Antes do commit: 215 de 215 testes do site e o TypeScript sem erro.
 Conferido em produção sem login: `/` e `/api/health` respondem 200, e o pacote do site já traz «No Limit Omaha».
 
 Para voltar: rodar o mesmo script com `ed7e63475d201cdc489ead7344a73522fc5b382f`.
+
+## Publicação: janela «Minhas mãos» com `<dialog>` nativo — 06/12/2026
+
+Publicado `ce5e99936fcaeed996e6db106b3b4f0b0411d7ff` às **20:10:24 UTC (17:10 em São Paulo) de 06/12**, por ordem do proprietário («pode fazer o deploy»).
+O `vps-release-attested.sh` foi rodado por esta sessão via SSH, depois do `--verify-only` com as assinaturas conferidas.
+O Rust CI e o Container Supply Chain ficaram verdes no próprio `ce5e9993`.
+Saída: 1 «Migrations applied», 0 linhas ERROR no boot e `.env` preservado.
+Mudança: a janela «Minhas mãos» da mesa trocou o código próprio de Esc e prisão de foco pelo `<dialog>` com `showModal()`.
+Origem: achado do `legacy-scan` do Modern Web Guidance (Google), rodado sem telemetria e sem instalar o plugin.
+Sem migration: continuam 75.
+Antes do commit: 215 de 215 testes do site, TypeScript e ESLint sem erro, e build do Vite.
+Antes do commit, no Chrome com página de teste temporária: 13 checagens OK no computador e no celular de 390 px.
+Conferido em produção sem login: `/` e `/api/health` respondem 200, e o pacote `TablePage` já traz o `showModal` sem a camada antiga.
+
+Não conferido: a janela aberta numa mesa real em produção, que exige login e mão jogada.
+
+Para voltar: rodar o mesmo script com `c2578d3cd87715ab7433dbe9028b344f9478fa49`.

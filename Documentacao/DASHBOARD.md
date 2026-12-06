@@ -327,6 +327,9 @@ Demo: [zerotiltpoker.net](https://zerotiltpoker.net) — staging, **sem** certif
   - [x] Nome «No Limit Omaha» no lugar de «Omaha 4» no site e no item 6.4 dos Termos (04/12, pedido do proprietário).
     As aulas da Academy ficam como estão, porque a narração fala «Omaha de quatro cartas».
     Publicado em `c2578d3c` (04/12, 18:30 BRT).
+  - [x] Janela «Minhas mãos» da mesa com `<dialog>` nativo (06/12, pedido do proprietário): Esc, foco e fundo travado pelo navegador.
+    Achado do `legacy-scan` do Modern Web Guidance; o resto do site já usa os padrões novos.
+    Publicado em `ce5e9993` (06/12, 17:10 BRT).
   - [x] Exame curto de dinheiro e segurança antes de crescer o Jogo Real:
     feito em 01/12 ([resultado](historico/RAIO_X_ACADEMY_2026-11.md#exame-curto-de-dinheiro-e-segurança-em-01122026)).
     Carteira, webhook, saque e queda do servidor estão certos.
