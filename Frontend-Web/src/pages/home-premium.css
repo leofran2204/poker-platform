@@ -115,6 +115,8 @@
 .hp-disclosure:hover { border-color: var(--lt-line-strong); }
 .hp-disclosure > span { color: var(--lt-accent); font-size: 24px; font-weight: 500; }
 .hp-expanded { margin-top: 16px; padding: 24px; }
+/* Título do bloco aberto: abaixo do título da seção, não do mesmo tamanho. */
+.hp-expanded h2 { font-size: clamp(22px, 2.2vw, 28px); }
 
 /* Controle */
 .hp-control { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 64px; padding-top: 24px; }

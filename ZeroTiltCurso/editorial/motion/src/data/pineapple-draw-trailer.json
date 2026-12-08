@@ -24,7 +24,7 @@
    "id": "t02",
    "chapter": "Brazilian Pineapple",
    "title": "Na sua vez, troca e aposta",
-   "voice": "No flop, na sua vez, você troca uma carta ou mantém as três, e só então aposta. Ana troca o sete e recebe um ás: agora tem trinca de ases. E aposta doze reais.",
+   "voice": "No flop, na sua vez, você troca uma carta ou mantém as três, e só então aposta. Ana troca o sete e recebe um Ás: agora tem trinca de Ases. E aposta doze reais.",
    "visual": {
     "mode": "hand",
     "dealer": 3,
@@ -211,7 +211,7 @@
    "id": "t04",
    "chapter": "Brazilian Pineapple",
    "title": "Showdown",
-   "voice": "No showdown, valem as duas cartas que ficaram na mão. Caio tem sequência, mas Ana tem full house de ases, e o pote de duzentos e dois reais é dela.",
+   "voice": "No showdown, valem as duas cartas que ficaram na mão. Caio tem sequência, mas Ana tem full house de Ases, e o pote de duzentos e dois reais é dela.",
    "visual": {
     "mode": "hand",
     "dealer": 3,
@@ -283,7 +283,7 @@
        2,
        4
       ],
-      "text": "Full house de ases com seis"
+      "text": "Full house de Ases com seis"
      },
      {
       "type": "award",

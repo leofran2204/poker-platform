@@ -13,15 +13,15 @@
       "id": "xm0l4b",
       "lesson": "m0l4",
       "prompt": "No Texas Hold'em, a sequência A-2-3-4-5 enfrenta a sequência 2-3-4-5-6. Qual vence?",
-      "correct": "2-3-4-5-6: na sequência A-2-3-4-5 o ás vale baixo",
-      "wrong": ["A-2-3-4-5, porque tem o ás", "Empate, porque as duas são sequências"]
+      "correct": "2-3-4-5-6: na sequência A-2-3-4-5 o Ás vale baixo",
+      "wrong": ["A-2-3-4-5, porque tem o Ás", "Empate, porque as duas são sequências"]
     },
     {
       "id": "xm0l4c",
       "lesson": "m0l4",
       "prompt": "Você tem A♠ K♦ e o rival A♦ J♣. Board A♥ Q♣ 8♠ 4♦ 2♣. O que decide o pote?",
       "correct": "O rei: A-A-K-Q-8 vence A-A-Q-J-8",
-      "wrong": ["O naipe do ás de cada um", "Nada: é empate, os dois têm par de ases", "O dois da mesa"]
+      "wrong": ["O naipe do Ás de cada um", "Nada: é empate, os dois têm par de Ases", "O dois da mesa"]
     },
     {
       "id": "xm0l5a",
@@ -145,7 +145,7 @@
     {
       "id": "xm5l4b",
       "lesson": "m5l4",
-      "prompt": "Há 46 cartas desconhecidas e duas delas são ases. Olhando duas posições do baralho, sem outra informação, qual é a chance de pelo menos um ás?",
+      "prompt": "Há 46 cartas desconhecidas e duas delas são Ases. Olhando duas posições do baralho, sem outra informação, qual é a chance de pelo menos um Ás?",
       "correct": "1 − (44/46 × 43/45), cerca de 8,60%",
       "wrong": ["2 × 2/46, cerca de 8,70%", "2/46, cerca de 4,35%"]
     },
@@ -203,7 +203,7 @@
       "lesson": "m5l1",
       "prompt": "Short Deck da ZT: A-6-7-8-9 contra 6-7-8-9-T. Qual vence?",
       "correct": "6-7-8-9-T, que termina no dez",
-      "wrong": ["A-6-7-8-9, porque tem o ás", "Empate"]
+      "wrong": ["A-6-7-8-9, porque tem o Ás", "Empate"]
     },
     {
       "id": "xm5l2a",
@@ -217,7 +217,7 @@
       "lesson": "m5l2",
       "prompt": "Omaha 4, river. A mesa tem quatro copas. Você tem flush?",
       "correct": "Não: com uma só copa na mão não há flush, porque são exatamente duas privadas",
-      "wrong": ["Sim, flush de ás", "Sim, mas só se ninguém tiver outra copa"],
+      "wrong": ["Sim, flush de Ás", "Sim, mas só se ninguém tiver outra copa"],
       "hole": ["Ah", "Qs", "Jd", "9c"],
       "board": ["Kh", "8h", "5h", "2h", "7c"]
     },
@@ -273,14 +273,14 @@
     {
       "id": "xm1l3a",
       "lesson": "m1l3",
-      "prompt": "Você segura um ás. Sem outras cartas conhecidas, quantas combinações de AA o rival ainda pode ter?",
+      "prompt": "Você segura um Ás. Sem outras cartas conhecidas, quantas combinações de AA o rival ainda pode ter?",
       "correct": "3",
       "wrong": ["6", "1", "4"]
     },
     {
       "id": "xm1l3b",
       "lesson": "m1l3",
-      "prompt": "Você segura um ás e nenhum rei. Sem outras cartas conhecidas, quantas combinações de AK restam?",
+      "prompt": "Você segura um Ás e nenhum rei. Sem outras cartas conhecidas, quantas combinações de AK restam?",
       "correct": "12",
       "wrong": ["16", "9", "8"]
     },

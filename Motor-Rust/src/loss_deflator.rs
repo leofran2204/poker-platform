@@ -1892,7 +1892,7 @@ mod two_plus_three_tests {
         assert!(equity(&cards("As Ah 5c"), &cards("7c 2d 9h"), &flop, pineapple).is_some());
         let river = cards("Qd Jd Td 4s 3s");
         let at_river = equity(&cards("As Ah 5c"), &cards("Kc 9h Kh"), &river, pineapple);
-        // Vilão faz K-Q-J-T-9 (Kc 9h + Q J T); o herói fica com par de ases.
+        // Vilão faz K-Q-J-T-9 (Kc 9h + Q J T); o herói fica com par de Ases.
         assert_eq!(at_river, Some(0.0));
         // Depois do descarte: quatro ouros na mesa e um só na mão já é flush.
         let four_diamonds = cards("Qd Jd Td 4d 3s");

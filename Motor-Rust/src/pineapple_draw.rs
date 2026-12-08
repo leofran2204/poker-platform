@@ -122,7 +122,7 @@ mod tests {
 
     #[test]
     fn keeps_a_spare_that_pairs_or_draws_to_a_flush() {
-        // O par de ases é a melhor dupla; o 9 de sobra forma par com a mesa e
+        // O par de Ases é a melhor dupla; o 9 de sobra forma par com a mesa e
         // ainda pode virar dois pares ou trinca.
         assert_eq!(suggested_swap(&cards("Ah Ad 9c"), &cards("9h 5s 2d")), None);
         // Quatro copas antes do river: a candidata faz parte do projeto.

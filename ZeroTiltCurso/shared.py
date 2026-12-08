@@ -234,7 +234,7 @@ def PoloMark(color: str = GOLD) -> VGroup:
 
 
 def SunMark(color: str = GOLD) -> VGroup:
-    """Sol com raios (ás-leão: aznás)."""
+    """Sol com raios (Ás-leão: aznás)."""
     disc = Circle(radius=0.12, fill_color=color, fill_opacity=1, stroke_width=0)
     rays = VGroup(*[Line(UP * 0.16, UP * 0.24, stroke_color=color,
                           stroke_width=4).rotate(a * PI / 4, about_point=ORIGIN)

@@ -43,7 +43,7 @@
    "id": "m1l3-03",
    "chapter": "A 3-bet na prática",
    "title": "A 3-bet por valor",
-   "voice": "Veja o exercício. A mesa é de Texas cash, com cem big blinds de stack. O cutoff abre para dois big blinds e meio, e você está no botão com ás e rei de copas. No plano de treino, isso é uma 3-bet por valor, com referência de sete e meio a oito big blinds. Você aumenta para oito no total. Os blinds desistem, e o cutoff paga.",
+   "voice": "Veja o exercício. A mesa é de Texas cash, com cem big blinds de stack. O cutoff abre para dois big blinds e meio, e você está no botão com Ás e rei de copas. No plano de treino, isso é uma 3-bet por valor, com referência de sete e meio a oito big blinds. Você aumenta para oito no total. Os blinds desistem, e o cutoff paga.",
    "visual": {
     "mode": "hand",
     "variant": "holdem",
@@ -166,8 +166,8 @@
   {
    "id": "m1l3-05",
    "chapter": "Contagem de combinações",
-   "title": "O ás na sua mão",
-   "voice": "Agora, os bloqueadores. Sem cartas conhecidas, existem seis combinações de par de ases e dezesseis de ás e rei. Se você segura um ás, sem conhecer outras cartas, restam três combinações de par de ases e doze de ás e rei.",
+   "title": "O Ás na sua mão",
+   "voice": "Agora, os bloqueadores. Sem cartas conhecidas, existem seis combinações de par de Ases e dezesseis de Ás e rei. Se você segura um Ás, sem conhecer outras cartas, restam três combinações de par de Ases e doze de Ás e rei.",
    "visual": {
     "mode": "compare",
     "columns": [
@@ -184,14 +184,14 @@
       "tone": "mint"
      },
      {
-      "title": "Com um ás na sua mão",
+      "title": "Com um Ás na sua mão",
       "items": [
        "AA: 3 combinações",
        "AK: 12 combinações"
       ],
       "cues": [
        "restam três",
-       "doze de ás e rei"
+       "doze de Ás e rei"
       ],
       "tone": "gold"
      }
@@ -202,7 +202,7 @@
    "id": "m1l3-06",
    "chapter": "Bloqueadores têm dois lados",
    "title": "Bloqueadores têm dois lados",
-   "voice": "Mas o bloqueador tem dois lados. Segurar um ás reduz certas mãos fortes do rival, e também algumas mãos com que ele desistiria. Um bloqueador, sozinho, não dá a frequência de fold. Liste primeiro o range de abertura, depois as mãos que pagam e as que aumentam de novo.",
+   "voice": "Mas o bloqueador tem dois lados. Segurar um Ás reduz certas mãos fortes do rival, e também algumas mãos com que ele desistiria. Um bloqueador, sozinho, não dá a frequência de fold. Liste primeiro o range de abertura, depois as mãos que pagam e as que aumentam de novo.",
    "visual": {
     "mode": "steps",
     "lines": [
@@ -215,7 +215,7 @@
      "e também algumas",
      "Liste primeiro"
     ],
-    "note": "Bloquear ases não prova que o blefe lucra"
+    "note": "Bloquear Ases não prova que o blefe lucra"
    }
   },
   {

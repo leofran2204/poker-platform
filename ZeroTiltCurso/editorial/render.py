@@ -578,7 +578,7 @@ def speak(text):
     # "&" no título ("Potes Multiway & Set Mining") quebrava o SSML da Azure; fala-se "e".
     text = re.sub(r'\s*&\s*', ' e ', text)
     text = re.sub(r'^\s*(?:\d+\.|-)\s*', '', text, flags=re.M)
-    ranks = {'A':'ás','K':'rei','Q':'dama','J':'valete','T':'dez',
+    ranks = {'A':'Ás','K':'rei','Q':'dama','J':'valete','T':'dez',
              '2':'dois','3':'três','4':'quatro','5':'cinco','6':'seis','7':'sete','8':'oito','9':'nove'}
     suits = {'h':'copas','d':'ouros','c':'paus','s':'espadas'}
     # Bare "As" is an article unless next to another concrete card.
@@ -597,7 +597,7 @@ def speak(text):
     text = re.sub(r'\b(?=[AKQJT2-9]*[AKQJT])[AKQJT2-9]{3,5}\b',expand_sequence,text)
     def expand_hand(match):
         a,b,style=match.groups()
-        pair='par de '+{'A':'ases','K':'reis','Q':'damas','J':'valetes','T':'dez'}.get(a,ranks[a])
+        pair='par de '+{'A':'Ases','K':'reis','Q':'damas','J':'valetes','T':'dez'}.get(a,ranks[a])
         value=pair if a==b else ranks[a]+' e '+ranks[b]
         return value+({'s':' do mesmo naipe','o':' de naipes diferentes'}.get(style,''))
     text = re.sub(r'\b(?=[AKQJT2-9]*[AKQJTso])([AKQJT2-9])([AKQJT2-9])([so])?\b',expand_hand,text)

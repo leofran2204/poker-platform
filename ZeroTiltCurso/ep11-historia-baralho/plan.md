@@ -32,7 +32,7 @@ Voz Edge-TTS pt-BR-AntonioNeural. Texto integral (7 atos = seg1..seg7):
 
 Na China do século nove, na época da dinastia Tang, a corte se divertia com tiras de papel marcadas com símbolos. Dali, pela Rota da Seda, a ideia viajou para o oeste.
 
-Na Pérsia, nasceu o gandjifa: noventa e seis cartas em oito naipes, com rei e ministro. E o aznás, com vinte e cinco cartas em cinco naipes: xá, dama, soldado, bailarino e ás.
+Na Pérsia, nasceu o gandjifa: noventa e seis cartas em oito naipes, com rei e ministro. E o aznás, com vinte e cinco cartas em cinco naipes: xá, dama, soldado, bailarino e Ás.
 
 No Egito dos mamelucos, o baralho já tinha cinquenta e duas cartas em quatro naipes — o exemplar de Topcapi sobrevive até hoje. Em mil trezentos e setenta, as cartas chegam à Europa: Catalunha, Florença, Paris.
 

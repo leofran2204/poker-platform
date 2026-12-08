@@ -193,12 +193,12 @@ def model_hand(prefix, chapters, short=False):
                  ev("collect", "as fichas vão para o pote")],
                 banner="Pré-flop · apostas"),
         h.scene(f"{prefix}flop", c["flop"], "Flop: na sua vez, troca e depois aposta",
-                "O flop abre três cartas comunitárias: ás, dama e seis. "
+                "O flop abre três cartas comunitárias: Ás, dama e seis. "
                 "Daqui em diante, quem fala primeiro é o jogador mais à esquerda do botão que ainda está na mão: aqui, Ana. "
                 "No Brazilian Pineapple, a troca acontece na vez de cada jogador. "
                 "Primeiro, ele decide se troca uma carta ou mantém as três; só depois aposta, paga, passa ou desiste. "
                 "Por isso, os botões de Ana começam por Trocar e Manter; depois da troca, aparecem Check e Aposta. "
-                "Ana troca o sete. A carta trocada sai do jogo, e outra vem do baralho: um ás. Agora Ana tem trinca de ases. "
+                "Ana troca o sete. A carta trocada sai do jogo, e outra vem do baralho: um Ás. Agora Ana tem trinca de Ases. "
                 "Com a troca feita, ela aposta doze reais. Pelo limite do pote, poderia apostar até trinta e seis.",
                 [ev("board", "abre três cartas", cards=["As", "Qd", "6h"]),
                  ev("swap", "Ana troca o sete", player=0, position=2, receive="Ac"),
@@ -241,7 +241,7 @@ def model_hand(prefix, chapters, short=False):
                 "primeiro troca uma carta ou mantém as três, depois descarta uma e fica com duas, e só então age. "
                 "Ana troca o rei. Ela ia descartar o rei de qualquer jeito, então trocar antes não custa nada: "
                 "se a carta nova não ajudar, é ela que vai embora. Vem um dois de paus, que não ajuda. "
-                "Ana descarta o dois e fica com os dois ases. "
+                "Ana descarta o dois e fica com os dois Ases. "
                 "O descarte é obrigatório para quem segue na mão, e a carta descartada fica aberta por dois segundos, "
                 "para todos verem, antes de ir para a pilha de descarte. A carta trocada, não: essa ninguém vê. "
                 "Depois, Ana aposta trinta e cinco reais. "
@@ -263,12 +263,12 @@ def model_hand(prefix, chapters, short=False):
                  ev("collect", "as fichas vão para o pote")],
                 banner="River · troca, descarte e aposta"),
         h.scene(f"{prefix}show", c["show"], "Showdown",
-                "Agora é o showdown, a hora de mostrar as cartas. Caio mostra valete e dez: com o ás, o rei e a dama da mesa, "
-                "forma uma sequência até o ás. Ana mostra os dois ases: com o ás e os dois seis da mesa, forma um full house, "
-                "três ases e dois seis. Repare que cada um usou as duas cartas da mão. "
+                "Agora é o showdown, a hora de mostrar as cartas. Caio mostra valete e dez: com o Ás, o rei e a dama da mesa, "
+                "forma uma sequência até o Ás. Ana mostra os dois Ases: com o Ás e os dois seis da mesa, forma um full house, "
+                "três Ases e dois seis. Repare que cada um usou as duas cartas da mão. "
                 "Full house vence sequência, e o pote de duzentos e dois reais vai para Ana.",
                 [ev("reveal", "Caio mostra", players=[2]),
-                 ev("highlight", "Ana mostra", player=0, hole=[0, 1], boardPick=[0, 2, 4], text="Full house de ases com seis"),
+                 ev("highlight", "Ana mostra", player=0, hole=[0, 1], boardPick=[0, 2, 4], text="Full house de Ases com seis"),
                  ev("award", "vai para Ana", player=0)],
                 banner="Showdown", pad=1.6),
     ]
@@ -291,7 +291,7 @@ def teaser():
     h = custom(START_CARDS, [], 3600, stacks=(9100, 9100, 9100, 9100))
     scenes.append(h.scene("t02", chapter, "Na sua vez, troca e aposta",
                           "No flop, na sua vez, você troca uma carta ou mantém as três, e só então aposta. "
-                          "Ana troca o sete e recebe um ás: agora tem trinca de ases. E aposta doze reais.",
+                          "Ana troca o sete e recebe um Ás: agora tem trinca de Ases. E aposta doze reais.",
                           [ev("board", "No flop", cards=["As", "Qd", "6h"]),
                            ev("swap", "Ana troca o sete", player=0, position=2, receive="Ac"),
                            ev("bet", "aposta doze reais", player=0, to=1200)],
@@ -315,9 +315,9 @@ def teaser():
     h = custom(show_cards, ["As", "Qd", "6h", "Kh", "6s"], 20200, stacks=(1400, 7900, 1400, 9100), folded=(1, 3))
     scenes.append(h.scene("t04", chapter, "Showdown",
                           "No showdown, valem as duas cartas que ficaram na mão. "
-                          "Caio tem sequência, mas Ana tem full house de ases, e o pote de duzentos e dois reais é dela.",
+                          "Caio tem sequência, mas Ana tem full house de Ases, e o pote de duzentos e dois reais é dela.",
                           [ev("reveal", "valem as duas cartas", players=[2]),
-                           ev("highlight", "Ana tem full house", player=0, hole=[0, 1], boardPick=[0, 2, 4], text="Full house de ases com seis"),
+                           ev("highlight", "Ana tem full house", player=0, hole=[0, 1], boardPick=[0, 2, 4], text="Full house de Ases com seis"),
                            ev("award", "o pote de duzentos", player=0)],
                           banner="Showdown", pad=1.0))
     scenes.append(outro("t99", chapter,
@@ -343,12 +343,12 @@ def flush_scene(scene_id, chapter):
     h = custom(FLUSH_CARDS, FLUSH_BOARD, 1400, folded=(3,))
     return h.scene(scene_id, chapter, "Uma carta da mão já basta",
                    "Com duas cartas na mão, você forma a melhor mão de cinco como no Texas Hold’em: pode usar as duas, "
-                   "uma só ou nenhuma. Aqui há quatro copas na mesa, e Ana tem o ás de copas: o flush mais alto possível. "
+                   "uma só ou nenhuma. Aqui há quatro copas na mesa, e Ana tem o Ás de copas: o flush mais alto possível. "
                    "Não há o que melhorar, então ela mantém as três e descarta um sete. "
                    "Uma carta da mão já basta para o flush.",
                    [ev("keep", "ela mantém as três", player=0),
                     ev("discard", "descarta um sete", player=0, position=1),
-                    ev("highlight", "Uma carta da mão", player=0, hole=[0], boardPick=[0, 1, 2, 3], text="Flush de copas com o ás")],
+                    ev("highlight", "Uma carta da mão", player=0, hole=[0], boardPick=[0, 1, 2, 3], text="Flush de copas com o Ás")],
                    banner="River · descarte")
 
 
@@ -430,7 +430,7 @@ def rules():
     scenes += [
         flush_scene("r22", "Formação da mão"),
         lines("r23", "Formação da mão", "Ranking clássico",
-              "O ranking é o clássico. Sequência vence trinca. Já o full house fica acima de qualquer flush, mesmo do mais alto. E ás, dois, três, quatro e cinco formam a sequência mais baixa.",
+              "O ranking é o clássico. Sequência vence trinca. Já o full house fica acima de qualquer flush, mesmo do mais alto. E Ás, dois, três, quatro e cinco formam a sequência mais baixa.",
               ["Sequência vence trinca", "Full house vence flush", "A-2-3-4-5 é a sequência baixa"],
               ["Sequência vence", "o full house", "sequência mais baixa"]),
         lines("r24", "Apostas", "Blinds e limite do pote",
@@ -502,8 +502,8 @@ def lesson_m5l3():
     h = custom([["As", "Qs", "4d"], ["Kh", "Jc", "9d"], ["Tc", "Td", "5c"], ["7h", "6h", "2c"]], ["Qh", "8s", "3s"], 400,
                stacks=(9900, 9900, 9900, 9900))
     scenes.append(h.scene("m5l3-04", chapter_swap, "Troque a carta que fica fora",
-                          "No flop, Ana tem ás e dama de espadas e o quatro de ouros. Na mesa, dama de copas, oito e três de espadas. "
-                          "A dupla que ela levaria ao showdown é clara: ás e dama de espadas, com par de damas e quatro espadas para o flush. "
+                          "No flop, Ana tem Ás e dama de espadas e o quatro de ouros. Na mesa, dama de copas, oito e três de espadas. "
+                          "A dupla que ela levaria ao showdown é clara: Ás e dama de espadas, com par de damas e quatro espadas para o flush. "
                           "O quatro de ouros não entra em nenhum plano. Ana troca o quatro e recebe um sete de paus, que não ajuda. "
                           "Ela não perdeu nada: a dupla boa continua na mão. Depois da troca, Ana aposta três reais.",
                           [ev("highlight", "A dupla que ela levaria", player=0, hole=[0, 1], boardPick=[0, 1, 2], text="Par de damas e quatro espadas"),
@@ -515,8 +515,8 @@ def lesson_m5l3():
     h = custom([["Ah", "Kh", "Kc"], ["Qd", "Js", "9c"], ["8d", "8c", "4s"], ["Ts", "5d", "3c"]], ["Kd", "7h", "2h"], 400,
                stacks=(9900, 9900, 9900, 9900))
     scenes.append(h.scene("m5l3-05", chapter_swap, "Quando manter: as três trabalham",
-                          "Agora, Ana tem ás e rei de copas e o rei de paus. Na mesa, rei de ouros, sete e dois de copas. "
-                          "Os dois reis da mão formam trinca. E o ás e o rei de copas, com as duas copas da mesa, "
+                          "Agora, Ana tem Ás e rei de copas e o rei de paus. Na mesa, rei de ouros, sete e dois de copas. "
+                          "Os dois reis da mão formam trinca. E o Ás e o rei de copas, com as duas copas da mesa, "
                           "buscam o flush mais alto. São dois planos, e cada um usa uma dupla diferente: "
                           "trocar qualquer carta mataria um deles. Ana mantém as três e aposta quatro reais. "
                           "No river, o descarte escolhe o plano que vai ao showdown. E todos veem que ela não trocou nenhuma.",
@@ -528,10 +528,10 @@ def lesson_m5l3():
     h = custom([["Ac", "Kd", "5h"], ["Qh", "Jh", "9c"], ["Td", "7s", "4h"], ["9h", "6c", "2c"]], ["As", "Kc", "8d", "3s"], 1600,
                stacks=(9300, 9300, 9900, 9900), folded=(2, 3))
     scenes.append(h.scene("m5l3-06", chapter_river, "Troque o que você ia descartar",
-                          "No river, Ana tem ás de paus, rei de ouros e cinco de copas. Na mesa, ás, rei, oito, três e dois. "
+                          "No river, Ana tem Ás de paus, rei de ouros e cinco de copas. Na mesa, Ás, rei, oito, três e dois. "
                           "Ás e rei formam dois pares, e o cinco vai para o descarte. Mas, no river, a troca vem antes do descarte, "
                           "e trocar a carta que você ia descartar não custa nada: se a carta nova não ajudar, é ela que vai embora. "
-                          "Ana troca o cinco. Um ás ou um rei daria trinca: são quatro cartas boas entre as quarenta e quatro que ela não vê, "
+                          "Ana troca o cinco. Um Ás ou um rei daria trinca: são quatro cartas boas entre as quarenta e quatro que ela não vê, "
                           "cerca de nove por cento. Vem um seis de ouros, que não ajuda. "
                           "Ana descarta o seis e fica com os mesmos dois pares de antes. Depois, ela passa a vez. "
                           "O único custo é a informação: todos veem que ela trocou uma carta e veem o seis que ela descartou.",
@@ -550,7 +550,7 @@ def lesson_m5l3():
                           "Quem mantém no flop costuma gostar das três cartas: uma mão feita, ou dois planos ao mesmo tempo, "
                           "como Ana no exemplo dos reis. Quem troca uma ainda tem uma carta sobrando e talvez procure melhorar. "
                           "É uma pista, não uma prova: manter também pode ser blefe. "
-                          "Ana tem par de noves com ás. Contra quem manteve e apostou, ela não aumenta: troca o quatro e só paga.",
+                          "Ana tem par de noves com Ás. Contra quem manteve e apostou, ela não aumenta: troca o quatro e só paga.",
                           [ev("keep", "Beto mantém as três", player=1),
                            ev("bet", "aposta quatro reais", player=1, to=400),
                            ev("swap", "Caio troca uma", player=2, position=2, receive="Qd"),
@@ -594,10 +594,10 @@ def lesson_m5l4():
                     kicker, ["Objetivo: contar opções e calcular uma chance exata"], "Fichas sem valor · este curso não promete lucro")]
     h = custom([["Ad", "Kd", "Js"], ["9c", "8c", "4d"], ["7h", "7s", "3c"], ["6d", "5d", "2h"]], ["Ah", "Qc", "2s", "Tc"], 1400, folded=(3,))
     scenes.append(h.scene("m5l4-02", "Três duplas possíveis", "Três cartas, três duplas",
-                          "Com três cartas na mão, existem três duplas possíveis para levar ao showdown. Aqui, no turn, Ana tem ás, rei e valete. "
-                          "O rei e o valete fecham a sequência com o ás, a dama e o dez da mesa. O ás da mão é a carta que sobra.",
+                          "Com três cartas na mão, existem três duplas possíveis para levar ao showdown. Aqui, no turn, Ana tem Ás, rei e valete. "
+                          "O rei e o valete fecham a sequência com o Ás, a dama e o dez da mesa. O Ás da mão é a carta que sobra.",
                           [ev("highlight", "O rei e o valete", player=0, hole=[1, 2], boardPick=[0, 1, 3],
-                              text="Sequência até o ás: rei e valete da mão")],
+                              text="Sequência até o Ás: rei e valete da mão")],
                           banner="Turn"))
     scenes += [
         lines("m5l4-03", "Três duplas possíveis", "Quantas mãos de cinco cartas?",
@@ -606,26 +606,26 @@ def lesson_m5l4():
               ["Flop: 3 mãos possíveis", "Turn: 15", "River: 46", "Compartilham cartas: não são chances independentes"],
               ["o flop", "o turn", "o river", "compartilham cartas"]),
         lines("m5l4-04", "Uma chance exata", "A carta que você recebe na troca",
-              "Agora uma chance exata. Você tem ás, rei e sete; na mesa, ás, dama e dois. Você conhece seis cartas, "
-              "então restam quarenta e seis desconhecidas. Dois ases estão entre elas. Ao trocar o sete, a chance de receber um ás "
+              "Agora uma chance exata. Você tem Ás, rei e sete; na mesa, Ás, dama e dois. Você conhece seis cartas, "
+              "então restam quarenta e seis desconhecidas. Dois Ases estão entre elas. Ao trocar o sete, a chance de receber um Ás "
               "é de dois em quarenta e seis: cerca de quatro vírgula três por cento.",
-              ["6 cartas conhecidas → 46 desconhecidas", "2 ases restantes", "2 ÷ 46 ≈ 4,35%"],
-              ["seis cartas", "Dois ases", "dois em quarenta e seis"],
+              ["6 cartas conhecidas → 46 desconhecidas", "2 Ases restantes", "2 ÷ 46 ≈ 4,35%"],
+              ["seis cartas", "Dois Ases", "dois em quarenta e seis"],
               note="Hipótese: baralho embaralhado, sem ler as mãos dos oponentes"),
         lines("m5l4-05", "Uma chance exata", "O que a conta não diz",
               "Essa conta não diz se você vai ganhar. Os oponentes também trocam, a mesa muda e, no fim, só duas das suas cartas contam. "
               "As cartas que eles trocaram continuam desconhecidas: não invente o valor delas. Só o descarte do river aparece aberto.",
-              ["Receber o ás não garante a vitória", "Os oponentes também trocam", "Carta trocada continua desconhecida"]),
+              ["Receber o Ás não garante a vitória", "Os oponentes também trocam", "Carta trocada continua desconhecida"]),
     ]
-    scenes += quiz_pair("m5l4", "Exercício", "Trocando o 7♣, qual a chance de receber um ás?",
+    scenes += quiz_pair("m5l4", "Exercício", "Trocando o 7♣, qual a chance de receber um Ás?",
                         [("A", "2 em 46", "dois em quarenta e seis"), ("B", "2 em 52", "dois em cinquenta e dois"),
                          ("C", "3 em 46", "três em quarenta e seis")], "A",
-                        "Exercício. Você tem ás de ouros, rei de ouros e sete de paus. Na mesa, ás de copas, dama de paus e dois de espadas. "
-                        "Você troca o sete. Qual a chance de receber um ás? A: dois em quarenta e seis. B: dois em cinquenta e dois. "
+                        "Exercício. Você tem Ás de ouros, rei de ouros e sete de paus. Na mesa, Ás de copas, dama de paus e dois de espadas. "
+                        "Você troca o sete. Qual a chance de receber um Ás? A: dois em quarenta e seis. B: dois em cinquenta e dois. "
                         "C: três em quarenta e seis. Pause o vídeo e responda.",
-                        "Resposta: A, dois em quarenta e seis. Você conhece seis cartas, e duas delas são ases. "
-                        "Restam quarenta e seis cartas desconhecidas e dois ases.",
-                        "6 cartas conhecidas, 2 ases já vistos · restam 46 cartas e 2 ases", ["Ad", "Kd", "7c"], ["Ah", "Qc", "2s"])
+                        "Resposta: A, dois em quarenta e seis. Você conhece seis cartas, e duas delas são Ases. "
+                        "Restam quarenta e seis cartas desconhecidas e dois Ases.",
+                        "6 cartas conhecidas, 2 Ases já vistos · restam 46 cartas e 2 Ases", ["Ad", "Kd", "7c"], ["Ah", "Qc", "2s"])
     scenes += [lines("m5l4-30", "Laboratório", "Leve a aula para a mesa", LAB_VOICE, LAB_LINES),
                outro("m5l4-99", "Fechamento", OUT_VOICE, OUT_LINES)]
     write("academy-m5l4", "Aula m5l4 — Combinações, trocas e probabilidade", scenes, lesson="m5l4")
@@ -660,12 +660,12 @@ def lesson_m5l5():
               ["naquele instante", "De três cartas", "Trocas futuras"]),
     ]
     scenes += quiz_pair("m5l5", "Exercício", "Qual carta você descarta?",
-                        [("A", "O ás de copas", "o ás de copas"), ("B", "Um dos setes", "um dos setes")], "B",
-                        "Exercício. No river, você tem ás de copas e dois setes. Na mesa, rei, nove, seis e três de copas, e o valete de paus. "
-                        "Qual carta você descarta? A: o ás de copas. B: um dos setes. Pause o vídeo e responda.",
-                        "Resposta: B, um dos setes. O ás de copas, com as quatro copas da mesa, forma o flush. Uma carta da mão já basta. "
+                        [("A", "O Ás de copas", "o Ás de copas"), ("B", "Um dos setes", "um dos setes")], "B",
+                        "Exercício. No river, você tem Ás de copas e dois setes. Na mesa, rei, nove, seis e três de copas, e o valete de paus. "
+                        "Qual carta você descarta? A: o Ás de copas. B: um dos setes. Pause o vídeo e responda.",
+                        "Resposta: B, um dos setes. O Ás de copas, com as quatro copas da mesa, forma o flush. Uma carta da mão já basta. "
                         "O par de setes não melhora essa mão.",
-                        "Quatro copas na mesa + ás de copas = flush · descarte um dos setes", ["Ah", "7s", "7d"], ["Kh", "9h", "6h", "3h", "Jc"])
+                        "Quatro copas na mesa + Ás de copas = flush · descarte um dos setes", ["Ah", "7s", "7d"], ["Kh", "9h", "6h", "3h", "Jc"])
     scenes += [lines("m5l5-30", "Laboratório", "Leve a aula para a mesa", LAB_VOICE, LAB_LINES),
                outro("m5l5-99", "Fechamento", OUT_VOICE, OUT_LINES)]
     write("academy-m5l5", "Aula m5l5 — Showdown, empates e leitura de equity", scenes, lesson="m5l5")

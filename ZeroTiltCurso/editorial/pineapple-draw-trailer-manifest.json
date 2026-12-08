@@ -6,7 +6,7 @@
   "rendererVersion": 2,
   "composition": "PineappleDrawTrailer",
   "script": "src/data/pineapple-draw-trailer.json",
-  "scriptHash": "b51649fda2a84b3e02c8e7870ca36b8f668a17a34fe28282a662a74142e1195a",
+  "scriptHash": "7a6c4cf4b98f419eee341eeb743e139b6f879349fb67962b3893cee941d3cb84",
   "bettingRuleVersion": "pineapple_draw_v4",
   "durationSeconds": 64.34,
   "width": 1920,
@@ -16,7 +16,7 @@
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
-  "narrationHash": "2e55f8f7cff000052d67bd8812324d93a582e3ed7b2c7394efbb87a8fa79d0c5",
+  "narrationHash": "05d4752c57834ebb7e6737bd519e4b570b677e69fb80627de8ff2c0f23f57e01",
   "chapters": [
     {
       "start": 0.0,
@@ -26,8 +26,8 @@
   "sha256": "1fe2f58f57efce383527f73807ddcabbaf606ec2d39e23cc3bca07dd4f07286d",
   "assetHashes": {
     "mp4": "1fe2f58f57efce383527f73807ddcabbaf606ec2d39e23cc3bca07dd4f07286d",
-    "vtt": "9d98f5447df9fb7d4403a39175ed4e6f55a588ed62f4c525b3a06a83cb62f409",
+    "vtt": "897b52aecb4a59221562957d7d8562bad59b3922c481b3dd39fc0b45002ae235",
     "webp": "49f8338197aa81e85df857f56824739aec4eeb9b402e907285687cbedfa6373b"
   },
-  "mediaRevision": "8d655443a396ff23ee7d956b2ff5b77ddf54cb5b704a820797074b1a2b84c2a9"
+  "mediaRevision": "6c1a59616e834a4b394f66b468786b177a0c2826fda1cadd54b1042967ced2ea"
 }

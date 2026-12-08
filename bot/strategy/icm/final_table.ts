@@ -1,5 +1,5 @@
 // Mesa final: push/fold ICM por profundidade e posicao.
-// Ranges em notacao (parseRange), nao em % sobre ordem cash — ases offsuit
+// Ranges em notacao (parseRange), nao em % sobre ordem cash — Ases offsuit
 // fracos valem muito no shove curto e ficariam de fora de um top% cash.
 // Baselines simplificados. Para producao, gerar via ICMIZER/HRC e
 // substituir por lookup JSON por (posicao, stack, payouts, jogadores).

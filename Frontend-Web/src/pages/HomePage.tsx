@@ -19,7 +19,7 @@ const reveal = {
 };
 const VARIANTS = [
   ["pineapple","Brazilian Pineapple","Exclusivo ZT Poker","♥","Três cartas na mão. No flop, no turn e no river, na sua vez, mantenha ou troque uma antes de apostar. No river, depois da troca, descarte uma, aberta para a mesa, e jogue com duas.","3 cartas · 3 trocas · 1 descarte"],
-  ["shortdeck","Short Deck","Outra dinâmica","♦","Do 6 ao ás. Aqui, flush supera full house e trinca supera sequência.","36 cartas"],
+  ["shortdeck","Short Deck","Outra dinâmica","♦","Do 6 ao Ás. Aqui, flush supera full house e trinca supera sequência.","36 cartas"],
   ["omaha","No Limit Omaha","Mais combinações","♣","Quatro cartas na mão. Use exatamente duas delas e três comunitárias.","2 + 3 no showdown"],
   ["holdem","Texas Hold’em","O clássico","♠","Duas cartas na mão, cinco na mesa. Forme a melhor combinação de cinco.","52 cartas"],
 ];
@@ -64,13 +64,13 @@ function VisitorHome() {
     <section className="hp-section hp-games" id="modalidades" aria-labelledby="games-title"><motion.header className="hp-heading" {...reveal}><p className="hp-kicker">Encontre a sua mesa</p><h2 id="games-title">Quatro jogos. Novas maneiras de pensar.</h2><p>Uma conta, diferentes desafios. Conheça as regras antes de entrar.</p></motion.header>
       <div className="hp-variants">{VARIANTS.map(([tone,name,detail,symbol,body,tag],i)=><motion.article className={`hp-variant ${tone}`} key={name} {...reveal} transition={{ ...reveal.transition, delay: i * 0.06 }}><div className="hp-variant-top"><p>{detail}</p><span aria-hidden="true">{symbol}</span></div><h3>{name}</h3><p>{body}</p><span className="hp-tag">{tag}</span></motion.article>)}</div>
       <button type="button" className="hp-disclosure" aria-expanded={gamesOpen} aria-controls="home-replays" onClick={()=>setGamesOpen(!gamesOpen)}>{gamesOpen ? "Fechar demonstrações" : "Ver uma mão de cada modalidade"}<span aria-hidden="true">{gamesOpen ? "−" : "+"}</span></button>
-      <div id="home-replays" hidden={!gamesOpen}>{gamesOpen && <div className="hp-expanded zt-dark-island"><Suspense fallback={<p role="status">Carregando demonstrações…</p>}><Games /></Suspense></div>}</div>
+      <div id="home-replays" hidden={!gamesOpen}>{gamesOpen && <div className="hp-expanded"><Suspense fallback={<p role="status">Carregando demonstrações…</p>}><Games /></Suspense></div>}</div>
     </section>
     <section className="hp-section hp-control" aria-labelledby="control-title"><div><p className="hp-kicker">Clareza para jogar</p><h2 id="control-title">O controle também faz parte do jogo.</h2></div><div className="hp-control-list">
       <article><h3>Treino grátis</h3><p>Fichas virtuais, sem valor, para experimentar. O saldo de treino é separado do saldo de Jogo Real.</p></article>
       <article><h3>Conheça o Loss Deflator</h3><p>Entenda quando se aplica a redistribuição de parte do pote líquido e acompanhe os exemplos. O mecanismo não elimina perdas.</p><button type="button" className="hp-link" aria-expanded={deflatorOpen} aria-controls="home-deflator-details" onClick={()=>setDeflatorOpen(!deflatorOpen)}>{deflatorOpen ? "Fechar explicação" : "Ver regras e simulação"}</button></article>
       <article><h3>Respeite seu limite</h3><p>Defina tempo e orçamento. Faça uma pausa quando a vontade de recuperar perdas começar a guiar suas decisões.</p><Link to="/jogo-responsavel" className="hp-link">Jogo responsável</Link></article>
-    </div><div id="home-deflator-details" className="hp-full" hidden={!deflatorOpen}>{deflatorOpen && <div className="hp-expanded zt-dark-island"><Suspense fallback={<p role="status">Carregando explicação…</p>}><Deflator /></Suspense></div>}</div></section>
+    </div><div id="home-deflator-details" className="hp-full" hidden={!deflatorOpen}>{deflatorOpen && <div className="hp-expanded"><Suspense fallback={<p role="status">Carregando explicação…</p>}><Deflator /></Suspense></div>}</div></section>
     <section className="hp-band" aria-labelledby="agent-title"><div className="hp-section hp-agent"><div><p className="hp-kicker">Agente ZT Poker</p><h2 id="agent-title">Uma comunidade. Um único nível.</h2><p className="hp-body">Traga jogadores diretamente, acompanhe sua operação e desenvolva sua comunidade.</p><Link to="/rede" className="hp-link">Conhecer o programa</Link></div><div className="hp-agent-numbers"><div><strong>30%</strong><span>do NGR dos jogadores diretos</span></div><div><strong>35%</strong><span>ao atingir a meta mensal</span></div><p>Sujeito à aprovação, às regras do programa e ao fechamento mensal conciliado. NGR é a receita líquida elegível, não o valor dos depósitos.</p></div></div></section>
     <section className="hp-section hp-final" aria-labelledby="final-title"><h2 id="final-title">Sua próxima decisão? Começar a aprender.</h2><Link to="/register" className="hp-button">Criar conta grátis</Link><p>18+ · Poker envolve risco de perda. Jogue com responsabilidade.</p></section>
   </div>;

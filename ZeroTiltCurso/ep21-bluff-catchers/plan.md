@@ -24,7 +24,7 @@ Voz Edge-TTS pt-BR-AntonioNeural. Texto integral (5 atos = seg1..seg5):
 
 Primeira pergunta: a história dele é lógica? Aposta pequena no flóp, check no târn e bomba no ríver? Linha quebrada cheira a blefe. Vilão coerente raramente blefa o ríver. Aposta que muda de tamanho sem motivo entrega o jogo.
 
-Segunda: os blockers. Par tem seis combinações, mão não pareada tem dezesseis. Um Ás na sua mão corta os ases dele de seis para três — metade some. Ás de espadas com três espadas na mesa? O nâtz flâsh dele deixa de existir. Sem blocker, o call precisa de preço ainda melhor.
+Segunda: os blockers. Par tem seis combinações, mão não pareada tem dezesseis. Um Ás na sua mão corta os Ases dele de seis para três — metade some. Ás de espadas com três espadas na mesa? O nâtz flâsh dele deixa de existir. Sem blocker, o call precisa de preço ainda melhor.
 
 Terceira: o preço. Conte blefes contra valor: nove blefes e seis valores, sessenta por cento de blefe — pague. Sem preço a favor, fold é lucro. Decisão no limite se resolve na calculadora, não no ego.
 

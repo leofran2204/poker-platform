@@ -22,7 +22,7 @@
       ],
       "topic": "ranking",
       "objective": "Classificar a mão e comparar kickers antes de agir.",
-      "hint": "Um par de ases usa K, Q e 8 como kickers. Observe se a aposta adversária muda o preço.",
+      "hint": "Um par de Ases usa K, Q e 8 como kickers. Observe se a aposta adversária muda o preço.",
       "profiles": [
         "caller"
       ],
@@ -275,7 +275,7 @@
       "id": "sd-wheel",
       "module": "short-deck",
       "lesson": "m5l1",
-      "title": "O ás abaixo do seis",
+      "title": "O Ás abaixo do seis",
       "variant": "short_deck",
       "phase": "flop",
       "hole": [
@@ -380,7 +380,7 @@
       "id": "omaha-as",
       "module": "omaha",
       "lesson": "m5l2",
-      "title": "Um ás de copas não basta",
+      "title": "Um Ás de copas não basta",
       "variant": "omaha",
       "phase": "river",
       "hole": [

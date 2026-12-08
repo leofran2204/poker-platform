@@ -25,7 +25,7 @@
    "id": "m5l4-02",
    "chapter": "Três duplas possíveis",
    "title": "Três cartas, três duplas",
-   "voice": "Com três cartas na mão, existem três duplas possíveis para levar ao showdown. Aqui, no turn, Ana tem ás, rei e valete. O rei e o valete fecham a sequência com o ás, a dama e o dez da mesa. O ás da mão é a carta que sobra.",
+   "voice": "Com três cartas na mão, existem três duplas possíveis para levar ao showdown. Aqui, no turn, Ana tem Ás, rei e valete. O rei e o valete fecham a sequência com o Ás, a dama e o dez da mesa. O Ás da mão é a carta que sobra.",
    "visual": {
     "mode": "hand",
     "dealer": 3,
@@ -90,7 +90,7 @@
        1,
        3
       ],
-      "text": "Sequência até o ás: rei e valete da mão"
+      "text": "Sequência até o Ás: rei e valete da mão"
      }
     ],
     "banner": "Turn"
@@ -121,17 +121,17 @@
    "id": "m5l4-04",
    "chapter": "Uma chance exata",
    "title": "A carta que você recebe na troca",
-   "voice": "Agora uma chance exata. Você tem ás, rei e sete; na mesa, ás, dama e dois. Você conhece seis cartas, então restam quarenta e seis desconhecidas. Dois ases estão entre elas. Ao trocar o sete, a chance de receber um ás é de dois em quarenta e seis: cerca de quatro vírgula três por cento.",
+   "voice": "Agora uma chance exata. Você tem Ás, rei e sete; na mesa, Ás, dama e dois. Você conhece seis cartas, então restam quarenta e seis desconhecidas. Dois Ases estão entre elas. Ao trocar o sete, a chance de receber um Ás é de dois em quarenta e seis: cerca de quatro vírgula três por cento.",
    "visual": {
     "mode": "steps",
     "lines": [
      "6 cartas conhecidas → 46 desconhecidas",
-     "2 ases restantes",
+     "2 Ases restantes",
      "2 ÷ 46 ≈ 4,35%"
     ],
     "cues": [
      "seis cartas",
-     "Dois ases",
+     "Dois Ases",
      "dois em quarenta e seis"
     ],
     "note": "Hipótese: baralho embaralhado, sem ler as mãos dos oponentes"
@@ -145,7 +145,7 @@
    "visual": {
     "mode": "steps",
     "lines": [
-     "Receber o ás não garante a vitória",
+     "Receber o Ás não garante a vitória",
      "Os oponentes também trocam",
      "Carta trocada continua desconhecida"
     ]
@@ -155,10 +155,10 @@
    "id": "m5l4-quiz",
    "chapter": "Exercício",
    "title": "Sua vez",
-   "voice": "Exercício. Você tem ás de ouros, rei de ouros e sete de paus. Na mesa, ás de copas, dama de paus e dois de espadas. Você troca o sete. Qual a chance de receber um ás? A: dois em quarenta e seis. B: dois em cinquenta e dois. C: três em quarenta e seis. Pause o vídeo e responda.",
+   "voice": "Exercício. Você tem Ás de ouros, rei de ouros e sete de paus. Na mesa, Ás de copas, dama de paus e dois de espadas. Você troca o sete. Qual a chance de receber um Ás? A: dois em quarenta e seis. B: dois em cinquenta e dois. C: três em quarenta e seis. Pause o vídeo e responda.",
    "visual": {
     "mode": "quiz",
-    "question": "Trocando o 7♣, qual a chance de receber um ás?",
+    "question": "Trocando o 7♣, qual a chance de receber um Ás?",
     "options": [
      {
       "key": "A",
@@ -194,10 +194,10 @@
    "id": "m5l4-answer",
    "chapter": "Exercício",
    "title": "Resposta",
-   "voice": "Resposta: A, dois em quarenta e seis. Você conhece seis cartas, e duas delas são ases. Restam quarenta e seis cartas desconhecidas e dois ases.",
+   "voice": "Resposta: A, dois em quarenta e seis. Você conhece seis cartas, e duas delas são Ases. Restam quarenta e seis cartas desconhecidas e dois Ases.",
    "visual": {
     "mode": "answer",
-    "question": "Trocando o 7♣, qual a chance de receber um ás?",
+    "question": "Trocando o 7♣, qual a chance de receber um Ás?",
     "options": [
      {
       "key": "A",
@@ -227,7 +227,7 @@
      "2s"
     ],
     "cue": "Resposta",
-    "explanation": "6 cartas conhecidas, 2 ases já vistos · restam 46 cartas e 2 ases"
+    "explanation": "6 cartas conhecidas, 2 Ases já vistos · restam 46 cartas e 2 Ases"
    }
   },
   {

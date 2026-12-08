@@ -42,8 +42,8 @@
   {
    "id": "m4l1-03",
    "chapter": "Exemplo com hipótese",
-   "title": "Um pagador com ás menor",
-   "voice": "Veja um exemplo. No river, a mesa mostra ás, nove, quatro, dois e sete, sem três cartas do mesmo naipe, e o pote tem doze big blinds. Você tem ás e valete: top pair com valete. O jogador do big blind dá check, e a ação chega a você. Para este exercício, sabemos que ele paga uma aposta pequena com vários ases menores. Você aposta quatro big blinds, e ele paga.",
+   "title": "Um pagador com Ás menor",
+   "voice": "Veja um exemplo. No river, a mesa mostra Ás, nove, quatro, dois e sete, sem três cartas do mesmo naipe, e o pote tem doze big blinds. Você tem Ás e valete: top pair com valete. O jogador do big blind dá check, e a ação chega a você. Para este exercício, sabemos que ele paga uma aposta pequena com vários Ases menores. Você aposta quatro big blinds, e ele paga.",
    "visual": {
     "mode": "hand",
     "variant": "holdem",
@@ -108,7 +108,7 @@
    "id": "m4l1-04",
    "chapter": "Exemplo com hipótese",
    "title": "Recebeu de uma mão pior",
-   "voice": "No showdown, o rival mostra ás e cinco. Os dois têm um par de ases, mas o seu valete vence o nove que acompanha a mão dele. A aposta recebeu de uma mão pior, exatamente o que a hipótese previa. Se ele só pagasse com mãos melhores, a conclusão mudaria.",
+   "voice": "No showdown, o rival mostra Ás e cinco. Os dois têm um par de Ases, mas o seu valete vence o nove que acompanha a mão dele. A aposta recebeu de uma mão pior, exatamente o que a hipótese previa. Se ele só pagasse com mãos melhores, a conclusão mudaria.",
    "visual": {
     "mode": "hand",
     "variant": "holdem",
@@ -167,7 +167,7 @@
        1,
        4
       ],
-      "text": "Par de ases, valete"
+      "text": "Par de Ases, valete"
      },
      {
       "type": "award",
@@ -261,7 +261,7 @@
    "id": "m4l1-08",
    "chapter": "Uma amostra só",
    "title": "Uma amostra não estima um range",
-   "voice": "No treino, o cenário fixa um pagador com um ás menor. É uma condição didática, e não uma leitura garantida sobre jogadores reais. Repita a mão com tamanhos diferentes e anote em que ponto a política do bot deixa de continuar. Uma única amostra não estima o range de uma população.",
+   "voice": "No treino, o cenário fixa um pagador com um Ás menor. É uma condição didática, e não uma leitura garantida sobre jogadores reais. Repita a mão com tamanhos diferentes e anote em que ponto a política do bot deixa de continuar. Uma única amostra não estima o range de uma população.",
    "visual": {
     "mode": "steps",
     "lines": [
@@ -280,10 +280,10 @@
    "id": "m4l1-quiz",
    "chapter": "Exercício",
    "title": "Sua vez",
-   "voice": "Exercício. No modelo, o rival paga uma aposta de quatro big blinds com pares médios e ases menores, mas só paga doze big blinds com mãos que vencem você. Que aposta cumpre o papel de valor? A: a aposta grande, de doze big blinds. B: a aposta pequena, de quatro big blinds. C: nenhum tamanho serve. Pause o vídeo e responda.",
+   "voice": "Exercício. No modelo, o rival paga uma aposta de quatro big blinds com pares médios e Ases menores, mas só paga doze big blinds com mãos que vencem você. Que aposta cumpre o papel de valor? A: a aposta grande, de doze big blinds. B: a aposta pequena, de quatro big blinds. C: nenhum tamanho serve. Pause o vídeo e responda.",
    "visual": {
     "mode": "quiz",
-    "question": "Modelo do exercício: o rival paga 4 BB com pares médios e ases menores, e só paga 12 BB com mãos que vencem você. Que aposta cumpre o papel de valor?",
+    "question": "Modelo do exercício: o rival paga 4 BB com pares médios e Ases menores, e só paga 12 BB com mãos que vencem você. Que aposta cumpre o papel de valor?",
     "options": [
      {
       "key": "A",
@@ -312,7 +312,7 @@
    "voice": "Resposta: B. Na aposta pequena, mãos piores continuam e pagam você. Na aposta grande, só as melhores pagam, e a aposta deixa de ser por valor. O tamanho certo depende de quem continua, e o rival ainda pode aumentar.",
    "visual": {
     "mode": "answer",
-    "question": "Modelo do exercício: o rival paga 4 BB com pares médios e ases menores, e só paga 12 BB com mãos que vencem você. Que aposta cumpre o papel de valor?",
+    "question": "Modelo do exercício: o rival paga 4 BB com pares médios e Ases menores, e só paga 12 BB com mãos que vencem você. Que aposta cumpre o papel de valor?",
     "options": [
      {
       "key": "A",

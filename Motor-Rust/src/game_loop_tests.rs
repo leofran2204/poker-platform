@@ -4443,7 +4443,7 @@ mod all_in_round_opponents_tests {
     }
 
     /// Pré-flop: 3 = premium (TT+, AK), 2 = forte (77–99, AQ, AJ, KQ naipado),
-    /// 1 = especulativa (par, ás naipado, duas figuras), 0 = lixo.
+    /// 1 = especulativa (par, Ás naipado, duas figuras), 0 = lixo.
     fn preflop_class(cards: &[Card]) -> u8 {
         let (hi, lo, suited) = ranks(cards);
         if (hi == lo && hi >= 10) || (hi == 14 && lo == 13) {

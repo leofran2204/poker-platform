@@ -1,13 +1,13 @@
 {
   "lessonId": "m4l2",
-  "contentHash": "5955e9ce2083e32baa482e9328828a7e702491e427c33ffbe7327e478ca910cd",
+  "contentHash": "6285c7083cfb283e92e6579dcfa42204f9758c7fd62d866fd2f3d26d9bb3a76d",
   "filename": "zt-academy-m4l2-v4",
   "title": "Aula m4l2 — Bluff-catchers e blockers",
   "renderer": "remotion",
   "rendererVersion": 2,
   "composition": "AcademyM4L2",
   "script": "src/data/academy-m4l2.json",
-  "scriptHash": "5ec8c5868393e9918d45e811695e56b441388aca374c2d05238267e833a7f38a",
+  "scriptHash": "436f666fab0c4ae9610d7a10cadbdb6aca92c509f31c06358048f3e502790785",
   "durationSeconds": 233.09,
   "width": 1920,
   "height": 1080,
@@ -16,7 +16,7 @@
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
-  "narrationHash": "8797f62916fb2a896b49124b18226f9368d71cb4226a175b8d04f419fc6df8c8",
+  "narrationHash": "358083be827073fd9b1e1092cd1d1c69f60fcb4cf149f22dedcb87f3f3d2d604",
   "chapters": [
     {
       "start": 0.0,
@@ -54,8 +54,8 @@
   "sha256": "b94c8456415db8e4d8cac4aa44c3b5130d76713ca7444da3e383d21a6bfc44d2",
   "assetHashes": {
     "mp4": "b94c8456415db8e4d8cac4aa44c3b5130d76713ca7444da3e383d21a6bfc44d2",
-    "vtt": "5db425519ce2cc009e69f2a83c8805be0203c4ec036f3a4cf09c3b597d6fd01f",
+    "vtt": "97e43206222285c552e99cb3f04db911f75d5ce8926365422922f74ececd5352",
     "webp": "dd974958ba607d293d1ef2c8f70892cff596d2b7d0300f4dd2cab92d00b2a1c0"
   },
-  "mediaRevision": "33f5506f45a530798a1eaa7479114388c4bc3366ba96613e7d6cb07304032a97"
+  "mediaRevision": "a4471cbb6b8ee8be0039c33f619b57f366b3cb8a0f7e460d72ffc65c0721fc0f"
 }

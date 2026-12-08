@@ -26,7 +26,7 @@ Voz Edge-TTS pt-BR-AntonioNeural. Texto integral (6 atos = seg1..seg6):
 
 A febre nasceu nos cash games de Macau por volta de dois mil e catorze, com Áivi e Duén promovendo. Em dois mil e dezoito, o Tráiton levou para a TV: Áivi venceu o primeiro torneio televisionado em Montenegro.
 
-Trinta e seis cartas mudam tudo: só seiscentas e trinta mãos iniciais, ases uma vez a cada cento e cinco. Pares e brodways dobram de frequência — mão boa aparece toda hora.
+Trinta e seis cartas mudam tudo: só seiscentas e trinta mãos iniciais, Ases uma vez a cada cento e cinco. Pares e brodways dobram de frequência — mão boa aparece toda hora.
 
 E o ranking vira: sequência acontece catorze por cento das vezes, trinca só sete — então trinca bate sequência. Flâsh de dois por cento é mais raro que fullrrause de sete e meio: flâsh bate fullrrause.
 

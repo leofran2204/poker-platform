@@ -406,7 +406,7 @@ def m1l1():
     assert 13 * 6 + 78 * 4 + 78 * 12 == 1326 == len(list(itertools.combinations(deck(), 2)))
     scenes += [
         metrics(f"{p}-09", "Combinações", "Frequência é por combinação",
-                "Um exemplo: ás e rei têm quatro combinações do mesmo naipe e doze de naipes diferentes, dezesseis no total. "
+                "Um exemplo: Ás e rei têm quatro combinações do mesmo naipe e doze de naipes diferentes, dezesseis no total. "
                 "Abrir uma classe em metade das vezes não quer dizer que cada combinação apareceu metade das vezes. "
                 "Primeiro defina quais classes entram, e em que cenário.",
                 [("AK SUITED", "4"), ("AK OFFSUIT", "12"), ("AK NO TOTAL", "16")],
@@ -467,7 +467,7 @@ def m1l2():
         steps(f"{p}-04", "Plano do exercício", "O perfil do exercício",
               "No exercício, a mesa é de Texas cash, com blinds de meio e um, e cem big blinds de stack. "
               "O small blind completa e tende a pagar isolamentos com mãos piores, sem muitas armadilhas. "
-              "Contra esse perfil, treinamos o raise com ás e cinco de espadas, usando de três e meio a quatro big blinds como referência de tamanho.",
+              "Contra esse perfil, treinamos o raise com Ás e cinco de espadas, usando de três e meio a quatro big blinds como referência de tamanho.",
               ["Texas cash · 100 BB · blinds 0,5/1", "Rival paga com mãos piores, poucas armadilhas", "Plano: raise com A5s, de 3,5 a 4 BB"],
               ["a mesa é de Texas", "tende a pagar", "treinamos o raise"]),
     ]
@@ -480,9 +480,9 @@ def m1l2():
     scenes += [
         compare(f"{p}-06", "O tamanho depende da resposta", "O tamanho depende da resposta",
                 "O tamanho depende da resposta do rival. Se ele paga aumentos com muitas mãos fracas, aumentar uma mão que joga bem contra essa faixa pode construir valor. "
-                "Ás e cinco do mesmo naipe combina força, bloqueador de ás e a chance de formar flush. "
+                "Ás e cinco do mesmo naipe combina força, bloqueador de Ás e a chance de formar flush. "
                 "Mas, se ele tem armadilhas e aumenta de volta, a avaliação muda, e o check também pode fazer parte da estratégia.",
-                [("Paga com mãos piores", [("O raise pode construir valor", "pode construir valor"), ("A5s: bloqueador e flush possível", "bloqueador de ás")], "ok"),
+                [("Paga com mãos piores", [("O raise pode construir valor", "pode construir valor"), ("A5s: bloqueador e flush possível", "bloqueador de Ás")], "ok"),
                  ("Tem armadilhas e reaumenta", [("A avaliação muda", "a avaliação muda"), ("O check também entra", "o check também")], "danger")],
                 note="O perfil é uma hipótese do exercício"),
         steps(f"{p}-07", "Observe sem concluir cedo", "Observe antes de explorar",
@@ -524,7 +524,7 @@ def m1l3():
     t = Mesa(["Você · BTN", "SB", "BB", "CO"], [["Ah", "Kh"], ["Tc", "6d"], ["8s", "3s"], ["Qd", "Jd"]], dealer=0)
     scenes.append(t.scene(f"{p}-03", "A 3-bet na prática", "A 3-bet por valor",
                           "Veja o exercício. A mesa é de Texas cash, com cem big blinds de stack. "
-                          "O cutoff abre para dois big blinds e meio, e você está no botão com ás e rei de copas. "
+                          "O cutoff abre para dois big blinds e meio, e você está no botão com Ás e rei de copas. "
                           "No plano de treino, isso é uma 3-bet por valor, com referência de sete e meio a oito big blinds. Você aumenta para oito no total. "
                           "Os blinds desistem, e o cutoff paga.",
                           [ev("post", None, player=1, to=50, label="SB"), ev("post", None, player=2, to=100, label="BB"),
@@ -540,16 +540,16 @@ def m1l3():
                 "Essa diferença importa para as pot odds, o stack efetivo e a resposta a uma 4-bet.",
                 [("TOTAL DA 3-BET", "8 BB"), ("INCREMENTO", "5,5 BB"), ("SEU CUSTO", "8 BB")],
                 ["oito big blinds no total", "O incremento", "o seu custo"], note="No big blind, parte já estaria comprometida"),
-        compare(f"{p}-05", "Contagem de combinações", "O ás na sua mão",
-                "Agora, os bloqueadores. Sem cartas conhecidas, existem seis combinações de par de ases e dezesseis de ás e rei. "
-                "Se você segura um ás, sem conhecer outras cartas, restam três combinações de par de ases e doze de ás e rei.",
+        compare(f"{p}-05", "Contagem de combinações", "O Ás na sua mão",
+                "Agora, os bloqueadores. Sem cartas conhecidas, existem seis combinações de par de Ases e dezesseis de Ás e rei. "
+                "Se você segura um Ás, sem conhecer outras cartas, restam três combinações de par de Ases e doze de Ás e rei.",
                 [("Sem cartas conhecidas", [("AA: 6 combinações", "seis combinações"), ("AK: 16 combinações", "dezesseis")], "mint"),
-                 ("Com um ás na sua mão", [("AA: 3 combinações", "restam três"), ("AK: 12 combinações", "doze de ás e rei")], "gold")]),
+                 ("Com um Ás na sua mão", [("AA: 3 combinações", "restam três"), ("AK: 12 combinações", "doze de Ás e rei")], "gold")]),
         steps(f"{p}-06", "Bloqueadores têm dois lados", "Bloqueadores têm dois lados",
-              "Mas o bloqueador tem dois lados. Segurar um ás reduz certas mãos fortes do rival, e também algumas mãos com que ele desistiria. "
+              "Mas o bloqueador tem dois lados. Segurar um Ás reduz certas mãos fortes do rival, e também algumas mãos com que ele desistiria. "
               "Um bloqueador, sozinho, não dá a frequência de fold. Liste primeiro o range de abertura, depois as mãos que pagam e as que aumentam de novo.",
               ["Reduz mãos fortes do rival", "Também reduz mãos que desistiriam", "Liste: abre, paga, aumenta de novo"],
-              ["reduz certas mãos", "e também algumas", "Liste primeiro"], note="Bloquear ases não prova que o blefe lucra"),
+              ["reduz certas mãos", "e também algumas", "Liste primeiro"], note="Bloquear Ases não prova que o blefe lucra"),
         compare(f"{p}-07", "Planeje a próxima decisão", "Antecipe o stack que resta",
                 "Ao escolher a 3-bet, antecipe o stack que vai restar se houver call. "
                 "Com cem big blinds, ainda cabem várias apostas depois do flop. "
@@ -828,7 +828,7 @@ def m3l1():
     ]
     t = Mesa(["Você · BTN", "SB", "BB"], [["As", "Qd"], ["Jc", "4d"], ["8h", "7h"]], dealer=0, seats=[0, 1, 2])
     scenes.append(t.scene(f"{p}-03", "Exemplo guiado", "Top pair no flop",
-                          "Veja o exemplo. Os blinds entram, e você abre no botão com ás de espadas e dama de ouros, para dois big blinds e meio. O jogador do small blind desiste, e quem está no big blind paga. "
+                          "Veja o exemplo. Os blinds entram, e você abre no botão com Ás de espadas e dama de ouros, para dois big blinds e meio. O jogador do small blind desiste, e quem está no big blind paga. "
                           "O flop vem dama de espadas, oito de paus e três de copas. Quem está no big blind dá check, você aposta dois com top pair, e ele paga.",
                           [ev("post", "Os blinds entram", player=1, to=50, label="SB"), ev("post", None, player=2, to=100, label="BB"),
                            ev("raise", "você abre", player=0, to=250), ev("fold", "small blind desiste", player=1),
@@ -845,9 +845,9 @@ def m3l1():
                           banner="Turn · K♦", note="Top pair virou segundo par"))
     scenes += [
         compare(f"{p}-05", "Leitura do turn", "O rei favorece quem?",
-                "Um rei pode ajudar parte do range de quem abriu, como ás e rei. Mas também melhora quem pagou: rei e dama vira dois pares, "
+                "Um rei pode ajudar parte do range de quem abriu, como Ás e rei. Mas também melhora quem pagou: rei e dama vira dois pares, "
                 "e outros reis que pagaram o flop passam na frente da sua dama. Por isso, não trate toda carta alta como uma carta que assusta automaticamente.",
-                [("Quem abriu (botão)", [("Alguns reis fortes, como AK", "como ás e rei")], "mint"),
+                [("Quem abriu (botão)", [("Alguns reis fortes, como AK", "como Ás e rei")], "mint"),
                  ("Quem pagou (big blind)", [("KQ vira dois pares", "rei e dama vira"), ("Outros reis passam na frente", "outros reis")], "gold")],
                 note="Nenhuma carta assusta automaticamente", note_cue="não trate toda carta"),
         steps(f"{p}-06", "Leitura do turn", "Atualize os ranges, não só o board",
@@ -856,7 +856,7 @@ def m3l1():
               ["Parte desistiu, parte continuou", "O turn age sobre o range filtrado", "Conte as mãos plausíveis"],
               ["parte das mãos desistiu", "distribuição filtrada", "não substitui"]),
         steps(f"{p}-07", "Valor, blefe ou proteção", "Diga quem paga e quem desiste",
-              "Antes de apostar, diga quais mãos piores pagam e quais melhores desistem. Com ás e dama neste turn, algumas damas piores e alguns projetos podem pagar, "
+              "Antes de apostar, diga quais mãos piores pagam e quais melhores desistem. Com Ás e dama neste turn, algumas damas piores e alguns projetos podem pagar, "
               "mas quase nenhuma mão melhor desiste. Negar equity aos projetos pode fazer parte da razão, mas compare isso com o risco de enfrentar um raise e com o valor do check. "
               "Apostar aqui não vira, automaticamente, um segundo barril polarizado.",
               ["Quais piores pagam?", "Quais melhores desistem?", "Proteção: compare com o risco de raise"],
@@ -872,10 +872,10 @@ def m3l1():
     for hand, improved in ((["8h", "7h"], False), (["Kc", "Qh"], True), (["Ac", "5c"], False)):
         assert (best(hand, board)[0] > best(hand, board[:3])[0]) == improved, hand  # categoria da mão subiu
     scenes += quiz(p, "Flop Q♠ 8♣ 3♥, turn K♦. Qual destas mãos de quem pagou melhorou com o rei?",
-                   [("A", "8♥ 7♥", "oito"), ("B", "K♣ Q♥", "rei"), ("C", "A♣ 5♣", "ás")], "B",
+                   [("A", "8♥ 7♥", "oito"), ("B", "K♣ Q♥", "rei"), ("C", "A♣ 5♣", "Ás")], "B",
                    "Exercício. O flop foi dama, oito e três, e o turn trouxe o rei de ouros. Qual destas mãos de quem pagou melhorou com o rei? "
-                   "A: oito e sete de copas. B: rei de paus e dama de copas. C: ás e cinco de paus. Pause o vídeo e responda.",
-                   "Resposta: B. Rei e dama tinha top pair no flop e virou dois pares no turn. Oito e sete continua com o mesmo par de oitos, e ás e cinco continua sem par. "
+                   "A: oito e sete de copas. B: rei de paus e dama de copas. C: Ás e cinco de paus. Pause o vídeo e responda.",
+                   "Resposta: B. Rei e dama tinha top pair no flop e virou dois pares no turn. Oito e sete continua com o mesmo par de oitos, e Ás e cinco continua sem par. "
                    "O rei também melhora o range de quem pagou.",
                    "KQ: top pair no flop, dois pares no turn", board=board)
     scenes += [
@@ -1056,19 +1056,19 @@ def m4l1():
     ]
     t = Mesa(["Você · BTN", "BB"], [["Ad", "Jd"], ["Ah", "5c"]], stacks=[9400, 9400], dealer=0, seats=[0, 2],
              board=["As", "9c", "4d", "2h", "7s"], pot=1200)
-    scenes.append(t.scene(f"{p}-03", "Exemplo com hipótese", "Um pagador com ás menor",
-                          "Veja um exemplo. No river, a mesa mostra ás, nove, quatro, dois e sete, sem três cartas do mesmo naipe, e o pote tem doze big blinds. "
-                          "Você tem ás e valete: top pair com valete. O jogador do big blind dá check, e a ação chega a você. "
-                          "Para este exercício, sabemos que ele paga uma aposta pequena com vários ases menores. Você aposta quatro big blinds, e ele paga.",
+    scenes.append(t.scene(f"{p}-03", "Exemplo com hipótese", "Um pagador com Ás menor",
+                          "Veja um exemplo. No river, a mesa mostra Ás, nove, quatro, dois e sete, sem três cartas do mesmo naipe, e o pote tem doze big blinds. "
+                          "Você tem Ás e valete: top pair com valete. O jogador do big blind dá check, e a ação chega a você. "
+                          "Para este exercício, sabemos que ele paga uma aposta pequena com vários Ases menores. Você aposta quatro big blinds, e ele paga.",
                           [ev("check", "dá check", player=1), ev("bet", "Você aposta", player=0, to=400),
                            ev("call", "e ele paga", player=1, to=400)],
                           banner="River · pote de 12 BB", note="Hipótese do exercício, não leitura garantida"))
     assert t.total() == 2000
     scenes.append(t.scene(f"{p}-04", "Exemplo com hipótese", "Recebeu de uma mão pior",
-                          "No showdown, o rival mostra ás e cinco. Os dois têm um par de ases, mas o seu valete vence o nove que acompanha a mão dele. "
+                          "No showdown, o rival mostra Ás e cinco. Os dois têm um par de Ases, mas o seu valete vence o nove que acompanha a mão dele. "
                           "A aposta recebeu de uma mão pior, exatamente o que a hipótese previa. Se ele só pagasse com mãos melhores, a conclusão mudaria.",
                           [ev("collect", None), ev("reveal", "o rival mostra", players=[1]),
-                           ev("highlight", "o seu valete vence", player=0, hole=[0, 1], boardPick=[0, 1, 4], text="Par de ases, valete"),
+                           ev("highlight", "o seu valete vence", player=0, hole=[0, 1], boardPick=[0, 1, 4], text="Par de Ases, valete"),
                            ev("award", "recebeu de uma mão pior", player=0)],
                           banner="Showdown · pote de 20 BB"))
     assert best(["Ad", "Jd"], t.board) > best(["Ah", "5c"], t.board)
@@ -1092,14 +1092,14 @@ def m4l1():
               ["Compare com o check", "Fold de mão pior não acrescenta", "Raise de mão melhor aumenta o custo"],
               ["comparado ao que aconteceria", "o fold dela", "pagar raises"]),
         steps(f"{p}-08", "Uma amostra só", "Uma amostra não estima um range",
-              "No treino, o cenário fixa um pagador com um ás menor. É uma condição didática, e não uma leitura garantida sobre jogadores reais. "
+              "No treino, o cenário fixa um pagador com um Ás menor. É uma condição didática, e não uma leitura garantida sobre jogadores reais. "
               "Repita a mão com tamanhos diferentes e anote em que ponto a política do bot deixa de continuar. Uma única amostra não estima o range de uma população.",
               ["Pagador fixo: condição didática", "Varie o tamanho e anote", "Uma amostra não estima um range"],
               ["condição didática", "Repita a mão", "Uma única amostra"]),
     ]
-    scenes += quiz(p, "Modelo do exercício: o rival paga 4 BB com pares médios e ases menores, e só paga 12 BB com mãos que vencem você. Que aposta cumpre o papel de valor?",
+    scenes += quiz(p, "Modelo do exercício: o rival paga 4 BB com pares médios e Ases menores, e só paga 12 BB com mãos que vencem você. Que aposta cumpre o papel de valor?",
                    [("A", "Apostar 12 BB", "a aposta grande"), ("B", "Apostar 4 BB", "a aposta pequena"), ("C", "Nenhum tamanho", "nenhum tamanho")], "B",
-                   "Exercício. No modelo, o rival paga uma aposta de quatro big blinds com pares médios e ases menores, "
+                   "Exercício. No modelo, o rival paga uma aposta de quatro big blinds com pares médios e Ases menores, "
                    "mas só paga doze big blinds com mãos que vencem você. Que aposta cumpre o papel de valor? "
                    "A: a aposta grande, de doze big blinds. B: a aposta pequena, de quatro big blinds. C: nenhum tamanho serve. Pause o vídeo e responda.",
                    "Resposta: B. Na aposta pequena, mãos piores continuam e pagam você. Na aposta grande, só as melhores pagam, "
@@ -1133,7 +1133,7 @@ def m4l2():
              board=["Js", "Ts", "5c", "2d", "9h"], pot=2000)
     scenes.append(t.scene(f"{p}-03", "Preço e frequência", "Aposta do tamanho do pote",
                           "Veja um river disputado entre dois jogadores. A mesa mostra valete, dez, cinco, dois e nove, e o pote tem vinte big blinds. "
-                          "Você está no big blind com dois ases. Você dá check, e o rival aposta vinte big blinds, o tamanho do pote.",
+                          "Você está no big blind com dois Ases. Você dá check, e o rival aposta vinte big blinds, o tamanho do pote.",
                           [ev("check", "Você dá check", player=0), ev("bet", "o rival aposta", player=1, to=2000)],
                           banner="River · pote de 20 BB"))
     assert t.total() == 4000
@@ -1165,9 +1165,9 @@ def m4l2():
     assert kq(["Ad", "Ac"]) == 16 and kq(["Qc", "8d"]) == 12
     scenes += [
         compare(f"{p}-07", "Blockers", "Conte o que foi removido",
-                "Agora vamos aos blockers, as cartas suas que removem combinações do rival. Nesta mesa, rei e dama formam a sequência até o rei, a maior possível. Dois ases não removem nenhum rei nem nenhuma dama dessa combinação. "
+                "Agora vamos aos blockers, as cartas suas que removem combinações do rival. Nesta mesa, rei e dama formam a sequência até o rei, a maior possível. Dois Ases não removem nenhum rei nem nenhuma dama dessa combinação. "
                 "Se você tivesse uma dama, removeria algumas combinações de rei e dama, mas também poderia retirar blefes que usam uma dama.",
-                [("Dois ases", [("Não removem rei nem dama", "Dois ases não removem")], "danger"),
+                [("Dois Ases", [("Não removem rei nem dama", "Dois Ases não removem")], "danger"),
                  ("Uma dama na mão", [("Remove combinações de KQ", "removeria algumas combinações"), ("Também retira blefes com dama", "retirar blefes")], "gold")],
                 note="Ter blocker não basta para pagar"),
         steps(f"{p}-08", "Blockers", "Liste valor e blefes primeiro",
@@ -1188,7 +1188,7 @@ def m4l2():
                    "Custo 10 · pote final 35 · 10/35 ≈ 28,6%")
     scenes += [
         guided_lab(f"{p}-30",
-                   "Agora leve a aula para a mesa de treino. Dois ases não bloqueiam rei e dama. "
+                   "Agora leve a aula para a mesa de treino. Dois Ases não bloqueiam rei e dama. "
                    "Não use a força absoluta do overpair para inventar a frequência de blefes, e faça a conta do preço antes de pagar.",
                    ["AA não bloqueia KQ", "Não invente a frequência de blefes", "Faça a conta do preço"],
                    ["não bloqueiam", "Não use a força", "faça a conta"]),
@@ -1209,8 +1209,8 @@ def m4l3():
              board=["9h", "8h", "7c", "2d"], pot=2000)
     scenes.append(t.scene(f"{p}-02", "Primeiro classifique a mão", "Qual é a sua mão?",
                           "Comece pela mão. A mesa mostra nove e oito de copas, sete de paus e dois de ouros, e o pote tem vinte big blinds. "
-                          "Você tem valete e dez de copas. O river traz o ás de copas. "
-                          "Agora as suas cinco melhores cartas são ás, valete, dez, nove e oito de copas: um flush, e não apenas uma sequência.",
+                          "Você tem valete e dez de copas. O river traz o Ás de copas. "
+                          "Agora as suas cinco melhores cartas são Ás, valete, dez, nove e oito de copas: um flush, e não apenas uma sequência.",
                           [ev("board", "O river traz", cards=["Ah"]),
                            ev("highlight", "um flush", player=0, hole=[0, 1], boardPick=[0, 1, 4], text="Flush A-J-T-9-8")],
                           banner="River · pote de 20 BB"))
@@ -1219,7 +1219,7 @@ def m4l3():
     assert hero == (5, 14, 11, 10, 9, 8) and nut[0] == 5 and nut > hero and max(best(list(h), t.board) for h in itertools.combinations(deck(t.board + ["Jh", "Th"]), 2))[0] == 5
     scenes += [
         metrics(f"{p}-03", "Primeiro classifique a mão", "Flush, mas não o nut flush",
-                "Mas esse flush ainda não é o nut flush, o maior possível. Com rei e dama de copas, o rival teria ás, rei, dama, nove e oito: um flush maior. "
+                "Mas esse flush ainda não é o nut flush, o maior possível. Com rei e dama de copas, o rival teria Ás, rei, dama, nove e oito: um flush maior. "
                 "E não há straight flush, porque falta uma carta de copas em sequência. Uma categoria errada contamina todo o plano de aposta.",
                 [("SUA MÃO · FLUSH", "A-J-T-9-8"), ("K♥ Q♥ · FLUSH MAIOR", "A-K-Q-9-8"), ("STRAIGHT FLUSH", "Não há")],
                 ["não é o nut flush", "um flush maior", "não há straight flush"],
@@ -1260,7 +1260,7 @@ def m4l3():
                    "Call 20 · pote final 50 · 20/50 = 40%")
     scenes += [
         guided_lab(f"{p}-30",
-                   "Agora leve a aula para a mesa de treino. Você tem um flush com ás, valete, dez, nove e oito. "
+                   "Agora leve a aula para a mesa de treino. Você tem um flush com Ás, valete, dez, nove e oito. "
                    "Um adversário com rei e dama de copas tem um flush maior, então a sua mão não é o nuts. Classifique a mão antes de comparar os tamanhos.",
                    ["Seu flush: A-J-T-9-8", "Kh Qh: flush maior", "Classifique antes do tamanho"],
                    ["Você tem um flush", "flush maior", "Classifique a mão"]),
@@ -1440,7 +1440,7 @@ def m6l3():
     t = Mesa(["Você · BTN", "BB"], hands, stacks=[8000, 8000], dealer=0, seats=[0, 2], board=board, pot=4000)
     scenes.append(t.scene(f"{p}-03", "Decisão e resultado", "Uma boa decisão que perde",
                           "Veja uma mão para revisar. No turn, o pote tem quarenta big blinds, e a mesa mostra valete e sete de copas, dois de paus e cinco de espadas. "
-                          "Você tem dois ases. O rival vai all-in com oitenta, e você paga. Ele mostra rei e dama de copas, um projeto de flush. "
+                          "Você tem dois Ases. O rival vai all-in com oitenta, e você paga. Ele mostra rei e dama de copas, um projeto de flush. "
                           "O river traz o três de copas, e o pote vai para ele.",
                           [ev("allin", "O rival vai all-in", player=1, to=8000), ev("call", "e você paga", player=0, to=8000),
                            ev("collect", None), ev("reveal", "Ele mostra", players=[1]),
@@ -1449,7 +1449,7 @@ def m6l3():
     assert t.stacks == [0, 20000] and best(["Kh", "Qh"], t.board)[0] == 5
     scenes += [
         metrics(f"{p}-04", "Decisão e resultado", "O que se sabia no call",
-                "Agora revise com o que se sabia no momento do call. Contra rei e dama de copas, os seus ases venciam cerca de setenta e nove vírgula cinco por cento das vezes. "
+                "Agora revise com o que se sabia no momento do call. Contra rei e dama de copas, os seus Ases venciam cerca de setenta e nove vírgula cinco por cento das vezes. "
                 "O rival precisava de uma das nove copas entre quarenta e quatro cartas. A derrota veio da carta do river, e não de um erro na decisão.",
                 [("SEUS ASES NO CALL", "≈ 79,5%"), ("COPAS DO RIVAL", "9 de 44"), ("RESULTADO", "Perdeu")],
                 ["setenta e nove", "nove copas", "A derrota veio"],
@@ -1482,13 +1482,13 @@ def m6l3():
     kk = ["Ks", "Kd", "7c", "7h", "2s"]
     assert best(["Ac", "3d"], kk) > best(["Qc", "Jd"], kk) and best(["Ac", "3d"], kk)[0] == 2
     scenes += quiz(p, "Texas, river: a mesa tem K♠ K♦ 7♣ 7♥ 2♠. Você tem A♣ 3♦, e o rival tem Q♣ J♦. Quem leva o pote?",
-                   [("A", "Divisão: a mesa joga para os dois", "divisão"), ("B", "Você, pelo ás", "você, pelo ás"), ("C", "O rival, pela dama e pelo valete", "o rival")], "B",
+                   [("A", "Divisão: a mesa joga para os dois", "divisão"), ("B", "Você, pelo Ás", "você, pelo Ás"), ("C", "O rival, pela dama e pelo valete", "o rival")], "B",
                    "Exercício. Texas, no river. A mesa tem rei de espadas, rei de ouros, sete de paus, sete de copas e dois de espadas. "
-                   "Você tem ás de paus e três de ouros, e o rival tem dama de paus e valete de ouros. Quem leva o pote? "
-                   "A: divisão, porque a mesa joga para os dois. B: você, pelo ás. C: o rival, pela dama e pelo valete. Pause o vídeo e responda.",
-                   "Resposta: B. Os dois têm dois pares, reis e setes, que vêm da mesa. A quinta carta decide: o seu ás vence a dama do rival. "
+                   "Você tem Ás de paus e três de ouros, e o rival tem dama de paus e valete de ouros. Quem leva o pote? "
+                   "A: divisão, porque a mesa joga para os dois. B: você, pelo Ás. C: o rival, pela dama e pelo valete. Pause o vídeo e responda.",
+                   "Resposta: B. Os dois têm dois pares, reis e setes, que vêm da mesa. A quinta carta decide: o seu Ás vence a dama do rival. "
                    "A mesa só jogaria sozinha se ninguém tivesse uma carta maior que o dois de espadas para a quinta posição.",
-                   "Reis e setes da mesa · ás vence a dama",
+                   "Reis e setes da mesa · Ás vence a dama",
                    hole=["Ac", "3d"], board=kk)
     scenes += [
         lab(f"{p}-30",
@@ -1554,15 +1554,15 @@ def m0l2():
               "Zero Tilt Academy · Módulo 0 · Aula 2", "Objetivo: distinguir relato, registro e modelo"),
         steps(f"{p}-02", "Um relato de 1844", "Uma partida num barco",
               "Em mil oitocentos e quarenta e quatro, Joe Cowell publicou uma memória em que descreve, na parte dois, página noventa e quatro, "
-              "uma partida de poker num barco: cartas escondidas, apostas e desistências. Ele já coloca o ás no topo dos valores. "
+              "uma partida de poker num barco: cartas escondidas, apostas e desistências. Ele já coloca o Ás no topo dos valores. "
               "É uma memória autobiográfica, publicada depois dos acontecimentos, e não uma certidão de nascimento do jogo.",
               ["Joe Cowell, 1844: partida num barco", "Cartas escondidas, apostas e desistências", "Memória, não certidão de nascimento"],
               ["Joe Cowell", "cartas escondidas", "não uma certidão"]),
         steps(f"{p}-03", "Cuidado com datas absolutas", "O que esta aula não afirma",
               "Esta aula não atribui a invenção do poker ou do blefe a mil oitocentos e vinte e nove. "
-              "Também não afirma uma origem comprovada do Hold'em em mil novecentos e vinte e cinco, nem uma mudança do valor do ás em mil novecentos e sessenta e sete. "
+              "Também não afirma uma origem comprovada do Hold'em em mil novecentos e vinte e cinco, nem uma mudança do valor do Ás em mil novecentos e sessenta e sete. "
               "Essas afirmações, de material anterior, não tinham sustentação nas fontes consultadas.",
-              ["1829: sem prova de invenção", "1925: sem origem comprovada do Hold'em", "1967: sem mudança comprovada do ás"],
+              ["1829: sem prova de invenção", "1925: sem origem comprovada do Hold'em", "1967: sem mudança comprovada do Ás"],
               ["mil oitocentos e vinte e nove", "mil novecentos e vinte e cinco", "mil novecentos e sessenta e sete"]),
         metrics(f"{p}-04", "1970 e 1971", "Formatos diferentes",
                 "Segundo a WSOP, Johnny Moss foi escolhido por voto em mil novecentos e setenta e venceu o torneio em mil novecentos e setenta e um. "
@@ -1674,19 +1674,19 @@ def m0l4():
               ["Todos desistem: vence sem mostrar", "Showdown: melhor mão de cinco cartas", "Empate divide; all-ins criam potes paralelos"],
               ["Se todos os adversários desistirem", "Quando há showdown", "Empates dividem"]),
         steps(f"{p}-03", "Ranking clássico", "Do maior para o menor",
-              "O ranking clássico, do maior para o menor, começa pelo royal flush, a sequência do mesmo naipe do dez ao ás. "
+              "O ranking clássico, do maior para o menor, começa pelo royal flush, a sequência do mesmo naipe do dez ao Ás. "
               "Depois vêm o straight flush, a quadra, o full house e, em seguida, o flush, com cinco cartas do mesmo naipe.",
               ["Royal flush: T-J-Q-K-A do mesmo naipe", "Straight flush", "Quadra", "Full house", "Flush"],
               ["royal flush", "straight flush", "a quadra", "o full house", "em seguida, o flush"]),
         steps(f"{p}-04", "Ranking clássico", "E as cinco seguintes",
               "Abaixo do flush vêm a sequência, a trinca, os dois pares, um par e, por último, a carta alta. "
-              "Na sequência ás, dois, três, quatro e cinco, o ás vale baixo: ela perde para a sequência do dois ao seis. "
+              "Na sequência Ás, dois, três, quatro e cinco, o Ás vale baixo: ela perde para a sequência do dois ao seis. "
               "E os naipes nunca desempatam mãos equivalentes.",
-              ["Sequência · trinca · dois pares", "Um par · carta alta", "A-2-3-4-5: o ás vale baixo", "Naipes não desempatam"],
-              ["Abaixo do flush", "um par e", "o ás vale baixo", "os naipes nunca desempatam"]),
+              ["Sequência · trinca · dois pares", "Um par · carta alta", "A-2-3-4-5: o Ás vale baixo", "Naipes não desempatam"],
+              ["Abaixo do flush", "um par e", "o Ás vale baixo", "os naipes nunca desempatam"]),
         steps(f"{p}-05", "Modalidades e ações", "As modalidades da ZT",
               "A ZT tem quatro modalidades. O Texas Hold'em usa cinquenta e duas cartas e duas privadas, e no showdown pode usar zero, uma ou duas delas. "
-              "O Short Deck usa trinta e seis cartas, do seis ao ás, e na ZT a trinca vence a sequência e o flush vence o full house. "
+              "O Short Deck usa trinta e seis cartas, do seis ao Ás, e na ZT a trinca vence a sequência e o flush vence o full house. "
               "O Omaha de quatro cartas usa o ranking clássico e exige exatamente duas privadas e três comunitárias. "
               "E o Brazilian Pineapple começa com três privadas, termina com duas e forma a mão como no Hold'em.",
               ["Texas: 52 cartas, usa 0, 1 ou 2 privadas", "Short Deck: 36 cartas, ranking próprio", "Omaha 4: exatamente 2 + 3", "Brazilian Pineapple: começa com 3, termina com 2"],
@@ -1701,9 +1701,9 @@ def m0l4():
     t = Mesa(["Você · BTN", "BB"], [["As", "Kd"], ["Ad", "Jc"]], stacks=[9000, 9000], dealer=0, seats=[0, 2],
              board=["Ah", "Qc", "8s", "4d", "2c"], pot=2000)
     scenes.append(t.scene(f"{p}-07", "Desempate", "Sem uma sexta carta",
-                          "Agora o desempate. No river, a mesa mostra ás, dama, oito, quatro e dois, e o pote tem vinte big blinds. "
-                          "Você tem ás e rei; o rival tem ás e valete, e os dois vão ao showdown. Compare primeiro a categoria: os dois têm um par de ases. "
-                          "Depois os kickers: as suas cinco cartas são ás, ás, rei, dama e oito, e as dele são ás, ás, dama, valete e oito. "
+                          "Agora o desempate. No river, a mesa mostra Ás, dama, oito, quatro e dois, e o pote tem vinte big blinds. "
+                          "Você tem Ás e rei; o rival tem Ás e valete, e os dois vão ao showdown. Compare primeiro a categoria: os dois têm um par de Ases. "
+                          "Depois os kickers: as suas cinco cartas são Ás, Ás, rei, dama e oito, e as dele são Ás, Ás, dama, valete e oito. "
                           "O rei decide o confronto, e o dois não entra em nenhuma das duas mãos.",
                           [ev("reveal", "os dois vão ao showdown", players=[1]),
                            ev("highlight", "as suas cinco cartas", player=0, hole=[0, 1], boardPick=[0, 1, 2], text="A-A-K-Q-8"),
@@ -1734,10 +1734,10 @@ def m0l4():
                    "Principal 10 × 3 = 30 · paralelo 30 × 2 = 60")
     scenes += [
         guided_lab(f"{p}-30",
-                   "Agora leve a aula para a mesa de treino. Classifique a mão e compare os kickers antes de agir: um par de ases usa rei, dama e oito como kickers. "
+                   "Agora leve a aula para a mesa de treino. Classifique a mão e compare os kickers antes de agir: um par de Ases usa rei, dama e oito como kickers. "
                    "Observe também se a aposta do adversário muda o preço.",
-                   ["Classifique a mão", "Par de ases: K, Q e 8 de kickers", "A aposta muda o preço?"],
-                   ["Classifique a mão", "um par de ases usa", "Observe também"]),
+                   ["Classifique a mão", "Par de Ases: K, Q e 8 de kickers", "A aposta muda o preço?"],
+                   ["Classifique a mão", "um par de Ases usa", "Observe também"]),
         outro(f"{p}-99"),
     ]
     write(p, "Aula m0l4 — Regras e hierarquia de mãos", scenes)
@@ -1765,10 +1765,10 @@ def m0l5():
               ["age por último", "a posição inicial", "não revela cartas"]),
         steps(f"{p}-04", "Plano inicial", "Um plano inicial de abertura",
               "Para o exercício, a mesa é de Texas cash com nove jogadores, cem big blinds de stack e blinds de meio e de um big blind. "
-              "Abrir com dois ases no botão e desistir de sete e dois de naipes diferentes no UTG são escolhas do plano didático. "
+              "Abrir com dois Ases no botão e desistir de sete e dois de naipes diferentes no UTG são escolhas do plano didático. "
               "O tamanho de abertura é uma hipótese de treino: rake, stacks e respostas dos adversários mudam o range.",
               ["Texas cash, 9 jogadores, 100 BB", "AA no botão abre · 72o no UTG desiste", "Tamanho: hipótese de treino"],
-              ["Para o exercício", "Abrir com dois ases", "O tamanho de abertura"]),
+              ["Para o exercício", "Abrir com dois Ases", "O tamanho de abertura"]),
     ]
     t = Mesa(["Você · BTN", "BB"], [["Kh", "Jd"], ["Ac", "Kc"]], stacks=[9500, 9500], dealer=0, seats=[0, 2], board=["Ks", "7d", "3c"], pot=1000)
     scenes.append(t.scene(f"{p}-05", "Preço e força", "O rival aposta metade do pote",
@@ -1890,8 +1890,8 @@ def m0l7():
               "É uma estratégia didática, com hipóteses, e não uma lei do poker: completar no small blind e estratégias de limp podem existir em outros contextos.",
               ["Pote fechado: raise ou fold", "Estratégia didática, não lei", "Limp e completar: outros contextos"],
               ["Em potes ainda fechados", "estratégia didática", "completar no small blind"]),
-        compare(f"{p}-03", "Os dois extremos", "Dois ases no botão, sete e dois no UTG",
-                "No cenário da aula, a mesa tem nove jogadores e cem big blinds, sem ante. Com dois ases no botão, depois de todos desistirem, "
+        compare(f"{p}-03", "Os dois extremos", "Dois Ases no botão, sete e dois no UTG",
+                "No cenário da aula, a mesa tem nove jogadores e cem big blinds, sem ante. Com dois Ases no botão, depois de todos desistirem, "
                 "a intenção é construir valor contra mãos piores. Com sete e dois de naipes diferentes no UTG, a dificuldade de realizar equity "
                 "contra muitos adversários sustenta o descarte. Entre esses extremos existe uma região que depende das condições do jogo, e não uma fronteira universal.",
                 [("AA no botão", [("Todos desistiram até você", "depois de todos desistirem"), ("Aumentar por valor", "construir valor")], "mint"),
@@ -1900,7 +1900,7 @@ def m0l7():
     ]
     t = Mesa(["Você · BTN", "SB", "BB"], [["Ah", "As"], ["9c", "4d"], ["Jd", "6s"]], dealer=0, seats=[0, 1, 2])
     scenes.append(t.scene(f"{p}-04", "O plano na mesa", "Todos desistem até você",
-                          "Veja o plano na mesa. Os blinds entram com meio e com um big blind, como sempre nesta mesa. Todos desistem até você, no botão, com dois ases. "
+                          "Veja o plano na mesa. Os blinds entram com meio e com um big blind, como sempre nesta mesa. Todos desistem até você, no botão, com dois Ases. "
                           "Você aumenta para dois big blinds e meio. O small blind desiste, o big blind também, e você leva o pote.",
                           [ev("post", "Os blinds entram", player=1, to=50, label="SB"), ev("post", None, player=2, to=100, label="BB"),
                            ev("raise", "Você aumenta", player=0, to=250), ev("fold", "O small blind desiste", player=1),
@@ -2035,9 +2035,9 @@ def m5l1():
     ]
     t = Mesa(["Você · BTN", "BB"], [["Ad", "6s"], ["Th", "6c"]], stacks=[9000, 9000], dealer=0, seats=[0, 2],
              board=["7c", "8d", "9h", "Ks", "Qd"], pot=2000, short=True)
-    scenes.append(t.scene(f"{p}-04", "O ás abaixo do seis", "Ás, seis, sete, oito e nove",
-                          "Veja o ás abaixo do seis. A mesa mostra sete, oito, nove, rei e dama. Você tem ás e seis: a sequência baixa do Short Deck, "
-                          "ás, seis, sete, oito e nove, que termina no nove. Ela não vira uma sequência de ás alto. "
+    scenes.append(t.scene(f"{p}-04", "O Ás abaixo do seis", "Ás, seis, sete, oito e nove",
+                          "Veja o Ás abaixo do seis. A mesa mostra sete, oito, nove, rei e dama. Você tem Ás e seis: a sequência baixa do Short Deck, "
+                          "Ás, seis, sete, oito e nove, que termina no nove. Ela não vira uma sequência de Ás alto. "
                           "O rival tem dez e seis: seis, sete, oito, nove e dez, que termina no dez e vence.",
                           [ev("highlight", "a sequência baixa", player=0, hole=[0, 1], boardPick=[0, 1, 2], text="A-6-7-8-9"),
                            ev("reveal", "O rival tem", players=[1]), ev("award", "termina no dez e vence", player=1)],
@@ -2069,10 +2069,10 @@ def m5l1():
                    "36 − 5 = 31 desconhecidas")
     scenes += [
         guided_lab(f"{p}-30",
-                   "Agora leve a aula para a mesa de treino. Leia ás, seis, sete, oito e nove como a sequência baixa do Short Deck, que termina no nove. "
+                   "Agora leve a aula para a mesa de treino. Leia Ás, seis, sete, oito e nove como a sequência baixa do Short Deck, que termina no nove. "
                    "Uma sequência até o dez é maior, e a trinca supera a sequência na ZT.",
                    ["A-6-7-8-9 termina no nove", "Até o dez é maior", "Trinca supera sequência"],
-                   ["Leia ás, seis", "Uma sequência até o dez", "a trinca supera"]),
+                   ["Leia Ás, seis", "Uma sequência até o dez", "a trinca supera"]),
         outro(f"{p}-99"),
     ]
     write(p, "Aula m5l1 — Texas Hold'em Short Deck: 36 cartas", scenes)
@@ -2096,9 +2096,9 @@ def m5l2():
     t = Mesa(["Você · BTN", "BB"], [hero, ["Ks", "Kd", "7s", "6d"]], stacks=[9500, 9500], dealer=0, seats=[0, 2],
              board=["Th", "9h", "8c"], pot=1000, omaha=True)
     scenes.append(t.scene(f"{p}-03", "Escolha pares privados", "Qual par forma a mão",
-                          "Veja um exemplo. No flop, a mesa mostra dez e nove de copas e oito de paus. Você tem ás e rei de copas, dama e valete de paus. "
+                          "Veja um exemplo. No flop, a mesa mostra dez e nove de copas e oito de paus. Você tem Ás e rei de copas, dama e valete de paus. "
                           "Com o par dama e valete, você forma uma sequência até a dama. "
-                          "Já o par ás e rei de copas ainda não forma flush: há duas copas na mão, mas só duas na mesa.",
+                          "Já o par Ás e rei de copas ainda não forma flush: há duas copas na mão, mas só duas na mesa.",
                           [ev("highlight", "uma sequência até a dama", player=0, hole=[2, 3], boardPick=[0, 1, 2], text="Sequência até a dama")],
                           banner="Flop · Omaha de 4 cartas"))
     assert best(hero, t.board, omaha=True) == (4, 12) and best(["Ah", "Kh"], t.board)[0] < 5
@@ -2109,11 +2109,11 @@ def m5l2():
                 "São sessenta candidatas, correlacionadas, para escolher a melhor mão legal. Isso não significa sessenta chances independentes de vencer.",
                 [("PARES PRIVADOS · C(4,2)", "6"), ("TRIOS NO RIVER · C(5,3)", "10"), ("CANDIDATAS · 6 × 10", "60")],
                 ["seis pares", "dez trios", "sessenta candidatas"], note="Não são 60 chances de vencer"),
-        compare(f"{p}-05", "Contagem e leitura", "Um ás sozinho não faz flush",
-                "Um único ás de copas na mão não basta para flush, nem com quatro copas na mesa, porque a mão usa exatamente duas privadas. "
-                "Esse ás pode remover combinações dos rivais, mas não fabrica um flush seu. "
+        compare(f"{p}-05", "Contagem e leitura", "Um Ás sozinho não faz flush",
+                "Um único Ás de copas na mão não basta para flush, nem com quatro copas na mesa, porque a mão usa exatamente duas privadas. "
+                "Esse Ás pode remover combinações dos rivais, mas não fabrica um flush seu. "
                 "E ter uma mão feita e um projeto ao mesmo tempo não permite usar as quatro privadas na mesma combinação.",
-                [("Um ás de copas sozinho", [("Não faz flush", "não basta para flush"), ("Remove combinações rivais", "remover combinações")], "gold"),
+                [("Um Ás de copas sozinho", [("Não faz flush", "não basta para flush"), ("Remove combinações rivais", "remover combinações")], "gold"),
                  ("Mão feita e projeto", [("Não usam as quatro privadas juntas", "usar as quatro")], "danger")]),
         steps(f"{p}-06", "Nuts e melhoras", "Nuts agora não garante depois",
               "Ter a melhor mão possível numa street não garante continuar na frente nas cartas seguintes. "

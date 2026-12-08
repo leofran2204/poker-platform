@@ -13,10 +13,10 @@ export function GamesSection() {
   return (
     <section aria-labelledby="home-games" id="demonstracao" className="scroll-mt-20 space-y-4">
       <div>
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-soft">
+        <p className="hp-kicker">
           Quatro jogos. Uma única conta.
         </p>
-        <h2 id="home-games" className="mt-1 text-2xl font-bold text-gold-bright">
+        <h2 id="home-games">
           Qual mesa é a sua?
         </h2>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-felt-200">
@@ -42,7 +42,7 @@ export function GamesSection() {
         ))}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <dl className="zt-card space-y-3 p-4 sm:p-5">
           <div>
             <dt className="zt-label">Baralho</dt>

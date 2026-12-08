@@ -659,7 +659,7 @@ fn test_win_prob_known_cards_dont_overlap() {
     ];
     // Todos os 4 Ases estão nas mãos → 0 Ases no board possível
     let prob = get_heads_up_win_probability(&hero, &villain, &[]);
-    // 4 ases empatados → ~split (estimativa Monte Carlo, tolerância de ruído)
+    // 4 Ases empatados → ~split (estimativa Monte Carlo, tolerância de ruído)
     assert!(
         (prob - 0.5).abs() < 0.005,
         "4 Aces dealt → ~split (~0.5), got {prob}"

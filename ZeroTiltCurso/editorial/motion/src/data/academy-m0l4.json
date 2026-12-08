@@ -43,7 +43,7 @@
    "id": "m0l4-03",
    "chapter": "Ranking clássico",
    "title": "Do maior para o menor",
-   "voice": "O ranking clássico, do maior para o menor, começa pelo royal flush, a sequência do mesmo naipe do dez ao ás. Depois vêm o straight flush, a quadra, o full house e, em seguida, o flush, com cinco cartas do mesmo naipe.",
+   "voice": "O ranking clássico, do maior para o menor, começa pelo royal flush, a sequência do mesmo naipe do dez ao Ás. Depois vêm o straight flush, a quadra, o full house e, em seguida, o flush, com cinco cartas do mesmo naipe.",
    "visual": {
     "mode": "steps",
     "lines": [
@@ -66,19 +66,19 @@
    "id": "m0l4-04",
    "chapter": "Ranking clássico",
    "title": "E as cinco seguintes",
-   "voice": "Abaixo do flush vêm a sequência, a trinca, os dois pares, um par e, por último, a carta alta. Na sequência ás, dois, três, quatro e cinco, o ás vale baixo: ela perde para a sequência do dois ao seis. E os naipes nunca desempatam mãos equivalentes.",
+   "voice": "Abaixo do flush vêm a sequência, a trinca, os dois pares, um par e, por último, a carta alta. Na sequência Ás, dois, três, quatro e cinco, o Ás vale baixo: ela perde para a sequência do dois ao seis. E os naipes nunca desempatam mãos equivalentes.",
    "visual": {
     "mode": "steps",
     "lines": [
      "Sequência · trinca · dois pares",
      "Um par · carta alta",
-     "A-2-3-4-5: o ás vale baixo",
+     "A-2-3-4-5: o Ás vale baixo",
      "Naipes não desempatam"
     ],
     "cues": [
      "Abaixo do flush",
      "um par e",
-     "o ás vale baixo",
+     "o Ás vale baixo",
      "os naipes nunca desempatam"
     ]
    }
@@ -87,7 +87,7 @@
    "id": "m0l4-05",
    "chapter": "Modalidades e ações",
    "title": "As modalidades da ZT",
-   "voice": "A ZT tem quatro modalidades. O Texas Hold'em usa cinquenta e duas cartas e duas privadas, e no showdown pode usar zero, uma ou duas delas. O Short Deck usa trinta e seis cartas, do seis ao ás, e na ZT a trinca vence a sequência e o flush vence o full house. O Omaha de quatro cartas usa o ranking clássico e exige exatamente duas privadas e três comunitárias. E o Brazilian Pineapple começa com três privadas, termina com duas e forma a mão como no Hold'em.",
+   "voice": "A ZT tem quatro modalidades. O Texas Hold'em usa cinquenta e duas cartas e duas privadas, e no showdown pode usar zero, uma ou duas delas. O Short Deck usa trinta e seis cartas, do seis ao Ás, e na ZT a trinca vence a sequência e o flush vence o full house. O Omaha de quatro cartas usa o ranking clássico e exige exatamente duas privadas e três comunitárias. E o Brazilian Pineapple começa com três privadas, termina com duas e forma a mão como no Hold'em.",
    "visual": {
     "mode": "steps",
     "lines": [
@@ -129,7 +129,7 @@
    "id": "m0l4-07",
    "chapter": "Desempate",
    "title": "Sem uma sexta carta",
-   "voice": "Agora o desempate. No river, a mesa mostra ás, dama, oito, quatro e dois, e o pote tem vinte big blinds. Você tem ás e rei; o rival tem ás e valete, e os dois vão ao showdown. Compare primeiro a categoria: os dois têm um par de ases. Depois os kickers: as suas cinco cartas são ás, ás, rei, dama e oito, e as dele são ás, ás, dama, valete e oito. O rei decide o confronto, e o dois não entra em nenhuma das duas mãos.",
+   "voice": "Agora o desempate. No river, a mesa mostra Ás, dama, oito, quatro e dois, e o pote tem vinte big blinds. Você tem Ás e rei; o rival tem Ás e valete, e os dois vão ao showdown. Compare primeiro a categoria: os dois têm um par de Ases. Depois os kickers: as suas cinco cartas são Ás, Ás, rei, dama e oito, e as dele são Ás, Ás, dama, valete e oito. O rei decide o confronto, e o dois não entra em nenhuma das duas mãos.",
    "visual": {
     "mode": "hand",
     "variant": "holdem",
@@ -310,17 +310,17 @@
    "id": "m0l4-30",
    "chapter": "Laboratório",
    "title": "Leve a aula para a mesa",
-   "voice": "Agora leve a aula para a mesa de treino. Classifique a mão e compare os kickers antes de agir: um par de ases usa rei, dama e oito como kickers. Observe também se a aposta do adversário muda o preço. Comece pelo treino guiado, repita no modo desafio e use o replay para comparar a outra linha na mesma distribuição.",
+   "voice": "Agora leve a aula para a mesa de treino. Classifique a mão e compare os kickers antes de agir: um par de Ases usa rei, dama e oito como kickers. Observe também se a aposta do adversário muda o preço. Comece pelo treino guiado, repita no modo desafio e use o replay para comparar a outra linha na mesma distribuição.",
    "visual": {
     "mode": "steps",
     "lines": [
      "Classifique a mão",
-     "Par de ases: K, Q e 8 de kickers",
+     "Par de Ases: K, Q e 8 de kickers",
      "A aposta muda o preço?"
     ],
     "cues": [
      "Classifique a mão",
-     "um par de ases usa",
+     "um par de Ases usa",
      "Observe também"
     ]
    }

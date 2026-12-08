@@ -21,11 +21,11 @@ Público: iniciante (M0). Uma ideia só: o Hold'em nasceu no Texas e conquistou 
 ## Narração (~238 palavras, ~91.5s em 1.0x, áudio por cena)
 Voz Edge-TTS pt-BR-AntonioNeural. Texto integral (5 atos = seg1..seg5):
 
-"Em mil oitocentos e vinte e nove, nos barcos do rio Mississípi, quatro pessoas jogavam com vinte cartas, do ás ao dez. Vencia a melhor mão — ou quem fizesse os outros desistirem. O blefe nasceu junto com o jogo.
+"Em mil oitocentos e vinte e nove, nos barcos do rio Mississípi, quatro pessoas jogavam com vinte cartas, do Ás ao dez. Vencia a melhor mão — ou quem fizesse os outros desistirem. O blefe nasceu junto com o jogo.
 
 Na Guerra Civil, o baralho foi a cinquenta e duas cartas. E no começo do século vinte, numa cidadezinha do Texas chamada Róbstaun, um jogador chamado Blóndi Fórbis colocou no papel as regras de um jogo novo: duas cartas fechadas mais cinco comunitárias. Nascia o Holdém do Texas. O jogo se espalhou pelo Texas por décadas.
 
-Até que em mil novecentos e sessenta e três, Córki Mecórquedeil levou o Holdém para Las Vegas, no California Club. Depois, a única casa a oferecer o jogo era o Nâguet — um salão poeirento no centro velho, sem cliente rico. Em mil novecentos e sessenta e sete, um grupo de texanos — Édington, Brânson e Amarílo Slim — transformou o jogo: dali em diante, o ás passou a valer alto.
+Até que em mil novecentos e sessenta e três, Córki Mecórquedeil levou o Holdém para Las Vegas, no California Club. Depois, a única casa a oferecer o jogo era o Nâguet — um salão poeirento no centro velho, sem cliente rico. Em mil novecentos e sessenta e sete, um grupo de texanos — Édington, Brânson e Amarílo Slim — transformou o jogo: dali em diante, o Ás passou a valer alto.
 
 Em sessenta e nove, os profissionais foram convidados para a entrada do Dúnis, no meio da avenida principal. Mesa cheia de novato contra quem conhecia o jogo: dinheiro fácil.
 

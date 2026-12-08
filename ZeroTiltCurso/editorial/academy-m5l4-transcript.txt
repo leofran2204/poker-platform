@@ -1,16 +1,16 @@
 Esta é a Zero Tilt Academy. Na aula dois do Brazilian Pineapple, vamos estudar combinações, trocas e probabilidade. O objetivo é contar as suas opções sem duplicar e calcular uma chance exata, com as hipóteses declaradas.
 
-Com três cartas na mão, existem três duplas possíveis para levar ao showdown. Aqui, no turn, Ana tem ás, rei e valete. O rei e o valete fecham a sequência com o ás, a dama e o dez da mesa. O ás da mão é a carta que sobra.
+Com três cartas na mão, existem três duplas possíveis para levar ao showdown. Aqui, no turn, Ana tem Ás, rei e valete. O rei e o valete fecham a sequência com o Ás, a dama e o dez da mesa. O Ás da mão é a carta que sobra.
 
 Conte as mãos de cinco cartas que usam no máximo duas das suas três. Com o flop na mesa, são três. Com o turn, já são quinze. E com o river, chegam a quarenta e seis. Elas compartilham cartas: não são quarenta e seis chances independentes.
 
-Agora uma chance exata. Você tem ás, rei e sete; na mesa, ás, dama e dois. Você conhece seis cartas, então restam quarenta e seis desconhecidas. Dois ases estão entre elas. Ao trocar o sete, a chance de receber um ás é de dois em quarenta e seis: cerca de quatro vírgula três por cento.
+Agora uma chance exata. Você tem Ás, rei e sete; na mesa, Ás, dama e dois. Você conhece seis cartas, então restam quarenta e seis desconhecidas. Dois Ases estão entre elas. Ao trocar o sete, a chance de receber um Ás é de dois em quarenta e seis: cerca de quatro vírgula três por cento.
 
 Essa conta não diz se você vai ganhar. Os oponentes também trocam, a mesa muda e, no fim, só duas das suas cartas contam. As cartas que eles trocaram continuam desconhecidas: não invente o valor delas. Só o descarte do river aparece aberto.
 
-Exercício. Você tem ás de ouros, rei de ouros e sete de paus. Na mesa, ás de copas, dama de paus e dois de espadas. Você troca o sete. Qual a chance de receber um ás? A: dois em quarenta e seis. B: dois em cinquenta e dois. C: três em quarenta e seis. Pause o vídeo e responda.
+Exercício. Você tem Ás de ouros, rei de ouros e sete de paus. Na mesa, Ás de copas, dama de paus e dois de espadas. Você troca o sete. Qual a chance de receber um Ás? A: dois em quarenta e seis. B: dois em cinquenta e dois. C: três em quarenta e seis. Pause o vídeo e responda.
 
-Resposta: A, dois em quarenta e seis. Você conhece seis cartas, e duas delas são ases. Restam quarenta e seis cartas desconhecidas e dois ases.
+Resposta: A, dois em quarenta e seis. Você conhece seis cartas, e duas delas são Ases. Restam quarenta e seis cartas desconhecidas e dois Ases.
 
 Agora leve a aula para a mesa de treino da Academy. Comece pelo treino guiado e depois repita no modo desafio, respondendo à pergunta antes de cada ação. Use o replay para comparar uma alternativa na mesma distribuição.
 
