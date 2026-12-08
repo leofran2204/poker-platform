@@ -3,6 +3,7 @@
  * então o registro acontece ao vivo, na sua máquina — nada sai daqui. */
 
 import { handNamePt } from "@/lib/gameLabels";
+import type { FairResult } from "@/lib/fairDeck";
 
 export interface JournalBet {
   name: string;
@@ -37,6 +38,10 @@ export interface JournalHand {
   winningHand: string | null;
   snapshots: HandSnapshot[];
   showdown: JournalShowdown[];
+  /** Lacre do embaralhamento desta mão. */
+  fairHash?: string;
+  /** Conferência do baralho feita ao vivo, ao fim da mão. */
+  fair?: FairResult;
 }
 
 const MAX_HANDS = 100;
@@ -72,6 +77,15 @@ export function appendHand(hand: JournalHand): JournalHand[] {
   const all = [hand, ...loadHands(hand.tableId)].slice(0, MAX_HANDS);
   saveHands(hand.tableId, all);
   return all;
+}
+
+/** Guarda a conferência do baralho na mão que tem esse lacre. */
+export function updateHandFair(tableId: string, result: FairResult): void {
+  const all = loadHands(tableId);
+  const hand = all.find((h) => h.fairHash === result.hash);
+  if (!hand) return;
+  hand.fair = result;
+  saveHands(tableId, all);
 }
 
 export function clearHands(tableId: string): void {

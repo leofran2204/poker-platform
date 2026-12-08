@@ -1,17 +1,46 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import {
   ensureBotsPool,
+  fetchBotLedger,
   fetchBotsStatus,
+  fetchBotWallets,
   listTables,
   listTournaments,
   startBots,
   startTournamentBots,
   stopBots,
   stopTournamentBots,
+  transferBotMoney,
 } from "@/api/client";
-import type { BotTableStatus, BotTournamentDeploy } from "@/api/client";
+import type { BotLedgerEntry, BotTableStatus, BotTournamentDeploy, BotWalletView } from "@/api/client";
 import type { TableResponse, TournamentInfoResponse } from "@/api/types";
-import { formatTableAmount } from "@/lib/money";
+import { formatBrlFromCents, formatTableAmount, parseBrlToCents } from "@/lib/money";
+import { formatProfitLoss } from "@/components/PlayerProfilePanel";
+
+/** Motivo do extrato em português. */
+const LEDGER_REASON: Record<string, string> = {
+  bot_fund: "Repasse do admin",
+  bot_defund: "Recolhido pelo admin",
+  cash_buy_in: "Entrada na mesa",
+  cash_out: "Saída da mesa",
+  boot_cash_out: "Saída na reinicialização",
+  tournament_buy_in: "Inscrição de torneio",
+  tournament_fee: "Taxa de torneio",
+  tournament_prize: "Prêmio de torneio",
+  tournament_unregister_refund: "Devolução de inscrição",
+};
+
+/** Estilos de bot e o selo que cada um ganha no perfil público. */
+const BOT_STYLES = [
+  { id: "nit", label: "Nit" },
+  { id: "tag", label: "Apertado-agr." },
+  { id: "lag", label: "Solto-agr." },
+  { id: "station", label: "Pagador" },
+  { id: "maniac", label: "Maníaco" },
+  { id: "loose_passive", label: "Solto-passivo" },
+  { id: "shark", label: "Tubarão" },
+] as const;
+const EMPTY_MIX = Object.fromEntries(BOT_STYLES.map((style) => [style.id, 0]));
 
 export function AdminBotsPage() {
   const [tables, setTables] = useState<TableResponse[]>([]);
@@ -20,13 +49,25 @@ export function AdminBotsPage() {
   const [error, setError] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  /** Carteira de Jogo Real de cada bot (proprietário, 07/12/2026). */
+  const [wallets, setWallets] = useState<BotWalletView[]>([]);
+  const [amounts, setAmounts] = useState<Record<string, string>>({});
+  const [ledger, setLedger] = useState<{ botId: string; entries: BotLedgerEntry[] } | null>(null);
 
   const load = useCallback(async () => {
     try {
-      const [lobby, mtts, st] = await Promise.all([listTables("play"), listTournaments("play"), fetchBotsStatus()]);
-      setTables(lobby.filter((t) => t.game_type === "cash"));
-      setTournaments(mtts);
+      const [playTables, realTables, playMtts, realMtts, st, botWallets] = await Promise.all([
+        listTables("play"),
+        listTables("real"),
+        listTournaments("play"),
+        listTournaments("real"),
+        fetchBotsStatus(),
+        fetchBotWallets(),
+      ]);
+      setTables([...realTables, ...playTables].filter((t) => t.game_type === "cash"));
+      setTournaments([...realMtts, ...playMtts]);
       setStatus(st);
+      setWallets(botWallets);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Erro");
     }
@@ -37,6 +78,45 @@ export function AdminBotsPage() {
     const t = window.setInterval(() => void load(), 5_000);
     return () => window.clearInterval(t);
   }, [load]);
+
+  async function onTransfer(bot: BotWalletView, direction: "fund" | "defund") {
+    const cents = parseBrlToCents(amounts[bot.id] ?? "");
+    if (!cents || cents <= 0) {
+      setError("Digite o valor em reais, por exemplo 50,00.");
+      return;
+    }
+    const verb = direction === "fund" ? "Repassar" : "Recolher";
+    const path = direction === "fund" ? `do seu saldo real para ${bot.username}` : `de ${bot.username} para o seu saldo real`;
+    if (!window.confirm(`${verb} ${formatBrlFromCents(cents)} ${path}?`)) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const r = await transferBotMoney(bot.id, direction, cents);
+      setMsg(
+        `${verb === "Repassar" ? "Repassado" : "Recolhido"}: ${formatBrlFromCents(cents)}. ` +
+          `${bot.username} tem ${formatBrlFromCents(r.bot_balance_real_cents)}; você tem ${formatBrlFromCents(r.admin_balance_real_cents)}.`,
+      );
+      setAmounts((prev) => ({ ...prev, [bot.id]: "" }));
+      await load();
+      if (ledger?.botId === bot.id) setLedger({ botId: bot.id, entries: await fetchBotLedger(bot.id) });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Erro");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onLedger(botId: string) {
+    if (ledger?.botId === botId) {
+      setLedger(null);
+      return;
+    }
+    try {
+      setLedger({ botId, entries: await fetchBotLedger(botId) });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Erro");
+    }
+  }
 
   async function onEnsurePool() {
     setBusy(true);
@@ -53,9 +133,9 @@ export function AdminBotsPage() {
   }
 
   function readMix(fd: FormData, total: number): { personality: string; count: number }[] | undefined {
-    const parts = (["nit", "tag", "lag", "station"] as const).map((p) => ({
-      personality: p,
-      count: Number(fd.get(`mix_${p}`) || 0),
+    const parts = BOT_STYLES.map(({ id }) => ({
+      personality: id as string,
+      count: Number(fd.get(`mix_${id}`) || 0),
     }));
     const sum = parts.reduce((s, g) => s + g.count, 0);
     if (sum === 0) return undefined; // tudo Lag (compatível)
@@ -158,8 +238,9 @@ export function AdminBotsPage() {
     <div className="space-y-4">
       <h1 className="text-xl font-bold text-gold-bright">Bots da casa</h1>
       <p className="text-sm text-felt-300">
-        Elenco de 72 bots jogadores para treino e testes. Eles não prestam coaching. Escolha a mesa e quantos ligar;
-        eles jogam sozinhos até restar 1. Só mesas play money.
+        Elenco de 72 bots da casa. Eles não prestam coaching. No Treino grátis, ligue quantos quiser por mesa. No Jogo
+        Real, é 1 bot por mesa (e 1 por torneio pago; freeroll não aceita bot), pago pela carteira real dele: repasse
+        saldo antes, na seção abaixo.
       </p>
       {error ? (
         <p className="rounded-sm border border-red-800 bg-red-950/40 px-3 py-2 text-sm text-red-200">{error}</p>
@@ -167,6 +248,88 @@ export function AdminBotsPage() {
       {msg ? (
         <p className="rounded-sm border border-felt-700 bg-felt-800 px-3 py-2 text-sm text-felt-200">{msg}</p>
       ) : null}
+
+      <section className="zt-panel space-y-3 p-4 text-sm" aria-label="Carteira dos bots">
+        <div className="zt-panel-title">Carteira de Jogo Real dos bots</div>
+        <p className="text-felt-300">
+          O dinheiro sai do seu saldo real e volta para ele. Só o admin repassa ou recolhe; o bot não deposita, não saca e
+          não transfere a jogador. Cada repasse vai até R$ 10.000,00 e fica no extrato.
+        </p>
+        {wallets.length === 0 ? (
+          <p className="text-felt-400">Nenhum bot no elenco. Prepare o elenco primeiro.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="text-felt-400">
+                <tr>
+                  <th className="px-2 py-1">Bot</th>
+                  <th className="px-2 py-1">Saldo real</th>
+                  <th className="px-2 py-1">Repassado</th>
+                  <th className="px-2 py-1">Lucro/Prejuízo</th>
+                  <th className="px-2 py-1">Valor (R$)</th>
+                  <th className="px-2 py-1" />
+                </tr>
+              </thead>
+              <tbody>
+                {wallets.map((w) => (
+                  <tr key={w.id} className="border-t border-felt-800">
+                    <td className="px-2 py-1 font-mono">🤖 {w.username}</td>
+                    <td className="px-2 py-1 font-mono">{formatBrlFromCents(w.balance_real_cents)}</td>
+                    <td className="px-2 py-1 font-mono">{formatBrlFromCents(w.net_funded_cents)}</td>
+                    <td
+                      className={`px-2 py-1 font-mono ${
+                        w.profit_loss_cents < 0 ? "text-red-300" : w.profit_loss_cents > 0 ? "text-emerald-300" : ""
+                      }`}
+                    >
+                      {formatProfitLoss(w.profit_loss_cents)}
+                    </td>
+                    <td className="px-2 py-1">
+                      <input
+                        className="zt-input w-24"
+                        inputMode="decimal"
+                        placeholder="50,00"
+                        aria-label={`Valor para ${w.username}`}
+                        value={amounts[w.id] ?? ""}
+                        onChange={(e) => setAmounts((prev) => ({ ...prev, [w.id]: e.target.value }))}
+                      />
+                    </td>
+                    <td className="flex flex-wrap gap-1 px-2 py-1">
+                      <button type="button" className="zt-btn-secondary" disabled={busy} onClick={() => void onTransfer(w, "fund")}>
+                        Repassar
+                      </button>
+                      <button type="button" className="zt-btn-secondary" disabled={busy} onClick={() => void onTransfer(w, "defund")}>
+                        Recolher
+                      </button>
+                      <button type="button" className="zt-btn-secondary" onClick={() => void onLedger(w.id)}>
+                        {ledger?.botId === w.id ? "Fechar extrato" : "Extrato"}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        {ledger && (
+          <div className="rounded-sm border border-felt-700 p-2">
+            <p className="mb-1 font-bold text-gold-bright">
+              Extrato de {wallets.find((w) => w.id === ledger.botId)?.username ?? "bot"} (Jogo Real, últimos 50)
+            </p>
+            {ledger.entries.length === 0 ? (
+              <p className="text-felt-400">Sem movimentos.</p>
+            ) : (
+              <ul className="space-y-0.5 font-mono text-xs">
+                {ledger.entries.map((entry, index) => (
+                  <li key={`${entry.created_at}-${index}`}>
+                    {entry.created_at} · {LEDGER_REASON[entry.reason] ?? entry.reason} ·{" "}
+                    {formatProfitLoss(entry.amount_cents)} · saldo {formatBrlFromCents(entry.balance_after_cents)}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+      </section>
 
       <div className="zt-panel p-4 text-sm">
         <p>
@@ -187,6 +350,7 @@ export function AdminBotsPage() {
               <option value="" disabled>Escolha…</option>
               {tables.map((t) => (
                 <option key={t.id} value={t.id}>
+                  {t.money_mode === "real" ? "[Jogo Real] " : "[Treino] "}
                   {t.name} ({t.players}/{t.max_players})
                 </option>
               ))}
@@ -207,23 +371,25 @@ export function AdminBotsPage() {
         </div>
         <div className="flex flex-wrap items-end gap-2 text-sm">
           <span className="text-felt-300">Mix (vazio = tudo LAG):</span>
-          {(["nit", "tag", "lag", "station"] as const).map((p) => (
-            <label key={p} className="flex flex-col gap-1 text-xs capitalize">
-              {p}
-              <input name={`mix_${p}`} type="number" min={0} max={9} defaultValue={0} className="zt-input w-14" />
+          {BOT_STYLES.map(({ id, label }) => (
+            <label key={id} className="flex flex-col gap-1 text-xs">
+              {label}
+              <input name={`mix_${id}`} type="number" min={0} max={9} defaultValue={0} className="zt-input w-14" />
             </label>
           ))}
           <button
             type="button"
             className="zt-btn-secondary px-2! py-0.5! text-[10px]!"
-            onClick={(e) => fillMix(e.currentTarget.closest("form"), { nit: 2, tag: 2, lag: 2, station: 2 })}
+            onClick={(e) =>
+              fillMix(e.currentTarget.closest("form"), { ...EMPTY_MIX, nit: 2, tag: 2, lag: 2, station: 2 })
+            }
           >
             Mesa 2-2-2-2
           </button>
           <button
             type="button"
             className="zt-btn-secondary px-2! py-0.5! text-[10px]!"
-            onClick={(e) => fillMix(e.currentTarget.closest("form"), { nit: 0, tag: 0, lag: 0, station: 0 })}
+            onClick={(e) => fillMix(e.currentTarget.closest("form"), EMPTY_MIX)}
           >
             Limpar
           </button>
@@ -271,7 +437,7 @@ export function AdminBotsPage() {
       ) : null}
 
       <form onSubmit={onStartTournament} className="zt-panel space-y-3 p-4">
-        <div className="zt-panel-title">Ligar bots em torneio (lag_v2, play money)</div>
+        <div className="zt-panel-title">Ligar bots em torneio (lag_v2)</div>
         <div className="flex flex-wrap gap-3">
           <label className="flex flex-col gap-1 text-sm">
             Torneio
@@ -279,6 +445,7 @@ export function AdminBotsPage() {
               <option value="" disabled>Escolha…</option>
               {tournaments.map((t) => (
                 <option key={t.id} value={t.id}>
+                  {t.money_mode === "real" ? "[Jogo Real] " : "[Treino] "}
                   {t.name} ({t.registered_players}/{t.max_players})
                 </option>
               ))}
@@ -291,10 +458,10 @@ export function AdminBotsPage() {
         </div>
         <div className="flex flex-wrap items-end gap-2 text-sm">
           <span className="text-felt-300">Mix (vazio = tudo LAG):</span>
-          {(["nit", "tag", "lag", "station"] as const).map((p) => (
-            <label key={p} className="flex flex-col gap-1 text-xs capitalize">
-              {p}
-              <input name={`mix_${p}`} type="number" min={0} max={72} defaultValue={0} className="zt-input w-14" />
+          {BOT_STYLES.map(({ id, label }) => (
+            <label key={id} className="flex flex-col gap-1 text-xs">
+              {label}
+              <input name={`mix_${id}`} type="number" min={0} max={72} defaultValue={0} className="zt-input w-14" />
             </label>
           ))}
         </div>

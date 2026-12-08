@@ -12,6 +12,7 @@ import { RedePage } from "@/pages/RedePage";
 import { ResponsibleGamingPage } from "@/pages/ResponsibleGamingPage";
 import { SupportPage } from "@/pages/SupportPage";
 import { TermsPage } from "@/pages/TermsPage";
+import { BotsPage } from "@/pages/BotsPage";
 import { VerifyEmailPage } from "@/pages/VerifyEmailPage";
 import { WalletPage } from "@/pages/WalletPage";
 
@@ -87,6 +88,7 @@ export default function App() {
           <Route path="verificacao" element={<KycPage />} />
           <Route path="suporte" element={<SupportPage />} />
           <Route path="termos" element={<TermsPage />} />
+          <Route path="bots" element={<BotsPage />} />
           <Route path="verify-email" element={<VerifyEmailPage />} />
           <Route path="lobby" element={<LobbyPage />} />
           <Route path="curso" element={<Suspense fallback={<AdminFallback />}><CoursePage /></Suspense>} />

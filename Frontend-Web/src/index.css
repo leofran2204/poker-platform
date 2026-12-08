@@ -296,6 +296,16 @@
     @apply border-amber-500/70 bg-amber-950/50 text-amber-100;
   }
 
+  /* Embaralhamento verificável: lacre durante a mão, resultado no fim. */
+  .zt-fair-chip.is-ok,
+  .zt-fair-chip.is-partial {
+    @apply cursor-pointer border-emerald-500/60 bg-emerald-950/50 text-emerald-100;
+  }
+
+  .zt-fair-chip.is-fail {
+    @apply cursor-pointer border-red-500/70 bg-red-950/60 text-red-100;
+  }
+
   .zt-occupancy {
     @apply flex min-w-[5.5rem] flex-col gap-0.5;
   }
@@ -665,6 +675,113 @@
     text-transform: uppercase;
     letter-spacing: 0.06em;
   }
+  /* Perfil do oponente (07/12/2026): selo embaixo do assento; o clique abre o painel. */
+  .zt-seat.has-profile {
+    cursor: pointer;
+  }
+  .zt-seat.has-profile:focus-visible {
+    outline: 2px solid #e8c35a;
+    outline-offset: 4px;
+    border-radius: 12px;
+  }
+  .zt-seat-selo {
+    padding: 0 8px;
+    border-radius: 9999px;
+    background: rgba(5, 14, 9, 0.85);
+    border: 1px solid rgba(110, 196, 150, 0.55);
+    color: #bfe8cf;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .zt-seat-selo.provisional {
+    border-style: dashed;
+    opacity: 0.85;
+  }
+  .zt-seat-selo .short {
+    display: none;
+  }
+  .zt-profile-panel {
+    position: fixed;
+    z-index: 60;
+    width: min(280px, calc(100vw - 16px));
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(236, 217, 154, 0.45);
+    background: rgba(8, 20, 13, 0.97);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+    color: #f7f1e3;
+    font-size: 12px;
+    line-height: 1.3;
+  }
+  .zt-profile-name {
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .zt-profile-selo {
+    margin-top: 2px;
+    color: #bfe8cf;
+    font-weight: 700;
+  }
+  .zt-profile-provisional {
+    color: #c9c2ad;
+    font-weight: 500;
+  }
+  .zt-profile-help {
+    color: #c9c2ad;
+  }
+  .zt-profile-hands {
+    margin-top: 6px;
+    color: #ecd99a;
+    font-weight: 600;
+  }
+  .zt-profile-bot {
+    display: grid;
+    gap: 3px;
+    margin-top: 4px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: rgba(236, 217, 154, 0.08);
+    color: #c9c2ad;
+  }
+  .zt-profile-bot strong {
+    color: #f7f1e3;
+  }
+  .zt-profile-bot a {
+    color: #ecd99a;
+    text-decoration: underline;
+  }
+  .zt-profile-pl .is-profit {
+    color: #7ee2a2;
+  }
+  .zt-profile-pl .is-loss {
+    color: #ff8a80;
+  }
+  .zt-profile-stats {
+    display: grid;
+    gap: 4px;
+    margin-top: 6px;
+  }
+  .zt-profile-stats dt strong {
+    color: #ecd99a;
+  }
+  .zt-profile-stats dd {
+    color: #c9c2ad;
+    font-size: 11px;
+  }
+  .zt-profile-traits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 8px;
+  }
+  .zt-profile-traits li {
+    padding: 1px 8px;
+    border-radius: 9999px;
+    border: 1px solid rgba(236, 217, 154, 0.35);
+    color: #ecd99a;
+    font-size: 11px;
+  }
   /* Relógio de quem está na vez (02/12/2026): o anel em volta do avatar esvazia com o tempo.
      Verde no tempo normal, âmbar nos últimos 5 s e vermelho no tempo extra. */
   .zt-seat-timer {
@@ -849,6 +966,16 @@
     .zt-seat-you {
       display: none;
     }
+    .zt-seat-selo {
+      padding: 0 6px;
+      font-size: 10px;
+    }
+    .zt-seat-selo .full {
+      display: none;
+    }
+    .zt-seat-selo .short {
+      display: inline;
+    }
     .zt-seat-plate.empty {
       font-size: 10px;
     }
@@ -972,6 +1099,10 @@
     .zt-felt-table .zt-seat-cards.hero-fan .zt-card-pip {
       font-size: 24px;
     }
+    /* Mão do herói no celular: naipe do canto um pouco maior que o número. */
+    .zt-felt-table .zt-seat-cards.hero-fan .zt-corner-suit {
+      font-size: 1.6em;
+    }
     .zt-seat-cards.hero-fan > * + * {
       margin-left: -20px;
     }
@@ -1000,6 +1131,11 @@
     width: 0.78em;
     height: 0.78em;
     fill: currentColor;
+  }
+  /* Naipe do canto do tamanho do número (07/12/2026): é o que aparece quando as cartas se sobrepõem.
+     Segue a letra da carta, então encolhe junto no celular. Antes era 0,6 do número. */
+  .zt-corner-suit {
+    font-size: 1.35em;
   }
 
   /* Verso da marca: feltro verde, treliça dourada e moldura clara. */
@@ -1275,6 +1411,12 @@
   }
   .zt-full-tag.ok {
     color: #e8c35a;
+  }
+  .zt-bot-tag {
+    font-size: 11px;
+    font-weight: 600;
+    color: #c9c2ad;
+    white-space: nowrap;
   }
   .zt-mini-table {
     position: relative;

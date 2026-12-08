@@ -36,6 +36,17 @@ const SUIT_SHAPE: Record<Suit, ReactNode> = {
   ),
 };
 
+// Baralho de 4 cores (decisão do proprietário em 07/12/2026): ouros azul e paus verde, como nos
+// sites de poker. Assim 7♣ e 7♠ não se confundem e duas cartas do mesmo naipe saltam aos olhos.
+// Cores fixas (03/12/2026): a face da carta é sempre clara, então o naipe não segue o tema.
+// O tema claro troca o red-700 por um rosa-claro de aviso, e as cartas ficavam rosadas.
+const SUIT_COLOR: Record<Suit, string> = {
+  s: "text-[#1f2328]",
+  h: "text-[#c62828]",
+  d: "text-[#1565c0]",
+  c: "text-[#2e7d32]",
+};
+
 function SuitIcon({ suit }: { suit: Suit }) {
   return (
     <svg className="zt-suit" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -72,10 +83,7 @@ export function PlayingCard({ code, faceDown, size = "md", inline = false, highl
     );
   }
 
-  // Cores fixas (03/12/2026): a face da carta é sempre clara, então o naipe não segue o tema.
-  // O tema claro troca o red-700 por um rosa-claro de aviso, e as cartas ficavam rosadas.
-  const color = card.red ? "text-[#c62828]" : "text-[#1f2328]";
-  const corner = size === "lg" ? "text-[14px]" : size === "md" ? "text-[11px]" : "text-[9px]";
+  const color = SUIT_COLOR[card.suit];
   const big = size === "lg" ? "zt-card-pip text-[40px]" : size === "md" ? "text-[30px]" : "text-[21px]";
 
   return (
@@ -88,13 +96,13 @@ export function PlayingCard({ code, faceDown, size = "md", inline = false, highl
       {size === "xs" ? (
         <>
           <span className="leading-none">{card.rank}</span>
-          <span className="text-xs leading-none"><SuitIcon suit={card.suit} /></span>
+          <span className="text-[14px] leading-none"><SuitIcon suit={card.suit} /></span>
         </>
       ) : (
         <>
           <span className="flex flex-col items-start leading-none">
             <span>{card.rank}</span>
-            <span className={`${corner} leading-none`}><SuitIcon suit={card.suit} /></span>
+            <span className="zt-corner-suit leading-none"><SuitIcon suit={card.suit} /></span>
           </span>
           <span className={`${big} self-end leading-none`} aria-hidden="true">
             <SuitIcon suit={card.suit} />

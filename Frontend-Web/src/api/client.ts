@@ -39,6 +39,7 @@ import type {
   ResponsibleGamingStatus,
   ResponsibleLimits,
   SupportTicketResponse,
+  TableProfilesResponse,
   TableResponse,
   TokenResponse,
   TournamentInfoResponse,
@@ -504,6 +505,11 @@ export async function getTable(id: string): Promise<TableResponse> {
   return request<TableResponse>(`/api/lobby/tables/${id}`);
 }
 
+/** Selo, números e marcas de quem está sentado na mesa (só para quem também está sentado). */
+export async function getTableProfiles(id: string): Promise<TableProfilesResponse> {
+  return request<TableProfilesResponse>(`/api/lobby/tables/${id}/profiles`);
+}
+
 export async function joinTable(
   tableId: string,
   buyIn: number,
@@ -825,6 +831,51 @@ export async function stopTournamentBots(
     method: "POST",
     body: JSON.stringify({ tournament_id: tournamentId }),
   });
+}
+
+/** Carteira de Jogo Real de um bot (decisão do proprietário em 07/12/2026). */
+export interface BotWalletView {
+  id: string;
+  username: string;
+  balance_real_cents: number;
+  /** Repasses menos recolhimentos. */
+  net_funded_cents: number;
+  /** Resultado em jogo no Jogo Real (cash + torneio). */
+  profit_loss_cents: number;
+}
+
+export interface BotLedgerEntry {
+  amount_cents: number;
+  balance_after_cents: number;
+  reason: string;
+  reference: string | null;
+  created_at: string;
+}
+
+export interface BotTransferResponse {
+  bot_id: string;
+  bot_balance_real_cents: number;
+  admin_balance_real_cents: number;
+}
+
+export async function fetchBotWallets(): Promise<BotWalletView[]> {
+  return request<BotWalletView[]>("/api/admin/bots/wallets");
+}
+
+export async function fetchBotLedger(botId: string): Promise<BotLedgerEntry[]> {
+  return request<BotLedgerEntry[]>(`/api/admin/bots/${encodeURIComponent(botId)}/ledger`);
+}
+
+/** `fund`: do saldo real do admin para o bot; `defund`: do bot de volta ao admin. */
+export async function transferBotMoney(
+  botId: string,
+  direction: "fund" | "defund",
+  amountCents: number,
+): Promise<BotTransferResponse> {
+  return request<BotTransferResponse>(
+    `/api/admin/bots/${encodeURIComponent(botId)}/${direction}`,
+    { method: "POST", body: JSON.stringify({ amount_cents: amountCents }) },
+  );
 }
 
 export async function listAdminTournaments(): Promise<AdminTournamentItem[]> {

@@ -375,6 +375,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let active_tables =
         std::sync::Arc::new(tokio::sync::RwLock::new(std::collections::HashMap::new()));
     let tournaments = std::sync::Arc::new(tokio::sync::RwLock::new(tournament_map));
+    poker_api::bots::load_house_bots(&pool).await;
     let bots = poker_api::bots::BotFleet::new(poker_api::bots::BotEnv {
         db: pool.clone(),
         active_tables: active_tables.clone(),
@@ -421,6 +422,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             poker_api::payout_worker::run_payout_worker(payout_db).await;
         });
     }
+
+    // Estatísticas de jogador: preenche a modalidade e as marcas das mãos
+    // gravadas antes da migration 076. Só olha mãos sem modalidade.
+    poker_api::hand_stats::spawn_backfill(state.db.clone());
 
     // CORS is explicit and restricted to HTTPS origins in every environment.
     let cors = CorsLayer::new()

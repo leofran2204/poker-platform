@@ -30,6 +30,9 @@ pub struct TableResponse {
     pub money_mode: String,
     /// `holdem` | `short_deck` | `omaha` | `pineapple_draw`
     pub poker_variant: String,
+    /// Bots da casa sentados (já contados em `players`). O lobby mostra
+    /// humanos e bots separados e filtra «Mesas sem bot» (07/12/2026).
+    pub bots: u8,
 }
 
 #[derive(Debug, Serialize)]
@@ -70,6 +73,7 @@ type TableRow = (
     i16,
     String,
     String,
+    i64,
 );
 
 fn table_response(
@@ -85,6 +89,7 @@ fn table_response(
         current_players,
         money_mode,
         poker_variant,
+        bots,
     ): TableRow,
 ) -> Result<TableResponse, ApiError> {
     Ok(TableResponse {
@@ -111,6 +116,8 @@ fn table_response(
         poker_variant: poker_engine::types::PokerVariant::parse(&poker_variant)
             .as_str()
             .to_string(),
+        bots: u8::try_from(bots)
+            .map_err(|_| ApiError::Internal("Invalid table bot count".to_string()))?,
     })
 }
 
@@ -133,7 +140,9 @@ pub async fn list_tables(
     let tables: Vec<TableRow> = sqlx::query_as(
         "SELECT id, name, game_type, small_blind, big_blind, min_buy_in, max_buy_in, max_players, current_players, \
                 COALESCE(money_mode, 'play') AS money_mode, \
-                COALESCE(poker_variant, 'holdem') AS poker_variant \
+                COALESCE(poker_variant, 'holdem') AS poker_variant, \
+                (SELECT COUNT(*) FROM cash_game_seats s JOIN users u ON u.id = s.user_id \
+                   WHERE s.table_id = tables.id AND s.status = 'ACTIVE' AND u.is_bot) AS bots \
          FROM tables \
          WHERE visibility = 'public' AND status = 'OPEN' \
            AND COALESCE(money_mode, 'play') = $1 \
@@ -426,7 +435,9 @@ pub async fn get_table(
     let table: Option<TableRow> = sqlx::query_as(
         "SELECT id, name, game_type, small_blind, big_blind, min_buy_in, max_buy_in, max_players, current_players, \
                 COALESCE(money_mode, 'play') AS money_mode, \
-                COALESCE(poker_variant, 'holdem') AS poker_variant \
+                COALESCE(poker_variant, 'holdem') AS poker_variant, \
+                (SELECT COUNT(*) FROM cash_game_seats s JOIN users u ON u.id = s.user_id \
+                   WHERE s.table_id = tables.id AND s.status = 'ACTIVE' AND u.is_bot) AS bots \
          FROM tables WHERE id = $1 AND visibility = 'public' AND status = 'OPEN'",
     )
     .bind(table_id)
@@ -435,6 +446,28 @@ pub async fn get_table(
     let table = table.ok_or_else(|| ApiError::NotFound("Table not found".to_string()))?;
 
     Ok(Json(table_response(table)?))
+}
+
+/// GET /api/lobby/tables/{id}/profiles
+/// Perfil de estilo (selo, números e marcas) de quem está sentado na mesa.
+/// Só responde a quem também está sentado nela. A modalidade e o cash ou
+/// torneio saem da mesa, nunca do pedido. Decisão do proprietário em 07/12/2026.
+pub async fn table_profiles(
+    State(state): State<AppState>,
+    RequireAuth(auth_user): RequireAuth,
+    Path(table_id): Path<String>,
+) -> Result<Json<serde_json::Value>, ApiError> {
+    let table_id = uuid::Uuid::parse_str(&table_id)
+        .map_err(|_| ApiError::NotFound("Table not found".to_string()))?;
+    let panel = crate::player_profile::table_panel(&state.db, table_id)
+        .await?
+        .ok_or_else(|| ApiError::NotFound("Table not found".to_string()))?;
+    if !panel.seated.iter().any(|id| id == &auth_user.user_id) {
+        return Err(ApiError::Forbidden(
+            "Só quem está sentado na mesa vê o perfil dos jogadores".to_string(),
+        ));
+    }
+    Ok(Json(panel.view))
 }
 
 #[derive(Debug, Deserialize)]

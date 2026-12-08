@@ -126,6 +126,7 @@ async fn setup_mtt_table(
         tournaments: state.tournaments.clone(),
         active_tables: state.active_tables.clone(),
         persistence_halted: false,
+        fair: poker_api::fair_deal::FairTable::new(),
         idle_ticks: 0,
         last_winners: Vec::new(),
     };
@@ -263,6 +264,28 @@ async fn mtt_actor_completes_hand_with_signed_settlement() {
     assert!(hands >= 1, "ator MTT não completou nenhuma mão");
     assert_eq!(signed, hands, "toda mão MTT precisa de settlement assinado");
     assert_eq!(rake, 0, "mão de torneio não tem rake");
+
+    // Embaralhamento verificável: a semente revelada bate com o lacre gravado.
+    let fair_rows: Vec<(String, String)> = sqlx::query_as(
+        "SELECT settlement_json->'fair'->>'seed', settlement_json->'fair'->>'hash' \
+         FROM hand_history WHERE table_id = $1 AND game_type = 'tournament'",
+    )
+    .bind(t.table_id)
+    .fetch_all(&db)
+    .await
+    .unwrap();
+    assert_eq!(
+        fair_rows.len() as i64,
+        hands,
+        "toda mão MTT grava a semente"
+    );
+    for (seed, hash) in fair_rows {
+        assert_eq!(
+            poker_engine::provably_fair::hash_server_seed_hex(&seed).unwrap(),
+            hash,
+            "semente revelada precisa bater com o lacre"
+        );
+    }
 
     let parts: i64 =
         sqlx::query_scalar("SELECT COUNT(*) FROM hand_participants WHERE user_id = $1")

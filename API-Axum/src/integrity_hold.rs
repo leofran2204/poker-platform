@@ -86,6 +86,19 @@ pub async fn check_deflator_pairs_after_hand(
         .collect();
     unique.sort();
     unique.dedup();
+    // Par com bot da casa fica fora: a trava procura 2 pessoas combinadas, e o
+    // bot não combina jogada com ninguém (proprietário, 07/12/2026).
+    let ids: Vec<String> = unique
+        .iter()
+        .flat_map(|(a, b)| [a.clone(), b.clone()])
+        .collect();
+    let bots: Vec<String> =
+        sqlx::query_scalar("SELECT id::text FROM users WHERE id::text = ANY($1) AND is_bot")
+            .bind(&ids)
+            .fetch_all(db)
+            .await
+            .unwrap_or_default();
+    unique.retain(|(a, b)| !bots.contains(a) && !bots.contains(b));
 
     let mut held = Vec::new();
     for (a, b) in unique {

@@ -67,7 +67,7 @@ function VisitorHome() {
       <div id="home-replays" hidden={!gamesOpen}>{gamesOpen && <div className="hp-expanded zt-dark-island"><Suspense fallback={<p role="status">Carregando demonstrações…</p>}><Games /></Suspense></div>}</div>
     </section>
     <section className="hp-section hp-control" aria-labelledby="control-title"><div><p className="hp-kicker">Clareza para jogar</p><h2 id="control-title">O controle também faz parte do jogo.</h2></div><div className="hp-control-list">
-      <article><h3>Treine com Play Money</h3><p>Fichas virtuais para experimentar. O saldo de treino é separado do saldo de Jogo Real.</p></article>
+      <article><h3>Treino grátis</h3><p>Fichas virtuais, sem valor, para experimentar. O saldo de treino é separado do saldo de Jogo Real.</p></article>
       <article><h3>Conheça o Loss Deflator</h3><p>Entenda quando se aplica a redistribuição de parte do pote líquido e acompanhe os exemplos. O mecanismo não elimina perdas.</p><button type="button" className="hp-link" aria-expanded={deflatorOpen} aria-controls="home-deflator-details" onClick={()=>setDeflatorOpen(!deflatorOpen)}>{deflatorOpen ? "Fechar explicação" : "Ver regras e simulação"}</button></article>
       <article><h3>Respeite seu limite</h3><p>Defina tempo e orçamento. Faça uma pausa quando a vontade de recuperar perdas começar a guiar suas decisões.</p><Link to="/jogo-responsavel" className="hp-link">Jogo responsável</Link></article>
     </div><div id="home-deflator-details" className="hp-full" hidden={!deflatorOpen}>{deflatorOpen && <div className="hp-expanded zt-dark-island"><Suspense fallback={<p role="status">Carregando explicação…</p>}><Deflator /></Suspense></div>}</div></section>

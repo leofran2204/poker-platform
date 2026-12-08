@@ -601,9 +601,10 @@ pub async fn ensure_deposit_allowed(
     Ok(())
 }
 
-/// Bots da casa só existem para play money (treino/testes). Nenhuma conta
-/// `is_bot` pode sentar, se inscrever ou ser debitada no Jogo Real, mesmo que
-/// um caminho futuro esqueça a trava do painel de bots.
+/// Caminho humano do Jogo Real (lobby e torneio): conta `is_bot` nunca passa
+/// por aqui. Desde 07/12/2026 o bot da casa joga no Jogo Real só pela frota
+/// (`BotFleet`), com a carteira real que o admin abastece
+/// (`wallet::debit_house_bot_real`).
 pub fn ensure_not_house_bot(is_bot: bool) -> Result<(), ApiError> {
     if is_bot {
         return Err(ApiError::Forbidden(

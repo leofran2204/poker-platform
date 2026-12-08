@@ -678,6 +678,25 @@ async fn handle_game_socket(
                                 )
                                 .await;
                             }
+                            "fair_seed" => {
+                                // Semente do navegador para o lacre da próxima mão.
+                                let text_field = |key: &str| {
+                                    parsed
+                                        .get(key)
+                                        .and_then(|value| value.as_str())
+                                        .unwrap_or("")
+                                        .chars()
+                                        .take(128)
+                                        .collect::<String>()
+                                };
+                                let _ = tx_cmd
+                                    .send(PlayerCommand::FairSeed {
+                                        player_id: user_id_for_recv.clone(),
+                                        commit: text_field("commit"),
+                                        seed: text_field("seed"),
+                                    })
+                                    .await;
+                            }
                             "get_table_info" => {
                                 let (tx_info, mut rx_info) = mpsc::channel(1);
                                 if tx_cmd
@@ -825,7 +844,10 @@ async fn handle_game_socket(
 /// A recipient may see only their own hole cards. Credentials and server seeds
 /// are never valid shared-socket fields, so they are removed recursively from
 /// all event types as a defence against future JSON events.
-fn filter_table_state(mut state_json: serde_json::Value, for_player_id: &str) -> serde_json::Value {
+pub(crate) fn filter_table_state(
+    mut state_json: serde_json::Value,
+    for_player_id: &str,
+) -> serde_json::Value {
     redact_global_sensitive_fields(&mut state_json);
     let is_table_state =
         state_json.get("type").and_then(|value| value.as_str()) == Some("table_state");
@@ -868,6 +890,11 @@ fn filter_table_state(mut state_json: serde_json::Value, for_player_id: &str) ->
                 .and_then(|value| value.as_bool())
                 .unwrap_or(false);
             let is_self = !pid.is_empty() && pid == for_player_id;
+            // Bot da casa: no fim da mão as cartas dele abrem para todos, mesmo
+            // quando desiste, para qualquer um conferir que ele não via nada a
+            // mais (pacote de confiança, proprietário, 07/12/2026).
+            let house_bot = crate::bots::is_house_bot(pid);
+            let open_bot_hand = house_bot && is_finished;
             if is_self && is_table_state && !is_finished {
                 legal = player_legal
                     .and_then(|v| serde_json::from_value(v).ok())
@@ -877,13 +904,16 @@ fn filter_table_state(mut state_json: serde_json::Value, for_player_id: &str) ->
                 // Allowlist: o jogador sai só com campos públicos conhecidos.
                 // Campo novo no motor/ator não chega ao cliente até ser
                 // adicionado aqui de propósito.
-                let reveal_cards = is_self || (showdown_reveal && !folded);
+                let reveal_cards = is_self || (showdown_reveal && !folded) || open_bot_hand;
                 *player = public_player_view(player, reveal_cards);
+                if let Some(view) = player.as_object_mut() {
+                    view.insert("is_bot".to_string(), serde_json::json!(house_bot));
+                }
             } else if !is_self {
                 // A broadcast state is shared by every socket; never leak an
                 // opponent's private cards even when a future state adds an
                 // alternative field name — EXCETO no showdown p/ quem não foldou.
-                let reveal = showdown_reveal && !folded;
+                let reveal = (showdown_reveal && !folded) || open_bot_hand;
                 if !reveal {
                     for private_cards_key in ["cards", "hole_cards", "private_cards"] {
                         if let Some(cards) = player
@@ -895,6 +925,13 @@ fn filter_table_state(mut state_json: serde_json::Value, for_player_id: &str) ->
                     }
                 }
             }
+        }
+    }
+    // A semente do embaralhamento só sai com a mão encerrada, nem que um
+    // estado futuro a coloque antes por engano.
+    if !is_finished {
+        if let Some(fair) = state_json.get_mut("fair").and_then(|v| v.as_object_mut()) {
+            fair.remove("reveal");
         }
     }
     if is_table_state {
@@ -993,6 +1030,52 @@ mod tests {
     }
 
     #[test]
+    fn fair_seed_reaches_players_only_after_the_hand_ends() {
+        let state = |finished: bool| {
+            serde_json::json!({
+                "type": "table_state",
+                "is_finished": finished,
+                "players": [],
+                "fair": {
+                    "hash": "lacre",
+                    "next_hash": "proximo",
+                    "reveal": {"seed": "segredo", "client_seed": "", "deal_log": ["h:a"]}
+                }
+            })
+        };
+        let during = filter_table_state(state(false), "a");
+        assert_eq!(during["fair"]["hash"], "lacre");
+        assert_eq!(during["fair"]["next_hash"], "proximo");
+        assert!(during["fair"].get("reveal").is_none());
+        let after = filter_table_state(state(true), "a");
+        assert_eq!(after["fair"]["reveal"]["seed"], "segredo");
+    }
+
+    #[test]
+    fn house_bot_cards_open_for_everyone_only_when_the_hand_ends() {
+        crate::bots::remember_house_bots(["casa-bot".to_string()]);
+        let state = |finished: bool| {
+            json!({
+                "type": "table_state",
+                "is_finished": finished,
+                "players": [
+                    {"id": "me", "cards": ["Ah", "Kd"], "folded": false},
+                    {"id": "casa-bot", "cards": ["9s", "8s"], "folded": true},
+                    {"id": "humano", "cards": ["7c", "2d"], "folded": true}
+                ]
+            })
+        };
+        let running = filter_table_state(state(false), "me");
+        assert_eq!(running["players"][1]["cards"], json!([]));
+        assert_eq!(running["players"][1]["is_bot"], json!(true));
+        assert_eq!(running["players"][2]["is_bot"], json!(false));
+        // Mão terminada: o bot desistiu e mesmo assim mostra; o humano não.
+        let ended = filter_table_state(state(true), "me");
+        assert_eq!(ended["players"][1]["cards"], json!(["9s", "8s"]));
+        assert_eq!(ended["players"][2]["cards"], json!([]));
+    }
+
+    #[test]
     fn reveals_non_folders_at_showdown() {
         let state = json!({
             "is_finished": true,
@@ -1076,8 +1159,13 @@ mod tests {
             "players": [{"id": "opp", "name": "Ele", "chips": 90, "seat": 2, "is_sitting": true}]
         });
 
-        let filtered = filter_table_state(info.clone(), "me");
-        assert_eq!(filtered["players"], info["players"]);
+        let filtered = filter_table_state(info, "me");
+        // Mesmo formato público, mais a marca de bot da casa.
+        assert_eq!(
+            filtered["players"],
+            json!([{"id": "opp", "name": "Ele", "chips": 90, "seat": 2, "is_sitting": true,
+                    "is_bot": false}])
+        );
     }
 
     #[test]
@@ -1195,6 +1283,7 @@ mod tests {
                     tournaments: Arc::new(RwLock::new(HashMap::new())),
                     active_tables: Arc::new(RwLock::new(HashMap::new())),
                     persistence_halted: false,
+                    fair: crate::fair_deal::FairTable::new(),
                 };
                 let before = format!("{:?}", mtt.game_loop.as_ref().unwrap().state);
                 mtt.handle_action("other".into(), "allin".into(), 0).await;
