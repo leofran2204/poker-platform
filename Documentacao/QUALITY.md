@@ -718,3 +718,22 @@ Conferido em produção sem login: `/` e `/api/health` respondem 200, e o pacote
 Não conferido: a janela aberta numa mesa real em produção, que exige login e mão jogada.
 
 Para voltar: rodar o mesmo script com `c2578d3cd87715ab7433dbe9028b344f9478fa49`.
+
+## Publicação: bots no Jogo Real, selos de jogador e baralho verificável — 08/12/2026
+
+Publicado `e91f803a21f9f391e8873184db56af237fc4c773` (merge do #65) às **12:04:52 UTC (09:04 em São Paulo) de 08/12**, por ordem do proprietário («então faça o merge e o deploy»).
+O `vps-release-attested.sh` foi rodado por esta sessão via SSH, depois do `--verify-only` com as assinaturas conferidas.
+O Rust CI e o Container Supply Chain ficaram verdes no próprio `e91f803a`; o CI do #65 passou com 20 verificações.
+Saída: 1 «Migrations applied», 0 linhas ERROR no boot e `.env` preservado.
+Migrations: de 75 para 77 (`076_hand_history_poker_variant`, `077_hand_player_stats`).
+Mudança:
+- bots da casa no Jogo Real, com carteira própria, no máximo 1 por mesa, fora dos freerolls e sem cashback do Loss Deflator;
+- selos e estatísticas de estilo no painel da mesa, separados por Play Money e Jogo Real;
+- baralho verificável: lacre antes da mão, semente revelada no fim e conferência no navegador;
+- Termos de 8/12/2026 (2.1, 2.5, 2.6, 5.6, 7.1 e 7.3) e `serde_json` 1.0.157 (RUSTSEC-2026-0649 e 0650).
+Conferido em produção sem login: `/` e `/api/health` respondem 200, e o pacote do site já traz os Termos de 8/12, «Baralho lacrado» e «Lucro/Prejuízo».
+
+Não conferido: o lacre numa mesa real e um bot jogando a dinheiro, que exigem login e saldo repassado pelo admin.
+Os Termos entraram no ar sem a revisão do advogado e sem aviso prévio aos jogadores, por decisão do proprietário.
+
+Para voltar: rodar o mesmo script com `ce5e99936fcaeed996e6db106b3b4f0b0411d7ff`; as migrations 076 e 077 ficam e não quebram a versão anterior.
