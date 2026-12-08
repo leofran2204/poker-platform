@@ -7,10 +7,10 @@ import { SidePotDeflatorDemo } from "@/components/home/SidePotDeflatorDemo";
 const { intro, steps, tiers, faq, demoHands } = homeContent.deflator;
 
 const TIER_STYLE: Record<number, string> = {
-  35: "border-red-400/50 bg-red-950/40 text-red-200",
-  25: "border-orange-400/50 bg-orange-950/40 text-orange-200",
-  15: "border-sky-400/50 bg-sky-950/40 text-sky-200",
-  7: "border-teal-400/50 bg-teal-950/40 text-teal-200",
+  35: "border-[#f0b4ad] bg-[#fdecea] text-[#9f1d14]",
+  25: "border-[#f1c595] bg-[#fdf1e4] text-[#8a4b0c]",
+  15: "border-[#a9cfe8] bg-[#eaf4fb] text-[#1d5a85]",
+  7: "border-[#9fd5c9] bg-[#e7f6f2] text-[#0f6b58]",
 };
 
 /** Loss Deflator explicado para quem nunca ouviu falar — com simulador e replays. */
@@ -18,10 +18,10 @@ export function LossDeflatorSection() {
   return (
     <section aria-labelledby="home-deflator" className="space-y-4">
       <div>
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-soft">
+        <p className="hp-kicker">
           Exclusivo Zero Tilt
         </p>
-        <h2 id="home-deflator" className="mt-1 text-2xl font-bold text-gold-bright">
+        <h2 id="home-deflator">
           Loss Deflator: o bad beat dói menos aqui
         </h2>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-felt-200">{intro}</p>

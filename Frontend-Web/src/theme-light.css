@@ -483,3 +483,8 @@ html.zt-boot-light body {
 html.zt-boot-light body:not(:has(.zt-shell)) {
   background: #eaf1ec;
 }
+
+/* Etiqueta da street (PRÉ-FLOP, FLOP...) fora da ilha escura: fundo de feltro para o dourado ler bem. */
+.zt-shell--light .zt-street-banner {
+  background: var(--lt-felt-deep);
+}
