@@ -754,3 +754,30 @@ Conferido em produção sem login: `/` e `/api/health` respondem 200, o pacote d
 Não conferido: a imagem dos vídeos da Academy segue com «ás» minúsculo até a próxima renderização, como combinado.
 
 Para voltar: rodar o mesmo script com `e91f803a21f9f391e8873184db56af237fc4c773`; não há migration nova.
+
+## Publicação: Brazilian Pineapple v5 no Play Money e site claro com caixas verdes — 08/12/2026
+
+Publicado `5d54859b1980abafe6f6ec5f0fa88061029af779` (merge do #69, sobre o merge do #70) às **19:45:40 UTC (16:45 em São Paulo) de 08/12**, por ordem do proprietário («pode fazer o deploy»).
+O `vps-release-attested.sh` foi rodado por esta sessão via SSH, depois do `--verify-only` com as assinaturas conferidas.
+O Rust CI e o Container Supply Chain ficaram verdes no próprio `5d54859b`; o CI do #70 passou com 20 verificações.
+Saída: 1 «Migrations applied», 0 linhas ERROR no boot e `.env` preservado.
+Migrations: 78, com a nova 078 (`tables.rule_version`).
+Antes do merge do #70, o proprietário conferiu `_sqlx_migrations` na VPS: máximo 77 e 77 linhas.
+Mudança:
+- Brazilian Pineapple v5 nas mesas cash do Play Money: descarte aberto no turn e river como no Hold’em;
+- Jogo Real, torneios, mesa de treino da Academy e vídeos seguem na v4;
+- descarte automático da v5 pela melhor média contra os 45 rivers; Loss Deflator da v5 exato no flop e no turn;
+- home, vitrine e mão de exemplo na v5, com o slogan «Três cartas. Duas trocas. Um descarte.»; Termos 6.4 atualizados;
+- site claro com fundo verde-claro e caixas em verde médio; mesas das demonstrações na largura toda.
+Testes antes da publicação: motor completo sem falhas; suíte massiva da v5 com 20.000 mãos e 43 pagamentos de Loss Deflator iguais à conferência independente.
+Conferido em produção sem login:
+- `/` e `/api/health` respondem 200;
+- o pacote do site traz «Três cartas. Duas trocas. Um descarte.» e `pineapple_draw_v5`;
+- no banco, a mesa cash Pineapple do Play Money tem `pineapple_draw_v5` e a do Jogo Real fica sem valor (v4);
+- foto da home: fundo claro, caixas verdes e a vitrine com o descarte do rei no turn.
+
+Não conferido: uma mão real na mesa do Play Money com login.
+
+Para voltar: rodar o mesmo script com `d2caf7a89af51435c17ebc8584b96316f27925f9`.
+Antes, apagar a linha 78 de `_sqlx_migrations`: o sqlx da versão anterior não conhece a 078 e recusa subir.
+A coluna `rule_version` pode ficar.
