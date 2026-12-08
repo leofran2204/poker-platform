@@ -737,3 +737,20 @@ Não conferido: o lacre numa mesa real e um bot jogando a dinheiro, que exigem l
 Os Termos entraram no ar sem a revisão do advogado e sem aviso prévio aos jogadores, por decisão do proprietário.
 
 Para voltar: rodar o mesmo script com `ce5e99936fcaeed996e6db106b3b4f0b0411d7ff`; as migrations 076 e 077 ficam e não quebram a versão anterior.
+
+## Publicação: «Ás» com maiúscula e home sem blocos escuros — 08/12/2026
+
+Publicado `d2caf7a89af51435c17ebc8584b96316f27925f9` (merge do #67) às **14:16:15 UTC (11:16 em São Paulo) de 08/12**, por ordem do proprietário («faça commit, push e deploy»).
+O `vps-release-attested.sh` foi rodado por esta sessão via SSH, depois do `--verify-only` com as assinaturas conferidas.
+O Rust CI e o Container Supply Chain ficaram verdes no próprio `d2caf7a8`; o CI do #67 passou com 20 verificações.
+Saída: 1 «Migrations applied», 0 linhas ERROR no boot e `.env` preservado.
+Migrations: 77, sem migration nova.
+Mudança:
+- «Ás» e «Ases» com maiúscula no site, na Academy, nas provas e nas legendas (466 trocas em 93 arquivos);
+- hashes da Academy recalculados com as funções do `render.py`; os vídeos não foram renderizados de novo;
+- demonstrações e Loss Deflator da home no visual claro; só a mesa continua escura; 10 títulos invisíveis corrigidos.
+Conferido em produção sem login: `/` e `/api/health` respondem 200, o pacote do site traz «Do 6 ao Ás» e os 2 blocos abrem no visual claro (foto no computador).
+
+Não conferido: a imagem dos vídeos da Academy segue com «ás» minúsculo até a próxima renderização, como combinado.
+
+Para voltar: rodar o mesmo script com `e91f803a21f9f391e8873184db56af237fc4c773`; não há migration nova.
