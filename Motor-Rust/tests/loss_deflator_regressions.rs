@@ -196,6 +196,126 @@ fn multiple_deflators_never_credit_more_than_winners_pay() {
     assert!(winner_final + cashback_total <= 400);
 }
 
+/// Mão de `multiple_deflators_never_credit_more_than_winners_pay`: três
+/// perdedores all-in no turn, favoritos, contra um vencedor.
+fn three_favourites_lose_to_one_winner() -> GameLoop {
+    let mut game = GameLoop::new(
+        TableConfig::new(10, 0, 0),
+        "house-bot-deflator".to_string(),
+        "Regression Table".to_string(),
+        GameType::Cash,
+    );
+    let hole = |a: Rank, b: Rank, suit_b: Suit| vec![card(a, Suit::Spades), card(b, suit_b)];
+    game.state.players = vec![
+        player(
+            "loser-1",
+            0,
+            100,
+            hole(Rank::Ace, Rank::Ace, Suit::Diamonds),
+            true,
+            Some(GamePhase::Turn),
+            0,
+        ),
+        player(
+            "loser-2",
+            0,
+            100,
+            hole(Rank::King, Rank::King, Suit::Diamonds),
+            true,
+            Some(GamePhase::Turn),
+            1,
+        ),
+        player(
+            "loser-3",
+            0,
+            100,
+            hole(Rank::Queen, Rank::Queen, Suit::Diamonds),
+            true,
+            Some(GamePhase::Turn),
+            2,
+        ),
+        player(
+            "winner",
+            900,
+            100,
+            vec![
+                card(Rank::Queen, Suit::Clubs),
+                card(Rank::Jack, Suit::Clubs),
+            ],
+            false,
+            None,
+            3,
+        ),
+    ];
+    game.state.community_cards = vec![
+        card(Rank::Two, Suit::Hearts),
+        card(Rank::Three, Suit::Hearts),
+        card(Rank::Nine, Suit::Spades),
+        card(Rank::Jack, Suit::Hearts),
+        card(Rank::Jack, Suit::Spades),
+    ];
+    game.state.is_finished = true;
+    game
+}
+
+#[test]
+fn house_bot_never_receives_loss_deflator_cashback() {
+    let everyone = three_favourites_lose_to_one_winner()
+        .resolve_hand()
+        .unwrap();
+    assert!(everyone
+        .loss_deflators
+        .iter()
+        .any(|entry| entry.loser_id == "loser-1" && entry.cashback > 0));
+
+    let mut game = three_favourites_lose_to_one_winner();
+    game.exclude_from_loss_deflator(["loser-1".to_string()]);
+    let resolution = game.resolve_hand().unwrap();
+
+    // O bot perde tudo; os Jogadores que tinham cashback continuam recebendo.
+    assert!(resolution
+        .loss_deflators
+        .iter()
+        .all(|entry| entry.loser_id != "loser-1"));
+    assert_eq!(resolution.payouts.get("loser-1").copied().unwrap_or(0), 0);
+    for entry in everyone
+        .loss_deflators
+        .iter()
+        .filter(|e| e.loser_id != "loser-1")
+    {
+        assert!(resolution
+            .loss_deflators
+            .iter()
+            .any(|kept| kept.loser_id == entry.loser_id && kept.cashback > 0));
+    }
+    let payout_total: u64 = resolution.payouts.values().sum();
+    assert_eq!(payout_total + resolution.rake, 400);
+}
+
+#[test]
+fn human_losing_to_a_house_bot_still_receives_cashback() {
+    let everyone = three_favourites_lose_to_one_winner()
+        .resolve_hand()
+        .unwrap();
+    let mut game = three_favourites_lose_to_one_winner();
+    game.exclude_from_loss_deflator(["winner".to_string()]);
+    let resolution = game.resolve_hand().unwrap();
+
+    // O vencedor ser bot não muda nada para quem perdeu: ele paga o cashback.
+    let cashback = |entries: &[poker_engine::loss_deflator::ProgressiveLossDeflatorResult]| {
+        entries
+            .iter()
+            .map(|entry| (entry.loser_id.clone(), entry.cashback))
+            .collect::<Vec<_>>()
+    };
+    assert!(!everyone.loss_deflators.is_empty());
+    assert_eq!(
+        cashback(&resolution.loss_deflators),
+        cashback(&everyone.loss_deflators)
+    );
+    assert_eq!(resolution.payouts, everyone.payouts);
+}
+
 #[test]
 fn odd_cashback_cent_goes_to_first_winner_left_of_button() {
     let mut game = GameLoop::new(

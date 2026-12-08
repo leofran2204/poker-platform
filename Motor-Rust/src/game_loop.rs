@@ -36,7 +36,7 @@ use crate::loss_deflator::{self, ProgressiveLossDeflatorParams};
 use crate::rake::{self, RakeResult, RakeRounding};
 use crate::side_pots::{self, PlayerForPots, SidePotsResult};
 use crate::types::{GamePhase, Pot, TableConfig};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 /// Brazilian Pineapple (`pineapple_draw`): aumento limitado ao pote antes do
 /// call, só small e big blind (sem ante), e troca na vez do jogador: na
@@ -406,6 +406,9 @@ pub struct GameLoop {
     pub rake_rounding: RakeRounding,
     /// Se true, pula Monte Carlo do loss deflator (stress / bench).
     pub skip_loss_deflator: bool,
+    /// Jogadores que nunca recebem cashback do Loss Deflator (bots da casa).
+    /// Quando um deles vence, o cashback de quem perdeu sai do pote dele.
+    loss_deflator_excluded: HashSet<String>,
     /// Jogador que pagou o Big Blind Ante (dinheiro morto no pote principal).
     big_blind_ante_player_id: Option<String>,
     /// Valor efetivamente pago como Big Blind Ante nesta mão.
@@ -478,6 +481,7 @@ impl GameLoop {
             all_in_snapshots: HashMap::new(),
             rake_rounding: RakeRounding::HalfToEven,
             skip_loss_deflator: false,
+            loss_deflator_excluded: HashSet::new(),
             big_blind_ante_player_id: None,
             big_blind_ante_amount: 0,
             deal_log: Vec::new(),
@@ -525,6 +529,11 @@ impl GameLoop {
     pub fn with_rake_rounding(mut self, rounding: RakeRounding) -> Self {
         self.rake_rounding = rounding;
         self
+    }
+
+    /// Tira estes jogadores do cashback do Loss Deflator (bots da casa).
+    pub fn exclude_from_loss_deflator<I: IntoIterator<Item = String>>(&mut self, ids: I) {
+        self.loss_deflator_excluded.extend(ids);
     }
 
     pub fn with_skip_loss_deflator(mut self, skip: bool) -> Self {
@@ -1914,6 +1923,9 @@ impl GameLoop {
 
         for player in &self.state.players {
             if player.has_folded || !player.is_in_hand() || !player.is_all_in {
+                continue;
+            }
+            if self.loss_deflator_excluded.contains(&player.id) {
                 continue;
             }
 

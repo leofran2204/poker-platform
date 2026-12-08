@@ -108,7 +108,7 @@ export function BotsPage() {
           <ul className="list-disc space-y-1 pl-5">
             <li>Cada bot tem carteira própria, abastecida pela casa.</li>
             <li>O bot não deposita, não saca por PIX e não transfere dinheiro para jogador.</li>
-            <li>Na mesa, tem os mesmos direitos de qualquer jogador, inclusive o Loss Deflator.</li>
+            <li>Não recebe o cashback do Loss Deflator; quem perde para um bot continua recebendo.</li>
             <li>O bot não gera comissão para agente.</li>
           </ul>
         </Block>

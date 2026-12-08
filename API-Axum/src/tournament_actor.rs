@@ -597,6 +597,14 @@ impl TournamentActor {
         // Embaralhamento verificável: baralho do lacre já publicado, misturado
         // com as sementes de quem recebe cartas.
         let dealt_in: Vec<String> = active.iter().map(|(pid, _, _)| pid.clone()).collect();
+        // Bot da casa nunca recebe cashback do Loss Deflator (Termos 2.5);
+        // quem perde para ele continua recebendo, pago do pote do bot.
+        gl.exclude_from_loss_deflator(
+            dealt_in
+                .iter()
+                .filter(|id| crate::bots::is_house_bot(id))
+                .cloned(),
+        );
         let started = self
             .fair
             .deal(PokerVariant::parse(&spec.variant), &dealt_in)

@@ -313,7 +313,9 @@ Os bots completam mesas no Treino grátis (Play Money) e no Jogo Real, sem nenhu
 - **Carteira:** cada bot tem `balance_real` próprio.
   - Só o admin repassa (`bot_fund`) ou recolhe (`bot_defund`), até R$ 10.000,00 por vez, com registro em `audit_logs`.
   - O bot não deposita, não saca e não transfere; ajuste manual de saldo real em bot é recusado.
-- **Direitos:** Loss Deflator igual ao de qualquer jogador; sem comissão de agente (`sponsored_by` nulo).
+- **Loss Deflator:** o bot nunca recebe cashback (`GameLoop::exclude_from_loss_deflator`), decisão do proprietário em 08/12/2026.
+  - Quem perde para o bot continua recebendo, descontado da fatia do bot no pote.
+- **Agente:** sem comissão de agente (`sponsored_by` nulo).
   - Pares com bot ficam fora da trava do cashback cruzado (item 2.4 dos Termos).
 - **Profit/Loss:** só de bot, em reais, no painel da mesa de Jogo Real.
   - Soma do `wallet_ledger` com motivos de jogo mais as fichas na mesa real; repasse do admin não conta.
@@ -377,6 +379,7 @@ No Monte Carlo, a semente vem das cartas conhecidas: a mesma mão sempre gera a 
 
 - **Ordem financeira obrigatória:** formar main pot e side pots → retirar o rake de cada pote → calcular o Loss Deflator somente sobre os potes elegíveis já líquidos → concluir os pagamentos.
 - **Origem das Fichas:** O cashback sai dos potes líquidos da própria mão. É descontado da fatia do(s) vencedor(es) do pote elegível e entregue ao perdedor all-in; não cria fichas novas nem debita o caixa da plataforma.
+- **Bots da casa:** não recebem cashback; quem perde para um bot recebe normalmente (item 9.4).
 - **Modos de saldo:** a regra vale igualmente em Play Money e Jogo Real, sem misturar as carteiras: o cashback sai do pote da própria mesa, na moeda dela. Disponibilidade de carteiras e mesas é definida no STATUS, não por este exemplo financeiro.
 - **Múltiplos All-Ins e Fases Distintas:** Cada perdedor possui um snapshot individual de fase, board, das próprias privadas e das cartas dos oponentes, fixado no primeiro pagamento do seu all-in (inclusive pagamento all-in menor); a lista de oponentes fecha no fim daquela rodada de apostas. No Brazilian Pineapple, o snapshot guarda as privadas do instante do pagamento (3 antes do descarte do river, 2 depois); quem está all-in não troca mais. A fase não escolhe o tier.
 - **Equity multiway (regra de 24/11/2026):** contam como oponentes do all-in os jogadores que ainda estavam na mão no fim da rodada de apostas em que ele foi pago. Quem desiste ainda nessa rodada (por exemplo, quem não tinha agido quando o all-in foi pago) sai do cálculo; quem desiste numa rodada seguinte continua contando, e esse fold não altera retroativamente a equity. Board e privadas continuam sendo os do instante do pagamento. A elegibilidade financeira continua sendo apurada pelos potes finais; preservar cartas para equity não dá direito ao pote a quem desistiu. Os métodos por modalidade estão na tabela acima. A parcela dos empates é dividida pelo número de vencedores.

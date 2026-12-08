@@ -1,6 +1,6 @@
 # TERMOS DE USO E CONDIÇÕES DO SERVIÇO - PLATAFORMA DE POKER ONLINE
 
-**Última Atualização: 7 de dezembro de 2026**
+**Última Atualização: 8 de dezembro de 2026**
 
 Este contrato de Termos de Uso ("Contrato") rege o uso da plataforma de poker online ("Plataforma") por qualquer usuário cadastrado ("Jogador"). Ao criar uma conta ou utilizar os serviços da Plataforma, o Jogador aceita integralmente os termos aqui descritos.
 
@@ -33,7 +33,8 @@ No fim de cada mão, as cartas do bot da casa são mostradas a todos os Jogadore
 No Jogo Real há no máximo 1 (um) bot da casa por mesa, inclusive nas mesas de torneio, e o bot deixa a mesa cash ao fim da mão quando um Jogador aguarda lugar na fila de espera.
 O bot da casa não participa de torneios gratuitos (freerolls) de Jogo Real.
 O bot joga com saldo próprio fornecido pela Plataforma, sem depósito nem saque por PIX e sem transferência a Jogadores.
-Na mesa, o bot tem os mesmos direitos de qualquer Jogador, inclusive o Loss Deflator, e não gera comissão no Programa Agente ZT.
+O bot da casa não recebe o cashback do Loss Deflator; o Jogador que perde para um bot continua recebendo o cashback, descontado do que o bot ganhou no pote.
+O bot não gera comissão no Programa Agente ZT.
 O resultado em reais de cada bot no Jogo Real (Profit/Loss) e o total de mãos jogadas ficam visíveis no painel do bot para os Jogadores sentados na mesa.
 O Jogador que não quiser jogar com bots pode escolher, no lobby, só as mesas sem bot.
 
