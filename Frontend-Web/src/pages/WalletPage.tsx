@@ -357,7 +357,7 @@ export function WalletPage() {
         <div>
           <p className="zt-lobby-eyebrow">
             <span className={mode === "real" ? "zt-mode-dot real" : "zt-mode-dot"} aria-hidden />
-            {mode === "real" ? "Jogo Real" : "Play Money"}
+            {mode === "real" ? "Jogo Real" : "Treino grátis"}
           </p>
           <h1>Carteira</h1>
           <p className="zt-lobby-sub">
@@ -376,8 +376,8 @@ export function WalletPage() {
       <div className="zt-balance-grid">
         {(
           [
-            ["play", "Play Money · Mesas", me ? (me.balance_pm_cash ?? me.balance) : null, "Fichas de diversão para as mesas cash."],
-            ["play", "Play Money · Torneios", me ? (me.balance_pm_mtt ?? 0) : null, "Freerolls são grátis. Reentradas ilimitadas com saldo até o nível 6."],
+            ["play", "Treino grátis · Mesas", me ? (me.balance_pm_cash ?? me.balance) : null, "Fichas de diversão para as mesas cash."],
+            ["play", "Treino grátis · Torneios", me ? (me.balance_pm_mtt ?? 0) : null, "Freerolls são grátis. Reentradas ilimitadas com saldo até o nível 6."],
             ["real", "Jogo Real", me ? (me.balance_real ?? 0) : null, "Saldo em reais, usado só nas mesas e torneios de Jogo Real."],
           ] as [string, string, number | null, string][]
         ).map(([kind, label, value, note], index) => (

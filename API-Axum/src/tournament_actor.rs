@@ -47,6 +47,8 @@ pub struct TournamentActor {
     pub tournaments: Arc<RwLock<HashMap<String, TournamentStore>>>,
     pub active_tables: Arc<RwLock<HashMap<String, TableActorHandle>>>,
     pub persistence_halted: bool,
+    /// Lacre, sementes dos jogadores e revelação de cada mão.
+    pub fair: crate::fair_deal::FairTable,
 }
 
 struct BlindSpec {
@@ -196,6 +198,16 @@ impl TournamentActor {
             }
             PlayerCommand::SetSitting { player_id, sitting } => {
                 self.handle_set_sitting(player_id, sitting);
+            }
+            PlayerCommand::FairSeed {
+                player_id,
+                commit,
+                seed,
+            } => {
+                // Só quem tem lugar na mesa contribui para a mistura.
+                if self.players.iter().any(|player| player.id == player_id) {
+                    self.fair.offer_seed(&player_id, &commit, &seed);
+                }
             }
         }
     }
@@ -582,7 +594,15 @@ impl TournamentActor {
         };
         self.dealer_seat = Some(active[self.dealer_index].2);
         gl.set_dealer(self.dealer_index);
-        if gl.start_hand().is_err() {
+        // Embaralhamento verificável: baralho do lacre já publicado, misturado
+        // com as sementes de quem recebe cartas.
+        let dealt_in: Vec<String> = active.iter().map(|(pid, _, _)| pid.clone()).collect();
+        let started = self
+            .fair
+            .deal(PokerVariant::parse(&spec.variant), &dealt_in)
+            .ok()
+            .is_some_and(|deck| gl.start_hand_with_deck(deck).is_ok());
+        if !started {
             self.halt("start_hand do motor falhou").await;
             return;
         }
@@ -653,10 +673,16 @@ impl TournamentActor {
             self.halt("falha irrecuperável (ver error! anterior)").await;
             return;
         }
+        let fair_record = self
+            .game_loop
+            .as_ref()
+            .and_then(|gl| self.fair.settlement_json(gl));
         let gl = match self.game_loop.as_mut() {
             Some(gl) => gl,
             None => return,
         };
+        // A modalidade pode mudar na mesa final: grava a da mão que acabou.
+        let poker_variant = gl.config.poker_variant.as_str();
         let history = match gl.history.as_mut() {
             Some(h) => h,
             None => {
@@ -665,6 +691,9 @@ impl TournamentActor {
             }
         };
         poker_engine::hand_history::sign_hand(history, self.audit_secret.as_bytes());
+        let hand_stats = poker_engine::player_stats::compute_hand_stats(history);
+        let stats_hand_id = history.hand_id.clone();
+        let stats_big_blind = history.table_config.big_blind;
         let history_json = match serde_json::to_value(&*history) {
             Ok(v) => v,
             Err(_) => {
@@ -688,6 +717,7 @@ impl TournamentActor {
             "rake_collected": 0,
             "end_reason": history.end_reason.as_str(),
             "payouts": payouts,
+            "fair": fair_record,
         });
         let signature = match sign_settlement(&settlement, self.audit_secret.as_bytes()) {
             Ok(s) => s,
@@ -722,8 +752,8 @@ impl TournamentActor {
         .await
         .unwrap_or(0);
         if let Err(error) = sqlx::query(
-            "INSERT INTO hand_history (id, table_id, hand_number, game_type, small_blind, big_blind, actions_json, community_cards_json, loss_deflators_json, settlement_json, settlement_signature, winner_player_id, pot_total, rake_collected, end_reason) \
-             VALUES ($1, $2, $3, 'tournament', $4, $5, $6, $7, '[]', $8, $9, $10, $11, 0, $12) \
+            "INSERT INTO hand_history (id, table_id, hand_number, game_type, small_blind, big_blind, actions_json, community_cards_json, loss_deflators_json, settlement_json, settlement_signature, winner_player_id, pot_total, rake_collected, end_reason, poker_variant) \
+             VALUES ($1, $2, $3, 'tournament', $4, $5, $6, $7, '[]', $8, $9, $10, $11, 0, $12, $13) \
              ON CONFLICT (id) DO NOTHING",
         )
         .bind(hand_uuid)
@@ -738,6 +768,7 @@ impl TournamentActor {
         .bind(winner)
         .bind(pot_i)
         .bind(format!("{:?}", history.end_reason))
+        .bind(poker_variant)
         .execute(&mut *tx)
         .await
         {
@@ -812,6 +843,14 @@ impl TournamentActor {
             self.halt("falha irrecuperável (ver error! anterior)").await;
             return;
         }
+        crate::hand_stats::spawn_hand_stats(
+            self.db.clone(),
+            &stats_hand_id,
+            "tournament",
+            poker_variant,
+            stats_big_blind,
+            hand_stats,
+        );
         // Espelha no motor do torneio (eliminações) e na memória.
         {
             let mut tournaments = self.tournaments.write().await;
@@ -948,12 +987,14 @@ impl TournamentActor {
                 })
             }).unwrap_or_default(),
             "current_bet_to_match": self.game_loop.as_ref().map(|g| g.state.current_bet_to_match).unwrap_or(0),
+            "big_blind": self.game_loop.as_ref().map(|g| g.config.big_blind).unwrap_or(0),
             "min_raise": self.game_loop.as_ref().map(|g| g.state.min_raise).unwrap_or(0),
             "is_finished": is_finished,
             "time_bank": self.last_turn_start.map(|started| {
                 self.turn_timeout.saturating_sub(started.elapsed()).as_secs()
             }).unwrap_or(0),
-            "time_bank_reserve": self.active_time_bank_reserve_secs()
+            "time_bank_reserve": self.active_time_bank_reserve_secs(),
+            "fair": self.fair.state_json(self.game_loop.as_ref())
         }));
     }
 }
@@ -998,6 +1039,7 @@ pub async fn ensure_tournament_actor(
         tournaments: state.tournaments.clone(),
         active_tables: state.active_tables.clone(),
         persistence_halted: false,
+        fair: crate::fair_deal::FairTable::new(),
     };
     let handle = TableActorHandle {
         tx_cmd,

@@ -93,13 +93,15 @@ export function LobbyPage() {
   const [info, setInfo] = useState<string | null>(null);
   const [registeredIds, setRegisteredIds] = useState<Set<string>>(new Set());
   const [hideFull, setHideFull] = useState(false);
+  /** «Mesas sem bot»: quem não quer jogar contra bot não encontra bot (07/12/2026). */
+  const [noBots, setNoBots] = useState(false);
   const [stake, setStake] = useState<StakeFilter>("all");
   const [joiningId, setJoiningId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [registeringId, setRegisteringId] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const walletMode = getWalletMode();
-  const walletModeLabel = walletMode === "real" ? "Jogo Real" : "Play Money";
+  const walletModeLabel = walletMode === "real" ? "Jogo Real" : "Treino grátis";
 
   const load = useCallback(async () => {
     if (!isAuthenticated()) {
@@ -151,6 +153,7 @@ export function LobbyPage() {
   const filtered = useMemo(() => {
     return tables.filter((t) => {
       if (hideFull && t.players >= t.max_players) return false;
+      if (noBots && (t.bots ?? 0) > 0) return false;
       const isOmaha = t.poker_variant === "omaha" || t.poker_variant === "short_deck_omaha";
       const isPineapple = t.poker_variant === "pineapple_draw";
       const isHoldem = !t.poker_variant || t.poker_variant === "holdem";
@@ -166,7 +169,7 @@ export function LobbyPage() {
         return isPineapple && t.small_blind === 50 && t.big_blind === 50;
       return true;
     });
-  }, [tables, hideFull, stake]);
+  }, [tables, hideFull, noBots, stake]);
 
   const soonestStart = useMemo(() => nextStartEpoch(tournaments), [tournaments]);
 
@@ -344,6 +347,10 @@ export function LobbyPage() {
               <input type="checkbox" className="accent-gold" checked={hideFull} onChange={(e) => setHideFull(e.target.checked)} />
               Ocultar cheias
             </label>
+            <label className="flex items-center gap-2 text-xs text-cream">
+              <input type="checkbox" className="accent-gold" checked={noBots} onChange={(e) => setNoBots(e.target.checked)} />
+              Mesas sem bot
+            </label>
           </div>
 
           {loading && tables.length === 0 ? (
@@ -379,6 +386,11 @@ export function LobbyPage() {
                       </span>
                       {t.players > 0 && !full && <span className="zt-live-dot">ao vivo</span>}
                       {full && <span className="zt-full-tag">cheia</span>}
+                      {(t.bots ?? 0) > 0 && (
+                        <span className="zt-bot-tag" title="Bot da casa: vê só as próprias cartas, como você">
+                          🤖 {t.players - (t.bots ?? 0)} {t.players - (t.bots ?? 0) === 1 ? "pessoa" : "pessoas"} + {t.bots} bot
+                        </span>
+                      )}
                     </div>
                     <h2>{gameNameLabel(t, "cash")}</h2>
                     <MiniTable players={t.players} max={t.max_players} />

@@ -475,6 +475,8 @@ export interface TableResponse {
   money_mode: string;
   /** `holdem` | `short_deck` | `omaha` | `pineapple_draw` */
   poker_variant: string;
+  /** Bots da casa sentados (já contados em `players`). */
+  bots?: number;
 }
 
 export interface BlindLevelDto {
@@ -577,6 +579,49 @@ export interface PlayerWsData {
   draw_count?: number | null;
   /** Brazilian Pineapple (v4): carta descartada no river, pública para toda a mesa. */
   river_discard?: string | null;
+  /** Bot da casa (conta `is_bot` no servidor); ausente = servidor antigo. */
+  is_bot?: boolean;
+}
+
+/** Selo de estilo do jogador (decisão do proprietário em 06/12/2026). */
+export type SeloId =
+  | "nit"
+  | "apertado_agressivo"
+  | "solto_agressivo"
+  | "maniaco"
+  | "pagador"
+  | "solto_passivo"
+  | "tubarao";
+
+/** Perfil de um jogador sentado: últimas 1.000 mãos na mesma modalidade, cash ou torneio. */
+export interface PlayerProfileView {
+  hands: number;
+  /** Total geral de mãos no modo da mesa: cash + torneio, todas as modalidades. */
+  total_hands?: number;
+  /** Bot da casa. */
+  is_bot?: boolean;
+  /** Só bot em mesa de Jogo Real: resultado em centavos, depois do rake. */
+  profit_loss_cents?: number | null;
+  /** Falso abaixo de 50 mãos: só o total de mãos. */
+  enough_data: boolean;
+  vpip: number | null;
+  pfr: number | null;
+  three_bet: number | null;
+  cbet: number | null;
+  fold_to_cbet: number | null;
+  triple_barrel: number | null;
+  triple_barrel_chances: number;
+  selo: { id: SeloId; label: string; explanation: string } | null;
+  selo_provisional: boolean;
+  traits: string[];
+}
+
+export interface TableProfilesResponse {
+  poker_variant: string;
+  game_type: "cash" | "tournament";
+  money_mode?: "play" | "real";
+  /** Por id do jogador. */
+  players: Record<string, PlayerProfileView>;
 }
 
 export interface PotWsData {
@@ -627,6 +672,8 @@ export type ServerMessage =
       table_id?: string;
       current_bet_to_match?: number;
       min_raise?: number;
+      /** Embaralhamento verificável: lacre da mão, lacre da próxima e revelação no fim. */
+      fair?: FairState;
     }
   | { type: "pong" }
   | {
@@ -654,7 +701,28 @@ export type ClientMessage =
   | { type: "ping" }
   | { type: "get_table_info" }
   | { type: "sit_out" }
-  | { type: "sit_in" };
+  | { type: "sit_in" }
+  | { type: "fair_seed"; commit: string; seed: string };
+
+/** Revelação do embaralhamento, enviada só com a mão encerrada. */
+export interface FairReveal {
+  /** Semente do servidor, em hexadecimal (32 bytes). */
+  seed: string;
+  /** Mistura `id:semente|id:semente` de quem recebeu cartas. */
+  client_seed: string;
+  nonce: number;
+  deck: "full" | "short";
+  /** Destino de cada carta tirada do topo: `h:<id>`, `b`, `c` ou `d:<id>`. */
+  deal_log: string[];
+}
+
+export interface FairState {
+  /** Lacre (SHA-256 da semente) da mão em jogo ou recém-encerrada. */
+  hash?: string | null;
+  /** Lacre da próxima mão, publicado antes de ela começar. */
+  next_hash?: string;
+  reveal?: FairReveal;
+}
 
 /** Linha do livro único do dinheiro (`GET /api/wallet/ledger`). */
 export interface WalletLedgerEntry {

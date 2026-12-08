@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import type { PlayerWsData, PotWsData, ShowdownEntry } from "@/api/types";
+import type { PlayerWsData, PotWsData, ShowdownEntry, TableProfilesResponse } from "@/api/types";
 import { buzz, playTableSound, setSoundEnabled, soundEnabled } from "@/lib/tableSounds";
 import { parseCard, seatPosition, suitSymbol } from "@/lib/cards";
 import { handNamePt, streetLabel } from "@/lib/gameLabels";
@@ -9,6 +9,7 @@ import { placeOnRay, type Box, type Obstacle } from "@/lib/betPlacement";
 import { railShape, seatRing, type RingPoint } from "@/lib/tableRail";
 import { DISCARD_MUCK_MS, DISCARD_OPEN_MS, freshRiverDiscards } from "@/lib/riverDiscard";
 import { EXTRA_SECONDS, TURN_SECONDS, turnClock, turnTabTitle } from "@/lib/turnClock";
+import { PlayerProfilePanel, SELO_SHORT } from "./PlayerProfilePanel";
 import { PlayingCard } from "./PlayingCard";
 import { TableRail } from "./TableRail";
 
@@ -53,7 +54,12 @@ interface Props {
   maxPlayers?: number;
   /** Índice a partir do qual o board anima (flop 0; turn/river só a carta nova). */
   boardStaggerFrom?: number;
+  /** Perfis de quem está sentado: selo embaixo do assento e painel com os números ao clicar. */
+  profiles?: TableProfilesResponse | null;
 }
+
+/** Espera antes de fechar o painel do perfil quando o mouse sai, para dar tempo de chegar nele. */
+const PROFILE_CLOSE_MS = 300;
 
 const winnersKeyEarly = (winners: string[]) => winners.join("+");
 
@@ -104,6 +110,7 @@ export function PokerTable({
   dealing = false,
   maxPlayers = 9,
   boardStaggerFrom = 0,
+  profiles = null,
 }: Props) {
   // Na mesa os valores aparecem sem «R$» (02/12/2026): mais fáceis de ler e sem repetir a moeda.
   const money = formatAmount ?? formatTableAmount;
@@ -111,6 +118,61 @@ export function PokerTable({
   const wager = raiseAmount;
   const streetBase = pineapple ? (players.find(p => p.id === localPlayerId)?.bet ?? 0) + callAmount : 0;
   const potTotal = pots.reduce((s, p) => s + p.amount, 0);
+
+  // Painel do perfil (07/12/2026): abre com um clique no oponente; fecha quando o mouse
+  // sai do assento e do painel, com toque fora, com Esc ou quando chega a vez do herói.
+  const [profileOpen, setProfileOpen] = useState<{ id: string; anchor: DOMRect } | null>(null);
+  const profileCloseTimer = useRef<number | null>(null);
+  const cancelProfileClose = () => {
+    if (profileCloseTimer.current !== null) window.clearTimeout(profileCloseTimer.current);
+    profileCloseTimer.current = null;
+  };
+  const scheduleProfileClose = (event: React.PointerEvent) => {
+    if (event.pointerType !== "mouse") return;
+    cancelProfileClose();
+    profileCloseTimer.current = window.setTimeout(() => setProfileOpen(null), PROFILE_CLOSE_MS);
+  };
+  const toggleProfile = (id: string, seat: HTMLElement) => {
+    cancelProfileClose();
+    // O painel abre embaixo do selo, que fica fora da caixa do assento.
+    const box = seat.getBoundingClientRect();
+    const below = seat.querySelector(".zt-seat-below")?.getBoundingClientRect();
+    const anchor = below
+      ? new DOMRect(box.left, box.top, box.width, Math.max(box.bottom, below.bottom) - box.top)
+      : box;
+    setProfileOpen((open) => (open?.id === id ? null : { id, anchor }));
+  };
+  const myTurn = availableActions.length > 0;
+  const [profileTurnSeen, setProfileTurnSeen] = useState(myTurn);
+  if (profileTurnSeen !== myTurn) {
+    setProfileTurnSeen(myTurn);
+    if (myTurn) setProfileOpen(null);
+  }
+  useEffect(() => {
+    if (!profileOpen) return;
+    const close = () => setProfileOpen(null);
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") close();
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Element | null;
+      if (target?.closest(".zt-profile-panel") || target?.closest(`[data-profile-id="${profileOpen.id}"]`)) return;
+      close();
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("resize", close);
+    window.addEventListener("scroll", close, true);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("resize", close);
+      window.removeEventListener("scroll", close, true);
+    };
+  }, [profileOpen]);
+  useEffect(() => () => cancelProfileClose(), []);
+  const openProfile = profileOpen ? profiles?.players[profileOpen.id] : undefined;
+  const openProfilePlayer = profileOpen ? players.find((p) => p.id === profileOpen.id) : undefined;
   const shownPots = pots.map((p) => p.amount).filter((amount) => amount > 0);
   // Fichas de cada jogador na mão, em média (pilha + aposta + parte do pote): régua das pilhas do pote.
   const chipsPerPlayer = players.length ? (players.reduce((s, p) => s + p.chips + p.bet, 0) + potTotal) / players.length : 0;
@@ -355,7 +417,7 @@ export function PokerTable({
   const measuredPotRef = useRef<{ top: number; left: number } | null>(null);
   measuredRef.current = measuredBets;
   const betLayoutKey = players.map((p) => `${p.id}:${p.seat}:${p.bet}:${p.folded ? 1 : 0}:${p.cards.length}`).join("|")
-    + `#${communityCards.length}#${pots.length}#${potTotal > 0 ? 1 : 0}#${heroSeat ?? ""}#${cap}#${geom ? `${geom.width}x${geom.height}` : "-"}`;
+    + `#${profiles ? 1 : 0}#${communityCards.length}#${pots.length}#${potTotal > 0 ? 1 : 0}#${heroSeat ?? ""}#${cap}#${geom ? `${geom.width}x${geom.height}` : "-"}`;
   useLayoutEffect(() => {
     const table = tableRef.current;
     if (!table || !geom) return;
@@ -461,7 +523,6 @@ export function PokerTable({
   }, [discardKey]);
   const betsKey = players.map((p) => `${p.id}:${p.bet}`).join("|");
   const winnersKey = winners.join("+");
-  const myTurn = availableActions.length > 0;
   const myCardCount = myCards.length;
   useEffect(() => {
     const now = {
@@ -745,9 +806,12 @@ export function PokerTable({
         {players.map((p) => {
           const layout = seatAt(p.seat);
           const isLocal = p.id === localPlayerId;
-          const isHouseBot = /^bot_\d{3}$/.test(p.name);
+          // Marca do servidor (conta `is_bot`); o nome só vale com servidor antigo.
+          const isHouseBot = p.is_bot ?? /^bot_\d{3}$/.test(p.name);
           const isWinner = winners.includes(p.id);
           const sittingOut = p.is_sitting === false;
+          const profile = isLocal ? undefined : profiles?.players[p.id];
+          const selo = profile?.selo ?? null;
           const classes = [
             "zt-seat-plate",
             p.is_active ? "active" : "",
@@ -846,8 +910,25 @@ export function PokerTable({
           return (
             <div
               key={p.id}
-              className="zt-seat zt-seat-ft"
+              className={`zt-seat zt-seat-ft${profile ? " has-profile" : ""}`}
               style={{ top: `${layout.top}%`, left: `${layout.left}%` }}
+              {...(profile && {
+                "data-profile-id": p.id,
+                role: "button",
+                tabIndex: 0,
+                "aria-label": `Ver o perfil de ${p.name}`,
+                "aria-expanded": profileOpen?.id === p.id,
+                onClick: (event: React.MouseEvent<HTMLDivElement>) => toggleProfile(p.id, event.currentTarget),
+                onKeyDown: (event: React.KeyboardEvent<HTMLDivElement>) => {
+                  if (event.key !== "Enter" && event.key !== " ") return;
+                  event.preventDefault();
+                  toggleProfile(p.id, event.currentTarget);
+                },
+                onPointerEnter: cancelProfileClose,
+                onPointerLeave: (event: React.PointerEvent) => {
+                  if (profileOpen?.id === p.id) scheduleProfileClose(event);
+                },
+              })}
             >
               {cards}
               <div className={classes}>
@@ -893,8 +974,17 @@ export function PokerTable({
                   <span className="zt-seat-chips">{money(p.chips)}</span>
                 </span>
               </div>
-              {(timer?.extra || status) && (
+              {(timer?.extra || status || selo) && (
                 <div className="zt-seat-below">
+                  {selo && (
+                    <span
+                      className={`zt-seat-selo${profile?.selo_provisional ? " provisional" : ""}`}
+                      title={profile?.selo_provisional ? `${selo.label} (provisório)` : selo.label}
+                    >
+                      <span className="full">{selo.label}</span>
+                      <span className="short">{SELO_SHORT[selo.id]}</span>
+                    </span>
+                  )}
                   {timer?.extra && <span className="zt-seat-extra">TEMPO EXTRA {timer.secs}s</span>}
                   {status && <span className={`zt-seat-status ${isWinner ? "winner" : ""}`}>{status}</span>}
                 </div>
@@ -903,8 +993,18 @@ export function PokerTable({
           );
         })}
       </div>
+      {profileOpen && openProfile && openProfilePlayer && (
+        <PlayerProfilePanel
+          name={openProfilePlayer.name}
+          profile={openProfile}
+          tournament={profiles?.game_type === "tournament"}
+          anchor={profileOpen.anchor}
+          onPointerEnter={cancelProfileClose}
+          onPointerLeave={scheduleProfileClose}
+        />
+      )}
 
-      {!showcase && pineapple && <p className="text-center text-xs text-felt-200 mt-3">Sem ante · Na sua vez no flop, no turn e no river, troque uma carta ou mantenha as três · No river, depois da troca, descarte uma · Só então aposte · Dá para desistir sem trocar · Todas as rodadas: aumento limitado ao pote antes do call</p>}
+      {!showcase && pineapple &&<p className="text-center text-xs text-felt-200 mt-3">Sem ante · Na sua vez no flop, no turn e no river, troque uma carta ou mantenha as três · No river, depois da troca, descarte uma · Só então aposte · Dá para desistir sem trocar · Todas as rodadas: aumento limitado ao pote antes do call</p>}
       {!showcase && drawing && !canDraw && <p className="text-center text-xs font-semibold text-gold-soft" role="status">{players.find((p) => p.is_active)?.name ?? "O jogador da vez"} decide a troca antes de apostar.</p>}
       {!showcase && discarding && !canDiscard && <p className="text-center text-xs font-semibold text-gold-soft" role="status">{players.find((p) => p.is_active)?.name ?? "O jogador da vez"} descarta uma carta antes de apostar.</p>}
       {!showcase && ante > 0 && <p className="text-center text-xs text-felt-200">Ante do BB {money(ante)} · pago {money(antePaid)} por {players.find(p => p.id === antePlayerId)?.name ?? "big blind"}</p>}

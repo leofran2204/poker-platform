@@ -656,6 +656,13 @@ async fn register_inner(
         ));
     }
 
+    // «bot_» identifica os bots da casa na mesa; ninguém se passa por um deles.
+    if crate::bots::is_reserved_bot_name(&body.username) {
+        return Err(ApiError::BadRequest(
+            "Nomes que começam com «bot_» são reservados aos bots da casa".into(),
+        ));
+    }
+
     let sponsor_id = resolve_sponsor(&state, body.invite_code.as_deref()).await?;
 
     let request = poker_engine::auth::RegisterRequest {
@@ -696,7 +703,7 @@ async fn register_inner(
         )
         VALUES (
             $1::uuid, $2, $3, $4, $5, $6, $7, $8, $9,
-            $10, $11, 0, (timezone('America/Sao_Paulo', now()))::date, 'play',
+            $10, $11, 0, (timezone('America/Sao_Paulo', now()))::date, 'real',
             $12, CASE WHEN $13 THEN NOW() ELSE NULL END
         )
         "#,

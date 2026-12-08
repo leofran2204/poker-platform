@@ -410,6 +410,34 @@ pub struct GameLoop {
     big_blind_ante_player_id: Option<String>,
     /// Valor efetivamente pago como Big Blind Ante nesta mão.
     big_blind_ante_amount: u64,
+    /// Destino de cada carta tirada do topo do baralho, na ordem em que saiu.
+    /// Junto com a semente revelada, deixa o jogador conferir a distribuição.
+    deal_log: Vec<DealTarget>,
+}
+
+/// Para onde foi uma carta tirada do topo do baralho.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum DealTarget {
+    /// Carta fechada inicial do jogador.
+    Hole(String),
+    /// Carta queimada antes de abrir a mesa.
+    Burn,
+    /// Carta comunitária.
+    Board,
+    /// Carta recebida na troca do Brazilian Pineapple.
+    Draw(String),
+}
+
+impl DealTarget {
+    /// Código curto e público: `h:<id>`, `b`, `c` ou `d:<id>`.
+    pub fn code(&self) -> String {
+        match self {
+            DealTarget::Hole(id) => format!("h:{id}"),
+            DealTarget::Burn => "b".to_string(),
+            DealTarget::Board => "c".to_string(),
+            DealTarget::Draw(id) => format!("d:{id}"),
+        }
+    }
 }
 
 impl GameLoop {
@@ -452,6 +480,7 @@ impl GameLoop {
             skip_loss_deflator: false,
             big_blind_ante_player_id: None,
             big_blind_ante_amount: 0,
+            deal_log: Vec::new(),
         }
     }
 
@@ -560,6 +589,11 @@ impl GameLoop {
     /// Define quem é o dealer (botão)
     pub fn set_dealer(&mut self, dealer_index: usize) {
         self.state.dealer_index = dealer_index;
+    }
+
+    /// Destino de cada carta já tirada do baralho, na ordem em que saiu.
+    pub fn deal_log(&self) -> &[DealTarget] {
+        &self.deal_log
     }
 
     /// Inicia a mão: coleta blinds, distribui hole cards, define primeira ação
@@ -688,6 +722,7 @@ impl GameLoop {
                 let (cards, remaining) = deal_cards(&self.state.deck, 1);
                 player.hole_cards.extend(cards);
                 self.state.deck = remaining;
+                self.deal_log.push(DealTarget::Hole(player.id.clone()));
             }
         }
 
@@ -1151,6 +1186,8 @@ impl GameLoop {
                 }
                 let (cards, remaining) = deal_cards(&self.state.deck, 1);
                 self.state.deck = remaining;
+                self.deal_log
+                    .push(DealTarget::Draw(self.state.players[idx].id.clone()));
                 let received = cards[0];
                 let discarded =
                     std::mem::replace(&mut self.state.players[idx].hole_cards[position], received);
@@ -1318,9 +1355,12 @@ impl GameLoop {
             GamePhase::Flop => {
                 // Burn 1, deal 3
                 let (burn, d1) = deal_cards(&self.state.deck, 1);
+                self.deal_log.push(DealTarget::Burn);
                 self.state.burn_pile.extend(burn);
                 self.state.deck = d1;
                 let (flop, d2) = deal_cards(&self.state.deck, 3);
+                self.deal_log
+                    .extend(std::iter::repeat_n(DealTarget::Board, 3));
                 self.state.community_cards.extend(flop.clone());
                 self.state.deck = d2;
                 if let Some(h) = &mut self.history {
@@ -1329,9 +1369,11 @@ impl GameLoop {
             }
             GamePhase::Turn => {
                 let (burn, d1) = deal_cards(&self.state.deck, 1);
+                self.deal_log.push(DealTarget::Burn);
                 self.state.burn_pile.extend(burn);
                 self.state.deck = d1;
                 let (turn_card, d2) = deal_cards(&self.state.deck, 1);
+                self.deal_log.push(DealTarget::Board);
                 self.state.community_cards.extend(turn_card.clone());
                 self.state.deck = d2;
                 if let Some(h) = &mut self.history {
@@ -1340,9 +1382,11 @@ impl GameLoop {
             }
             GamePhase::River => {
                 let (burn, d1) = deal_cards(&self.state.deck, 1);
+                self.deal_log.push(DealTarget::Burn);
                 self.state.burn_pile.extend(burn);
                 self.state.deck = d1;
                 let (river_card, d2) = deal_cards(&self.state.deck, 1);
+                self.deal_log.push(DealTarget::Board);
                 self.state.community_cards.extend(river_card.clone());
                 self.state.deck = d2;
                 if let Some(h) = &mut self.history {
@@ -1533,9 +1577,12 @@ impl GameLoop {
             match next {
                 GamePhase::Flop => {
                     let (burn, d1) = deal_cards(&self.state.deck, 1);
+                    self.deal_log.push(DealTarget::Burn);
                     self.state.burn_pile.extend(burn);
                     self.state.deck = d1;
                     let (flop, d2) = deal_cards(&self.state.deck, 3);
+                    self.deal_log
+                        .extend(std::iter::repeat_n(DealTarget::Board, 3));
                     self.state.community_cards.extend(flop.clone());
                     self.state.deck = d2;
                     if let Some(h) = &mut self.history {
@@ -1544,9 +1591,11 @@ impl GameLoop {
                 }
                 GamePhase::Turn => {
                     let (burn, d1) = deal_cards(&self.state.deck, 1);
+                    self.deal_log.push(DealTarget::Burn);
                     self.state.burn_pile.extend(burn);
                     self.state.deck = d1;
                     let (turn_card, d2) = deal_cards(&self.state.deck, 1);
+                    self.deal_log.push(DealTarget::Board);
                     self.state.community_cards.extend(turn_card.clone());
                     self.state.deck = d2;
                     if let Some(h) = &mut self.history {
@@ -1555,9 +1604,11 @@ impl GameLoop {
                 }
                 GamePhase::River => {
                     let (burn, d1) = deal_cards(&self.state.deck, 1);
+                    self.deal_log.push(DealTarget::Burn);
                     self.state.burn_pile.extend(burn);
                     self.state.deck = d1;
                     let (river_card, d2) = deal_cards(&self.state.deck, 1);
+                    self.deal_log.push(DealTarget::Board);
                     self.state.community_cards.extend(river_card.clone());
                     self.state.deck = d2;
                     if let Some(h) = &mut self.history {
@@ -2273,6 +2324,36 @@ mod tests {
         gl.add_player("bob".to_string(), 100000);
         gl.set_dealer(0);
         gl
+    }
+
+    /// O registro da distribuição segue o baralho carta a carta: fechadas uma
+    /// por vez na ordem dos assentos, depois queima e mesa (embaralhamento
+    /// verificável, proprietário, 07/12/2026).
+    #[test]
+    fn deal_log_follows_the_deck_card_by_card() {
+        let mut gl = make_game_loop_with_2_players();
+        let deck = create_deck();
+        gl.start_hand_with_deck(deck.clone()).unwrap();
+        while !gl.state.is_finished {
+            let id = gl.state.active_player().unwrap().id.clone();
+            let mv = if gl.legal_actions(&id).allows("check") {
+                PlayerMove::Check
+            } else {
+                PlayerMove::Call
+            };
+            gl.player_action(&id, mv).unwrap();
+        }
+        let codes: Vec<String> = gl.deal_log().iter().map(DealTarget::code).collect();
+        assert_eq!(
+            codes,
+            ["h:alice", "h:bob", "h:alice", "h:bob", "b", "c", "c", "c", "b", "c", "b", "c"]
+        );
+        assert_eq!(gl.state.players[0].hole_cards, vec![deck[0], deck[2]]);
+        assert_eq!(gl.state.players[1].hole_cards, vec![deck[1], deck[3]]);
+        assert_eq!(
+            gl.state.community_cards,
+            vec![deck[5], deck[6], deck[7], deck[9], deck[11]]
+        );
     }
 
     #[test]

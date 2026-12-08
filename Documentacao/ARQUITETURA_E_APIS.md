@@ -44,8 +44,13 @@ Certificado (etapa 6b, migration 069): `GET /api/course/certificate` (login) dev
 | `GET /api/tournament/:id/registration` | Diz se o autenticado está inscrito (S23) |
 | `POST /api/admin/tournaments` | Cria torneio em `registering` (valida max = 3× mesa; S23) |
 | `PATCH /api/admin/tournaments/:id` | `status`, `scheduled_start_at` e/ou rebuy e add-on (`allow_rebuy`, `rebuy_cost_cents`, `rebuy_chips`, `rebuy_max_count`, `rebuy_max_level`, `rebuy_stack_threshold`, `allow_addon`, `addon_cost_cents`, `addon_chips`, `addon_max_level`; só em `registering`). Os mesmos campos valem no `POST` |
-| `POST /api/admin/bots/start-tournament` | Inscreve N bots `lag_v2` no torneio play (admin) |
+| `POST /api/admin/bots/start-tournament` | Inscreve N bots `lag_v2` no torneio; Jogo Real: 1 bot, pago pela carteira real dele (admin) |
 | `POST /api/admin/bots/stop-tournament` | Desliga bots do torneio — sit-out, sem cash-out (admin) |
+| `GET /api/admin/bots/wallets` | Carteira real de cada bot: saldo, repassado e Profit/Loss (admin) |
+| `GET /api/admin/bots/:id/ledger` | Últimos 50 movimentos reais do bot (admin) |
+| `POST /api/admin/bots/:id/fund` | Repassa `amount_cents` do saldo real do admin ao bot, até R$ 10.000,00 (admin) |
+| `POST /api/admin/bots/:id/defund` | Recolhe `amount_cents` do bot para o saldo real do admin (admin) |
+| `GET /api/lobby/tables/:id/profiles` | Painel da mesa: perfil, total geral de mãos, `is_bot` e Profit/Loss de bot no Jogo Real (só quem está sentado) |
 | `GET /api/admin/estrutura/backfill` | Prévia administrativa da raiz e das contas antigas sem patrocinador |
 | `POST /api/admin/estrutura/backfill` | Vincula, de forma idempotente e auditada, contas humanas sem patrocinador ao primeiro usuário humano revisado na prévia; contas técnicas `is_bot` ficam fora da rede |
 | `GET /api/estrutura?cycle_start=YYYY-MM-01` | Painel do Agente ZT: diretos, NGR Play/Real, meta, projeção 30%/35%, até 100 deduções por modo e 12 fechamentos; mês atual por padrão; rejeita futuro |
@@ -271,13 +276,23 @@ Fases: (1) MVP Hold’em com ações legais, sizing e pot odds; (2) equity/EV e 
 
 ## 🎲 4. Protocolo Criptográfico Provably Fair (Baralho Transparente)
 
-> **Status:** especificação, **não ligada à mesa**. Hoje cada mão embaralha com Fisher-Yates + `OsRng` (`Motor-Rust/src/game_loop.rs:504`, `shuffle_deck`). O módulo `Motor-Rust/src/provably_fair.rs` existe e tem testes, mas não é chamado pelo jogo, e deriva os índices direto do HMAC-SHA256 (não usa ChaCha8). Até ligar, nenhum texto voltado ao jogador pode prometer verificação pública.
+> **Status:** ligado às mesas cash e de torneio desde 07/12/2026 (proprietário, opção «revelar no fim de cada mão para todos»).
 
-1. **Pré-Jogo:** O servidor gera a `ServerSeed` e envia o Hash comprometido:
-   $$\text{ServerSeedHash} = \text{SHA256}(\text{ServerSeed})$$
-2. **Embaralhamento Determinístico:** O baralho de 52 cartas é ordenado usando o PRNG ChaCha8:
-   $$\text{ChaCha8Seed} = \text{HMAC-SHA256}(\text{ServerSeed}, \text{ClientSeed} \parallel \text{Nonce})$$
-3. **Pós-Jogo:** A `ServerSeed` original é revelada no histórico de mãos (exportável no padrão internacional PokerStars), permitindo que qualquer jogador reconstrua a semente e comprove que o baralho foi 100% honesto.
+Código: `Motor-Rust/src/provably_fair.rs` (embaralhamento), `API-Axum/src/fair_deal.rs` (lacre por mesa) e `Frontend-Web/src/lib/fairDeck.ts` (conferência no navegador).
+
+1. **Lacre:** cada mesa guarda a semente da próxima mão (32 bytes do CSPRNG) e publica `fair.next_hash = SHA-256(semente)` em todo `table_state`.
+2. **Semente do jogador:** o navegador de quem está sentado responde a cada lacre novo com `{"type":"fair_seed","commit":"<next_hash>","seed":"<16 a 64 hex minúsculos>"}`.
+   - Vale a primeira semente de cada jogador por lacre; lacre velho ou formato errado é ignorado.
+3. **Embaralhamento:** no início da mão, `client_seed` = `id:semente` de quem recebe cartas e mandou semente, em ordem de id, unidos por `|` (vazio se ninguém mandou).
+   - Fisher-Yates de `n-1` até `1`; a rodada `r` sorteia em `[0, i]` com os 4 primeiros bytes (big-endian) de `HMAC-SHA256(semente, "client_seed:0:r")`.
+   - Valor na faixa de viés é descartado, e a nova tentativa usa `"client_seed:0:r:t"` (t = 1, 2, ...).
+   - Baralho inicial: naipes `h d c s`, valores `A K Q J T 9 ... 2` (Short Deck até o `6`).
+4. **Durante a mão:** `fair.hash` é o lacre da mão; `fair.next_hash` já é o da próxima. O filtro do WebSocket apaga `fair.reveal` enquanto `is_finished` for falso.
+5. **Fim da mão:** `fair.reveal` = `seed`, `client_seed`, `nonce` (0), `deck` (`full`/`short`) e `deal_log`.
+   - `deal_log` tem o destino de cada carta tirada do topo, na ordem: `h:<id>` (fechada), `b` (queima), `c` (mesa), `d:<id>` (troca do Brazilian Pineapple).
+   - O mesmo objeto, com `hash`, entra em `settlement_json.fair`, assinado com HMAC.
+6. **Conferência (navegador):** lacre visto antes da mão, `SHA-256(seed) = hash`, semente própria na mistura, fechadas em voltas do menor assento ao maior, queima antes de cada rua, cartas próprias, mesa e cartas mostradas.
+   - O resultado vai para o selo da mesa e para o diário local («📥 Mãos»), onde a mão pode ser conferida de novo.
 
 ---
 

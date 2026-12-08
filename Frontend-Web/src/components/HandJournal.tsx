@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { PlayingCard } from "./PlayingCard";
+import { FairCheckList } from "./FairCheckList";
+import { verifyFairHand, type FairResult } from "@/lib/fairDeck";
 import { handNamePt } from "./PokerTable";
 import {
   clearHands,
@@ -32,6 +34,8 @@ export function HandJournal({ tableId, tableName, initialHand = null, onClose }:
   const [hands, setHands] = useState<JournalHand[]>(() => loadHands(tableId));
   const [view, setView] = useState<JournalHand | null>(initialHand);
   const [step, setStep] = useState(0);
+  /** Conferência refeita agora, a pedido, para a mão aberta. */
+  const [recheck, setRecheck] = useState<{ key: number; result: FairResult } | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -175,6 +179,22 @@ export function HandJournal({ tableId, tableName, initialHand = null, onClose }:
                   {view.winners.join(" + ")}
                   {view.winningHand ? ` com ${handNamePt(view.winningHand)}` : ""}
                 </p>
+                {view.fair ? (
+                  <div className="mt-2 rounded-sm border border-felt-700 p-2">
+                    <FairCheckList result={recheck?.key === view.key ? recheck.result : view.fair} />
+                    <button
+                      type="button"
+                      className="zt-btn-secondary mt-2"
+                      onClick={() => {
+                        const hand = view;
+                        if (!hand.fair) return;
+                        void verifyFairHand(hand.fair.input).then((result) => setRecheck({ key: hand.key, result }));
+                      }}
+                    >
+                      Conferir de novo
+                    </button>
+                  </div>
+                ) : null}
                 {view.showdown.length > 0 && (
                   <div className="mt-2 flex flex-wrap gap-3">
                     {view.showdown.map((entry) => (

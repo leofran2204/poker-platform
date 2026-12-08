@@ -21,9 +21,55 @@ use tokio::task::JoinHandle;
 use crate::game_actor::{PlayerCommand, TableActor};
 use crate::state::TableActorHandle;
 
+mod strategy;
+pub use strategy::{BotStyle, BotTraits};
+
 pub const BOT_POOL_SIZE: i64 = 72;
 pub const BOT_NAME_PREFIX: &str = "bot_";
 pub const BOT_EMAIL_DOMAIN: &str = "@bots.local";
+
+/// Ids das contas de bot da casa (`users.is_bot`), para o filtro da mesa
+/// mostrar o bot como bot e abrir as cartas dele no fim da mão.
+static HOUSE_BOT_IDS: std::sync::OnceLock<std::sync::RwLock<std::collections::HashSet<String>>> =
+    std::sync::OnceLock::new();
+
+fn house_bot_ids() -> &'static std::sync::RwLock<std::collections::HashSet<String>> {
+    HOUSE_BOT_IDS.get_or_init(|| std::sync::RwLock::new(std::collections::HashSet::new()))
+}
+
+/// A conta é um bot da casa?
+pub fn is_house_bot(user_id: &str) -> bool {
+    house_bot_ids()
+        .read()
+        .map(|ids| ids.contains(user_id))
+        .unwrap_or(false)
+}
+
+/// Guarda os ids de bot (uso direto em teste; na API vem do banco).
+pub fn remember_house_bots(ids: impl IntoIterator<Item = String>) {
+    if let Ok(mut set) = house_bot_ids().write() {
+        set.extend(ids);
+    }
+}
+
+/// Lê do banco as contas `is_bot`. Roda na subida da API e ao criar o elenco.
+pub async fn load_house_bots(db: &sqlx::PgPool) {
+    match sqlx::query_scalar::<_, String>("SELECT id::text FROM users WHERE is_bot")
+        .fetch_all(db)
+        .await
+    {
+        Ok(ids) => remember_house_bots(ids),
+        Err(e) => tracing::warn!(error = %e, "nao leu os ids dos bots da casa"),
+    }
+}
+
+/// Nome reservado aos bots da casa: humano não se cadastra com ele, para
+/// ninguém se passar por bot na mesa (proprietário, 07/12/2026).
+pub fn is_reserved_bot_name(name: &str) -> bool {
+    name.trim()
+        .to_ascii_lowercase()
+        .starts_with(BOT_NAME_PREFIX)
+}
 /// Banca PM de cada bot (suficiente p/ dezenas de recompras de teste).
 pub const BOT_PM_BALANCE: i64 = 1_000_000;
 
@@ -37,14 +83,14 @@ pub fn all_strategies() -> Vec<String> {
     vec![STRATEGY_LAG_V2.to_string()]
 }
 
-/// Expande grupos [(personalidade, qtd)] na ordem dos bots sentados.
+/// Expande grupos [(estilo, qtd)] na ordem dos bots sentados.
 /// Soma ≠ count → erro. Vazio → todos Lag (compatível com deploys antigos).
 pub fn expand_groups(
-    groups: &[(Personality, usize)],
+    groups: &[(BotStyle, usize)],
     count: usize,
-) -> Result<Vec<Personality>, BotError> {
+) -> Result<Vec<BotStyle>, BotError> {
     if groups.is_empty() {
-        return Ok(vec![Personality::Lag; count]);
+        return Ok(vec![BotStyle::from(Personality::Lag); count]);
     }
     let total: usize = groups.iter().map(|(_, n)| n).sum();
     if total != count {
@@ -57,8 +103,9 @@ pub fn expand_groups(
     Ok(out)
 }
 
-/// Parse "tag:2,lag:4,nit:1,station:1" (caixa de opção do painel).
-pub fn parse_groups(spec: &str) -> Result<Vec<(Personality, usize)>, BotError> {
+/// Parse "tag:2,lag+limp:4,nit:1,station:1" (caixa de opção do painel).
+/// Características vêm depois do estilo, com `+` (ver `BotTraits`).
+pub fn parse_groups(spec: &str) -> Result<Vec<(BotStyle, usize)>, BotError> {
     let spec = spec.trim();
     if spec.is_empty() {
         return Ok(Vec::new());
@@ -68,8 +115,8 @@ pub fn parse_groups(spec: &str) -> Result<Vec<(Personality, usize)>, BotError> {
             let (name, n) = part
                 .split_once(':')
                 .ok_or_else(|| BotError(format!("grupo inválido (use nome:qtd): {part}")))?;
-            let personality = Personality::parse(name)
-                .ok_or_else(|| BotError(format!("personalidade desconhecida: {name}")))?;
+            let personality = BotStyle::parse(name)
+                .ok_or_else(|| BotError(format!("estilo desconhecido: {name}")))?;
             let n: usize = n
                 .trim()
                 .parse()
@@ -82,24 +129,37 @@ pub fn parse_groups(spec: &str) -> Result<Vec<(Personality, usize)>, BotError> {
         .collect()
 }
 
-/// Personalidades jogáveis (meio-termo): tendências sobrepostas, nunca
-/// caricaturas. Nenhuma frequência em 0% ou 100%: todo bot blefa e folda
-/// às vezes; a diferença aparece na média de centenas de mãos.
+/// Personalidades jogáveis. Cada uma mira a faixa de VPIP/PFR do selo de
+/// mesmo nome no perfil público (passo 5b, 06/12/2026); nenhuma joga 0% ou
+/// 100% de nada, e a diferença aparece na média de centenas de mãos.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Personality {
+    /// Nit.
     Nit,
+    /// Apertado-agressivo.
     Tag,
+    /// Solto-agressivo.
     Lag,
+    /// Pagador.
     Station,
+    /// Maníaco.
+    Maniac,
+    /// Solto-passivo.
+    LoosePassive,
+    /// Tubarão.
+    Shark,
 }
 
 impl Personality {
     pub fn parse(s: &str) -> Option<Self> {
         match s.trim().to_ascii_lowercase().as_str() {
             "nit" | "rock" => Some(Self::Nit),
-            "tag" => Some(Self::Tag),
-            "lag" => Some(Self::Lag),
-            "station" | "calling-station" | "calling_station" => Some(Self::Station),
+            "tag" | "apertado_agressivo" => Some(Self::Tag),
+            "lag" | "solto_agressivo" => Some(Self::Lag),
+            "station" | "calling-station" | "calling_station" | "pagador" => Some(Self::Station),
+            "maniac" | "maniaco" | "maníaco" => Some(Self::Maniac),
+            "loose_passive" | "solto_passivo" | "fish" => Some(Self::LoosePassive),
+            "shark" | "tubarao" | "tubarão" => Some(Self::Shark),
             _ => None,
         }
     }
@@ -110,100 +170,46 @@ impl Personality {
             Self::Tag => "tag",
             Self::Lag => "lag",
             Self::Station => "station",
+            Self::Maniac => "maniac",
+            Self::LoosePassive => "loose_passive",
+            Self::Shark => "shark",
         }
     }
 
     pub fn all() -> Vec<String> {
-        ["nit", "tag", "lag", "station"]
-            .into_iter()
-            .map(str::to_string)
-            .collect()
+        [
+            "nit",
+            "tag",
+            "lag",
+            "station",
+            "maniac",
+            "loose_passive",
+            "shark",
+        ]
+        .into_iter()
+        .map(str::to_string)
+        .collect()
     }
 }
 
-/// Faixa base (min..=max, em %) de cada botão de decisão por personalidade.
-/// Meio-termo deliberado: bandas sobrepostas, pisos ≥5%, tetos ≤95%.
-#[derive(Debug, Clone, Copy)]
-struct ProfileBands {
-    bet_strong: (u8, u8),
-    bet_medium: (u8, u8),
-    raise_strong: (u8, u8),
-    /// Multiplicador de pot-odds ×100 a partir do qual paga (110 = 1,1x).
-    call_odds_bp: (u16, u16),
-    /// Paga sem pensar até este múltiplo do BB.
-    call_free_bb: u64,
-    /// Shove com algo na mão até este stack (em BB). 0 = nunca shoveia.
-    shove_bb: u64,
-    /// % de fold com lixo pré-flop sem aposta (pedir mesa é grátis).
-    trash_fold: (u8, u8),
-}
-
-fn bands_of(personality: Personality) -> ProfileBands {
-    match personality {
-        Personality::Nit => ProfileBands {
-            bet_strong: (75, 95),
-            bet_medium: (5, 15),
-            raise_strong: (70, 90),
-            call_odds_bp: (140, 170),
-            call_free_bb: 1,
-            shove_bb: 6,
-            trash_fold: (75, 95),
-        },
-        Personality::Tag => ProfileBands {
-            bet_strong: (65, 85),
-            bet_medium: (10, 25),
-            raise_strong: (60, 80),
-            call_odds_bp: (120, 140),
-            call_free_bb: 2,
-            shove_bb: 10,
-            trash_fold: (60, 80),
-        },
-        Personality::Lag => ProfileBands {
-            bet_strong: (55, 75),
-            bet_medium: (25, 40),
-            raise_strong: (45, 65),
-            call_odds_bp: (95, 115),
-            call_free_bb: 3,
-            shove_bb: 8,
-            trash_fold: (20, 40),
-        },
-        Personality::Station => ProfileBands {
-            bet_strong: (15, 30),
-            bet_medium: (5, 15),
-            raise_strong: (5, 15),
-            call_odds_bp: (60, 80),
-            call_free_bb: 6,
-            shove_bb: 0,
-            trash_fold: (10, 30),
-        },
-    }
-}
-
-/// Parâmetros efetivos de UMA decisão (sorteados da faixa + jitter + humor).
-#[derive(Debug, Clone)]
-pub struct BotParams {
-    pub bet_strong: u8,
-    pub bet_medium: u8,
-    pub raise_strong: u8,
-    pub call_odds_bp: u16,
-    pub call_free_bb: u64,
-    pub shove_bb: u64,
-    pub trash_fold: u8,
-}
-
-/// Perfil vivo de um bot: preset + jitter individual + humor da sessão.
+/// Perfil vivo de um bot: estilo + jitter individual + humor da sessão.
 /// O jitter (±15, fixo por seed) separa bots iguais; o humor (±10, deriva
-/// lenta com reversão à média) impede jogo engessado. Tudo limitado a
-/// [5, 95] para percentuais — nunca 0% nem 100%.
+/// lenta com reversão à média) impede jogo engessado. Juntos alargam ou
+/// estreitam as faixas do estilo em até 8%, sem tirar o bot da faixa do selo.
 #[derive(Debug, Clone)]
 pub struct BotProfile {
-    pub personality: Personality,
+    pub style: BotStyle,
     jitter: i8,
     mood: i8,
+    /// Mãos que ainda faltam do tilt depois de perder um pote grande.
+    tilt_hands: u8,
+    memory: strategy::HandMemory,
+    /// Números do painel da mesa, os mesmos que qualquer jogador vê.
+    reads: strategy::PanelReads,
 }
 
 impl BotProfile {
-    pub fn new(personality: Personality, seed: u64) -> Self {
+    pub fn new(style: impl Into<BotStyle>, seed: u64) -> Self {
         let mut rng = seed.max(1);
         let mut xorshift = move || {
             rng ^= rng << 13;
@@ -213,10 +219,17 @@ impl BotProfile {
         };
         let jitter = (xorshift() % 31) as i8 - 15;
         Self {
-            personality,
+            style: style.into(),
             jitter,
             mood: 0,
+            tilt_hands: 0,
+            memory: strategy::HandMemory::default(),
+            reads: strategy::PanelReads::new(),
         }
+    }
+
+    pub fn personality(&self) -> Personality {
+        self.style.personality
     }
 
     /// Deriva lenta do humor: ±1 por chamada com reversão à média.
@@ -236,38 +249,35 @@ impl BotProfile {
         self.mood = self.mood.clamp(-10, 10);
     }
 
-    fn shift(&self, rnd: &mut dyn FnMut() -> u64, lo: u8, hi: u8) -> u8 {
-        let span = u64::from(hi.saturating_sub(lo));
-        let sampled = u64::from(lo) + if span > 0 { rnd() % (span + 1) } else { 0 };
-        (sampled as i16 + self.jitter as i16 + self.mood as i16).clamp(5, 95) as u8
-    }
-
-    /// Sorteia os parâmetros efetivos: faixa da personalidade + jitter + humor.
-    pub fn params(&self, rnd: &mut dyn FnMut() -> u64) -> BotParams {
-        let bands = bands_of(self.personality);
-        let bet_strong = self.shift(rnd, bands.bet_strong.0, bands.bet_strong.1);
-        let bet_medium = self.shift(rnd, bands.bet_medium.0, bands.bet_medium.1);
-        let raise_strong = self.shift(rnd, bands.raise_strong.0, bands.raise_strong.1);
-        let trash_fold = self.shift(rnd, bands.trash_fold.0, bands.trash_fold.1);
-        BotParams {
-            bet_strong,
-            bet_medium,
-            raise_strong,
-            call_odds_bp: {
-                let span = bands.call_odds_bp.1.saturating_sub(bands.call_odds_bp.0) as u64;
-                let sampled =
-                    u64::from(bands.call_odds_bp.0) + if span > 0 { rnd() % (span + 1) } else { 0 };
-                (sampled as i16 + self.jitter as i16 + self.mood as i16).clamp(50, 200) as u16
-            },
-            call_free_bb: bands.call_free_bb,
-            shove_bb: bands.shove_bb,
-            trash_fold,
+    /// Lê um estado da mesa: lembra quem aumentou e, com a característica
+    /// de tilt, entra em tilt depois de perder 40 big blinds numa mão.
+    fn observe(&mut self, state: &serde_json::Value, bot_id: &str) {
+        let Some((before, now)) = self.memory.observe(state, bot_id) else {
+            return;
+        };
+        self.tilt_hands = self.tilt_hands.saturating_sub(1);
+        let big_blind = strategy::big_blind_of(state);
+        if self.style.traits.tilts && before >= now.saturating_add(40 * big_blind) {
+            self.tilt_hands = 12;
+            self.mood = 10;
         }
     }
 
-    /// Rótulo p/ painel: `tag·loose`, `nit·steady`, ...
+    /// Quanto as faixas do estilo alargam agora (1 = estilo puro).
+    fn looseness(&self) -> f64 {
+        let base = 1.0 + f64::from(i16::from(self.jitter) + i16::from(self.mood)) / 300.0;
+        if self.tilt_hands > 0 {
+            base * 1.5
+        } else {
+            base
+        }
+    }
+
+    /// Rótulo p/ painel: `tag·loose`, `nit·steady`, `lag+tilt·tilt`...
     pub fn mood_label(&self) -> &'static str {
-        if self.mood > 3 {
+        if self.tilt_hands > 0 {
+            "tilt"
+        } else if self.mood > 3 {
             "loose"
         } else if self.mood < -3 {
             "tight"
@@ -277,7 +287,7 @@ impl BotProfile {
     }
 
     pub fn label(&self) -> String {
-        format!("{}·{}", self.personality.as_str(), self.mood_label())
+        format!("{}·{}", self.style.label(), self.mood_label())
     }
 }
 
@@ -317,7 +327,8 @@ pub struct BotDeployment {
 
 /// Um deploy ativo num torneio: N bots inscritos que jogam nas 3 mesas.
 /// Bots têm `sponsored_by` NULL: nunca pontuam nem geram rede — o fee deles
-/// é 100% da casa. Só torneios play money (banca PM dos bots).
+/// é 100% da casa. Play Money usa a banca PM; Jogo Real, a carteira real do
+/// bot, abastecida pelo admin (1 bot por torneio real, por enquanto).
 #[derive(Debug, Clone)]
 pub struct BotTournamentDeployment {
     pub tournament_id: String,
@@ -408,16 +419,21 @@ impl BotFleet {
             .map_err(|e| BotError(format!("pool insert: {e}")))?;
             created += r.rows_affected() as i64;
         }
-        // Garante marca/banca mesmo p/ nomes pre-existentes (ex. teste manual).
+        // Garante marca/banca só das contas criadas por esta rotina (e-mail
+        // `@bots.local`, sem senha). Antes valia para qualquer nome `bot_*`, e
+        // uma conta humana com esse nome virava bot (achado em 07/12/2026).
         sqlx::query(
             "UPDATE users SET is_bot = TRUE, status = 'active', \
              balance_pm_cash = GREATEST(balance_pm_cash, $1), ledger_reason = 'bot_top_up' \
-             WHERE username LIKE 'bot\\_%'",
+             WHERE username LIKE 'bot\\_%' AND email LIKE $2 \
+               AND password_hash = 'BOT_NO_LOGIN'",
         )
         .bind(BOT_PM_BALANCE)
+        .bind(format!("%{BOT_EMAIL_DOMAIN}"))
         .execute(&self.env.db)
         .await
         .map_err(|e| BotError(format!("pool normalize: {e}")))?;
+        load_house_bots(&self.env.db).await;
         let total: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM users WHERE is_bot")
             .fetch_one(&self.env.db)
             .await
@@ -425,8 +441,13 @@ impl BotFleet {
         Ok((created, total))
     }
 
-    /// Bots livres (não destacados em nenhuma mesa nem torneio).
-    pub async fn free_bots(&self, limit: i64) -> Result<Vec<(String, String)>, BotError> {
+    /// Bots livres (não destacados em nenhuma mesa nem torneio). Com
+    /// `min_real`, só os que têm esse saldo real (mesa ou torneio de Jogo Real).
+    pub async fn free_bots(
+        &self,
+        limit: i64,
+        min_real: Option<i64>,
+    ) -> Result<Vec<(String, String)>, BotError> {
         let busy: Vec<String> = {
             let deps = self.deployments.read().await;
             let tdeps = self.tournament_deployments.read().await;
@@ -437,9 +458,11 @@ impl BotFleet {
         };
         let rows: Vec<(String, String)> = sqlx::query_as(
             "SELECT id::TEXT, username FROM users WHERE is_bot AND status = 'active' \
+             AND ($2::BIGINT IS NULL OR balance_real >= $2) \
              ORDER BY username LIMIT $1",
         )
         .bind(limit + busy.len() as i64 + 8)
+        .bind(min_real)
         .fetch_all(&self.env.db)
         .await
         .map_err(|e| BotError(format!("free bots: {e}")))?;
@@ -453,14 +476,15 @@ impl BotFleet {
 
     // ─── Deploy ───
 
-    /// Liga `count` bots na mesa (buy-in = min da mesa, play money).
+    /// Liga `count` bots na mesa (buy-in = min da mesa). Jogo Real: 1 bot,
+    /// pago pela carteira real dele.
     /// `groups` distribui personalidades na ordem dos sentados; vazio = tudo Lag.
     pub async fn start(
         self: &Arc<Self>,
         table_id: &str,
         count: usize,
         strategy: &str,
-        groups: &[(Personality, usize)],
+        groups: &[(BotStyle, usize)],
     ) -> Result<BotDeployment, BotError> {
         if strategy != STRATEGY_LAG_V2 {
             return Err(BotError(format!("estrategia desconhecida: {strategy}")));
@@ -476,20 +500,24 @@ impl BotFleet {
         let table_id_uuid = uuid::Uuid::parse_str(table_id)
             .map_err(|_| BotError("table_id invalido".to_string()))?;
 
-        // Mesa precisa estar aberta, publica e play money.
-        let row: Option<(String, i64, i64, i64, i64, i16, String)> = sqlx::query_as(
-            "SELECT name, small_blind, big_blind, min_buy_in, max_buy_in, max_players, \
-             COALESCE(poker_variant, 'holdem') \
+        // Mesa cash aberta e pública, de Play Money ou de Jogo Real.
+        let row: Option<(String, i64, i64, i16, String, String)> = sqlx::query_as(
+            "SELECT name, big_blind, min_buy_in, max_players, \
+             COALESCE(poker_variant, 'holdem'), COALESCE(money_mode, 'play') \
              FROM tables WHERE id = $1 AND visibility = 'public' AND status = 'OPEN' \
-             AND COALESCE(money_mode, 'play') = 'play' AND game_type = 'cash'",
+             AND game_type = 'cash'",
         )
         .bind(table_id_uuid)
         .fetch_optional(&self.env.db)
         .await
         .map_err(|e| BotError(format!("mesa: {e}")))?;
-        let Some((table_name, _sb, bb, min_buy_in, _max_buy_in, max_players, variant)) = row else {
-            return Err(BotError("mesa play indisponivel".to_string()));
+        let Some((table_name, bb, min_buy_in, max_players, variant, money_mode)) = row else {
+            return Err(BotError("mesa cash indisponivel".to_string()));
         };
+        let real = money_mode == "real";
+        if real {
+            check_real_table_bot_slot(count, self.bots_seated(table_id_uuid).await?)?;
+        }
         if !SUPPORTED_VARIANTS.contains(&variant.as_str()) {
             return Err(BotError(format!(
                 "variante sem suporte na frota: {variant}"
@@ -513,12 +541,19 @@ impl BotFleet {
             )));
         }
 
-        let bots = self.free_bots(count as i64).await?;
+        // No Jogo Real o bot paga com a própria carteira: só sai quem tem saldo.
+        let bots = self
+            .free_bots(count as i64, real.then_some(min_buy_in))
+            .await?;
         if bots.len() < count {
-            return Err(BotError(format!(
-                "so ha {} bots livres no elenco de {BOT_POOL_SIZE}",
-                bots.len()
-            )));
+            return Err(BotError(if real {
+                "nenhum bot livre tem saldo real para o buy-in; repasse saldo antes".to_string()
+            } else {
+                format!(
+                    "so ha {} bots livres no elenco de {BOT_POOL_SIZE}",
+                    bots.len()
+                )
+            }));
         }
         let profiles = expand_groups(groups, count)?;
 
@@ -527,7 +562,10 @@ impl BotFleet {
         let mut seated = Vec::new();
         let mut personalities = HashMap::new();
         for (index, (bot_id, bot_name)) in bots.into_iter().enumerate() {
-            let personality = profiles.get(index).copied().unwrap_or(Personality::Lag);
+            let personality = profiles
+                .get(index)
+                .copied()
+                .unwrap_or(BotStyle::from(Personality::Lag));
             self.seat_bot(table_id_uuid, &bot_id, buy_in, None).await?;
             // Registra no ator (assento auto).
             let (tx, rx) = tokio::sync::oneshot::channel();
@@ -558,7 +596,7 @@ impl BotFleet {
                 .write()
                 .await
                 .insert((table_id.to_string(), bot_id.clone()), task);
-            personalities.insert(bot_id.clone(), personality.as_str().to_string());
+            personalities.insert(bot_id.clone(), personality.label());
             seated.push(bot_id);
         }
 
@@ -677,14 +715,14 @@ impl BotFleet {
 
     // ─── Torneios ───
 
-    /// Inscreve `count` bots no torneio (play money) e liga o supervisor que
+    /// Inscreve `count` bots no torneio e liga o supervisor que
     /// os coloca para jogar nas 3 mesas quando houver ator vivo.
     pub async fn start_tournament(
         self: &Arc<Self>,
         tournament_id: &str,
         count: usize,
         strategy: &str,
-        groups: &[(Personality, usize)],
+        groups: &[(BotStyle, usize)],
     ) -> Result<BotTournamentDeployment, BotError> {
         if strategy != STRATEGY_LAG_V2 {
             return Err(BotError(format!("estrategia desconhecida: {strategy}")));
@@ -708,15 +746,19 @@ impl BotFleet {
                 "torneio ja tem deploy de bots (pare antes)".to_string(),
             ));
         }
-        let (tname, mode) = {
+        let (tname, mode, buy_in) = {
             let t = self.env.tournaments.read().await;
             let store = t
                 .get(tournament_id)
                 .ok_or_else(|| BotError("torneio nao encontrado".to_string()))?;
-            (store.state.config.name.clone(), store.money_mode.clone())
+            (
+                store.state.config.name.clone(),
+                store.money_mode.clone(),
+                store.state.config.buy_in,
+            )
         };
-        if !mode.eq_ignore_ascii_case("play") {
-            return Err(BotError("bots so jogam torneios play money".to_string()));
+        if mode.eq_ignore_ascii_case("real") {
+            check_real_tournament_bots(count, buy_in)?;
         }
         let free = {
             let deps = self.deployments.read().await;
@@ -760,7 +802,7 @@ impl BotFleet {
                 .await
             {
                 Ok(()) => {
-                    personalities.insert(bot_id.clone(), personality.as_str().to_string());
+                    personalities.insert(bot_id.clone(), personality.label());
                     seated.push(bot_id);
                 }
                 Err(e) => {
@@ -849,11 +891,12 @@ impl BotFleet {
     ) -> Result<(), BotError> {
         use poker_engine::tournament_engine as engine;
         // Snapshot p/ desfazer no motor se o banco falhar.
-        let (buy_in, starting_stack, snapshot) = {
+        let (buy_in, starting_stack, snapshot, real) = {
             let mut t = self.env.tournaments.write().await;
             let store = t
                 .get_mut(tournament_id)
                 .ok_or_else(|| BotError("torneio sumiu".to_string()))?;
+            let real = store.money_mode.eq_ignore_ascii_case("real");
             let snapshot = (
                 store.state.total_buyins,
                 store.state.total_fees,
@@ -866,6 +909,7 @@ impl BotFleet {
                 store.state.config.buy_in,
                 store.state.config.starting_stack,
                 snapshot,
+                real,
             )
         };
         let fee = engine::entry_fee_cents(buy_in);
@@ -878,13 +922,13 @@ impl BotFleet {
         if buy_in > 0 {
             let buy_in_i =
                 i64::try_from(buy_in).map_err(|_| BotError("buy-in invalido".to_string()))?;
-            if let Err(e) = crate::wallet::debit_wallet(
-                &mut *tx,
+            if let Err(e) = debit_bot_entry(
+                &mut tx,
                 bot_id,
                 buy_in_i,
-                crate::wallet::WalletKind::PmMtt,
                 crate::wallet::LedgerReason::TournamentBuyIn,
-                Some(tournament_id),
+                tournament_id,
+                real,
             )
             .await
             {
@@ -895,13 +939,13 @@ impl BotFleet {
         }
         if fee > 0 {
             let fee_i = i64::try_from(fee).map_err(|_| BotError("fee invalido".to_string()))?;
-            if let Err(e) = crate::wallet::debit_wallet(
-                &mut *tx,
+            if let Err(e) = debit_bot_entry(
+                &mut tx,
                 bot_id,
                 fee_i,
-                crate::wallet::WalletKind::PmMtt,
                 crate::wallet::LedgerReason::TournamentFee,
-                Some(tournament_id),
+                tournament_id,
+                real,
             )
             .await
             {
@@ -913,9 +957,14 @@ impl BotFleet {
                 .map_err(|_| BotError("bot id invalido".to_string()))?;
             let source_reference_id = uuid::Uuid::parse_str(tournament_id)
                 .map_err(|_| BotError("torneio invalido".to_string()))?;
-            if let Err(e) =
-                crate::estrutura::distribute_fee(&mut tx, payer, fee_i, source_reference_id, "play")
-                    .await
+            if let Err(e) = crate::estrutura::distribute_fee(
+                &mut tx,
+                payer,
+                fee_i,
+                source_reference_id,
+                if real { "real" } else { "play" },
+            )
+            .await
             {
                 rollback_bot_registration(&self.env.tournaments, tournament_id, bot_id, snapshot)
                     .await;
@@ -975,8 +1024,8 @@ impl BotFleet {
                         let personality = dep
                             .personalities
                             .get(bot_id)
-                            .and_then(|s| Personality::parse(s))
-                            .unwrap_or(Personality::Lag);
+                            .and_then(|s| BotStyle::parse(s))
+                            .unwrap_or(BotStyle::from(Personality::Lag));
                         (bot_id.clone(), personality)
                     })
                     .collect::<Vec<_>>(),
@@ -1038,7 +1087,7 @@ impl BotFleet {
         self: Arc<Self>,
         tournament_id: String,
         bot_id: String,
-        personality: Personality,
+        personality: BotStyle,
     ) {
         let seed = (std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
@@ -1058,6 +1107,7 @@ impl BotFleet {
         let mut last_table = String::new();
         let mut rx_opt: Option<tokio::sync::broadcast::Receiver<serde_json::Value>> = None;
         let mut last_sig: Option<DecisionSig> = None;
+        let mut reads_at: Option<std::time::Instant> = None;
         loop {
             // Deploy removido? Sai.
             let deployed = self
@@ -1097,6 +1147,7 @@ impl BotFleet {
                         rx_opt = Some(h.tx_broadcast.subscribe());
                         last_table = table_id.clone();
                         last_sig = None;
+                        reads_at = None;
                     }
                     None => {
                         tokio::time::sleep(tokio::time::Duration::from_secs(2)).await;
@@ -1112,7 +1163,7 @@ impl BotFleet {
                 }
             };
             let msg = match rx.recv().await {
-                Ok(m) => m,
+                Ok(m) => bot_view(m, &bot_id),
                 Err(_) => {
                     last_table.clear();
                     rx_opt = None;
@@ -1122,9 +1173,15 @@ impl BotFleet {
             if msg.get("type").and_then(|v| v.as_str()) != Some("table_state") {
                 continue;
             }
+            if reads_at.is_none_or(|at| at.elapsed() >= PANEL_REFRESH) {
+                reads_at = Some(std::time::Instant::now());
+                if let Some(reads) = self.panel_reads(&table_id, &bot_id).await {
+                    profile.reads = reads;
+                }
+            }
             profile.tick_mood(&mut rnd);
-            let params = profile.params(&mut rnd);
-            let Some((action, amount)) = decide_for(&msg, &bot_id, &variant, &params, &mut rnd)
+            let Some((action, amount)) =
+                decide_for(&msg, &bot_id, &variant, &mut profile, &mut rnd)
             else {
                 continue;
             };
@@ -1172,16 +1229,18 @@ impl BotFleet {
             .begin()
             .await
             .map_err(|e| BotError(format!("tx: {e}")))?;
-        let t: Option<(i16, String, String)> = sqlx::query_as(
-            "SELECT max_players, status, visibility FROM tables WHERE id = $1 FOR UPDATE",
+        let t: Option<(i16, String, String, String)> = sqlx::query_as(
+            "SELECT max_players, status, visibility, COALESCE(money_mode, 'play') \
+             FROM tables WHERE id = $1 FOR UPDATE",
         )
         .bind(table_id)
         .fetch_optional(&mut *tx)
         .await
         .map_err(|e| BotError(format!("lock mesa: {e}")))?;
-        let Some((max_players, status, visibility)) = t else {
+        let Some((max_players, status, visibility, money_mode)) = t else {
             return Err(BotError("mesa sumiu".to_string()));
         };
+        let real = money_mode == "real";
         if status != "OPEN" || visibility != "public" {
             return Err(BotError("mesa fechou no meio do deploy".to_string()));
         }
@@ -1226,36 +1285,66 @@ impl BotFleet {
         let Some(seat) = seat else {
             return Err(BotError("sem assento livre".to_string()));
         };
-        // Garante banca e debita.
-        sqlx::query(
-            "UPDATE users SET balance_pm_cash = GREATEST(balance_pm_cash, $2), \
-             ledger_reason = 'bot_top_up' WHERE id = $1::uuid",
-        )
-        .bind(bot_id)
-        .bind(BOT_PM_BALANCE)
-        .execute(&mut *tx)
-        .await
-        .map_err(|e| BotError(format!("banca: {e}")))?;
-        let debited = sqlx::query(
-            "UPDATE users SET balance_pm_cash = balance_pm_cash - $2, ledger_reason = 'cash_buy_in' \
-             WHERE id = $1::uuid AND balance_pm_cash >= $2",
-        )
-        .bind(bot_id)
-        .bind(buy_in as i64)
-        .execute(&mut *tx)
-        .await
-        .map_err(|e| BotError(format!("debito: {e}")))?;
-        if debited.rows_affected() != 1 {
-            return Err(BotError("saldo insuficiente do bot".to_string()));
+        if real {
+            // Jogo Real: no máximo 1 bot por mesa, conferido com a mesa travada.
+            let others: i64 = sqlx::query_scalar(
+                "SELECT COUNT(*) FROM cash_game_seats s JOIN users u ON u.id = s.user_id \
+                 WHERE s.table_id = $1 AND s.status = 'ACTIVE' AND u.is_bot",
+            )
+            .bind(table_id)
+            .fetch_one(&mut *tx)
+            .await
+            .map_err(|e| BotError(format!("bots na mesa: {e}")))?;
+            check_real_table_bot_slot(1, others)?;
+            // Paga com a carteira real dele, que só o admin abastece.
+            crate::wallet::debit_house_bot_real(
+                &mut *tx,
+                bot_id,
+                buy_in as i64,
+                crate::wallet::LedgerReason::CashBuyIn,
+                Some(&table_id.to_string()),
+            )
+            .await
+            .map_err(|_| BotError("saldo real do bot nao cobre o buy-in".to_string()))?;
+        } else {
+            // Play Money: garante banca e debita.
+            sqlx::query(
+                "UPDATE users SET balance_pm_cash = GREATEST(balance_pm_cash, $2), \
+                 ledger_reason = 'bot_top_up' WHERE id = $1::uuid",
+            )
+            .bind(bot_id)
+            .bind(BOT_PM_BALANCE)
+            .execute(&mut *tx)
+            .await
+            .map_err(|e| BotError(format!("banca: {e}")))?;
+            let debited = sqlx::query(
+                "UPDATE users SET balance_pm_cash = balance_pm_cash - $2, \
+                 ledger_reason = 'cash_buy_in' \
+                 WHERE id = $1::uuid AND balance_pm_cash >= $2",
+            )
+            .bind(bot_id)
+            .bind(buy_in as i64)
+            .execute(&mut *tx)
+            .await
+            .map_err(|e| BotError(format!("debito: {e}")))?;
+            if debited.rows_affected() != 1 {
+                return Err(BotError("saldo insuficiente do bot".to_string()));
+            }
         }
+        let wallet_kind = if real {
+            crate::wallet::WalletKind::Real
+        } else {
+            crate::wallet::WalletKind::PmCash
+        };
         let seat_id: uuid::Uuid = sqlx::query_scalar(
             "INSERT INTO cash_game_seats (table_id, user_id, seat, chips, buy_in, wallet_kind) \
-             VALUES ($1, $2::uuid, $3, $4, $4, 'pm_cash') RETURNING id",
+             VALUES ($1, $2::uuid, $3, $4, $4, $5) RETURNING id",
         )
         .bind(table_id)
         .bind(bot_id)
         .bind(seat)
         .bind(buy_in as i64)
+        .bind(wallet_kind.seat_label())
         .fetch_one(&mut *tx)
         .await
         .map_err(|e| BotError(format!("insert seat: {e}")))?;
@@ -1318,14 +1407,14 @@ impl BotFleet {
         crate::cash_seats::persist_cash_out_seat(&self.env.db, table_uuid, bot_id, Some(0))
             .await
             .map_err(|e| BotError(format!("baixa do assento: {e}")))?;
-        let buy_in: Option<i64> = sqlx::query_scalar(
-            "SELECT min_buy_in FROM tables WHERE id = $1 AND status = 'OPEN' \
-             AND COALESCE(money_mode, 'play') = 'play'",
-        )
-        .bind(table_uuid)
-        .fetch_optional(&self.env.db)
-        .await
-        .map_err(|e| BotError(format!("buy-in da mesa: {e}")))?;
+        // Recompra no Jogo Real sai da carteira do bot (`seat_bot`); sem saldo,
+        // o bot sai da mesa como qualquer jogador.
+        let buy_in: Option<i64> =
+            sqlx::query_scalar("SELECT min_buy_in FROM tables WHERE id = $1 AND status = 'OPEN'")
+                .bind(table_uuid)
+                .fetch_optional(&self.env.db)
+                .await
+                .map_err(|e| BotError(format!("buy-in da mesa: {e}")))?;
         let Some(buy_in) = buy_in.filter(|value| *value > 0) else {
             return Err(BotError("mesa fechou ou sem buy-in".to_string()));
         };
@@ -1366,6 +1455,68 @@ impl BotFleet {
         rx.await
             .map_err(|_| BotError("ator nao respondeu ao Sit".to_string()))?;
         Ok(())
+    }
+
+    /// Mesa de Jogo Real?
+    async fn table_is_real(&self, table_id: &str) -> bool {
+        let Ok(id) = uuid::Uuid::parse_str(table_id) else {
+            return false;
+        };
+        sqlx::query_scalar::<_, bool>(
+            "SELECT COALESCE(money_mode, 'play') = 'real' FROM tables WHERE id = $1",
+        )
+        .bind(id)
+        .fetch_optional(&self.env.db)
+        .await
+        .ok()
+        .flatten()
+        .unwrap_or(false)
+    }
+
+    /// A mesa está cheia e há um jogador humano na fila de espera?
+    ///
+    /// Com lugar livre, quem espera senta direto, e o bot não precisa sair.
+    /// A fila não expira sozinha: sem a condição de mesa cheia, um pedido
+    /// antigo tiraria o bot da mesa depois de cada mão.
+    async fn human_waiting(&self, table_id: &str) -> bool {
+        let Ok(id) = uuid::Uuid::parse_str(table_id) else {
+            return false;
+        };
+        sqlx::query_scalar::<_, bool>(
+            "SELECT EXISTS (SELECT 1 FROM table_waitlist w JOIN users u ON u.id = w.user_id \
+             WHERE w.table_id = $1 AND NOT u.is_bot) \
+             AND (SELECT COUNT(*) FROM cash_game_seats s WHERE s.table_id = $1 AND s.status = 'ACTIVE') \
+                 >= (SELECT t.max_players FROM tables t WHERE t.id = $1)",
+        )
+        .bind(id)
+        .fetch_one(&self.env.db)
+        .await
+        .unwrap_or(false)
+    }
+
+    /// Bots sentados agora numa mesa cash.
+    async fn bots_seated(&self, table_id: uuid::Uuid) -> Result<i64, BotError> {
+        sqlx::query_scalar(
+            "SELECT COUNT(*) FROM cash_game_seats s JOIN users u ON u.id = s.user_id \
+             WHERE s.table_id = $1 AND s.status = 'ACTIVE' AND u.is_bot",
+        )
+        .bind(table_id)
+        .fetch_one(&self.env.db)
+        .await
+        .map_err(|e| BotError(format!("bots na mesa: {e}")))
+    }
+
+    /// Lê o painel da mesa como qualquer jogador sentado (`/profiles`): só os
+    /// números que todos veem. `None` quando o bot não está sentado nela.
+    async fn panel_reads(&self, table_id: &str, bot_id: &str) -> Option<strategy::PanelReads> {
+        let table_uuid = uuid::Uuid::parse_str(table_id).ok()?;
+        let panel = crate::player_profile::table_panel(&self.env.db, table_uuid)
+            .await
+            .ok()??;
+        if !panel.seated.iter().any(|id| id == bot_id) {
+            return None;
+        }
+        Some(strategy::reads_from_panel(&panel.view, bot_id))
     }
 
     /// Get-or-spawn do TableActor (mesmo fluxo do WS).
@@ -1443,12 +1594,58 @@ impl BotFleet {
 
 // ─── Loop do bot ───
 
+/// Regra do proprietário (07/12/2026): no Jogo Real, no máximo 1 bot por mesa,
+/// para ninguém desconfiar de bots jogando em equipe.
+fn check_real_table_bot_slot(count: usize, bots_seated: i64) -> Result<(), BotError> {
+    if count != 1 || bots_seated > 0 {
+        return Err(BotError(
+            "mesa de Jogo Real aceita no maximo 1 bot".to_string(),
+        ));
+    }
+    Ok(())
+}
+
+/// No torneio de Jogo Real, por enquanto, 1 bot por torneio: o equilíbrio de
+/// mesas do torneio ainda não sabe separar bots, e assim nunca há 2 na mesma mesa.
+///
+/// Freeroll de Jogo Real não aceita bot: ele não arrisca nada e tiraria prêmio
+/// em dinheiro de jogadores (proprietário, 07/12/2026).
+fn check_real_tournament_bots(count: usize, buy_in: u64) -> Result<(), BotError> {
+    if buy_in == 0 {
+        return Err(BotError(
+            "bot nao entra em freeroll de Jogo Real".to_string(),
+        ));
+    }
+    if count != 1 {
+        return Err(BotError(
+            "torneio de Jogo Real aceita 1 bot por enquanto".to_string(),
+        ));
+    }
+    Ok(())
+}
+
+/// De quanto em quanto tempo o bot relê o painel da mesa (o mesmo intervalo
+/// da tela do jogador, `PROFILE_REFRESH_MS` em `TablePage.tsx`).
+const PANEL_REFRESH: Duration = Duration::from_secs(120);
+
+/// O que o bot enxerga da mesa: exatamente o que o WebSocket manda a um
+/// jogador humano sentado no lugar dele (`filter_table_state`). Cartas
+/// fechadas dos outros, sementes do sorteio e ações liberadas de outros
+/// assentos saem aqui; o baralho nunca vem no estado. Regra do dono (07/12):
+/// o bot não tem nenhum acesso que um jogador não tenha.
+fn bot_view(msg: serde_json::Value, bot_id: &str) -> serde_json::Value {
+    crate::handlers::websocket::filter_table_state(msg, bot_id)
+}
+
 /// Ouve o broadcast da mesa e age quando tem a vez.
 /// Momento da decisão do bot: rua, pote, aposta e fichas dele e as ações
 /// liberadas. As ações entram porque a troca, o descarte e a aposta da mesma
 /// rua do Brazilian Pineapple têm pote e fichas iguais: sem elas o bot achava
 /// que já tinha agido e esperava o tempo acabar.
-type DecisionSig = (String, u64, u64, u64, String);
+/// Mão, street, pote, aposta, fichas e ações legais. Sem a mão, dois folds
+/// iguais em mãos seguidas (mesmo stack, mesmo pote) pareciam a mesma decisão
+/// e o bot ficava parado até o tempo acabar (achado em 07/12/2026).
+type DecisionSig = (String, String, u64, u64, u64, String);
 
 fn decision_sig(msg: &serde_json::Value, bot_id: &str) -> Option<DecisionSig> {
     let me = msg
@@ -1456,8 +1653,8 @@ fn decision_sig(msg: &serde_json::Value, bot_id: &str) -> Option<DecisionSig> {
         .as_array()?
         .iter()
         .find(|p| p.get("id").and_then(|v| v.as_str()) == Some(bot_id))?;
-    let actions = me
-        .pointer("/_legal_actions/available_actions")
+    let actions = msg
+        .get("available_actions")
         .and_then(|v| v.as_array())
         .map(|list| {
             list.iter()
@@ -1467,6 +1664,10 @@ fn decision_sig(msg: &serde_json::Value, bot_id: &str) -> Option<DecisionSig> {
         })
         .unwrap_or_default();
     Some((
+        msg.get("hand_id")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string(),
         msg.get("stage")
             .and_then(|v| v.as_str())
             .unwrap_or("")
@@ -1502,12 +1703,17 @@ async fn bot_loop(
     bot_name: String,
     table_id: String,
     variant: String,
-    personality: Personality,
+    personality: BotStyle,
 ) {
     let mut rx = handle.tx_broadcast.subscribe();
     // Anti-loop: nao repete decisao no mesmo snapshot.
     let mut last_sig: Option<DecisionSig> = None;
     let mut last_rebuy: Option<std::time::Instant> = None;
+    let mut reads_at: Option<std::time::Instant> = None;
+    // Jogo Real: o bot só completa a mesa. No fim de cada mão confere a fila
+    // de espera e cede o lugar a quem espera (proprietário, 07/12/2026).
+    let real_table = fleet.table_is_real(&table_id).await;
+    let mut last_hand_checked = String::new();
     // RNG proprio (xorshift, sem deps): pensa como gente, 0.4–1.5s.
     let seed = (std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -1527,7 +1733,7 @@ async fn bot_loop(
 
     loop {
         let msg = match rx.recv().await {
-            Ok(m) => m,
+            Ok(m) => bot_view(m, &bot_id),
             Err(_) => {
                 tracing::info!(bot = %bot_id, table = %table_id, "bot task saiu (broadcast fechou)");
                 return; // broadcast fechou: mesa caiu.
@@ -1535,6 +1741,25 @@ async fn bot_loop(
         };
         if msg.get("type").and_then(|v| v.as_str()) != Some("table_state") {
             continue;
+        }
+        if real_table && msg.get("is_finished").and_then(|v| v.as_bool()) == Some(true) {
+            let hand = msg
+                .get("hand_id")
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .to_string();
+            if hand != last_hand_checked {
+                last_hand_checked = hand;
+                if fleet.human_waiting(&table_id).await {
+                    tracing::info!(bot = %bot_id, table = %table_id, "bot cede o lugar a quem espera");
+                    let fleet = Arc::clone(&fleet);
+                    let table_id = table_id.clone();
+                    tokio::spawn(async move {
+                        let _ = fleet.stop(&table_id).await;
+                    });
+                    return;
+                }
+            }
         }
         if let Some(seat) = busted_seat(&msg, &bot_id) {
             // No maximo uma tentativa a cada 3 s (all-in tambem mostra 0).
@@ -1559,9 +1784,15 @@ async fn bot_loop(
             }
             continue;
         }
+        if reads_at.is_none_or(|at| at.elapsed() >= PANEL_REFRESH) {
+            reads_at = Some(std::time::Instant::now());
+            if let Some(reads) = fleet.panel_reads(&table_id, &bot_id).await {
+                profile.reads = reads;
+            }
+        }
         profile.tick_mood(&mut rnd);
-        let params = profile.params(&mut rnd);
-        let Some((action, amount)) = decide_for(&msg, &bot_id, &variant, &params, &mut rnd) else {
+        let Some((action, amount)) = decide_for(&msg, &bot_id, &variant, &mut profile, &mut rnd)
+        else {
             continue;
         };
         let sig_src = decision_sig(&msg, &bot_id);
@@ -1586,7 +1817,7 @@ async fn bot_loop(
     }
 }
 
-// ─── Base compartilhada: tiers pre-flop/pos-flop (usados pela lag_v2) ───
+// ─── Cartas e avaliação com o próprio motor, por variante ───
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct Card {
@@ -1623,108 +1854,6 @@ fn parse_card(s: &str) -> Option<Card> {
     };
     Some(Card { rank, suit })
 }
-
-fn preflop_tier(hole: &[Card]) -> u8 {
-    if hole.len() < 2 {
-        return 0;
-    }
-    let (a, b) = (hole[0], hole[1]);
-    let (hi, lo) = if a.rank >= b.rank {
-        (a.rank, b.rank)
-    } else {
-        (b.rank, a.rank)
-    };
-    let suited = a.suit == b.suit;
-    if a.rank == b.rank {
-        if hi >= 11 {
-            return 2;
-        }
-        if hi >= 7 {
-            return 1;
-        }
-        return 1; // pares baixos: especulativos, pagam barato
-    }
-    if hi == 14 && lo >= 11 {
-        return 2; // AK/AQ/AJ
-    }
-    if hi == 14 || (hi >= 12 && lo >= 10) {
-        return 1;
-    }
-    if suited && hi - lo <= 4 && hi >= 8 {
-        return 1; // suited conectivos altos
-    }
-    if hi - lo <= 2 && hi >= 9 {
-        return 1; // conectivos off altos
-    }
-    0
-}
-
-fn postflop_tier(hole: &[Card], community: &[Card]) -> u8 {
-    let mut ranks = [0u8; 15];
-    let mut suits = [0u8; 4];
-    for c in hole.iter().chain(community.iter()) {
-        ranks[c.rank as usize] += 1;
-        suits[c.suit as usize] += 1;
-    }
-    let pairs = ranks.iter().filter(|&&n| n == 2).count();
-    let trips = ranks.iter().any(|&n| n >= 3);
-    let four = ranks.iter().any(|&n| n >= 4);
-    let flush = suits.iter().any(|&n| n >= 5);
-    // Straight: 5 ranks seguidos entre as 7 cartas.
-    let mut present = [false; 15];
-    for r in 2..=14 {
-        present[r] = ranks[r] > 0;
-    }
-    if ranks[14] > 0 {
-        present[1] = true; // A joga baixo
-    }
-    let straight = (1..=10).any(|s| (s..s + 5).all(|r| present[r]));
-    if four || (trips && pairs > 0) || flush || straight {
-        return 2;
-    }
-    if trips {
-        return 2;
-    }
-    // Draws: 4 do mesmo naipe ou 4 em sequencia (OESD simplificado).
-    let flush_draw = suits.contains(&4);
-    let mut best_run = 0;
-    let mut run = 0;
-    for &is_present in present.iter().skip(1) {
-        if is_present {
-            run += 1;
-            best_run = best_run.max(run);
-        } else {
-            run = 0;
-        }
-    }
-    // Top pair / overpair / middle pair com kicker decente.
-    let board_hi = community.iter().map(|c| c.rank).max().unwrap_or(0);
-    let hole_hi = hole.iter().map(|c| c.rank).max().unwrap_or(0);
-    let hole_lo = hole.iter().map(|c| c.rank).min().unwrap_or(0);
-    let pair_on_board = hole
-        .iter()
-        .any(|c| community.iter().any(|b| b.rank == c.rank));
-    let pocket_pair = hole.len() == 2 && hole[0].rank == hole[1].rank;
-    if pairs >= 2 {
-        return 2; // dois pares
-    }
-    if pair_on_board && (hole_hi >= board_hi || pocket_pair && hole_hi > board_hi) {
-        return 1; // top pair / overpair
-    }
-    if pair_on_board || pocket_pair {
-        return 1; // par medio: paga barato
-    }
-    if flush_draw || best_run >= 4 {
-        return 1;
-    }
-    if hole_hi >= 12 {
-        return if community.len() <= 3 { 1 } else { 0 }; // overcards so prestam no flop
-    }
-    let _ = hole_lo;
-    0
-}
-
-// ─── lag_v2: avaliacao com o proprio motor, por variante ───
 
 use poker_engine::deck::{
     evaluate_hand, evaluate_hand_omaha, evaluate_hand_pineapple_draw, evaluate_hand_short_deck,
@@ -1780,43 +1909,6 @@ fn evaluate_rank_for_variant(variant: &str, hole: &[Card], community: &[Card]) -
     Some(res.rank)
 }
 
-/// Pre-flop por quantidade de cartas: 2 = Hold'em/SD, 3 = Brazilian Pineapple (melhor
-/// par de 2), 4+ = Omaha (melhor par de 2 + bonus por coordenacao).
-fn preflop_tier_v2(hole: &[Card]) -> u8 {
-    match hole.len() {
-        0 | 1 => 0,
-        2 => preflop_tier(hole),
-        3 => {
-            let mut best = 0;
-            for i in 0..3 {
-                for j in (i + 1)..3 {
-                    best = best.max(preflop_tier(&[hole[i], hole[j]]));
-                }
-            }
-            best
-        }
-        _ => {
-            let n = hole.len().min(4);
-            let mut best = 0;
-            let mut good = 0;
-            for i in 0..n {
-                for j in (i + 1)..n {
-                    let t = preflop_tier(&[hole[i], hole[j]]);
-                    if t >= 1 {
-                        good += 1;
-                    }
-                    best = best.max(t);
-                }
-            }
-            // Mao coordenada (2+ combos jogaveis, ex. double-suited): sobe p/ media.
-            if best == 0 && good >= 2 {
-                return 1;
-            }
-            best
-        }
-    }
-}
-
 /// Draws simples, valendo p/ qualquer baralho. Com short_deck=true conta
 /// tambem a roda A-6-7-8-9 (flush draw e OESD).
 fn has_bot_draw(hole: &[Card], community: &[Card], short_deck: bool) -> bool {
@@ -1851,111 +1943,69 @@ fn has_bot_draw(hole: &[Card], community: &[Card], short_deck: bool) -> bool {
     best_run >= 4
 }
 
-/// Par simples (top pair/overpair/par medio): vale p/ Hold'em e Short Deck.
-/// Em Omaha/Brazilian Pineapple um par isolado quase nao vale: retorna 0.
-fn pair_tier_v2(variant: &str, hole: &[Card], community: &[Card]) -> u8 {
-    if community.is_empty() {
-        return 0;
-    }
-    let board_hi = community.iter().map(|c| c.rank).max().unwrap_or(0);
-    let hole_hi = hole.iter().map(|c| c.rank).max().unwrap_or(0);
-    let paired = hole
-        .iter()
-        .any(|c| community.iter().any(|b| b.rank == c.rank));
-    let pocket = hole.len() == 2 && hole[0].rank == hole[1].rank;
-    match variant {
-        "omaha" | "short_deck_omaha" | "pineapple_draw" | "pineapple" => 0,
-        _ => {
-            if (paired && (hole_hi >= board_hi || (pocket && hole_hi > board_hi)))
-                || paired
-                || pocket
-            {
-                1
-            } else {
-                0
-            }
-        }
-    }
-}
-
-fn postflop_tier_v2(variant: &str, hole: &[Card], community: &[Card]) -> u8 {
-    use HandRank::*;
-    let parsed = PokerVariant::parse(variant);
-    let short = parsed.uses_short_deck();
-    let rank = evaluate_rank_for_variant(variant, hole, community);
-    match rank {
-        Some(FourOfAKind | StraightFlush | RoyalFlush) => return 2,
-        Some(FullHouse | Flush) => return 2,
-        Some(ThreeOfAKind) => {
-            // Em Omaha/Brazilian Pineapple trips sem full é vulnerável; nas outras é forte.
-            if matches!(parsed, PokerVariant::Omaha | PokerVariant::PineappleDraw) {
-                return 1;
-            }
-            return 2;
-        }
-        Some(Straight) => {
-            // Straight raramente é nuts em Omaha/Brazilian Pineapple.
-            if matches!(parsed, PokerVariant::Omaha | PokerVariant::PineappleDraw) {
-                return 1;
-            }
-            return if parsed == PokerVariant::Holdem { 2 } else { 1 };
-        }
-        Some(TwoPair) => return 1,
-        _ => {}
-    }
-    let pair = pair_tier_v2(variant, hole, community);
-    if pair > 0 {
-        return pair;
-    }
-    if has_bot_draw(hole, community, short) {
-        return 1;
-    }
-    0
-}
-
-fn hand_tier_v2(variant: &str, hole: &[Card], community: &[Card]) -> u8 {
-    if community.is_empty() {
-        return preflop_tier_v2(hole);
-    }
-    // Hold'em mantem o comportamento v1 (paridade total).
-    if variant == "holdem" {
-        return postflop_tier(hole, community);
-    }
-    postflop_tier_v2(variant, hole, community)
-}
-
 /// Decide (acao, valor). None = nao e minha vez / sem fichas.
-/// Os 6 botões de agressividade vêm do `params` (perfil vivo); a avaliação
-/// da mão (tier) continua no motor por variante.
+/// Lê todo estado da mesa (memória da mão e tilt) antes de ver se é a vez
+/// do bot; a jogada vem de `strategy::choose` e passa pelas ações legais.
 fn decide_for(
     state: &serde_json::Value,
     bot_id: &str,
     variant: &str,
-    params: &BotParams,
+    profile: &mut BotProfile,
     rnd: &mut dyn FnMut() -> u64,
 ) -> Option<(String, u64)> {
     use poker_engine::game_loop::{LegalActions, PlayerMove};
+    use strategy::Choice;
+    profile.observe(state, bot_id);
     let me = state["players"]
         .as_array()?
         .iter()
         .find(|p| p["id"].as_str() == Some(bot_id))?;
-    let legal: LegalActions = serde_json::from_value(me.get("_legal_actions")?.clone()).ok()?;
+    let legal = LegalActions {
+        available_actions: serde_json::from_value(state.get("available_actions")?.clone()).ok()?,
+        call_amount: state
+            .get("call_amount")
+            .and_then(|v| v.as_u64())
+            .unwrap_or(0),
+        minimum_wager: state
+            .get("minimum_wager")
+            .and_then(|v| v.as_u64())
+            .unwrap_or(0),
+        maximum_wager: state
+            .get("maximum_wager")
+            .and_then(|v| v.as_u64())
+            .unwrap_or(0),
+    };
     if legal.available_actions.is_empty() {
         return None;
     }
     if legal.allows("keep") || legal.allows("discard") {
         // Passo de troca ou de descarte do river do Brazilian Pineapple:
-        // heurística pública do motor.
-        return Some(draw_decision(state, me, legal.allows("discard")));
+        // heurística pública do motor, ajustada às características.
+        return Some(draw_decision(
+            state,
+            me,
+            legal.allows("discard"),
+            profile.style.traits,
+            rnd,
+        ));
     }
-    let (action, amount) = propose_for(state, bot_id, variant, params, rnd)?;
-    let proposed = match action.as_str() {
-        "fold" => PlayerMove::Fold,
-        "check" => PlayerMove::Check,
-        "call" => PlayerMove::Call,
-        "bet" => PlayerMove::Bet(amount),
-        "raise" => PlayerMove::Raise(amount),
-        _ => PlayerMove::AllIn,
+    let choice = strategy::choose(
+        state,
+        bot_id,
+        variant,
+        profile.style,
+        profile.looseness(),
+        &profile.memory,
+        &profile.reads,
+        rnd,
+    )?;
+    let proposed = match choice {
+        Choice::Fold => PlayerMove::Fold,
+        Choice::Check => PlayerMove::Check,
+        Choice::Call => PlayerMove::Call,
+        Choice::Bet(amount) => PlayerMove::Bet(amount),
+        Choice::Raise(amount) => PlayerMove::Raise(amount),
+        Choice::AllIn => PlayerMove::AllIn,
     };
     let result = match legal.constrain_move(proposed) {
         PlayerMove::Fold => ("fold", 0),
@@ -1972,12 +2022,15 @@ fn decide_for(
     Some((result.0.into(), result.1))
 }
 
-/// Troca sugerida pelo motor (`suggested_swap`) com as cartas do bot e da mesa;
-/// no river, o descarte que deixa as duas melhores cartas.
+/// Troca sugerida pelo motor (`suggested_swap`) com as cartas do bot e da mesa,
+/// ajustada por «quase não troca» e «troca muito»; no river, o descarte que
+/// deixa as duas melhores cartas.
 fn draw_decision(
     state: &serde_json::Value,
     me: &serde_json::Value,
     discarding: bool,
+    traits: BotTraits,
+    rnd: &mut dyn FnMut() -> u64,
 ) -> (String, u64) {
     let engine_cards = |value: Option<&serde_json::Value>| -> Vec<poker_engine::deck::Card> {
         value
@@ -2000,135 +2053,40 @@ fn draw_decision(
             None => ("auto_discard".into(), 0),
         };
     }
-    match poker_engine::pineapple_draw::suggested_swap(&hole, &board) {
+    let suggested = poker_engine::pineapple_draw::suggested_swap(&hole, &board);
+    match strategy::adjust_swap(suggested, &hole, traits, rnd) {
         Some(position) => ("swap".into(), position as u64),
         None => ("keep".into(), 0),
     }
 }
 
-fn propose_for(
-    state: &serde_json::Value,
+/// Desfaz a inscrição do bot no motor (o banco já deu rollback sozinho).
+/// Débito da inscrição do bot: Play Money na banca PM dele; Jogo Real na
+/// carteira real, que só o admin abastece.
+async fn debit_bot_entry(
+    tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
     bot_id: &str,
-    variant: &str,
-    params: &BotParams,
-    rnd: &mut dyn FnMut() -> u64,
-) -> Option<(String, u64)> {
-    let players = state.get("players")?.as_array()?;
-    let me = players
-        .iter()
-        .find(|p| p.get("id").and_then(|v| v.as_str()) == Some(bot_id))?;
-    if me.get("is_active").and_then(|v| v.as_bool()) != Some(true) {
-        return None;
+    amount: i64,
+    reason: crate::wallet::LedgerReason,
+    tournament_id: &str,
+    real: bool,
+) -> Result<(), crate::error::ApiError> {
+    if real {
+        crate::wallet::debit_house_bot_real(&mut **tx, bot_id, amount, reason, Some(tournament_id))
+            .await
+    } else {
+        crate::wallet::debit_wallet(
+            &mut **tx,
+            bot_id,
+            amount,
+            crate::wallet::WalletKind::PmMtt,
+            reason,
+            Some(tournament_id),
+        )
+        .await
     }
-    let stack = me.get("chips").and_then(|v| v.as_u64()).unwrap_or(0);
-    if stack == 0 {
-        return None;
-    }
-    let my_bet = me.get("bet").and_then(|v| v.as_u64()).unwrap_or(0);
-    let cards: Vec<Card> = me
-        .get("cards")
-        .and_then(|v| v.as_array())
-        .map(|a| {
-            a.iter()
-                .filter_map(|c| c.as_str())
-                .filter_map(parse_card)
-                .collect()
-        })
-        .unwrap_or_default();
-    if cards.len() < 2 {
-        return None; // cartas ainda nao distribuidas
-    }
-    let community: Vec<Card> = state
-        .get("community_cards")
-        .and_then(|v| v.as_array())
-        .map(|a| {
-            a.iter()
-                .filter_map(|c| c.as_str())
-                .filter_map(parse_card)
-                .collect()
-        })
-        .unwrap_or_default();
-    let to_match = state
-        .get("current_bet_to_match")
-        .and_then(|v| v.as_u64())
-        .unwrap_or(0);
-    let min_raise = state
-        .get("min_raise")
-        .and_then(|v| v.as_u64())
-        .unwrap_or(0)
-        .max(1);
-    let pot: u64 = state
-        .get("pots")
-        .and_then(|v| v.as_array())
-        .map(|a| {
-            a.iter()
-                .filter_map(|p| p.get("amount"))
-                .filter_map(|v| v.as_u64())
-                .sum()
-        })
-        .unwrap_or(0);
-    let to_call = to_match.saturating_sub(my_bet).min(stack);
-    let bb = min_raise.max(1);
-    let tier = hand_tier_v2(variant, &cards, &community);
-    let roll = rnd() % 100;
-
-    // Short stack com algo na mao: shove (station nunca: shove_bb 0).
-    if params.shove_bb > 0 && stack <= params.shove_bb * bb && tier >= 1 && to_call > 0 {
-        return Some(("allin".to_string(), 0));
-    }
-
-    if to_call == 0 {
-        // Posso pedir mesa gratis — mas nit folda lixo mesmo de graça.
-        if community.is_empty() && tier == 0 && (rnd() % 100) < params.trash_fold as u64 {
-            return Some(("fold".to_string(), 0));
-        }
-        match tier {
-            2 => {
-                // Forte: aposta 2/3 do pote (bet_strong%) ou mesa traiçoeira.
-                if roll < params.bet_strong as u64 {
-                    let amt = (pot.saturating_mul(2) / 3).max(min_raise).min(stack);
-                    return Some(("bet".to_string(), amt));
-                }
-                return Some(("check".to_string(), 0));
-            }
-            1 => {
-                if roll < params.bet_medium as u64 {
-                    let amt = (pot / 2).max(min_raise).min(stack);
-                    return Some(("bet".to_string(), amt));
-                }
-                return Some(("check".to_string(), 0));
-            }
-            _ => return Some(("check".to_string(), 0)),
-        }
-    }
-
-    // Tem aposta: matematica de pote com o tempero do perfil.
-    let pot_odds = to_call as f64 / (pot + to_call).max(1) as f64;
-    let equity = match tier {
-        2 => 0.65,
-        1 => 0.35,
-        _ => 0.08,
-    };
-    let odds_mult = params.call_odds_bp as f64 / 100.0;
-    if tier == 2 && roll < params.raise_strong as u64 {
-        // Forte: sobe (total = mesa + min_raise ou pote).
-        let total = (to_match + min_raise.max(pot / 2)).max(to_match + min_raise);
-        let affordable = my_bet + stack;
-        if total <= affordable {
-            return Some(("raise".to_string(), total));
-        }
-        if stack > to_call {
-            return Some(("call".to_string(), 0));
-        }
-        return Some(("allin".to_string(), 0));
-    }
-    if equity > pot_odds * odds_mult || to_call <= params.call_free_bb * bb {
-        return Some(("call".to_string(), 0));
-    }
-    Some(("fold".to_string(), 0))
 }
 
-/// Desfaz a inscrição do bot no motor (o banco já deu rollback sozinho).
 async fn rollback_bot_registration(
     tournaments: &Arc<RwLock<HashMap<String, crate::tournament_store::TournamentStore>>>,
     tournament_id: &str,
@@ -2145,39 +2103,16 @@ async fn rollback_bot_registration(
     }
 }
 
+/// Simulador de mesas de bots para calibrar os estilos (só em teste).
+#[cfg(test)]
+mod calibration;
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     fn c(s: &str) -> Card {
         parse_card(s).unwrap()
-    }
-
-    #[test]
-    fn preflop_tiers() {
-        assert_eq!(preflop_tier(&[c("Ah"), c("Ad")]), 2);
-        assert_eq!(preflop_tier(&[c("Ah"), c("Kc")]), 2);
-        assert_eq!(preflop_tier(&[c("Qh"), c("Jh")]), 1);
-        assert_eq!(preflop_tier(&[c("7h"), c("2c")]), 0);
-    }
-
-    #[test]
-    fn postflop_reads_board() {
-        // Top pair
-        assert_eq!(
-            postflop_tier(&[c("Ah"), c("7c")], &[c("As"), c("9d"), c("4h")]),
-            1
-        );
-        // Flush (5 do mesmo naipe)
-        assert_eq!(
-            postflop_tier(&[c("Ah"), c("2h")], &[c("5h"), c("9h"), c("Qh")]),
-            2
-        );
-        // Nada
-        assert_eq!(
-            postflop_tier(&[c("7c"), c("2d")], &[c("As"), c("Kd"), c("Qh")]),
-            0
-        );
     }
 
     #[test]
@@ -2218,7 +2153,10 @@ mod tests {
 
     #[test]
     fn pineapple_draw_bot_swaps_only_in_the_draw_round() {
+        // Estado cru do ator; o bot só decide sobre a visão filtrada.
+        let view = |raw: &serde_json::Value| bot_view(raw.clone(), "bot");
         let state = serde_json::json!({
+            "type": "table_state",
             "community_cards": ["As", "9h", "5d"],
             "players": [{
                 "id": "bot",
@@ -2234,16 +2172,28 @@ mod tests {
             }]
         });
         let mut rnd = seeded_rng(7);
-        let params = BotProfile::new(Personality::Tag, 7).params(&mut rnd);
+        let mut profile = BotProfile::new(Personality::Tag, 7);
         assert_eq!(
-            decide_for(&state, "bot", "pineapple_draw", &params, &mut rnd),
+            decide_for(
+                &view(&state),
+                "bot",
+                "pineapple_draw",
+                &mut profile,
+                &mut rnd
+            ),
             Some(("swap".to_string(), 2))
         );
         let mut keep = state.clone();
         keep["players"][0]["cards"] = serde_json::json!(["Ah", "Ad", "9c"]);
         keep["community_cards"] = serde_json::json!(["9h", "5s", "2d"]);
         assert_eq!(
-            decide_for(&keep, "bot", "pineapple_draw", &params, &mut rnd),
+            decide_for(
+                &view(&keep),
+                "bot",
+                "pineapple_draw",
+                &mut profile,
+                &mut rnd
+            ),
             Some(("keep".to_string(), 0))
         );
         // River: descarte obrigatório; o bot guarda K e A e descarta o 4.
@@ -2253,7 +2203,13 @@ mod tests {
         discard["players"][0]["_legal_actions"]["available_actions"] =
             serde_json::json!(["discard"]);
         assert_eq!(
-            decide_for(&discard, "bot", "pineapple_draw", &params, &mut rnd),
+            decide_for(
+                &view(&discard),
+                "bot",
+                "pineapple_draw",
+                &mut profile,
+                &mut rnd
+            ),
             Some(("discard".to_string(), 0))
         );
     }
@@ -2264,16 +2220,22 @@ mod tests {
         // só as ações liberadas separam um passo do outro.
         let step = |actions: serde_json::Value| {
             let state = serde_json::json!({
+                "type": "table_state",
                 "stage": "river",
                 "pots": [{"amount": 400}],
                 "players": [{
                     "id": "bot",
                     "bet": 0,
                     "chips": 1000,
-                    "_legal_actions": {"available_actions": actions}
+                    "_legal_actions": {
+                        "available_actions": actions,
+                        "call_amount": 0,
+                        "minimum_wager": 0,
+                        "maximum_wager": 0
+                    }
                 }]
             });
-            decision_sig(&state, "bot").expect("bot na mesa")
+            decision_sig(&bot_view(state, "bot"), "bot").expect("bot na mesa")
         };
         let swap = step(serde_json::json!(["keep", "swap"]));
         let discard = step(serde_json::json!(["discard"]));
@@ -2282,6 +2244,93 @@ mod tests {
         assert_ne!(discard, bet);
         assert_eq!(swap, step(serde_json::json!(["keep", "swap"])));
         assert!(decision_sig(&serde_json::json!({"players": []}), "bot").is_none());
+    }
+
+    #[test]
+    fn o_mesmo_fold_em_maos_seguidas_nao_e_a_mesma_decisao() {
+        let preflop = |hand: &str| {
+            let state = serde_json::json!({
+                "type": "table_state",
+                "hand_id": hand,
+                "stage": "preflop",
+                "pots": [{"amount": 0}],
+                "players": [{
+                    "id": "bot",
+                    "bet": 0,
+                    "chips": 15000,
+                    "_legal_actions": {
+                        "available_actions": ["fold", "call", "raise", "allin"],
+                        "call_amount": 100,
+                        "minimum_wager": 200,
+                        "maximum_wager": 15000
+                    }
+                }]
+            });
+            decision_sig(&bot_view(state, "bot"), "bot").expect("bot na mesa")
+        };
+        assert_ne!(preflop("mao-1"), preflop("mao-2"));
+        assert_eq!(preflop("mao-1"), preflop("mao-1"));
+    }
+
+    #[test]
+    fn jogo_real_aceita_um_bot_por_mesa_e_por_torneio() {
+        assert!(check_real_table_bot_slot(1, 0).is_ok());
+        assert!(check_real_table_bot_slot(2, 0).is_err());
+        assert!(check_real_table_bot_slot(1, 1).is_err());
+        assert!(check_real_tournament_bots(1, 1_500).is_ok());
+        assert!(check_real_tournament_bots(3, 1_500).is_err());
+        // Freeroll de Jogo Real: nem 1 bot.
+        assert!(check_real_tournament_bots(1, 0).is_err());
+    }
+
+    #[test]
+    fn nome_bot_e_reservado_aos_bots_da_casa() {
+        assert!(is_reserved_bot_name("bot_007"));
+        assert!(is_reserved_bot_name(" BOT_zé "));
+        assert!(!is_reserved_bot_name("robot_ana"));
+        assert!(!is_reserved_bot_name("botafogo"));
+        assert!(
+            crate::handlers::bots::validate_bot_transfer(0).is_err()
+                && crate::handlers::bots::validate_bot_transfer(-5).is_err()
+                && crate::handlers::bots::validate_bot_transfer(1_000_001).is_err()
+                && crate::handlers::bots::validate_bot_transfer(50_000).is_ok()
+        );
+    }
+
+    #[test]
+    fn bot_ve_a_mesa_igual_a_um_jogador_humano() {
+        // Regra do dono (07/12): nada de cartas alheias, sementes ou ações de
+        // outro assento. O bot recebe o mesmo que o WebSocket manda a um humano.
+        let raw = serde_json::json!({
+            "type": "table_state",
+            "is_finished": false,
+            "community_cards": ["As", "9h", "5d"],
+            "server_seed": "segredo-do-sorteio",
+            "players": [
+                {"id": "bot", "cards": ["Ah", "Kd"], "folded": false, "chips": 1000,
+                 "_legal_actions": {"available_actions": ["fold", "call"],
+                    "call_amount": 20, "minimum_wager": 40, "maximum_wager": 1000}},
+                {"id": "humano", "cards": ["Qs", "Qd"], "folded": false, "chips": 1000,
+                 "_legal_actions": {"available_actions": ["check"],
+                    "call_amount": 0, "minimum_wager": 0, "maximum_wager": 0}}
+            ]
+        });
+        let view = bot_view(raw.clone(), "bot");
+        assert_eq!(
+            view,
+            crate::handlers::websocket::filter_table_state(raw, "bot")
+        );
+        assert_eq!(view["players"][0]["cards"], serde_json::json!(["Ah", "Kd"]));
+        assert_eq!(view["players"][1]["cards"], serde_json::json!([]));
+        let text = view.to_string();
+        assert!(!text.contains("Qs") && !text.contains("Qd"));
+        assert!(!text.contains("segredo-do-sorteio"));
+        assert!(!text.contains("_legal_actions"));
+        assert_eq!(
+            view["available_actions"],
+            serde_json::json!(["fold", "call"])
+        );
+        assert_eq!(view["call_amount"], 20);
     }
 
     #[test]
@@ -2322,16 +2371,6 @@ mod tests {
         );
     }
 
-    #[test]
-    fn v2_preflop_hole_counts() {
-        // Brazilian Pineapple: melhor par de 2 (AAx = forte).
-        assert_eq!(preflop_tier_v2(&[c("Ah"), c("Ad"), c("7c")]), 2);
-        // Omaha: AA + coordenacao = forte.
-        assert_eq!(preflop_tier_v2(&[c("Ah"), c("Ad"), c("Kh"), c("Qd")]), 2);
-        // Lixo continua lixo mesmo com 4 cartas.
-        assert_eq!(preflop_tier_v2(&[c("7c"), c("2d"), c("8h"), c("3s")]), 0);
-    }
-
     // ─── Motor de personalidades ───
 
     fn seeded_rng(seed: u64) -> impl FnMut() -> u64 {
@@ -2352,77 +2391,36 @@ mod tests {
             Some(Personality::Station)
         );
         assert_eq!(Personality::parse("rock"), Some(Personality::Nit));
-        assert!(Personality::parse("maniac").is_none());
-        assert_eq!(Personality::all().len(), 4);
-    }
-
-    #[test]
-    fn params_stay_in_human_bands() {
-        // 200 seeds × 4 perfis: nunca 0% nem 100%, call_odds com sanidade.
-        for personality in [
-            Personality::Nit,
-            Personality::Tag,
-            Personality::Lag,
-            Personality::Station,
-        ] {
-            for seed in 1..=200u64 {
-                let profile = BotProfile::new(personality, seed);
-                let mut rnd = seeded_rng(seed * 7919 + 13);
-                for _ in 0..5 {
-                    let p = profile.params(&mut rnd);
-                    for v in [p.bet_strong, p.bet_medium, p.raise_strong, p.trash_fold] {
-                        assert!((5..=95).contains(&v), "{personality:?} fora da banda: {v}");
-                    }
-                    assert!((50..=200).contains(&p.call_odds_bp));
-                }
-            }
+        assert_eq!(Personality::parse("maniaco"), Some(Personality::Maniac));
+        assert_eq!(Personality::parse("tubarão"), Some(Personality::Shark));
+        assert_eq!(
+            Personality::parse("solto_passivo"),
+            Some(Personality::LoosePassive)
+        );
+        assert!(Personality::parse("voador").is_none());
+        assert_eq!(Personality::all().len(), 7);
+        for name in Personality::all() {
+            assert_eq!(
+                Personality::parse(&name).map(Personality::as_str),
+                Some(name.as_str())
+            );
         }
     }
 
     #[test]
-    fn same_personality_differs_by_seed() {
-        // Jitter individual: dois TAGs não são clones.
+    fn looseness_stays_near_the_style_and_differs_by_seed() {
         let mut seen = std::collections::HashSet::new();
-        for seed in 1..=30u64 {
-            let profile = BotProfile::new(Personality::Tag, seed);
-            let mut rnd = seeded_rng(seed);
-            let p = profile.params(&mut rnd);
-            seen.insert((p.bet_strong, p.bet_medium, p.raise_strong));
+        for seed in 1..=200u64 {
+            let mut profile = BotProfile::new(Personality::Tag, seed);
+            let mut rnd = seeded_rng(seed * 7919 + 13);
+            for _ in 0..50 {
+                profile.tick_mood(&mut rnd);
+                let loose = profile.looseness();
+                assert!((0.91..=1.09).contains(&loose), "seed {seed}: {loose}");
+            }
+            seen.insert(profile.jitter);
         }
         assert!(seen.len() > 1, "jitter não diferencia bots iguais");
-    }
-
-    #[test]
-    fn ordering_holds_on_average_with_overlap() {
-        // Meio-termo: Nit folda lixo MAIS que LAG na média, mas as
-        // distribuições se sobrepõem (nenhum robô 100%).
-        let mut nit_folds = 0u32;
-        let mut lag_folds = 0u32;
-        let mut station_folds = 0u32;
-        const N: u32 = 400;
-        for i in 0..N {
-            let mut rnd = seeded_rng(i as u64 * 131 + 7);
-            let nit = BotProfile::new(Personality::Nit, i as u64 + 1).params(&mut rnd);
-            let lag = BotProfile::new(Personality::Lag, i as u64 + 10001).params(&mut rnd);
-            let station = BotProfile::new(Personality::Station, i as u64 + 20001).params(&mut rnd);
-            let mut r2 = seeded_rng(i as u64 * 17 + 3);
-            if r2() % 100 < nit.trash_fold as u64 {
-                nit_folds += 1;
-            }
-            if r2() % 100 < lag.trash_fold as u64 {
-                lag_folds += 1;
-            }
-            if r2() % 100 < station.trash_fold as u64 {
-                station_folds += 1;
-            }
-        }
-        assert!(
-            nit_folds > lag_folds,
-            "nit {nit_folds} deveria foldar mais que lag {lag_folds}"
-        );
-        assert!(lag_folds > station_folds);
-        assert!(station_folds > 0, "station também folda às vezes");
-        assert!(nit_folds < N, "nit também joga às vezes");
     }
 
     #[test]
@@ -2437,33 +2435,52 @@ mod tests {
     }
 
     #[test]
-    fn groups_expand_and_validate() {
-        let g = expand_groups(&[], 6).unwrap();
-        assert!(g.iter().all(|p| *p == Personality::Lag));
-        let g = expand_groups(&[(Personality::Tag, 2), (Personality::Nit, 1)], 3).unwrap();
-        assert_eq!(
-            g,
-            vec![Personality::Tag, Personality::Tag, Personality::Nit]
-        );
-        assert!(expand_groups(&[(Personality::Tag, 2)], 3).is_err());
-        assert_eq!(
-            parse_groups("tag:2,lag:4").unwrap(),
-            vec![(Personality::Tag, 2), (Personality::Lag, 4)]
-        );
-        assert!(parse_groups("maniac:2").is_err());
-        assert!(parse_groups("tag:0").is_err());
-        assert!(parse_groups("").unwrap().is_empty());
+    fn tilt_only_after_a_big_loss_and_only_with_the_trait() {
+        let state = |hand: &str, chips: u64| {
+            serde_json::json!({
+                "hand_id": hand,
+                "big_blind": 10,
+                "current_bet_to_match": 10,
+                "community_cards": [],
+                "players": [{"id": "bot", "chips": chips, "bet": 0}]
+            })
+        };
+        let tilter = BotStyle::parse("tag+tilt").unwrap();
+        let mut profile = BotProfile::new(tilter, 3);
+        profile.observe(&state("h1", 1000), "bot");
+        profile.observe(&state("h2", 700), "bot");
+        assert_eq!(profile.mood_label(), "steady", "perdeu 30 bb: sem tilt");
+        profile.observe(&state("h3", 250), "bot");
+        assert_eq!(profile.mood_label(), "tilt");
+        assert!(profile.looseness() > 1.3);
+        for hand in 4..=15 {
+            profile.observe(&state(&format!("h{hand}"), 250), "bot");
+        }
+        assert_ne!(profile.mood_label(), "tilt", "o tilt passa");
+        let mut calm = BotProfile::new(Personality::Tag, 3);
+        calm.observe(&state("h1", 1000), "bot");
+        calm.observe(&state("h2", 100), "bot");
+        assert_ne!(calm.mood_label(), "tilt");
     }
 
     #[test]
-    fn station_never_shoves_and_nit_folds_trash() {
-        let station = BotProfile::new(Personality::Station, 5);
-        let mut rnd = seeded_rng(5);
-        assert_eq!(station.params(&mut rnd).shove_bb, 0);
-        // Nit com lixo pré-flop sem aposta: alta chance de fold.
-        let nit = BotProfile::new(Personality::Nit, 7);
-        let mut rnd = seeded_rng(7);
-        let p = nit.params(&mut rnd);
-        assert!((75..=95).contains(&p.trash_fold));
+    fn groups_expand_and_validate() {
+        let lag = BotStyle::from(Personality::Lag);
+        let tag = BotStyle::from(Personality::Tag);
+        let nit = BotStyle::from(Personality::Nit);
+        let g = expand_groups(&[], 6).unwrap();
+        assert!(g.iter().all(|p| *p == lag));
+        let g = expand_groups(&[(tag, 2), (nit, 1)], 3).unwrap();
+        assert_eq!(g, vec![tag, tag, nit]);
+        assert!(expand_groups(&[(tag, 2)], 3).is_err());
+        let limper = BotStyle::parse("lag+limp").unwrap();
+        assert_eq!(
+            parse_groups("tag:2,lag+limp:4").unwrap(),
+            vec![(tag, 2), (limper, 4)]
+        );
+        assert!(parse_groups("voador:2").is_err());
+        assert!(parse_groups("tag+voa:2").is_err());
+        assert!(parse_groups("tag:0").is_err());
+        assert!(parse_groups("").unwrap().is_empty());
     }
 }

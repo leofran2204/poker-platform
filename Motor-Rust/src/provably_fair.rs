@@ -9,7 +9,11 @@
 //! 3. **Client Seed**: Os clientes (jogadores) fornecem uma semente pública própria (ex: string aleatória ou hash de sessão do cliente).
 //! 4. **Nonce**: Número sequencial da mão no jogo (0, 1, 2...).
 //! 5. **Embaralhamento Determinístico**: O baralho é embaralhado com o algoritmo Fisher-Yates guiado por um stream
-//!    derivado de `HMAC-SHA256(key = Server Seed, msg = "ClientSeed:Nonce:Index")`.
+//!    derivado de `HMAC-SHA256(key = Server Seed, msg = "ClientSeed:Nonce:Rodada")`.
+//!    Cada sorteio usa os 4 primeiros bytes (big-endian) e descarta o valor que cairia
+//!    na faixa de viés (amostragem por rejeição); na nova tentativa a mensagem ganha
+//!    `":Tentativa"` (1, 2, ...). Assim toda posição tem exatamente a mesma chance.
+//!    O site refaz essa conta no navegador (`Frontend-Web/src/lib/fairDeck.ts`).
 //! 6. **Auditoria**: Após a conclusão da mão, o `Server Seed` em texto claro é revelado. Qualquer jogador pode
 //!    re-executar a função `verify_shuffle` e comprovar que o baralho não foi alterado durante o jogo.
 
@@ -136,23 +140,36 @@ fn get_deterministic_u32(
     round: u32,
     bound: u32,
 ) -> Result<u32, String> {
-    let mut mac = HmacSha256::new_from_slice(server_seed)
-        .map_err(|e| format!("Erro ao inicializar HMAC: {e}"))?;
+    if bound == 0 {
+        return Err("Intervalo vazio no sorteio".to_string());
+    }
+    // Maior múltiplo de `bound` que cabe em 2^32: valores a partir dele dariam
+    // vantagem às primeiras posições, então são descartados.
+    let limit = (1u64 << 32) - ((1u64 << 32) % u64::from(bound));
+    for attempt in 0..64u32 {
+        let mut mac = HmacSha256::new_from_slice(server_seed)
+            .map_err(|e| format!("Erro ao inicializar HMAC: {e}"))?;
+        let message = if attempt == 0 {
+            format!("{client_seed}:{nonce}:{round}")
+        } else {
+            format!("{client_seed}:{nonce}:{round}:{attempt}")
+        };
+        mac.update(message.as_bytes());
+        let result = mac.finalize().into_bytes();
 
-    let message = format!("{client_seed}:{nonce}:{round}");
-    mac.update(message.as_bytes());
-    let result = mac.finalize().into_bytes();
-
-    // Pega os primeiros 4 bytes do hash HMAC para formar um u32
-    let mut num_bytes = [0u8; 4];
-    num_bytes.copy_from_slice(&result[0..4]);
-    let raw_u32 = u32::from_be_bytes(num_bytes);
-
-    // Mapeia uniformemente para [0, bound - 1]
-    Ok(raw_u32 % bound)
+        // Pega os primeiros 4 bytes do hash HMAC para formar um u32
+        let mut num_bytes = [0u8; 4];
+        num_bytes.copy_from_slice(&result[0..4]);
+        let raw = u64::from(u32::from_be_bytes(num_bytes));
+        if raw < limit {
+            return Ok((raw % u64::from(bound)) as u32);
+        }
+    }
+    Err("Sorteio sem valor válido após 64 tentativas".to_string())
 }
 
-fn hex_encode(bytes: &[u8]) -> String {
+/// Bytes em hexadecimal minúsculo.
+pub fn hex_encode(bytes: &[u8]) -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
 
@@ -175,6 +192,29 @@ fn hex_decode(hex_str: &str) -> Result<Vec<u8>, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Vetor de referência: o mesmo resultado sai do Python (hmac/hashlib)
+    /// e de `Frontend-Web/src/lib/fairDeck.test.ts`. Se mudar, o site deixa
+    /// de conferir as mãos.
+    #[test]
+    fn vetor_de_referencia_igual_ao_do_site() {
+        let seed: Vec<u8> = (0u8..32).collect();
+        let mut items: Vec<u32> = (0..52).collect();
+        provably_fair_shuffle(&mut items, &seed, "a:1|b:2", 0).unwrap();
+        assert_eq!(
+            items,
+            vec![
+                49, 42, 27, 2, 9, 43, 34, 3, 1, 30, 10, 39, 11, 18, 12, 4, 31, 36, 38, 26, 23, 19,
+                48, 41, 14, 16, 33, 32, 50, 45, 35, 7, 24, 17, 44, 47, 6, 8, 5, 37, 15, 25, 20, 51,
+                21, 13, 46, 22, 40, 28, 0, 29
+            ]
+        );
+        let seed32: [u8; 32] = seed.try_into().unwrap();
+        assert_eq!(
+            hash_server_seed_bytes(&seed32),
+            "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd"
+        );
+    }
 
     #[test]
     fn test_provably_fair_determinism() {

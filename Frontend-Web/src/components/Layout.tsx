@@ -147,23 +147,24 @@ export function Layout() {
   const walletToggle = authed ? (
     <div
       className="flex items-center gap-0.5 rounded-sm border border-felt-600 bg-felt-950/70 p-0.5"
-      title="Play Money e Jogo Real são saldos separados — não se misturam"
+      title="Jogo Real em destaque; o Treino grátis usa fichas sem valor, num saldo separado"
     >
-      <button
-        type="button"
-        className={mode === "play" ? "zt-tab zt-tab-active px-2! py-1! text-[11px]!" : "zt-tab px-2! py-1! text-[11px]!"}
-        aria-pressed={mode === "play"}
-        onClick={() => void switchMode("play")}
-      >
-        <span className="whitespace-nowrap">Play Money</span>
-      </button>
+      {/* Jogo Real primeiro e em evidência; Play Money vira «Treino grátis» (proprietário, 07/12/2026). */}
       <button
         type="button"
         className={mode === "real" ? "zt-tab zt-tab-active px-2! py-1! text-[11px]!" : "zt-tab px-2! py-1! text-[11px]!"}
         aria-pressed={mode === "real"}
         onClick={() => void switchMode("real")}
       >
-        <span className="whitespace-nowrap">Jogo Real</span>
+        <span className="whitespace-nowrap font-bold">Jogo Real</span>
+      </button>
+      <button
+        type="button"
+        className={mode === "play" ? "zt-tab zt-tab-active px-2! py-1! text-[10px]!" : "zt-tab px-2! py-1! text-[10px]! opacity-75"}
+        aria-pressed={mode === "play"}
+        onClick={() => void switchMode("play")}
+      >
+        <span className="whitespace-nowrap">Treino grátis</span>
       </button>
     </div>
   ) : null;

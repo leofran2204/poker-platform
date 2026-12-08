@@ -69,6 +69,9 @@ pub struct AdminLiabilitiesResponse {
     pub total_owed_to_players_cents: i64,
     /// Crédito provisório concedido antes da liquidação do PIX (risco, não passivo).
     pub provisional_deposits_cents: i64,
+    /// Dinheiro da casa com os bots: carteira real + fichas em mesa de Jogo
+    /// Real. Não é dívida com jogador, mas precisa existir no caixa.
+    pub bots_real_cents: i64,
     pub generated_at: String,
 }
 
@@ -79,22 +82,27 @@ pub async fn admin_liabilities(
     require_admin(&auth_user)?;
 
     // Uma única consulta = um único snapshot coerente do banco.
-    let row: (i64, i64, i64, i64, i64) = sqlx::query_as(
+    let row: (i64, i64, i64, i64, i64, i64) = sqlx::query_as(
         "SELECT \
            (SELECT COALESCE(SUM(balance_real), 0)::BIGINT FROM users WHERE NOT is_bot), \
            (SELECT COALESCE(SUM(chips), 0)::BIGINT FROM cash_game_seats \
-              WHERE status = 'ACTIVE' AND wallet_kind = 'real'), \
+              WHERE status = 'ACTIVE' AND wallet_kind = 'real' \
+                AND NOT EXISTS (SELECT 1 FROM users b WHERE b.id = user_id AND b.is_bot)), \
            (SELECT COALESCE(SUM(GREATEST(prize_pool, guaranteed_prize)), 0)::BIGINT FROM tournaments \
               WHERE money_mode = 'real' AND status IN ('registering', 'running', 'paused')), \
            (SELECT COALESCE(SUM(amount), 0)::BIGINT FROM wallet_transactions \
               WHERE transaction_type = 'WITHDRAW' AND status = 'PENDING'), \
            (SELECT COALESCE(SUM(credited_amount_cents), 0)::BIGINT FROM wallet_transactions \
               WHERE transaction_type = 'DEPOSIT' AND status = 'PENDING' \
-                AND credited_amount_cents IS NOT NULL)",
+                AND credited_amount_cents IS NOT NULL), \
+           (SELECT COALESCE(SUM(balance_real), 0)::BIGINT FROM users WHERE is_bot) \
+             + (SELECT COALESCE(SUM(s.chips), 0)::BIGINT FROM cash_game_seats s \
+                JOIN users b ON b.id = s.user_id AND b.is_bot \
+                WHERE s.status = 'ACTIVE' AND s.wallet_kind = 'real')",
     )
     .fetch_one(&state.db)
     .await?;
-    let (wallets, chips, prizes, withdrawals, provisional) = row;
+    let (wallets, chips, prizes, withdrawals, provisional, bots_real) = row;
 
     Ok(Json(AdminLiabilitiesResponse {
         wallet_balances_cents: wallets,
@@ -103,6 +111,7 @@ pub async fn admin_liabilities(
         pending_withdrawals_cents: withdrawals,
         total_owed_to_players_cents: owed_total(wallets, chips, prizes, withdrawals)?,
         provisional_deposits_cents: provisional,
+        bots_real_cents: bots_real,
         generated_at: crate::clock::now_rfc3339(),
     }))
 }
@@ -518,6 +527,19 @@ pub async fn adjust_balance(
         .await?;
     if exists.is_none() {
         return Err(ApiError::NotFound("User not found".into()));
+    }
+    // Saldo real de bot só entra e sai por repasse do admin
+    // (`/api/admin/bots/:id/fund`), com o dinheiro saindo da carteira dele.
+    if kind == crate::wallet::WalletKind::Real {
+        let is_bot: bool = sqlx::query_scalar("SELECT is_bot FROM users WHERE id = $1::uuid")
+            .bind(&user_id)
+            .fetch_one(&mut *tx)
+            .await?;
+        if is_bot {
+            return Err(ApiError::BadRequest(
+                "Saldo real de bot só muda por repasse do admin".into(),
+            ));
+        }
     }
 
     if body.delta_cents > 0 {

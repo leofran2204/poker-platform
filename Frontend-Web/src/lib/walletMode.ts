@@ -4,7 +4,8 @@ const KEY = "poker_wallet_mode";
 
 export function getWalletMode(): WalletMode {
   const v = localStorage.getItem(KEY);
-  return v === "real" ? "real" : "play";
+  // Jogo Real em evidência (proprietário, 07/12/2026): o treino é a exceção.
+  return v === "play" ? "play" : "real";
 }
 
 export function setWalletModeLocal(mode: WalletMode): void {

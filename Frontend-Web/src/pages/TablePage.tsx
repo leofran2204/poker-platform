@@ -1,18 +1,28 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import { getTable, leaveTable, sendPlayHeartbeat } from "@/api/client";
-import type { PlayerWsData, PotWsData, ServerMessage, ShowdownEntry, TableResponse } from "@/api/types";
+import { getTable, getTableProfiles, leaveTable, sendPlayHeartbeat } from "@/api/client";
+import type {
+  PlayerWsData,
+  PotWsData,
+  ServerMessage,
+  ShowdownEntry,
+  TableProfilesResponse,
+  TableResponse,
+} from "@/api/types";
 import { TableSocket, type WsStatus } from "@/api/ws";
 import { PokerTable, handNamePt } from "@/components/PokerTable";
 import { PlayingCard } from "@/components/PlayingCard";
 import { HandJournal } from "@/components/HandJournal";
+import { FairCheckList, fairStatusLabel } from "@/components/FairCheckList";
 import {
   appendHand,
   loadHands,
   pushSnapshot,
+  updateHandFair,
   type HandSnapshot,
   type JournalHand,
 } from "@/lib/handJournal";
+import { FairTracker, type FairResult } from "@/lib/fairDeck";
 import { isAuthenticated } from "@/lib/auth";
 import { formatTableAmount } from "@/lib/money";
 import { TURN_SECONDS } from "@/lib/turnClock";
@@ -25,6 +35,9 @@ function connectionLabel(status: string): string {
   if (status === "disconnected") return "desconectada";
   return status;
 }
+
+/** O selo muda devagar (janela de 1.000 mãos): 2 minutos bastam e poupam o limite da API. */
+const PROFILE_REFRESH_MS = 120_000;
 
 export function TablePage() {
   const { id = "" } = useParams();
@@ -52,9 +65,37 @@ export function TablePage() {
   const [maximumWager, setMaximumWager] = useState(0);
   const [deflatorMsg, setDeflatorMsg] = useState<string | null>(null);
   const [tableName, setTableName] = useState(id);
+  /** Aviso «esta mesa tem bot da casa», uma vez por mesa na sessão (07/12/2026). */
+  const [botNoticeClosed, setBotNoticeClosed] = useState(
+    () => sessionStorage.getItem(`zt_bot_notice_${id}`) === "1",
+  );
   const [moneyMode, setMoneyMode] = useState<string | null>(null);
   const [tournamentId, setTournamentId] = useState<string | null>(null);
   const [tableMeta, setTableMeta] = useState<TableResponse | null>(null);
+  // Perfis de quem está sentado (07/12/2026): busca ao mudar quem senta e a cada 2 minutos.
+  const [profiles, setProfiles] = useState<TableProfilesResponse | null>(null);
+  const seatedKey = players
+    .map((p) => p.id)
+    .sort()
+    .join(",");
+  useEffect(() => {
+    if (!id || !seatedKey) return;
+    let alive = true;
+    const load = () =>
+      getTableProfiles(id)
+        .then((response) => {
+          if (alive) setProfiles(response);
+        })
+        .catch(() => {
+          // Sem perfil (ainda não sentou, ou a API caiu): a mesa segue sem os selos.
+        });
+    load();
+    const timer = window.setInterval(load, PROFILE_REFRESH_MS);
+    return () => {
+      alive = false;
+      window.clearInterval(timer);
+    };
+  }, [id, seatedKey]);
   const [playLimitNotice, setPlayLimitNotice] = useState<string | null>(null);
   const [sittingOut, setSittingOut] = useState(false);
   const [winners, setWinners] = useState<string[]>([]);
@@ -93,6 +134,13 @@ export function TablePage() {
   const [replayHand, setReplayHand] = useState<JournalHand | null>(null);
   const [lastJournal, setLastJournal] = useState<JournalHand | null>(null);
   const [journalCount, setJournalCount] = useState(0);
+  /** Embaralhamento verificável: lacre da mão e conferência feita neste navegador. */
+  const fairRef = useRef<FairTracker | null>(null);
+  const [fairView, setFairView] = useState<{ hash: string | null; result: FairResult | null }>({
+    hash: null,
+    result: null,
+  });
+  const [fairOpen, setFairOpen] = useState(false);
   const [turnLeft, setTurnLeft] = useState<number | null>(null);
   /** Tempo extra (5 s por jogada) que corre depois do tempo normal do turno. */
   const [reserveLeft, setReserveLeft] = useState(0);
@@ -129,6 +177,21 @@ export function TablePage() {
             }
             break;
           case "table_state":
+            {
+              // Manda a semente para cada lacre novo e confere o baralho no fim da mão.
+              fairRef.current ??= new FairTracker((commit, seed) =>
+                socketRef.current?.send({ type: "fair_seed", commit, seed }),
+              );
+              const pending = fairRef.current.onState(msg, localIdRef.current);
+              const lacre = msg.fair?.hash ?? null;
+              setFairView((prev) => (prev.hash === lacre ? prev : { hash: lacre, result: null }));
+              if (pending) {
+                void pending.then((result) => {
+                  setFairView((prev) => (prev.hash === result.hash ? { ...prev, result } : prev));
+                  updateHandFair(id, result);
+                });
+              }
+            }
             setPlayers(msg.players ?? []);
             setTournamentId(msg.tournament_id ?? null);
             {
@@ -210,6 +273,7 @@ export function TablePage() {
                     winningHand,
                     snapshots: snapsRef.current,
                     showdown: entries,
+                    fairHash: msg.fair?.hash ?? undefined,
                   };
                   appendHand(journal);
                   setLastJournal(journal);
@@ -396,7 +460,7 @@ export function TablePage() {
               lobby) e sem «Conexão: estável». A conexão só aparece quando cai, numa etiqueta. */}
           <div className="zt-table-meta mt-1 flex flex-wrap gap-1">
             {moneyMode === "play" ? (
-              <span className="zt-chip">Play Money</span>
+              <span className="zt-chip">Treino grátis</span>
             ) : moneyMode === "real" ? (
               <span className="zt-chip">Jogo Real</span>
             ) : null}
@@ -408,6 +472,25 @@ export function TablePage() {
                 {formatTableAmount(tableMeta.small_blind)}/{formatTableAmount(tableMeta.big_blind)}
               </span>
             ) : null}
+            {fairView.hash ? (
+              fairView.result ? (
+                <button
+                  type="button"
+                  className={`zt-chip zt-fair-chip is-${fairView.result.status}`}
+                  aria-expanded={fairOpen}
+                  onClick={() => setFairOpen((open) => !open)}
+                >
+                  {fairStatusLabel(fairView.result.status)}
+                </button>
+              ) : (
+                <span
+                  className="zt-chip zt-fair-chip"
+                  title={`Lacre desta mão: ${fairView.hash}. A semente abre no fim da mão, e o seu navegador confere.`}
+                >
+                  🔒 Lacre {fairView.hash.slice(0, 8)}
+                </span>
+              )
+            ) : null}
             <span aria-live="polite">
               {(status === "error" || (wasConnected && status !== "connected")) && (
                 <span className={`zt-chip zt-conn ${status === "error" || status === "disconnected" ? "bad" : "warn"}`}>
@@ -417,6 +500,11 @@ export function TablePage() {
               )}
             </span>
           </div>
+          {fairOpen && fairView.result ? (
+            <div className="zt-panel mt-2 max-w-md p-3">
+              <FairCheckList result={fairView.result} />
+            </div>
+          ) : null}
         </div>
         <div className="zt-table-tools flex flex-wrap gap-2">
           <button
@@ -487,6 +575,26 @@ export function TablePage() {
       {playLimitNotice && (
         <div className="rounded-sm border-2 border-amber-700 bg-amber-950/40 px-4 py-3 text-sm text-amber-100" role="alert">
           {playLimitNotice} <Link to="/jogo-responsavel" className="font-semibold underline">Ver meus limites</Link>
+        </div>
+      )}
+
+      {!botNoticeClosed && players.some((p) => p.is_bot) && (
+        <div className="rounded-sm border-2 border-gold/60 bg-felt-850 px-4 py-3 text-sm text-cream" role="status">
+          <strong>🤖 Esta mesa tem 1 bot da casa.</strong> Ele vê só as próprias cartas e as mesmas estatísticas que você, e as
+          cartas dele abrem no fim de cada mão.{" "}
+          <a href="/bots" target="_blank" rel="noopener" className="font-semibold underline">
+            Como funcionam os bots
+          </a>
+          <button
+            type="button"
+            className="ml-3 text-xs underline"
+            onClick={() => {
+              sessionStorage.setItem(`zt_bot_notice_${id}`, "1");
+              setBotNoticeClosed(true);
+            }}
+          >
+            entendi
+          </button>
         </div>
       )}
 
@@ -577,6 +685,7 @@ export function TablePage() {
         dealing={dealing}
         maxPlayers={tableMeta?.max_players ?? 9}
         boardStaggerFrom={boardStaggerFrom}
+        profiles={profiles}
       />
       {journalOpen && (
         <HandJournal

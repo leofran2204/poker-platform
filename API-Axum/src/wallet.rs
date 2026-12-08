@@ -150,6 +150,10 @@ pub enum LedgerReason {
     AdminAdjustment,
     PmDailyReset,
     BotTopUp,
+    /// Admin repassa saldo real dele para a carteira de um bot.
+    BotFund,
+    /// Admin recolhe o saldo real do bot de volta para a carteira dele.
+    BotDefund,
 }
 
 impl LedgerReason {
@@ -172,8 +176,46 @@ impl LedgerReason {
             Self::AdminAdjustment => "admin_adjustment",
             Self::PmDailyReset => "pm_daily_reset",
             Self::BotTopUp => "bot_top_up",
+            Self::BotFund => "bot_fund",
+            Self::BotDefund => "bot_defund",
         }
     }
+}
+
+/// Débito no saldo real de um bot da casa (buy-in de mesa ou torneio de Jogo
+/// Real, ou recolhimento pelo admin). É o único caminho que debita bot no Real:
+/// `debit_wallet` recusa conta de bot, e este recusa conta que não é bot.
+/// O saldo do bot vem só de repasse do admin (decisão do proprietário em 07/12/2026).
+pub async fn debit_house_bot_real<'e, E>(
+    executor: E,
+    bot_id: &str,
+    amount: i64,
+    reason: LedgerReason,
+    reference: Option<&str>,
+) -> Result<(), ApiError>
+where
+    E: PgExecutor<'e>,
+{
+    if amount <= 0 {
+        return Err(ApiError::BadRequest("Amount must be positive".into()));
+    }
+    let debited = sqlx::query(
+        "UPDATE users SET balance_real = balance_real - $1, ledger_reason = $3, ledger_ref = $4 \
+         WHERE id = $2::uuid AND is_bot AND balance_real >= $1",
+    )
+    .bind(amount)
+    .bind(bot_id)
+    .bind(reason.as_str())
+    .bind(reference)
+    .execute(executor)
+    .await?
+    .rows_affected();
+    if debited != 1 {
+        return Err(ApiError::BadRequest(
+            "Saldo real do bot insuficiente".to_string(),
+        ));
+    }
+    Ok(())
 }
 
 pub async fn debit_wallet<'e, E>(
@@ -201,7 +243,7 @@ where
              WHERE id = $2::uuid AND balance_pm_mtt >= $1 RETURNING balance_pm_mtt"
         }
         WalletKind::Real => {
-            // `NOT is_bot`: segunda barreira — bot nunca é debitado no Real.
+            // `NOT is_bot`: bot só é debitado no Real por `debit_house_bot_real`.
             "UPDATE users SET balance_real = balance_real - $1, ledger_reason = $3, ledger_ref = $4 \
              WHERE id = $2::uuid AND balance_real >= $1 AND NOT is_bot RETURNING balance_real"
         }

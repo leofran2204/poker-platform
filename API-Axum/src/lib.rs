@@ -16,7 +16,9 @@ pub mod deposit_requests;
 pub mod email_service;
 pub mod error;
 pub mod estrutura;
+pub mod fair_deal;
 pub mod game_actor;
+pub mod hand_stats;
 pub mod handlers;
 pub mod integrity_hold;
 pub mod kyc;
@@ -25,6 +27,7 @@ pub mod payment_gateway;
 pub mod payments_routes;
 pub mod payout_worker;
 pub mod pix_key_crypto;
+pub mod player_profile;
 pub mod presence;
 pub mod refresh_tokens;
 pub mod responsible_gaming;
@@ -92,6 +95,7 @@ pub fn track_websocket_connection() -> WebSocketConnectionGuard {
 ///   - POST /api/lobby/join
 ///   - POST /api/lobby/leave
 ///   - POST /api/lobby/tables/:id/ws-ticket (short-lived WebSocket ticket)
+///   - GET  /api/lobby/tables/:id/profiles (perfil de estilo de quem está sentado)
 ///   - POST /api/tournament/register
 ///   - POST /api/tournament/rebuy
 ///   - POST /api/tournament/addon
@@ -391,6 +395,16 @@ pub fn build_router(state: AppState) -> Router {
                 )),
         )
         .route("/api/lobby/tables/:id", get(lobby::get_table))
+        .route(
+            "/api/lobby/tables/:id/profiles",
+            get(lobby::table_profiles)
+                .route_layer(from_extractor_with_state::<RequireAuth, AppState>(
+                    state.clone(),
+                ))
+                .route_layer(from_extractor_with_state::<EnforceRateLimit, AppState>(
+                    state.clone(),
+                )),
+        )
         .route(
             "/api/estrutura",
             get(estrutura_api::get_estrutura)
@@ -791,6 +805,34 @@ pub fn build_router(state: AppState) -> Router {
         .route(
             "/api/admin/bots/stop-tournament",
             post(bots_handlers::stop_tournament_bots)
+                .route_layer(from_extractor_with_state::<RequireAuth, AppState>(
+                    state.clone(),
+                )),
+        )
+        .route(
+            "/api/admin/bots/wallets",
+            get(bots_handlers::bot_wallets)
+                .route_layer(from_extractor_with_state::<RequireAuth, AppState>(
+                    state.clone(),
+                )),
+        )
+        .route(
+            "/api/admin/bots/:id/ledger",
+            get(bots_handlers::bot_ledger)
+                .route_layer(from_extractor_with_state::<RequireAuth, AppState>(
+                    state.clone(),
+                )),
+        )
+        .route(
+            "/api/admin/bots/:id/fund",
+            post(bots_handlers::fund_bot)
+                .route_layer(from_extractor_with_state::<RequireAuth, AppState>(
+                    state.clone(),
+                )),
+        )
+        .route(
+            "/api/admin/bots/:id/defund",
+            post(bots_handlers::defund_bot)
                 .route_layer(from_extractor_with_state::<RequireAuth, AppState>(
                     state.clone(),
                 )),

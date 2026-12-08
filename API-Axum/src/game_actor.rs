@@ -56,6 +56,12 @@ pub enum PlayerCommand {
         player_id: String,
         sitting: bool,
     },
+    /// Semente do navegador para o lacre da próxima mão (embaralhamento verificável).
+    FairSeed {
+        player_id: String,
+        commit: String,
+        seed: String,
+    },
 }
 
 /// Estado do jogador persistente na mesa.
@@ -99,6 +105,8 @@ pub struct TableActor {
     pub persistence_halted: bool,
     /// Vencedores da última mão liquidada (ids, p/ revelar no showdown).
     pub last_winners: Vec<String>,
+    /// Lacre, sementes dos jogadores e revelação de cada mão.
+    pub fair: crate::fair_deal::FairTable,
 }
 
 struct HandHistoryRecord {
@@ -116,6 +124,8 @@ struct HandHistoryRecord {
     reason: String,
     small_blind: i64,
     big_blind: i64,
+    /// Modalidade em que a mão foi jogada (base das estatísticas por modalidade).
+    poker_variant: &'static str,
 }
 
 pub(crate) fn sign_settlement(
@@ -198,8 +208,8 @@ async fn persist_completed_hand(
     .fetch_one(&mut *tx)
     .await?;
     let inserted = sqlx::query(
-        "INSERT INTO hand_history (id, table_id, hand_number, game_type, small_blind, big_blind, actions_json, community_cards_json, loss_deflators_json, settlement_json, settlement_signature, winner_player_id, pot_total, rake_collected, end_reason) \
-         VALUES ($1, $2, $3, 'cash', $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14) \
+        "INSERT INTO hand_history (id, table_id, hand_number, game_type, small_blind, big_blind, actions_json, community_cards_json, loss_deflators_json, settlement_json, settlement_signature, winner_player_id, pot_total, rake_collected, end_reason, poker_variant) \
+         VALUES ($1, $2, $3, 'cash', $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15) \
          ON CONFLICT (id) DO NOTHING",
     )
     .bind(record.hand_id)
@@ -216,6 +226,7 @@ async fn persist_completed_hand(
     .bind(record.pot)
     .bind(record.rake)
     .bind(record.reason)
+    .bind(record.poker_variant)
     .execute(&mut *tx)
     .await?;
     if inserted.rows_affected() == 0 {
@@ -314,6 +325,7 @@ impl TableActor {
             persistence_halted: false,
             audit_secret: None,
             last_winners: Vec::new(),
+            fair: crate::fair_deal::FairTable::new(),
         }
     }
 
@@ -435,6 +447,16 @@ impl TableActor {
             PlayerCommand::SetSitting { player_id, sitting } => {
                 self.handle_set_sitting(player_id, sitting);
                 self.save_snapshot().await;
+            }
+            PlayerCommand::FairSeed {
+                player_id,
+                commit,
+                seed,
+            } => {
+                // Só quem tem lugar na mesa contribui para a mistura.
+                if self.players.iter().any(|player| player.id == player_id) {
+                    self.fair.offer_seed(&player_id, &commit, &seed);
+                }
             }
         }
     }
@@ -971,6 +993,15 @@ impl TableActor {
                         ))
                     })
                     .collect::<Result<Vec<_>, String>>();
+                let poker_variant = game_loop.config.poker_variant.as_str();
+                let fair_record = self.fair.settlement_json(game_loop);
+                let hand_stats = game_loop.history.as_ref().map(|history| {
+                    (
+                        history.hand_id.clone(),
+                        history.table_config.big_blind,
+                        poker_engine::player_stats::compute_hand_stats(history),
+                    )
+                });
                 let persistence_result = match (
                     game_loop.history.as_mut(),
                     audit_secret.as_deref(),
@@ -1037,6 +1068,7 @@ impl TableActor {
                                 "payouts": payouts,
                                 "players": players,
                                 "loss_deflators": loss_deflators,
+                                "fair": fair_record,
                             });
                             let settlement_signature =
                                 sign_settlement(&settlement, audit_secret.as_bytes())?;
@@ -1077,6 +1109,7 @@ impl TableActor {
                                 })?,
                                 big_blind: i64::try_from(table_big_blind)
                                     .map_err(|_| "Big blind exceeds database range".to_string())?,
+                                poker_variant,
                             })
                         })();
                         match record {
@@ -1099,6 +1132,17 @@ impl TableActor {
                     self.pause_for_recovery("hand settlement persistence failed")
                         .await;
                     return;
+                }
+                if let (Some(db), Some((hand_id, big_blind, stats))) = (self.db.clone(), hand_stats)
+                {
+                    crate::hand_stats::spawn_hand_stats(
+                        db,
+                        &hand_id,
+                        "cash",
+                        poker_variant,
+                        big_blind,
+                        stats,
+                    );
                 }
                 for (player_id, chips) in memory_stacks {
                     if let Some(table_player) = self
@@ -1263,7 +1307,18 @@ impl TableActor {
         self.dealer_seat = Some(active_players[self.dealer_index].2);
         gl.set_dealer(self.dealer_index);
 
-        if let Err(error) = gl.start_hand() {
+        // Embaralhamento verificável: baralho do lacre já publicado, misturado
+        // com as sementes de quem recebe cartas.
+        let dealt_in: Vec<String> = active_players.iter().map(|(id, _, _)| id.clone()).collect();
+        let started = self
+            .fair
+            .deal(self.config.poker_variant, &dealt_in)
+            .map_err(|error| format!("{error:?}"))
+            .and_then(|deck| {
+                gl.start_hand_with_deck(deck)
+                    .map_err(|error| format!("{error:?}"))
+            });
+        if let Err(error) = started {
             error!(?error, table_id = %self.table_id, "Failed to start hand after recovery guard");
             self.pause_for_recovery("could not initialize guarded hand")
                 .await;
@@ -1460,12 +1515,14 @@ impl TableActor {
                 })
             }).unwrap_or_default(),
             "current_bet_to_match": self.game_loop.as_ref().map(|g| g.state.current_bet_to_match).unwrap_or(0),
+            "big_blind": self.game_loop.as_ref().map(|g| g.config.big_blind).unwrap_or(0),
             "min_raise": self.game_loop.as_ref().map(|g| g.state.min_raise).unwrap_or(self.config.big_blind),
             "is_finished": is_finished,
             "time_bank": self.last_turn_start.map(|started| {
                 self.turn_timeout.saturating_sub(started.elapsed()).as_secs()
             }).unwrap_or(0),
-            "time_bank_reserve": self.active_time_bank_reserve_secs()
+            "time_bank_reserve": self.active_time_bank_reserve_secs(),
+            "fair": self.fair.state_json(self.game_loop.as_ref())
         });
 
         let _ = self.tx_broadcast.send(state_payload);

@@ -19,7 +19,7 @@ Cash exige **≥ 2 assentos** na mesma mesa. Registro com verificação de e-mai
 - **Formatação de Exibição:** O frontend TypeScript converte centavos apenas na camada visual (`formatBrlFromCents` em `Frontend-Web/src/lib/money.ts`).
 - **Depósito automatizado em Sandbox:** uma cobrança DePix exige usuário allowlisted, `Idempotency-Key`, valor entre 500 e 600.000 centavos e CPF/CNPJ enviado ao provedor sem armazenamento local.
 - **Regra de crédito:** `checkout.processing` autenticado, com identificador e valor coincidentes e face ≤ R$ 50 (`5000` centavos), credita `balance_real` de forma provisória (face) e trava saques da conta até a liquidação. `checkout.completed` confirma (ajusta para o líquido recebido, sem recrédito). Acima do teto, só o `completed` credita. Cancelamento/expiração de provisório reverte até o saldo disponível (sem negativo; falta vira auditoria). Eventos repetidos e `approved` não alteram o saldo.
-- **Regra de saque (AML):** saque de Jogo Real só com KYC aprovado e para chave PIX do **mesmo CPF do KYC** do titular; terceiros e CNPJ são recusados sem reservar saldo. Contas de bot nunca são debitadas nem jogam no Real.
+- **Regra de saque (AML):** saque de Jogo Real só com KYC aprovado e para chave PIX do **mesmo CPF do KYC** do titular; terceiros e CNPJ são recusados sem reservar saldo. Contas de bot não depositam nem sacam; no Jogo Real jogam só com saldo repassado pelo admin (9.4).
 - **Código por e-mail no saque (E-05, migration 074):** todo saque de Jogo Real exige um código de 6 dígitos enviado ao e-mail da conta. Vale 10 minutos, aceita 5 tentativas e é de uso único; só o código mais novo vale e um novo pedido espera 60 s. O código só é gasto quando o saque é aceito: recusado por saldo ou KYC, ele continua valendo. Quem rouba só a senha não consegue sacar.
 - **Saque com envio falhando:** depois de 10 falhas seguidas no envio ao DePix, o saque fica retido (`HELD`) e o saldo continua reservado. Ele só volta ao jogador quando o admin recusa o saque, depois de conferir no DePix que o PIX não saiu. Antes, o saldo voltava sozinho, e um PIX já enviado cuja resposta se perdeu seria pago duas vezes.
 - **Separação de ambientes:** a demo/staging usa DePix reconciliado (HMAC, teto de crédito provisório R$ 50, payout worker com teto/`HELD`). CPF/CNPJ não persiste em claro. Sem certificação de produção.
@@ -184,8 +184,8 @@ Em conformidade estrita com as regras oficiais do Poker Internacional Live (WSOP
    - Elimina 100% de ruídos ou discrepâncias de ponto flutuante IEEE 754 e preserva precisão bancária B3 de centavos exatos em todas as operações de potes, rake e saldos.
 
 ### 4.2 🃏 Deal — Distribuição de Cartas
-1. Embaralhar baralho (Fisher-Yates)
-2. Distribuir 2 cartas por jogador
+1. Embaralhar baralho (Fisher-Yates verificável: lacre antes da mão, semente revelada no fim; protocolo em `ARQUITETURA_E_APIS.md` §4)
+2. Distribuir 2 cartas por jogador, uma por vez, do menor assento ao maior
 3. **Burn 1 carta** antes de cada street (flop/turn/river)
 4. Flop: 3 cartas | Turn: 1 carta | River: 1 carta
 
@@ -296,6 +296,29 @@ Em conformidade estrita com as regras oficiais do Poker Internacional Live (WSOP
 - **Play Money × Jogo Real:** fichas Play Money não têm valor em dinheiro; o Jogo Real usa carteira separada com PIX DePix na demo (ver STATUS). O saque de saldo de clube (`POST /api/admin/clubs/:id/withdraw`, legado B2B) apenas debita `clubs.balance`: não envia PIX, não cria transação de carteira e não grava auditoria.
 
 ---
+
+### 9.4 🤖 Bots da casa (decisão do proprietário em 07/12/2026)
+
+Os bots completam mesas no Treino grátis (Play Money) e no Jogo Real, sem nenhuma vantagem sobre o jogador.
+
+- **Mesmo acesso:** o bot recebe a mesa pelo mesmo filtro do WebSocket humano (`bot_view` chama `filter_table_state`).
+  Nunca vê cartas fechadas alheias, o baralho nem sementes.
+- **Decisão:** modalidade mais o painel de estatísticas da mesa (`player_profile::table_panel`, o mesmo de `/profiles`), relido a cada 120 s.
+- **Identificação:** 🤖 na mesa (`is_bot` no estado), nome `bot_` reservado no cadastro, contagem de bots no lobby, filtro «Mesas sem bot», aviso ao entrar e página `/bots`.
+- **Cartas abertas:** no fim de cada mão, as cartas do bot abrem para todos, mesmo com fold.
+- **Jogo Real:** no máximo 1 bot por mesa cash e 1 por torneio.
+  - O equilíbrio de mesas do torneio ainda não separa bots; por isso o limite é por torneio.
+  - Na mesa cash cheia, o bot cede o lugar no fim da mão quando há humano na fila de espera.
+  - Freeroll de Jogo Real (buy-in zero) não aceita bot (proprietário, 07/12/2026).
+- **Carteira:** cada bot tem `balance_real` próprio.
+  - Só o admin repassa (`bot_fund`) ou recolhe (`bot_defund`), até R$ 10.000,00 por vez, com registro em `audit_logs`.
+  - O bot não deposita, não saca e não transfere; ajuste manual de saldo real em bot é recusado.
+- **Direitos:** Loss Deflator igual ao de qualquer jogador; sem comissão de agente (`sponsored_by` nulo).
+  - Pares com bot ficam fora da trava do cashback cruzado (item 2.4 dos Termos).
+- **Profit/Loss:** só de bot, em reais, no painel da mesa de Jogo Real.
+  - Soma do `wallet_ledger` com motivos de jogo mais as fichas na mesa real; repasse do admin não conta.
+- **Passivo:** `/api/admin/liabilities` separa o dinheiro dos bots (`bots_real_cents`) do que é devido a jogadores.
+- **Estatísticas:** Play Money e Jogo Real nunca se somam (`hand_player_stats.money_mode`); o painel mostra também o total geral de mãos no modo da mesa.
 
 ## 10. ⚡ Estados Especiais — All-In, Timeout e Desconexão
 
