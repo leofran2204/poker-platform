@@ -2023,8 +2023,9 @@ fn decide_for(
 }
 
 /// Troca sugerida pelo motor (`suggested_swap`) com as cartas do bot e da mesa,
-/// ajustada por «quase não troca» e «troca muito»; no river, o descarte que
-/// deixa as duas melhores cartas.
+/// ajustada por «quase não troca» e «troca muito»; na street do descarte, o
+/// descarte automático do motor (no river da v4, as duas melhores cartas; no
+/// turn da v5, a melhor média sobre os rivers possíveis).
 fn draw_decision(
     state: &serde_json::Value,
     me: &serde_json::Value,
@@ -2048,7 +2049,7 @@ fn draw_decision(
     let hole = engine_cards(me.get("cards"));
     let board = engine_cards(state.get("community_cards"));
     if discarding {
-        return match poker_engine::deck::pineapple_draw_best_discard(&hole, &board) {
+        return match poker_engine::deck::pineapple_draw_auto_discard(&hole, &board) {
             Some(position) => ("discard".into(), position as u64),
             None => ("auto_discard".into(), 0),
         };

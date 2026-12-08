@@ -246,7 +246,7 @@ describe("winningFive — as 5 do jogo vencedor", () => {
       const lastHoles = withHoles[withHoles.length - 1].holes!;
       expect(lastHoles).toEqual(seats.map((s) => s.cards ?? []));
       if (h.id === "pineapple-demo") {
-        // Brazilian Pineapple: 3 cartas até o descarte do river e 2 depois; em cada
+        // Brazilian Pineapple v5: 3 cartas até o descarte do turn e 2 depois; em cada
         // street, no máximo uma carta nova por jogador (a troca); o descarte só tira
         // uma carta, que estava na mão; nenhuma carta aparece duas vezes na mão.
         const used = new Set<string>();

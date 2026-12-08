@@ -99,21 +99,24 @@ describe("demoTableState — mãos da home na mesa do jogo", () => {
     },
   );
 
-  it("Brazilian Pineapple: na sua vez, cada um troca, descarta aberto no river e só então age", () => {
+  it("Brazilian Pineapple v5: na sua vez, cada um troca, descarta aberto no turn e só então age; river sem troca", () => {
     const hand = byId("pineapple-demo");
+    expect(hand.bettingStructure).toBe("pineapple_draw_v5");
     const states = hand.streets.map((_street, step) => demoTableState(hand, step, false));
     states.forEach((state, step) => {
       const stage = state.stage;
       for (const player of state.players) {
         const where = `passo ${step}, ${player.name}`;
-        if (stage === "preflop") expect(player.draw_count, where).toBeNull(); // sem troca no pré-flop
-        // Aposta na street só depois de decidir a troca (trocou ou manteve).
-        if (player.bet > 0 && stage !== "preflop") expect(player.draw_count, where).not.toBeNull();
-        if (stage === "river") {
-          // No river, o descarte vem depois da troca e antes da ação.
+        // Sem troca no pré-flop nem no river (river como no Hold'em).
+        if (stage === "preflop" || stage === "river") expect(player.draw_count, where).toBeNull();
+        if (stage === "flop" && player.bet > 0) expect(player.draw_count, where).not.toBeNull();
+        if (stage === "turn") {
+          // No turn, o descarte vem depois da troca e antes da ação.
           if (player.river_discard) expect(player.draw_count, where).not.toBeNull();
           if (player.bet > 0) expect(player.river_discard, where).toBeTruthy();
-        } else expect(player.river_discard, where).toBeNull();
+        } else if (stage === "preflop" || stage === "flop") expect(player.river_discard, where).toBeNull();
+        // No river, todos já jogam com duas e o descarte do turn segue à mostra.
+        if (stage === "river") expect(player.river_discard, where).toBeTruthy();
       }
     });
     // Até descartar, o herói segura três cartas; depois, duas.
@@ -121,10 +124,10 @@ describe("demoTableState — mãos da home na mesa do jogo", () => {
       const hero = state.players[0];
       expect(hero.cards).toHaveLength(hero.river_discard ? 2 : 3);
     }
-    // Os três descartam abertos, um de cada vez, em passos diferentes.
+    // Os três descartam abertos no turn, um de cada vez, em passos diferentes.
     const firstDiscard = [0, 1, 2].map((seat) => states.findIndex((state) => state.players[seat].river_discard));
-    expect(firstDiscard.every((step) => step > 0)).toBe(true);
+    expect(firstDiscard.every((step) => step > 0 && states[step].stage === "turn")).toBe(true);
     expect(new Set(firstDiscard).size).toBe(3);
-    expect(states[states.length - 1].players.map((p) => p.river_discard)).toEqual(["5c", "3c", "Jh"]);
+    expect(states[states.length - 1].players.map((p) => p.river_discard)).toEqual(["Ks", "8d", "Jh"]);
   });
 });

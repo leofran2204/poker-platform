@@ -548,6 +548,76 @@ pub fn pineapple_draw_best_discard(hole_cards: &[Card], community_cards: &[Card]
     best.map(|(_, spare)| spare)
 }
 
+/// Brazilian Pineapple v5: posição (0 a 2) da privada a descartar no turn, com
+/// uma carta ainda por vir. Regra pública e determinística, usada quando o
+/// tempo acaba, no all-in, nos bots e na equity do Loss Deflator: para cada
+/// uma das 45 cartas que o jogador não vê (52 − 3 privadas − 4 da mesa), os três
+/// pares possíveis são comparados entre si; o par vale 2 pontos por par que
+/// supera e 1 por empate. Fica o par com mais pontos (a melhor média sobre
+/// todos os rivers). Em empate, descarta a carta mais baixa e, entre cartas do
+/// mesmo valor, a de menor posição. `None` sem 3 privadas ou sem 4 na mesa.
+pub fn pineapple_draw_turn_discard(hole_cards: &[Card], community_cards: &[Card]) -> Option<usize> {
+    if hole_cards.len() != 3 || community_cards.len() != 4 {
+        return None;
+    }
+    let mut seven = [community_cards[0]; 7];
+    seven[..4].copy_from_slice(community_cards);
+    let pairs = [(0, 1, 2), (0, 2, 1), (1, 2, 0)];
+    let mut points = [0_u32; 3];
+    for &suit in &ALL_SUITS {
+        for &rank in &ALL_RANKS {
+            let river = Card { rank, suit };
+            if hole_cards.contains(&river) || community_cards.contains(&river) {
+                continue;
+            }
+            seven[4] = river;
+            let mut scores = [0_u32; 3];
+            for (slot, (i, j, _)) in scores.iter_mut().zip(pairs) {
+                seven[5] = hole_cards[i];
+                seven[6] = hole_cards[j];
+                *slot = crate::loss_deflator::seven_card_score(&seven);
+            }
+            for a in 0..3 {
+                for b in 0..3 {
+                    if a != b {
+                        points[a] += match scores[a].cmp(&scores[b]) {
+                            Ordering::Greater => 2,
+                            Ordering::Equal => 1,
+                            Ordering::Less => 0,
+                        };
+                    }
+                }
+            }
+        }
+    }
+    let mut best = 0;
+    for candidate in 1..3 {
+        let (spare, best_spare) = (pairs[candidate].2, pairs[best].2);
+        let better = match points[candidate].cmp(&points[best]) {
+            Ordering::Greater => true,
+            Ordering::Equal => {
+                (hole_cards[spare].rank, spare) < (hole_cards[best_spare].rank, best_spare)
+            }
+            Ordering::Less => false,
+        };
+        if better {
+            best = candidate;
+        }
+    }
+    Some(pairs[best].2)
+}
+
+/// Brazilian Pineapple: descarte automático (tempo esgotado, all-in e bots).
+/// Com a mesa completa, a regra do river ([`pineapple_draw_best_discard`]);
+/// com 4 cartas na mesa (v5), a do turn ([`pineapple_draw_turn_discard`]).
+pub fn pineapple_draw_auto_discard(hole_cards: &[Card], community_cards: &[Card]) -> Option<usize> {
+    if community_cards.len() == 4 {
+        pineapple_draw_turn_discard(hole_cards, community_cards)
+    } else {
+        pineapple_draw_best_discard(hole_cards, community_cards)
+    }
+}
+
 /// Alias histórico: 2+3 com ranking Short Deck (testes de combo).
 pub fn evaluate_hand_short_deck_omaha(hole_cards: &[Card], community_cards: &[Card]) -> HandResult {
     evaluate_exactly_two_plus_three(hole_cards, community_cards, evaluate_hand_short_deck)
