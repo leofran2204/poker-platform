@@ -29,8 +29,8 @@ Interface do jogador e painel B2B em **TypeScript + React + Vite + Tailwind CSS*
 
 ## Marca
 
-- Apelido **ZT Poker**. Header: ás + **Zero Tilt**. Slogan: **Estude. Jogue. Sem tilt.**
-- Símbolo: `public/brand/mark.jpg` (ás com ZeroTilt / Poker). Favicon e Open Graph usam o mesmo arquivo.
+- Apelido **ZT Poker**. Header: Ás + **Zero Tilt**. Slogan: **Estude. Jogue. Sem tilt.**
+- Símbolo: `public/brand/mark.jpg` (Ás com ZeroTilt / Poker). Favicon e Open Graph usam o mesmo arquivo.
 
 ## Home
 

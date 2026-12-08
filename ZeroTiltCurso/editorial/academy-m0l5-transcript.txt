@@ -4,7 +4,7 @@ Considere uma mesa com três lugares: o botão, o small blind e o big blind, nes
 
 O botão age por último depois do flop, quando continua na mão. Já a posição inicial, o UTG, tem mais adversários por agir no pré-flop, mas fica em posição depois do flop contra os blinds. E posição não revela cartas escondidas, nem garante lucro. Um jogador em all-in continua disputando o pote, mas não recebe novos turnos de aposta.
 
-Para o exercício, a mesa é de Texas cash com nove jogadores, cem big blinds de stack e blinds de meio e de um big blind. Abrir com dois ases no botão e desistir de sete e dois de naipes diferentes no UTG são escolhas do plano didático. O tamanho de abertura é uma hipótese de treino: rake, stacks e respostas dos adversários mudam o range.
+Para o exercício, a mesa é de Texas cash com nove jogadores, cem big blinds de stack e blinds de meio e de um big blind. Abrir com dois Ases no botão e desistir de sete e dois de naipes diferentes no UTG são escolhas do plano didático. O tamanho de abertura é uma hipótese de treino: rake, stacks e respostas dos adversários mudam o range.
 
 Agora separe o preço da força. No flop, o pote tem dez big blinds, e a mesa mostra rei, sete e três. Você tem rei e valete, um top pair. O rival aposta cinco big blinds.
 

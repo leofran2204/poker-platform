@@ -7,7 +7,7 @@
   "rendererVersion": 2,
   "composition": "AcademyM1L2",
   "script": "src/data/academy-m1l2.json",
-  "scriptHash": "9ba07758f959d2fe010e372d886189c9a63354bebb21638f0ea8e36f742a0f88",
+  "scriptHash": "a9d03addeb57929e5dca7b7a336890b4c23f87147fab08e4efe4e8cf3685a99c",
   "durationSeconds": 195.97,
   "width": 1920,
   "height": 1080,
@@ -16,7 +16,7 @@
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
-  "narrationHash": "8aaff2beef5bbd9ca06705405c43dda16ac285207f3545028b71e7168b04bd5e",
+  "narrationHash": "487424c5cde582b2260913ac26f56bafd5a455d116f05f1260a4a44d24fd8903",
   "chapters": [
     {
       "start": 0.0,
@@ -54,8 +54,8 @@
   "sha256": "78e741e3c2cb6d81282578a4e22744f4e15706bb5bca664a9c0a65b4e227666b",
   "assetHashes": {
     "mp4": "78e741e3c2cb6d81282578a4e22744f4e15706bb5bca664a9c0a65b4e227666b",
-    "vtt": "333f6af936d354f3d97a2103b1892256442026e80b92205623baf1145af939ea",
+    "vtt": "ebb08fc0c016dacdefb4aea7c6de80bfe2139caf3942a16c41261b582453d5a0",
     "webp": "4da3367eec31150e80542dbcf3417db09acd1ab533cac75987e672cf2b82e437"
   },
-  "mediaRevision": "4e4d3e11ccb90d099623d441ed9dfe82346e7cb76b5052c5262ad0e75264d2c0"
+  "mediaRevision": "0c3f4e8afe3d896cb64d4b846df0ba10d26a7a50c3f87d73fdab813e2345c101"
 }

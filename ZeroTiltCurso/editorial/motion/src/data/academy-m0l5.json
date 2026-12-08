@@ -72,7 +72,7 @@
    "id": "m0l5-04",
    "chapter": "Plano inicial",
    "title": "Um plano inicial de abertura",
-   "voice": "Para o exercício, a mesa é de Texas cash com nove jogadores, cem big blinds de stack e blinds de meio e de um big blind. Abrir com dois ases no botão e desistir de sete e dois de naipes diferentes no UTG são escolhas do plano didático. O tamanho de abertura é uma hipótese de treino: rake, stacks e respostas dos adversários mudam o range.",
+   "voice": "Para o exercício, a mesa é de Texas cash com nove jogadores, cem big blinds de stack e blinds de meio e de um big blind. Abrir com dois Ases no botão e desistir de sete e dois de naipes diferentes no UTG são escolhas do plano didático. O tamanho de abertura é uma hipótese de treino: rake, stacks e respostas dos adversários mudam o range.",
    "visual": {
     "mode": "steps",
     "lines": [
@@ -82,7 +82,7 @@
     ],
     "cues": [
      "Para o exercício",
-     "Abrir com dois ases",
+     "Abrir com dois Ases",
      "O tamanho de abertura"
     ]
    }

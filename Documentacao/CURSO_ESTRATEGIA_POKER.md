@@ -43,7 +43,7 @@ Esta é a arquitetura curricular da reformulação; não um catálogo de funcion
 | 7. Hold’em river | Valor fino, polarização, bluff-catchers, blockers, overbets, MDF e seus limites | Ranges com composições diferentes de valor/blefe; feedback condicionado às hipóteses |
 | 8. Short Deck — fundamentos | 36 cartas, seleção das cinco, ranking ZT e A-6-7-8-9 | Bot apresenta trinca contra sequência e flush contra full house; nenhuma carta 2–5 |
 | 9. Short Deck — estratégia | Combinatória própria, equidades, posição, draws, stacks e ajustes | Cenários recalculados com 36 cartas; não reutilizar percentuais de Hold’em de 52 cartas |
-| 10. Omaha 4 — fundamentos | Quatro privadas, exatamente 2+3, ranking clássico e estrutura de aposta aplicável | Bot explora erros de um único ás do naipe e falsas quadras; aluno seleciona 2+3 |
+| 10. Omaha 4 — fundamentos | Quatro privadas, exatamente 2+3, ranking clássico e estrutura de aposta aplicável | Bot explora erros de um único Ás do naipe e falsas quadras; aluno seleciona 2+3 |
 | 11. Omaha 4 — estratégia | Conectividade, naipes, nut potential, blockers, redraws, wraps, SPR e multiway | Bots com draws dominados, nuts e redraws; cálculo com as quatro cartas conhecidas |
 | 12. Brazilian Pineapple — fundamentos | 3 privadas no começo e 2 no fim: troca opcional de uma na sua vez, antes de apostar, no flop, no turn e no river; no river, depois da troca, descarte aberto de uma; mão formada como no Hold’em e ranking clássico | Troca e descarte com bots; all-in não troca; sem troca quando as apostas acabaram |
 | 13. Brazilian Pineapple — estratégia | Qual carta trocar, valor de manter, leitura da quantidade trocada pelos oponentes, escolha das duas cartas que ficam e incerteza futura | Pergunta “qual privada fica fora da melhor mão” na troca e no descarte; reavaliar a mão a cada street |
@@ -73,7 +73,7 @@ Implementação de 28/09/2026: `courseTraining.json` define 35 cenários para os
 | Fundamentos | Ranking/kickers, posição, primeira mão, raise/fold, total do aumento, potes paralelos |
 | Brazilian Pineapple | Três privadas, trocas e descarte, trinca no flop, três duplas possíveis no turn, flush com quatro na mesa e uma na mão, all-in sem troca (catálogo v7) |
 | Texas Short Deck | A6789, flush no ranking ZT, denominador de 36 cartas |
-| Omaha 4 | Combinações 2+3, um único ás do naipe, mão feita e possibilidades futuras em pote multiway |
+| Omaha 4 | Combinações 2+3, um único Ás do naipe, mão feita e possibilidades futuras em pote multiway |
 | Pré-flop | Abertura, limp do small blind, resposta a uma abertura |
 | Flop | Textura conectada, check-raise por valor do bot, pote multiway |
 | Turn | Carta que muda a análise, controle do pote, preços de call variados |
@@ -115,7 +115,7 @@ Consulta bibliográfica iniciada em 27/09/2026. Registrar autor, data, seção/p
 ### Correções aplicadas na auditoria de 27/09/2026
 
 - Gabaritos editoriais são identificados como critérios, sem alegar execução do motor. Showdowns pedem classificação ou vencedor.
-- Omaha exibe quatro privadas e diferencia draw de mão feita; o kicker da trinca de ases no exemplo do Brazilian Pineapple é Q/2, porque só duas privadas entram na mão. Casos reproduzidos em testes do motor.
+- Omaha exibe quatro privadas e diferencia draw de mão feita; o kicker da trinca de Ases no exemplo do Brazilian Pineapple é Q/2, porque só duas privadas entram na mão. Casos reproduzidos em testes do motor.
 - Removidas regras absolutas e promessas de lucro, corrigidos pot odds, posição, ações legais, blockers e leitura de flush. Exemplos estratégicos declaram hipóteses e objetivos.
 - Ranges dependem da modalidade, número de lugares, stacks, sizings, rake e oponentes. Tabelas ilustrativas não são chart universal nem política ótima do motor.
 - Legendas, cartazes numerados e chamadas “próximo episódio” precisam acompanhar a grade final. Não renumerar apenas a lista e manter áudio apontando para aula errada.
@@ -140,7 +140,7 @@ Conclusões anteriores mantêm acesso mesmo se a ordem mudar. IDs inexistentes n
 
 ### Base matemática do Brazilian Pineapple
 
-As aulas m5l4/m5l5 contêm derivações próprias: com três privadas, C(3,2)×C(b,3) dá 3 candidatas no flop, 12 no turn e 30 no river. São combinações correlacionadas, não probabilidades independentes de vitória. O exemplo de troca usa 2/46 para receber um ás, e 1 − (44/46)×(43/45) ≈ 8,60% para pelo menos um ás em duas posições, sob informação e distribuição explicitadas. Trocas futuras são decisões, não sorteios: qualquer estimativa de equity precisa declarar a política de troca; o Loss Deflator usa a regra fixa de completar só o board. Estimativas precisam computar frações de empates. Nenhuma tabela de equity ou range ótimo foi publicada como validada.
+As aulas m5l4/m5l5 contêm derivações próprias: com três privadas, C(3,2)×C(b,3) dá 3 candidatas no flop, 12 no turn e 30 no river. São combinações correlacionadas, não probabilidades independentes de vitória. O exemplo de troca usa 2/46 para receber um Ás, e 1 − (44/46)×(43/45) ≈ 8,60% para pelo menos um Ás em duas posições, sob informação e distribuição explicitadas. Trocas futuras são decisões, não sorteios: qualquer estimativa de equity precisa declarar a política de troca; o Loss Deflator usa a regra fixa de completar só o board. Estimativas precisam computar frações de empates. Nenhuma tabela de equity ou range ótimo foi publicada como validada.
 
 Referências metodológicas: [MIT 18.443, aula 17, p. 10](https://ocw.mit.edu/courses/18-443-statistics-for-applications-spring-2015/c9f6cf548a6e918d3dc798fc0d7c8170_MIT18_443S15_LEC17.pdf) para amostragem sem reposição; [NIST, intervalos para proporções](https://itl.nist.gov/div898/handbook/prc/section2/prc241.htm) para os limites de estimativas. As fontes não estudam nem endossam o Brazilian Pineapple da ZT.
 

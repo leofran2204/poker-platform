@@ -1,13 +1,13 @@
 {
   "lessonId": "m4l1",
-  "contentHash": "fcabbcdfad51fc9b566055795f7018c12ede93e40129c5f21b5b945a5667b99d",
+  "contentHash": "d2d0fe63b7971df32178486f2fe2544a58a224bd7cc5aae8ca75138deac22fe4",
   "filename": "zt-academy-m4l1-v4",
   "title": "Aula m4l1 — Thin value bet e blefe puro",
   "renderer": "remotion",
   "rendererVersion": 2,
   "composition": "AcademyM4L1",
   "script": "src/data/academy-m4l1.json",
-  "scriptHash": "3cc3a3db6331ad1dd290d3d3072ba64cddadc49a930e971b7768baea8d148f42",
+  "scriptHash": "0a938f535e072f2511a62ee06657260d2d84b164f975ae3121640e31f39e4c3c",
   "durationSeconds": 236.84,
   "width": 1920,
   "height": 1080,
@@ -16,7 +16,7 @@
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
-  "narrationHash": "36ebf46d010e65f969affda539e96e4982cb0548cb565078467ebae2f8d04e4a",
+  "narrationHash": "28ce9e3fe1295205d6aec11ced513c34334c6f8bf2e813c34e469a3bc4664a51",
   "chapters": [
     {
       "start": 0.0,
@@ -58,8 +58,8 @@
   "sha256": "ed673214e80a6d43be2cf112d34dfea1922dbd3b15bff3e766cf3fea2f76479c",
   "assetHashes": {
     "mp4": "ed673214e80a6d43be2cf112d34dfea1922dbd3b15bff3e766cf3fea2f76479c",
-    "vtt": "723bab05d74faae56610462a225965de47d177941bde12bd150243b9f70caeff",
+    "vtt": "e9edf80630706b906ace827bcb28ce40896974c19df6c2b7a968cc413c7c2914",
     "webp": "f9e2fa4ad1687247487bc62dd935f7fd28ae403ba21fa003e26572d0f1e56192"
   },
-  "mediaRevision": "981de61e12fd2013fb6b87aa01bfac8910cc5fa53f5bc79dc4678443a05b5e9a"
+  "mediaRevision": "92f05ee6f24856b5b349b543f79c1614f256af9995f9867fa0b9b08842ad057a"
 }

@@ -1,13 +1,13 @@
 {
   "lessonId": "m5l2",
-  "contentHash": "49b158e110719927259c375fb9def9ea47225e7c22b6979929105347d8d3e8f5",
+  "contentHash": "4e594f7e35b7308c84a8df14528a1169507502e8345292550f2dc98c501195e3",
   "filename": "zt-academy-m5l2-v4",
   "title": "Aula m5l2 — Omaha de quatro cartas",
   "renderer": "remotion",
   "rendererVersion": 2,
   "composition": "AcademyM5L2",
   "script": "src/data/academy-m5l2.json",
-  "scriptHash": "b78be37c76cc68e902eeefa0591cfc58c5020a5250948484327329bb7c0a1a3a",
+  "scriptHash": "6e10b2021f1bbf0dffe048e23fb4bc7aff0019c9c0062026d68399a21df65478",
   "durationSeconds": 206.42,
   "width": 1920,
   "height": 1080,
@@ -16,7 +16,7 @@
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
-  "narrationHash": "181f29f0329102a182b02e525604e8e34e21dfb423da054164de7b6204c834df",
+  "narrationHash": "7a4c398e8d2e4295b51aacb9c3d9f5a621f0131fcf5068ef58d1a184ddad7641",
   "chapters": [
     {
       "start": 0.0,
@@ -58,8 +58,8 @@
   "sha256": "1fcdcf80e930208707c3385da5b0f26872016a21355c68effccd810a6e62a438",
   "assetHashes": {
     "mp4": "1fcdcf80e930208707c3385da5b0f26872016a21355c68effccd810a6e62a438",
-    "vtt": "e36180704c996050a97466f8f8e4c222495157980a419a6152460a5cad19503a",
+    "vtt": "53a8581806ba269094e4a33abd882818d5c895a706e1f0bdccfcd4cb27434454",
     "webp": "04675dc61c5fc15e2f34eb119d4c65e62fb33ac1d48e16bcd810f68c07cac89f"
   },
-  "mediaRevision": "9883a35e840d73c17caca08fd174ce2b7e631a7f9ca11029b48b86f1c02e37d5"
+  "mediaRevision": "747455060ba06ca6f8b5d2777c4c367218f37641fdea5ceb114136aea71193fd"
 }

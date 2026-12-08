@@ -2,11 +2,11 @@ Esta é a Zero Tilt Academy. Na aula dois do módulo cinco, vamos estudar o Omah
 
 No Omaha de quatro cartas da ZT, para até seis jogadores, cada um recebe quatro cartas fechadas no pré-flop. A mão é formada com exatamente duas cartas da mão e três da mesa. O baralho tem cinquenta e duas cartas, e o ranking é o clássico: sequência vence trinca, e full house vence flush.
 
-Veja um exemplo. No flop, a mesa mostra dez e nove de copas e oito de paus. Você tem ás e rei de copas, dama e valete de paus. Com o par dama e valete, você forma uma sequência até a dama. Já o par ás e rei de copas ainda não forma flush: há duas copas na mão, mas só duas na mesa.
+Veja um exemplo. No flop, a mesa mostra dez e nove de copas e oito de paus. Você tem Ás e rei de copas, dama e valete de paus. Com o par dama e valete, você forma uma sequência até a dama. Já o par Ás e rei de copas ainda não forma flush: há duas copas na mão, mas só duas na mesa.
 
 Agora conte as combinações. As quatro privadas formam seis pares. No river, as cinco comunitárias formam dez trios. São sessenta candidatas, correlacionadas, para escolher a melhor mão legal. Isso não significa sessenta chances independentes de vencer.
 
-Um único ás de copas na mão não basta para flush, nem com quatro copas na mesa, porque a mão usa exatamente duas privadas. Esse ás pode remover combinações dos rivais, mas não fabrica um flush seu. E ter uma mão feita e um projeto ao mesmo tempo não permite usar as quatro privadas na mesma combinação.
+Um único Ás de copas na mão não basta para flush, nem com quatro copas na mesa, porque a mão usa exatamente duas privadas. Esse Ás pode remover combinações dos rivais, mas não fabrica um flush seu. E ter uma mão feita e um projeto ao mesmo tempo não permite usar as quatro privadas na mesma combinação.
 
 Ter a melhor mão possível numa street não garante continuar na frente nas cartas seguintes. Uma mesa que pareia pode permitir full house, e uma carta do terceiro naipe pode permitir flush. Por isso, nenhuma sequência é all-in automático: a análise depende das cartas e dos ranges.
 

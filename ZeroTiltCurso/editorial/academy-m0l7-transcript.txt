@@ -2,9 +2,9 @@ Esta é a Zero Tilt Academy. Na aula sete do módulo zero, vamos estudar a prime
 
 Em potes ainda fechados no Texas cash, um plano de raise ou fold pode simplificar as decisões iniciais. É uma estratégia didática, com hipóteses, e não uma lei do poker: completar no small blind e estratégias de limp podem existir em outros contextos.
 
-No cenário da aula, a mesa tem nove jogadores e cem big blinds, sem ante. Com dois ases no botão, depois de todos desistirem, a intenção é construir valor contra mãos piores. Com sete e dois de naipes diferentes no UTG, a dificuldade de realizar equity contra muitos adversários sustenta o descarte. Entre esses extremos existe uma região que depende das condições do jogo, e não uma fronteira universal.
+No cenário da aula, a mesa tem nove jogadores e cem big blinds, sem ante. Com dois Ases no botão, depois de todos desistirem, a intenção é construir valor contra mãos piores. Com sete e dois de naipes diferentes no UTG, a dificuldade de realizar equity contra muitos adversários sustenta o descarte. Entre esses extremos existe uma região que depende das condições do jogo, e não uma fronteira universal.
 
-Veja o plano na mesa. Os blinds entram com meio e com um big blind, como sempre nesta mesa. Todos desistem até você, no botão, com dois ases. Você aumenta para dois big blinds e meio. O small blind desiste, o big blind também, e você leva o pote.
+Veja o plano na mesa. Os blinds entram com meio e com um big blind, como sempre nesta mesa. Todos desistem até você, no botão, com dois Ases. Você aumenta para dois big blinds e meio. O small blind desiste, o big blind também, e você leva o pote.
 
 Agora o risco desse roubo, num modelo simplificado. Há um big blind e meio nos blinds, e você abre arriscando dois e meio, supondo que perde a aposta sempre que alguém continua. O blefe puro empata quando todos desistem em dois e meio sobre quatro: sessenta e dois e meio por cento das vezes.
 

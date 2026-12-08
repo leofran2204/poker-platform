@@ -42,8 +42,8 @@
   {
    "id": "m0l7-03",
    "chapter": "Os dois extremos",
-   "title": "Dois ases no botão, sete e dois no UTG",
-   "voice": "No cenário da aula, a mesa tem nove jogadores e cem big blinds, sem ante. Com dois ases no botão, depois de todos desistirem, a intenção é construir valor contra mãos piores. Com sete e dois de naipes diferentes no UTG, a dificuldade de realizar equity contra muitos adversários sustenta o descarte. Entre esses extremos existe uma região que depende das condições do jogo, e não uma fronteira universal.",
+   "title": "Dois Ases no botão, sete e dois no UTG",
+   "voice": "No cenário da aula, a mesa tem nove jogadores e cem big blinds, sem ante. Com dois Ases no botão, depois de todos desistirem, a intenção é construir valor contra mãos piores. Com sete e dois de naipes diferentes no UTG, a dificuldade de realizar equity contra muitos adversários sustenta o descarte. Entre esses extremos existe uma região que depende das condições do jogo, e não uma fronteira universal.",
    "visual": {
     "mode": "compare",
     "columns": [
@@ -80,7 +80,7 @@
    "id": "m0l7-04",
    "chapter": "O plano na mesa",
    "title": "Todos desistem até você",
-   "voice": "Veja o plano na mesa. Os blinds entram com meio e com um big blind, como sempre nesta mesa. Todos desistem até você, no botão, com dois ases. Você aumenta para dois big blinds e meio. O small blind desiste, o big blind também, e você leva o pote.",
+   "voice": "Veja o plano na mesa. Os blinds entram com meio e com um big blind, como sempre nesta mesa. Todos desistem até você, no botão, com dois Ases. Você aumenta para dois big blinds e meio. O small blind desiste, o big blind também, e você leva o pote.",
    "visual": {
     "mode": "hand",
     "variant": "holdem",

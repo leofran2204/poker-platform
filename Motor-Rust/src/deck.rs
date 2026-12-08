@@ -327,7 +327,7 @@ fn build_straight_cards_short(cards: &[Card], high: Rank) -> Vec<Card> {
         vals.sort_unstable();
         vals.dedup();
         if vals.contains(&14) && vals.contains(&6) && vals.contains(&7) && vals.contains(&8) {
-            // Ordem de desempate: o ás é baixo neste straight.
+            // Ordem de desempate: o Ás é baixo neste straight.
             let needed = [Rank::Nine, Rank::Eight, Rank::Seven, Rank::Six, Rank::Ace];
             let mut result = Vec::new();
             for &r in &needed {
@@ -1392,7 +1392,7 @@ mod tests {
 
     #[test]
     fn test_short_deck_omaha_cannot_use_three_hole_for_trips() {
-        // Três ases no hole + um ás no board NÃO formam quads via 3 hole —
+        // Três Ases no hole + um Ás no board NÃO formam quads via 3 hole —
         // Omaha só usa 2 hole → no máximo trips (AA + Axx)
         let hole = vec![
             c(Rank::Ace, Suit::Hearts),
@@ -1408,7 +1408,7 @@ mod tests {
             c(Rank::Six, Suit::Hearts),
         ];
         let r = evaluate_hand_short_deck_omaha(&hole, &board);
-        // Omaha: no máximo 2 ases do hole + 1 ás do board → trips (nunca quads com 1 ás no board)
+        // Omaha: no máximo 2 Ases do hole + 1 Ás do board → trips (nunca quads com 1 Ás no board)
         assert_eq!(r.rank, HandRank::ThreeOfAKind);
     }
 
@@ -1555,7 +1555,7 @@ mod tests {
 
     #[test]
     fn test_pineapple_draw_uses_at_most_two_hole_cards() {
-        // Três ases no hole + um ás no board: só 2 privadas entram → trinca,
+        // Três Ases no hole + um Ás no board: só 2 privadas entram → trinca,
         // nunca quadra.
         let hole = vec![
             c(Rank::Ace, Suit::Hearts),
@@ -1598,7 +1598,7 @@ mod tests {
             evaluate_hand_pineapple_draw(&three, &board).rank,
             HandRank::Flush
         );
-        // O descarte automático guarda o ás de copas e descarta um dos setes.
+        // O descarte automático guarda o Ás de copas e descarta um dos setes.
         let spare = pineapple_draw_best_discard(&three, &board).unwrap();
         assert_ne!(three[spare], c(Rank::Ace, Suit::Hearts));
         assert_eq!(pineapple_draw_best_discard(&two, &board), None);
@@ -1606,7 +1606,7 @@ mod tests {
 
     #[test]
     fn test_pineapple_draw_best_discard_drops_the_lowest_idle_card() {
-        // Par de reis com a mesa; ás e 4 sobram: guarda K e A, descarta o 4.
+        // Par de reis com a mesa; Ás e 4 sobram: guarda K e A, descarta o 4.
         let hole = vec![
             c(Rank::Four, Suit::Clubs),
             c(Rank::King, Suit::Spades),

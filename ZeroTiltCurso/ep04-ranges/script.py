@@ -56,7 +56,7 @@ class S3_Tarde(Scene):
         wide = VGroup(*[Card(r, s, height=0.8) for r, s in
                         [("7", "h"), ("6", "h"), ("A", "c"), ("5", "d")]]
                       ).arrange(RIGHT, buff=0.12)
-        cap = Text("pares, ases, conectores, blefes", font=MONO, font_size=22, color=CREAM)
+        cap = Text("pares, Ases, conectores, blefes", font=MONO, font_size=22, color=CREAM)
         both = VGroup(wide, cap).arrange(DOWN, buff=0.35).move_to(DOWN * 0.4)
         self.play(FadeIn(tag), run_time=0.7)
         deal_in(self, list(wide), run_time=1.0)

@@ -4,7 +4,7 @@ No Short Deck da ZT, para até oito jogadores, o baralho tem trinta e seis carta
 
 A ordem local, do menor para o maior, é carta alta, par, dois pares, sequência, trinca, full house, flush, quadra, straight flush e royal flush.
 
-Veja o ás abaixo do seis. A mesa mostra sete, oito, nove, rei e dama. Você tem ás e seis: a sequência baixa do Short Deck, ás, seis, sete, oito e nove, que termina no nove. Ela não vira uma sequência de ás alto. O rival tem dez e seis: seis, sete, oito, nove e dez, que termina no dez e vence.
+Veja o Ás abaixo do seis. A mesa mostra sete, oito, nove, rei e dama. Você tem Ás e seis: a sequência baixa do Short Deck, Ás, seis, sete, oito e nove, que termina no nove. Ela não vira uma sequência de Ás alto. O rival tem dez e seis: seis, sete, oito, nove e dez, que termina no dez e vence.
 
 Agora refaça o denominador. No turn, você conhece duas privadas e quatro comunitárias. Do baralho de trinta e seis, restam trinta desconhecidas. Se quatro copas estão entre as seis conhecidas, restam cinco copas, porque cada naipe tem nove cartas. A chance de uma copa no river é cinco sobre trinta, cerca de dezesseis vírgula sete por cento.
 
@@ -14,6 +14,6 @@ Exercício. No Short Deck, ainda no flop, você conhece as suas duas cartas e as
 
 Resposta: B. O baralho tem trinta e seis cartas, e você conhece cinco: restam trinta e uma. Quarenta e sete seria a conta do baralho de cinquenta e duas, e trinta é o número do turn.
 
-Agora leve a aula para a mesa de treino. Leia ás, seis, sete, oito e nove como a sequência baixa do Short Deck, que termina no nove. Uma sequência até o dez é maior, e a trinca supera a sequência na ZT. Comece pelo treino guiado, repita no modo desafio e use o replay para comparar a outra linha na mesma distribuição.
+Agora leve a aula para a mesa de treino. Leia Ás, seis, sete, oito e nove como a sequência baixa do Short Deck, que termina no nove. Uma sequência até o dez é maior, e a trinca supera a sequência na ZT. Comece pelo treino guiado, repita no modo desafio e use o replay para comparar a outra linha na mesma distribuição.
 
 Registre sua justificativa no caderno: acertar a leitura e respeitar as hipóteses importa mais do que ganhar a mão. O treino usa fichas sem valor, e este curso não promete lucro.

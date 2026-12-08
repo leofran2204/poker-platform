@@ -296,7 +296,7 @@
    "id": "r-flop",
    "chapter": "Flop: troca e aposta na vez",
    "title": "Flop: na sua vez, troca e depois aposta",
-   "voice": "O flop abre três cartas comunitárias: ás, dama e seis. Daqui em diante, quem fala primeiro é o jogador mais à esquerda do botão que ainda está na mão: aqui, Ana. No Brazilian Pineapple, a troca acontece na vez de cada jogador. Primeiro, ele decide se troca uma carta ou mantém as três; só depois aposta, paga, passa ou desiste. Por isso, os botões de Ana começam por Trocar e Manter; depois da troca, aparecem Check e Aposta. Ana troca o sete. A carta trocada sai do jogo, e outra vem do baralho: um ás. Agora Ana tem trinca de ases. Com a troca feita, ela aposta doze reais. Pelo limite do pote, poderia apostar até trinta e seis.",
+   "voice": "O flop abre três cartas comunitárias: Ás, dama e seis. Daqui em diante, quem fala primeiro é o jogador mais à esquerda do botão que ainda está na mão: aqui, Ana. No Brazilian Pineapple, a troca acontece na vez de cada jogador. Primeiro, ele decide se troca uma carta ou mantém as três; só depois aposta, paga, passa ou desiste. Por isso, os botões de Ana começam por Trocar e Manter; depois da troca, aparecem Check e Aposta. Ana troca o sete. A carta trocada sai do jogo, e outra vem do baralho: um Ás. Agora Ana tem trinca de Ases. Com a troca feita, ela aposta doze reais. Pelo limite do pote, poderia apostar até trinta e seis.",
    "visual": {
     "mode": "hand",
     "dealer": 3,
@@ -585,7 +585,7 @@
    "id": "r-river",
    "chapter": "River: troca, descarte e aposta",
    "title": "River: troca, descarte e aposta",
-   "voice": "O river abre a quinta carta, o seis de espadas. No river, a vez de cada jogador tem três passos: primeiro troca uma carta ou mantém as três, depois descarta uma e fica com duas, e só então age. Ana troca o rei. Ela ia descartar o rei de qualquer jeito, então trocar antes não custa nada: se a carta nova não ajudar, é ela que vai embora. Vem um dois de paus, que não ajuda. Ana descarta o dois e fica com os dois ases. O descarte é obrigatório para quem segue na mão, e a carta descartada fica aberta por dois segundos, para todos verem, antes de ir para a pilha de descarte. A carta trocada, não: essa ninguém vê. Depois, Ana aposta trinta e cinco reais. Ela poderia apostar até quarenta e nove, tudo o que ainda tem. O pote, de cento e trinta e dois, permitiria mais, mas ninguém aposta mais fichas do que tem na mesa.",
+   "voice": "O river abre a quinta carta, o seis de espadas. No river, a vez de cada jogador tem três passos: primeiro troca uma carta ou mantém as três, depois descarta uma e fica com duas, e só então age. Ana troca o rei. Ela ia descartar o rei de qualquer jeito, então trocar antes não custa nada: se a carta nova não ajudar, é ela que vai embora. Vem um dois de paus, que não ajuda. Ana descarta o dois e fica com os dois Ases. O descarte é obrigatório para quem segue na mão, e a carta descartada fica aberta por dois segundos, para todos verem, antes de ir para a pilha de descarte. A carta trocada, não: essa ninguém vê. Depois, Ana aposta trinta e cinco reais. Ela poderia apostar até quarenta e nove, tudo o que ainda tem. O pote, de cento e trinta e dois, permitiria mais, mas ninguém aposta mais fichas do que tem na mesa.",
    "visual": {
     "mode": "hand",
     "dealer": 3,
@@ -763,7 +763,7 @@
    "id": "r-show",
    "chapter": "Showdown",
    "title": "Showdown",
-   "voice": "Agora é o showdown, a hora de mostrar as cartas. Caio mostra valete e dez: com o ás, o rei e a dama da mesa, forma uma sequência até o ás. Ana mostra os dois ases: com o ás e os dois seis da mesa, forma um full house, três ases e dois seis. Repare que cada um usou as duas cartas da mão. Full house vence sequência, e o pote de duzentos e dois reais vai para Ana.",
+   "voice": "Agora é o showdown, a hora de mostrar as cartas. Caio mostra valete e dez: com o Ás, o rei e a dama da mesa, forma uma sequência até o Ás. Ana mostra os dois Ases: com o Ás e os dois seis da mesa, forma um full house, três Ases e dois seis. Repare que cada um usou as duas cartas da mão. Full house vence sequência, e o pote de duzentos e dois reais vai para Ana.",
    "visual": {
     "mode": "hand",
     "dealer": 3,
@@ -837,7 +837,7 @@
        2,
        4
       ],
-      "text": "Full house de ases com seis"
+      "text": "Full house de Ases com seis"
      },
      {
       "type": "award",
@@ -964,7 +964,7 @@
    "id": "r22",
    "chapter": "Formação da mão",
    "title": "Uma carta da mão já basta",
-   "voice": "Com duas cartas na mão, você forma a melhor mão de cinco como no Texas Hold’em: pode usar as duas, uma só ou nenhuma. Aqui há quatro copas na mesa, e Ana tem o ás de copas: o flush mais alto possível. Não há o que melhorar, então ela mantém as três e descarta um sete. Uma carta da mão já basta para o flush.",
+   "voice": "Com duas cartas na mão, você forma a melhor mão de cinco como no Texas Hold’em: pode usar as duas, uma só ou nenhuma. Aqui há quatro copas na mesa, e Ana tem o Ás de copas: o flush mais alto possível. Não há o que melhorar, então ela mantém as três e descarta um sete. Uma carta da mão já basta para o flush.",
    "visual": {
     "mode": "hand",
     "dealer": 3,
@@ -1041,7 +1041,7 @@
        2,
        3
       ],
-      "text": "Flush de copas com o ás"
+      "text": "Flush de copas com o Ás"
      }
     ],
     "banner": "River · descarte"
@@ -1051,7 +1051,7 @@
    "id": "r23",
    "chapter": "Formação da mão",
    "title": "Ranking clássico",
-   "voice": "O ranking é o clássico. Sequência vence trinca. Já o full house fica acima de qualquer flush, mesmo do mais alto. E ás, dois, três, quatro e cinco formam a sequência mais baixa.",
+   "voice": "O ranking é o clássico. Sequência vence trinca. Já o full house fica acima de qualquer flush, mesmo do mais alto. E Ás, dois, três, quatro e cinco formam a sequência mais baixa.",
    "visual": {
     "mode": "steps",
     "lines": [

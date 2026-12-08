@@ -2,15 +2,15 @@ Esta é a Zero Tilt Academy. Na aula quatro do módulo zero, vamos estudar as re
 
 Você disputa potes. Se todos os adversários desistirem, você vence sem mostrar as cartas, e isso pode acontecer com uma aposta de valor ou com um blefe. Quando há showdown, comparam-se as melhores mãos de cinco cartas entre os jogadores que disputam cada pote. Empates dividem o pote, e all-ins de valores diferentes podem criar potes paralelos.
 
-O ranking clássico, do maior para o menor, começa pelo royal flush, a sequência do mesmo naipe do dez ao ás. Depois vêm o straight flush, a quadra, o full house e, em seguida, o flush, com cinco cartas do mesmo naipe.
+O ranking clássico, do maior para o menor, começa pelo royal flush, a sequência do mesmo naipe do dez ao Ás. Depois vêm o straight flush, a quadra, o full house e, em seguida, o flush, com cinco cartas do mesmo naipe.
 
-Abaixo do flush vêm a sequência, a trinca, os dois pares, um par e, por último, a carta alta. Na sequência ás, dois, três, quatro e cinco, o ás vale baixo: ela perde para a sequência do dois ao seis. E os naipes nunca desempatam mãos equivalentes.
+Abaixo do flush vêm a sequência, a trinca, os dois pares, um par e, por último, a carta alta. Na sequência Ás, dois, três, quatro e cinco, o Ás vale baixo: ela perde para a sequência do dois ao seis. E os naipes nunca desempatam mãos equivalentes.
 
-A ZT tem quatro modalidades. O Texas Hold'em usa cinquenta e duas cartas e duas privadas, e no showdown pode usar zero, uma ou duas delas. O Short Deck usa trinta e seis cartas, do seis ao ás, e na ZT a trinca vence a sequência e o flush vence o full house. O Omaha de quatro cartas usa o ranking clássico e exige exatamente duas privadas e três comunitárias. E o Brazilian Pineapple começa com três privadas, termina com duas e forma a mão como no Hold'em.
+A ZT tem quatro modalidades. O Texas Hold'em usa cinquenta e duas cartas e duas privadas, e no showdown pode usar zero, uma ou duas delas. O Short Deck usa trinta e seis cartas, do seis ao Ás, e na ZT a trinca vence a sequência e o flush vence o full house. O Omaha de quatro cartas usa o ranking clássico e exige exatamente duas privadas e três comunitárias. E o Brazilian Pineapple começa com três privadas, termina com duas e forma a mão como no Hold'em.
 
 Check só existe quando não há valor a pagar. Call cobre a aposta, bet inicia uma aposta na rodada e raise aumenta uma aposta existente. No pré-flop, com três ou mais jogadores, a ação começa à esquerda do big blind; depois do flop, no primeiro jogador ativo à esquerda do botão. Em heads-up, o botão é o small blind: age primeiro no pré-flop e por último depois. E, na ZT, os blinds podem ter o mesmo valor: confira a mesa.
 
-Agora o desempate. No river, a mesa mostra ás, dama, oito, quatro e dois, e o pote tem vinte big blinds. Você tem ás e rei; o rival tem ás e valete, e os dois vão ao showdown. Compare primeiro a categoria: os dois têm um par de ases. Depois os kickers: as suas cinco cartas são ás, ás, rei, dama e oito, e as dele são ás, ás, dama, valete e oito. O rei decide o confronto, e o dois não entra em nenhuma das duas mãos.
+Agora o desempate. No river, a mesa mostra Ás, dama, oito, quatro e dois, e o pote tem vinte big blinds. Você tem Ás e rei; o rival tem Ás e valete, e os dois vão ao showdown. Compare primeiro a categoria: os dois têm um par de Ases. Depois os kickers: as suas cinco cartas são Ás, Ás, rei, dama e oito, e as dele são Ás, Ás, dama, valete e oito. O rei decide o confronto, e o dois não entra em nenhuma das duas mãos.
 
 Agora os potes paralelos. Imagine três jogadores comprometendo vinte, cinquenta e cem fichas, sem outros participantes nem taxas. O pote principal tem sessenta: vinte de cada um. Há um pote paralelo de sessenta: trinta dos dois que mais investiram. E as cinquenta fichas sem cobertura voltam ao maior apostador. Quem só investiu vinte não pode ganhar o paralelo.
 
@@ -20,6 +20,6 @@ Exercício. Três jogadores vão all-in com dez, quarenta e quarenta fichas, sem
 
 Resposta: A. O pote principal junta dez de cada jogador: trinta fichas. O paralelo junta os trinta restantes dos dois maiores: sessenta fichas. Nenhuma ficha volta, porque os dois maiores investiram o mesmo valor.
 
-Agora leve a aula para a mesa de treino. Classifique a mão e compare os kickers antes de agir: um par de ases usa rei, dama e oito como kickers. Observe também se a aposta do adversário muda o preço. Comece pelo treino guiado, repita no modo desafio e use o replay para comparar a outra linha na mesma distribuição.
+Agora leve a aula para a mesa de treino. Classifique a mão e compare os kickers antes de agir: um par de Ases usa rei, dama e oito como kickers. Observe também se a aposta do adversário muda o preço. Comece pelo treino guiado, repita no modo desafio e use o replay para comparar a outra linha na mesma distribuição.
 
 Registre sua justificativa no caderno: acertar a leitura e respeitar as hipóteses importa mais do que ganhar a mão. O treino usa fichas sem valor, e este curso não promete lucro.

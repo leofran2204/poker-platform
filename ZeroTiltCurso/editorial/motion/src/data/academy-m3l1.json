@@ -44,7 +44,7 @@
    "id": "m3l1-03",
    "chapter": "Exemplo guiado",
    "title": "Top pair no flop",
-   "voice": "Veja o exemplo. Os blinds entram, e você abre no botão com ás de espadas e dama de ouros, para dois big blinds e meio. O jogador do small blind desiste, e quem está no big blind paga. O flop vem dama de espadas, oito de paus e três de copas. Quem está no big blind dá check, você aposta dois com top pair, e ele paga.",
+   "voice": "Veja o exemplo. Os blinds entram, e você abre no botão com Ás de espadas e dama de ouros, para dois big blinds e meio. O jogador do small blind desiste, e quem está no big blind paga. O flop vem dama de espadas, oito de paus e três de copas. Quem está no big blind dá check, você aposta dois com top pair, e ele paga.",
    "visual": {
     "mode": "hand",
     "variant": "holdem",
@@ -229,7 +229,7 @@
    "id": "m3l1-05",
    "chapter": "Leitura do turn",
    "title": "O rei favorece quem?",
-   "voice": "Um rei pode ajudar parte do range de quem abriu, como ás e rei. Mas também melhora quem pagou: rei e dama vira dois pares, e outros reis que pagaram o flop passam na frente da sua dama. Por isso, não trate toda carta alta como uma carta que assusta automaticamente.",
+   "voice": "Um rei pode ajudar parte do range de quem abriu, como Ás e rei. Mas também melhora quem pagou: rei e dama vira dois pares, e outros reis que pagaram o flop passam na frente da sua dama. Por isso, não trate toda carta alta como uma carta que assusta automaticamente.",
    "visual": {
     "mode": "compare",
     "columns": [
@@ -239,7 +239,7 @@
        "Alguns reis fortes, como AK"
       ],
       "cues": [
-       "como ás e rei"
+       "como Ás e rei"
       ],
       "tone": "mint"
      },
@@ -283,7 +283,7 @@
    "id": "m3l1-07",
    "chapter": "Valor, blefe ou proteção",
    "title": "Diga quem paga e quem desiste",
-   "voice": "Antes de apostar, diga quais mãos piores pagam e quais melhores desistem. Com ás e dama neste turn, algumas damas piores e alguns projetos podem pagar, mas quase nenhuma mão melhor desiste. Negar equity aos projetos pode fazer parte da razão, mas compare isso com o risco de enfrentar um raise e com o valor do check. Apostar aqui não vira, automaticamente, um segundo barril polarizado.",
+   "voice": "Antes de apostar, diga quais mãos piores pagam e quais melhores desistem. Com Ás e dama neste turn, algumas damas piores e alguns projetos podem pagar, mas quase nenhuma mão melhor desiste. Negar equity aos projetos pode fazer parte da razão, mas compare isso com o risco de enfrentar um raise e com o valor do check. Apostar aqui não vira, automaticamente, um segundo barril polarizado.",
    "visual": {
     "mode": "steps",
     "lines": [
@@ -321,7 +321,7 @@
    "id": "m3l1-quiz",
    "chapter": "Exercício",
    "title": "Sua vez",
-   "voice": "Exercício. O flop foi dama, oito e três, e o turn trouxe o rei de ouros. Qual destas mãos de quem pagou melhorou com o rei? A: oito e sete de copas. B: rei de paus e dama de copas. C: ás e cinco de paus. Pause o vídeo e responda.",
+   "voice": "Exercício. O flop foi dama, oito e três, e o turn trouxe o rei de ouros. Qual destas mãos de quem pagou melhorou com o rei? A: oito e sete de copas. B: rei de paus e dama de copas. C: Ás e cinco de paus. Pause o vídeo e responda.",
    "visual": {
     "mode": "quiz",
     "question": "Flop Q♠ 8♣ 3♥, turn K♦. Qual destas mãos de quem pagou melhorou com o rei?",
@@ -339,7 +339,7 @@
      {
       "key": "C",
       "text": "A♣ 5♣",
-      "cue": "C ás"
+      "cue": "C Ás"
      }
     ],
     "correct": "B",
@@ -356,7 +356,7 @@
    "id": "m3l1-answer",
    "chapter": "Exercício",
    "title": "Resposta",
-   "voice": "Resposta: B. Rei e dama tinha top pair no flop e virou dois pares no turn. Oito e sete continua com o mesmo par de oitos, e ás e cinco continua sem par. O rei também melhora o range de quem pagou.",
+   "voice": "Resposta: B. Rei e dama tinha top pair no flop e virou dois pares no turn. Oito e sete continua com o mesmo par de oitos, e Ás e cinco continua sem par. O rei também melhora o range de quem pagou.",
    "visual": {
     "mode": "answer",
     "question": "Flop Q♠ 8♣ 3♥, turn K♦. Qual destas mãos de quem pagou melhorou com o rei?",
@@ -374,7 +374,7 @@
      {
       "key": "C",
       "text": "A♣ 5♣",
-      "cue": "C ás"
+      "cue": "C Ás"
      }
     ],
     "correct": "B",

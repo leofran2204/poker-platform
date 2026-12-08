@@ -3,7 +3,7 @@ type BrandMarkProps = {
   className?: string;
 };
 
-/** Símbolo oficial (ás). O nome “Zero Tilt” fica em tipo ao lado. */
+/** Símbolo oficial (Ás). O nome “Zero Tilt” fica em tipo ao lado. */
 export function BrandMark({ size = 28, className }: BrandMarkProps) {
   return (
     <img

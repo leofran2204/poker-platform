@@ -43,7 +43,7 @@
    "id": "m5l2-03",
    "chapter": "Escolha pares privados",
    "title": "Qual par forma a mão",
-   "voice": "Veja um exemplo. No flop, a mesa mostra dez e nove de copas e oito de paus. Você tem ás e rei de copas, dama e valete de paus. Com o par dama e valete, você forma uma sequência até a dama. Já o par ás e rei de copas ainda não forma flush: há duas copas na mão, mas só duas na mesa.",
+   "voice": "Veja um exemplo. No flop, a mesa mostra dez e nove de copas e oito de paus. Você tem Ás e rei de copas, dama e valete de paus. Com o par dama e valete, você forma uma sequência até a dama. Já o par Ás e rei de copas ainda não forma flush: há duas copas na mão, mas só duas na mesa.",
    "visual": {
     "mode": "hand",
     "variant": "holdem",
@@ -135,13 +135,13 @@
   {
    "id": "m5l2-05",
    "chapter": "Contagem e leitura",
-   "title": "Um ás sozinho não faz flush",
-   "voice": "Um único ás de copas na mão não basta para flush, nem com quatro copas na mesa, porque a mão usa exatamente duas privadas. Esse ás pode remover combinações dos rivais, mas não fabrica um flush seu. E ter uma mão feita e um projeto ao mesmo tempo não permite usar as quatro privadas na mesma combinação.",
+   "title": "Um Ás sozinho não faz flush",
+   "voice": "Um único Ás de copas na mão não basta para flush, nem com quatro copas na mesa, porque a mão usa exatamente duas privadas. Esse Ás pode remover combinações dos rivais, mas não fabrica um flush seu. E ter uma mão feita e um projeto ao mesmo tempo não permite usar as quatro privadas na mesma combinação.",
    "visual": {
     "mode": "compare",
     "columns": [
      {
-      "title": "Um ás de copas sozinho",
+      "title": "Um Ás de copas sozinho",
       "items": [
        "Não faz flush",
        "Remove combinações rivais"

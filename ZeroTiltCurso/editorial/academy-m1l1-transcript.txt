@@ -14,7 +14,7 @@ Antes de agir, registre duas coisas: o tamanho da abertura e o que você vai faz
 
 Agora, conte combinações. A grade mostra as cento e sessenta e nove classes de mãos iniciais. Na diagonal ficam os pares: cada um tem seis combinações. Acima dela, as mãos do mesmo naipe, com quatro combinações cada. Abaixo, as de naipes diferentes, com doze. Somando tudo, são mil trezentas e vinte e seis mãos possíveis.
 
-Um exemplo: ás e rei têm quatro combinações do mesmo naipe e doze de naipes diferentes, dezesseis no total. Abrir uma classe em metade das vezes não quer dizer que cada combinação apareceu metade das vezes. Primeiro defina quais classes entram, e em que cenário.
+Um exemplo: Ás e rei têm quatro combinações do mesmo naipe e doze de naipes diferentes, dezesseis no total. Abrir uma classe em metade das vezes não quer dizer que cada combinação apareceu metade das vezes. Primeiro defina quais classes entram, e em que cenário.
 
 Os outros fatores também mudam a conta. Uma abertura pode receber call, raise ou fold. Stacks menores deixam as decisões seguintes mais rasas; stacks maiores aumentam o peso da posição e das mãos que formam combinações fortes. Rake e cap mudam o valor de continuar. Por isso, os treinos usam rake zero e stacks declarados, e o resultado não é uma tabela pronta para qualquer mesa do lobby.
 

@@ -1,13 +1,13 @@
 {
   "lessonId": "m5l3",
-  "contentHash": "915df801480d05aca8d7d55431409140eb15104655b972a2dbaae55115ae50a2",
+  "contentHash": "14cefda15c46347847497d213ebe313c80ea86b55b091e329f07cbaa7e9ff2a0",
   "filename": "zt-academy-m5l3-v4",
   "title": "Aula m5l3 — Três cartas, três trocas e um descarte",
   "renderer": "remotion",
   "rendererVersion": 2,
   "composition": "AcademyM5L3",
   "script": "src/data/academy-m5l3.json",
-  "scriptHash": "9280df83d8d61d79a98cff7ef7888819606a1313024dc2b941b18b273ccbfc44",
+  "scriptHash": "6fc996ae4dfdb194d8ed2260f3930594857c21e2dbb42e14a91850c6af48087e",
   "bettingRuleVersion": "pineapple_draw_v4",
   "durationSeconds": 332.78,
   "width": 1920,
@@ -17,7 +17,7 @@
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
-  "narrationHash": "295130ca354512dec9b41de610e0b32ff7fc49b2dcd012ae1114f02a781aadda",
+  "narrationHash": "fbbb448049e2253d64079e767590ffaf1fb873e1e58c8a04cdf98d51e6cca518",
   "chapters": [
     {
       "start": 0.0,
@@ -55,8 +55,8 @@
   "sha256": "067b39924fab9a5f52170c0b8f67bbccead37f149650db2f6e085fd04c9458f6",
   "assetHashes": {
     "mp4": "067b39924fab9a5f52170c0b8f67bbccead37f149650db2f6e085fd04c9458f6",
-    "vtt": "7c29a45e1d4fc14115a1dacf8e0d384fe109516add8467a722e72f25fdf7a2bc",
+    "vtt": "b938168886764d0a54016d614ce1cf5071628ba8d1272a563ac3ba8b5148ef69",
     "webp": "77638c5f322cfbf38ef6b1e39a890dfbe36cd56d97a30ce08399e791929272a9"
   },
-  "mediaRevision": "51eb9e4d7cafab5f3e10f298f093bf0936fdfe2f858b3b69879159c48797d0c7"
+  "mediaRevision": "c9d56f877c7d1e45f6b9730b0fd61b971a25920e021587b2d64ff227579e5b83"
 }

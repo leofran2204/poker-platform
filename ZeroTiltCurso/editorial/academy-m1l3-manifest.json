@@ -1,13 +1,13 @@
 {
   "lessonId": "m1l3",
-  "contentHash": "470bc06a215489dcf6ea2a1b5cb73719f41d57f676c8b337baedb3fd78c8963a",
+  "contentHash": "7e7f6b5ba62a8ced0ecd76915aaf6f2dc32df0745cfe7c19ebc677495e16ae6c",
   "filename": "zt-academy-m1l3-v4",
   "title": "Aula m1l3 — 3-bet por valor e 3-bet light com bloqueadores",
   "renderer": "remotion",
   "rendererVersion": 2,
   "composition": "AcademyM1L3",
   "script": "src/data/academy-m1l3.json",
-  "scriptHash": "d077535dacc74a248a4f5444f63f71a05ac31ada86f8afcdf1258e127b783630",
+  "scriptHash": "c47c314001aab4bf5bf1929c29b6b638df6337526bf902106c43cb4e83ca1402",
   "durationSeconds": 206.91,
   "width": 1920,
   "height": 1080,
@@ -16,7 +16,7 @@
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
-  "narrationHash": "10d1dfe7546c5c26257f3fdca13b52c24877653902471efdfc315febb3051d29",
+  "narrationHash": "ca1bae7d1421695c5786812c58d762eb0fa872f7f7dce41904b042382aa3de67",
   "chapters": [
     {
       "start": 0.0,
@@ -62,8 +62,8 @@
   "sha256": "967c073fa746b346bcd2e33cc6d4e0453cb6726713cf88c205fbf3d7ddd057d4",
   "assetHashes": {
     "mp4": "967c073fa746b346bcd2e33cc6d4e0453cb6726713cf88c205fbf3d7ddd057d4",
-    "vtt": "3c768f3aa18478477487f86f11dbd73a893023b9d6d5b8c8ccd5d5f623c26578",
+    "vtt": "ac15dcb1bc6e22a2b1ec3dc740b8506b90b6b7c9d3b538600ce90cf6944788d0",
     "webp": "c53f50c4f27bcef3e92d17181bbf071ea3a502ffcbedcf0e7f39d049c82dde10"
   },
-  "mediaRevision": "4fd59aeb877b0feb9429f3047b6c8f7c064232a212b662fb566bd0b0053bd278"
+  "mediaRevision": "92fdf42c117f54249a761f00a7862f501fb58b05d481c8209e5c5190bb626a78"
 }

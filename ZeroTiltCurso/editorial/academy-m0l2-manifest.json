@@ -1,13 +1,13 @@
 {
   "lessonId": "m0l2",
-  "contentHash": "a9a49ed16636a5e979a698e6d69613f80406e8f2877df727b172f7af19c2643b",
+  "contentHash": "9c1e5f6c79055b3eb77d5710f823fbd0522df50e07dc39cc788147b87d99e3dc",
   "filename": "zt-intro-m0l2-v4",
   "title": "Aula m0l2 — Do Mississippi ao mundo",
   "renderer": "remotion",
   "rendererVersion": 2,
   "composition": "AcademyM0L2",
   "script": "src/data/academy-m0l2.json",
-  "scriptHash": "931ae47495b67ea35ad12599492885b7105cfbbd9ae2b5a4d0441462df801d1a",
+  "scriptHash": "6c929cf0d3f00caa9366d1b31dec4bc7b12607c60e406f54fbc13b97ca8c5e3b",
   "durationSeconds": 276.67,
   "width": 1920,
   "height": 1080,
@@ -16,7 +16,7 @@
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
-  "narrationHash": "25206cdcf881f3173c7f30131f1b5551023e627ffa6da4098ae83029b22540e3",
+  "narrationHash": "cf682a18c12368c2dbcd3c3bf6182403427bcceebd8f87cbd59d6238ee1258cd",
   "chapters": [
     {
       "start": 0.0,
@@ -74,8 +74,8 @@
   "sha256": "bea2d616536ae41b8cce41d5df86607b3c688e8db744268c460c6f94b9901188",
   "assetHashes": {
     "mp4": "bea2d616536ae41b8cce41d5df86607b3c688e8db744268c460c6f94b9901188",
-    "vtt": "badc31f1cdc3561a428bb51c6eb8580e816eb45d72f20f0c18893c15349b9daa",
+    "vtt": "4915b1a25bab9c301bec726b5060bfea0fd571b714fd8e516b9af93a3c0c0cc2",
     "webp": "65240650135fbd1a4ede47fc3a70aa66fefeb47052295a15801330ef0d083550"
   },
-  "mediaRevision": "a5d1e465c3929b4f3bee162078e0d46ce0750f1ff1b222b47b302c3298960fe7"
+  "mediaRevision": "a3d856ef18bf540f6cffb185cdf7bce0dfda07bca0cd1bd097a68c1c532f4e24"
 }

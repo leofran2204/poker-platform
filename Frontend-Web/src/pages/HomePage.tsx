@@ -19,7 +19,7 @@ const reveal = {
 };
 const VARIANTS = [
   ["pineapple","Brazilian Pineapple","Exclusivo ZT Poker","♥","Três cartas na mão. No flop, no turn e no river, na sua vez, mantenha ou troque uma antes de apostar. No river, depois da troca, descarte uma, aberta para a mesa, e jogue com duas.","3 cartas · 3 trocas · 1 descarte"],
-  ["shortdeck","Short Deck","Outra dinâmica","♦","Do 6 ao ás. Aqui, flush supera full house e trinca supera sequência.","36 cartas"],
+  ["shortdeck","Short Deck","Outra dinâmica","♦","Do 6 ao Ás. Aqui, flush supera full house e trinca supera sequência.","36 cartas"],
   ["omaha","No Limit Omaha","Mais combinações","♣","Quatro cartas na mão. Use exatamente duas delas e três comunitárias.","2 + 3 no showdown"],
   ["holdem","Texas Hold’em","O clássico","♠","Duas cartas na mão, cinco na mesa. Forme a melhor combinação de cinco.","52 cartas"],
 ];

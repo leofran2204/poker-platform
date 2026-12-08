@@ -1,13 +1,13 @@
 {
   "lessonId": "m3l1",
-  "contentHash": "d819e4918375f26849341c76ef5dad18c34b78db36ddcf59f4c1373aa4fafcaa",
+  "contentHash": "090e2d0fdbcabd33b997243800640a76ca663cbac9ae305c3683d5275b989ebf",
   "filename": "zt-academy-m3l1-v4",
   "title": "Aula m3l1 — Double barrel: cartas que assustam e tamanho no turn",
   "renderer": "remotion",
   "rendererVersion": 2,
   "composition": "AcademyM3L1",
   "script": "src/data/academy-m3l1.json",
-  "scriptHash": "23215d28a5f418f36482f47baa1f85496467d9acdd081ca14abe74939081cd20",
+  "scriptHash": "185d49f57501fe62455866f711005d5f3c853a4fc83700390eedbd1feafcd05e",
   "durationSeconds": 226.15,
   "width": 1920,
   "height": 1080,
@@ -16,7 +16,7 @@
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
-  "narrationHash": "b6b653912238ef08ba618558f548e0407aac0bcbdda653c391ae185b5853304c",
+  "narrationHash": "0fb18c5ee5d79cd3b732ea9f65be5359259e8187a610fe3ec43360a8c21da2bb",
   "chapters": [
     {
       "start": 0.0,
@@ -58,8 +58,8 @@
   "sha256": "7f27f9b9721002d564952f082f89ca6816c976eddcbec2e201ffc2c19f72b149",
   "assetHashes": {
     "mp4": "7f27f9b9721002d564952f082f89ca6816c976eddcbec2e201ffc2c19f72b149",
-    "vtt": "1fdb8cbb515b205478da7fa3e14a033e585ea12a994e8cd07879ce5564fa7dea",
+    "vtt": "ae6cfc2521a6de000bfe7b24e37b9694b4fadb40f09b5aa5568e464107c355ab",
     "webp": "8919001c9f33922613b7c42cef9d91fcd239036655d6bc4816d965144a29f61b"
   },
-  "mediaRevision": "bc0ec9c36fadd099fd1a68330786f2add6d9a3c6a8237ea7ab71e10daf8c3fb9"
+  "mediaRevision": "a28e96c66b061c5bdc4aa1b489ad00a838d0b80f60cefdd04188873ab0247b9b"
 }

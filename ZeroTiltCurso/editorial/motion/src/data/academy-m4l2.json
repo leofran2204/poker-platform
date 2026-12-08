@@ -43,7 +43,7 @@
    "id": "m4l2-03",
    "chapter": "Preço e frequência",
    "title": "Aposta do tamanho do pote",
-   "voice": "Veja um river disputado entre dois jogadores. A mesa mostra valete, dez, cinco, dois e nove, e o pote tem vinte big blinds. Você está no big blind com dois ases. Você dá check, e o rival aposta vinte big blinds, o tamanho do pote.",
+   "voice": "Veja um river disputado entre dois jogadores. A mesa mostra valete, dez, cinco, dois e nove, e o pote tem vinte big blinds. Você está no big blind com dois Ases. Você dá check, e o rival aposta vinte big blinds, o tamanho do pote.",
    "visual": {
     "mode": "hand",
     "variant": "holdem",
@@ -183,17 +183,17 @@
    "id": "m4l2-07",
    "chapter": "Blockers",
    "title": "Conte o que foi removido",
-   "voice": "Agora vamos aos blockers, as cartas suas que removem combinações do rival. Nesta mesa, rei e dama formam a sequência até o rei, a maior possível. Dois ases não removem nenhum rei nem nenhuma dama dessa combinação. Se você tivesse uma dama, removeria algumas combinações de rei e dama, mas também poderia retirar blefes que usam uma dama.",
+   "voice": "Agora vamos aos blockers, as cartas suas que removem combinações do rival. Nesta mesa, rei e dama formam a sequência até o rei, a maior possível. Dois Ases não removem nenhum rei nem nenhuma dama dessa combinação. Se você tivesse uma dama, removeria algumas combinações de rei e dama, mas também poderia retirar blefes que usam uma dama.",
    "visual": {
     "mode": "compare",
     "columns": [
      {
-      "title": "Dois ases",
+      "title": "Dois Ases",
       "items": [
        "Não removem rei nem dama"
       ],
       "cues": [
-       "Dois ases não removem"
+       "Dois Ases não removem"
       ],
       "tone": "danger"
      },
@@ -295,7 +295,7 @@
    "id": "m4l2-30",
    "chapter": "Laboratório",
    "title": "Leve a aula para a mesa",
-   "voice": "Agora leve a aula para a mesa de treino. Dois ases não bloqueiam rei e dama. Não use a força absoluta do overpair para inventar a frequência de blefes, e faça a conta do preço antes de pagar. Comece pelo treino guiado, repita no modo desafio e use o replay para comparar a outra linha na mesma distribuição.",
+   "voice": "Agora leve a aula para a mesa de treino. Dois Ases não bloqueiam rei e dama. Não use a força absoluta do overpair para inventar a frequência de blefes, e faça a conta do preço antes de pagar. Comece pelo treino guiado, repita no modo desafio e use o replay para comparar a outra linha na mesma distribuição.",
    "visual": {
     "mode": "steps",
     "lines": [

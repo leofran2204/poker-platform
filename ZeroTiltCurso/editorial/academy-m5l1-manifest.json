@@ -1,13 +1,13 @@
 {
   "lessonId": "m5l1",
-  "contentHash": "e7f0a57b7d2415a82e5f84c364ed3f952b2928ffbd3d3ffa927b11ad77727ca8",
+  "contentHash": "3ee1ee8ea9fa8fe1db96c2b54697fdf7ee6076e1e80b103cebf5c5142e5ef98e",
   "filename": "zt-academy-m5l1-v4",
   "title": "Aula m5l1 — Texas Hold'em Short Deck: 36 cartas",
   "renderer": "remotion",
   "rendererVersion": 2,
   "composition": "AcademyM5L1",
   "script": "src/data/academy-m5l1.json",
-  "scriptHash": "d8d68a9024006dfe3f9f4ffeaf1267b2d52f043e9f049fff66663a0f8747c71f",
+  "scriptHash": "b5d37c146d4c39758f172e97853583d2f355b50c69bdf11671fd8cf065e7b355",
   "durationSeconds": 210.6,
   "width": 1920,
   "height": 1080,
@@ -16,7 +16,7 @@
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
-  "narrationHash": "a30c7f5328118b8c1712287c9f5ee23ed063111381c77eb8aa4361b1c80dabdf",
+  "narrationHash": "28d2da12fee99e9b73681a5a4ae949e0cbe8dfb8bcee1ec91ccd9ffe7c99cb55",
   "chapters": [
     {
       "start": 0.0,
@@ -32,7 +32,7 @@
     },
     {
       "start": 59.93,
-      "title": "O ás abaixo do seis"
+      "title": "O Ás abaixo do seis"
     },
     {
       "start": 86.2,
@@ -58,8 +58,8 @@
   "sha256": "b1629a219c475277dc209844283e15740e4c55acf630b097696d07231564cf6a",
   "assetHashes": {
     "mp4": "b1629a219c475277dc209844283e15740e4c55acf630b097696d07231564cf6a",
-    "vtt": "caf5ef66a25f552159b56e07573eab28dfd7c861e4938f7e50a4688df13c72e0",
+    "vtt": "5549314234b20a966152cb1e7d8667d16b840c1d6921a72dd6eef047271afe9e",
     "webp": "a26c820e54219bff7493fbe20667bfd87a65234d12614fd19ab7312c04cf5093"
   },
-  "mediaRevision": "1c9e2873af848920958a43aa5deba61d7ea7311d3cb803946e3cc55d225dc85b"
+  "mediaRevision": "daba5b6730a9e085a84b5708136c35cffc58446feebaaa1e8838dddbe877302d"
 }

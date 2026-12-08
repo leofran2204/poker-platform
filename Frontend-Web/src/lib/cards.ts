@@ -84,13 +84,13 @@ export function extractConcreteCardCodes(token: string): string[] {
  */
 const BARE_ACE_WORDS = new Set(["As", "Ah", "Ad", "Ac"]);
 
-/** Token é um "ás nu" ambíguo (exige contexto para virar carta). */
+/** Token é um "Ás nu" ambíguo (exige contexto para virar carta). */
 export function isBareAceWord(token: string): boolean {
   return BARE_ACE_WORDS.has(token);
 }
 
 /**
- * Um "ás nu" só vira carta se o token vizinho (anterior ou próximo)
+ * Um "Ás nu" só vira carta se o token vizinho (anterior ou próximo)
  * também for código de carta — ex. "As Kh" sim, "As cartas" não.
  * A forma explícita A[s] nunca depende de vizinho.
  */

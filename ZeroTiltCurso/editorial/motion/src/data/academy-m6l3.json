@@ -47,7 +47,7 @@
    "id": "m6l3-03",
    "chapter": "Decisão e resultado",
    "title": "Uma boa decisão que perde",
-   "voice": "Veja uma mão para revisar. No turn, o pote tem quarenta big blinds, e a mesa mostra valete e sete de copas, dois de paus e cinco de espadas. Você tem dois ases. O rival vai all-in com oitenta, e você paga. Ele mostra rei e dama de copas, um projeto de flush. O river traz o três de copas, e o pote vai para ele.",
+   "voice": "Veja uma mão para revisar. No turn, o pote tem quarenta big blinds, e a mesa mostra valete e sete de copas, dois de paus e cinco de espadas. Você tem dois Ases. O rival vai all-in com oitenta, e você paga. Ele mostra rei e dama de copas, um projeto de flush. O river traz o três de copas, e o pote vai para ele.",
    "visual": {
     "mode": "hand",
     "variant": "holdem",
@@ -127,7 +127,7 @@
    "id": "m6l3-04",
    "chapter": "Decisão e resultado",
    "title": "O que se sabia no call",
-   "voice": "Agora revise com o que se sabia no momento do call. Contra rei e dama de copas, os seus ases venciam cerca de setenta e nove vírgula cinco por cento das vezes. O rival precisava de uma das nove copas entre quarenta e quatro cartas. A derrota veio da carta do river, e não de um erro na decisão.",
+   "voice": "Agora revise com o que se sabia no momento do call. Contra rei e dama de copas, os seus Ases venciam cerca de setenta e nove vírgula cinco por cento das vezes. O rival precisava de uma das nove copas entre quarenta e quatro cartas. A derrota veio da carta do river, e não de um erro na decisão.",
    "visual": {
     "mode": "money",
     "metrics": [
@@ -251,7 +251,7 @@
    "id": "m6l3-quiz",
    "chapter": "Exercício",
    "title": "Sua vez",
-   "voice": "Exercício. Texas, no river. A mesa tem rei de espadas, rei de ouros, sete de paus, sete de copas e dois de espadas. Você tem ás de paus e três de ouros, e o rival tem dama de paus e valete de ouros. Quem leva o pote? A: divisão, porque a mesa joga para os dois. B: você, pelo ás. C: o rival, pela dama e pelo valete. Pause o vídeo e responda.",
+   "voice": "Exercício. Texas, no river. A mesa tem rei de espadas, rei de ouros, sete de paus, sete de copas e dois de espadas. Você tem Ás de paus e três de ouros, e o rival tem dama de paus e valete de ouros. Quem leva o pote? A: divisão, porque a mesa joga para os dois. B: você, pelo Ás. C: o rival, pela dama e pelo valete. Pause o vídeo e responda.",
    "visual": {
     "mode": "quiz",
     "question": "Texas, river: a mesa tem K♠ K♦ 7♣ 7♥ 2♠. Você tem A♣ 3♦, e o rival tem Q♣ J♦. Quem leva o pote?",
@@ -263,8 +263,8 @@
      },
      {
       "key": "B",
-      "text": "Você, pelo ás",
-      "cue": "B você, pelo ás"
+      "text": "Você, pelo Ás",
+      "cue": "B você, pelo Ás"
      },
      {
       "key": "C",
@@ -291,7 +291,7 @@
    "id": "m6l3-answer",
    "chapter": "Exercício",
    "title": "Resposta",
-   "voice": "Resposta: B. Os dois têm dois pares, reis e setes, que vêm da mesa. A quinta carta decide: o seu ás vence a dama do rival. A mesa só jogaria sozinha se ninguém tivesse uma carta maior que o dois de espadas para a quinta posição.",
+   "voice": "Resposta: B. Os dois têm dois pares, reis e setes, que vêm da mesa. A quinta carta decide: o seu Ás vence a dama do rival. A mesa só jogaria sozinha se ninguém tivesse uma carta maior que o dois de espadas para a quinta posição.",
    "visual": {
     "mode": "answer",
     "question": "Texas, river: a mesa tem K♠ K♦ 7♣ 7♥ 2♠. Você tem A♣ 3♦, e o rival tem Q♣ J♦. Quem leva o pote?",
@@ -303,8 +303,8 @@
      },
      {
       "key": "B",
-      "text": "Você, pelo ás",
-      "cue": "B você, pelo ás"
+      "text": "Você, pelo Ás",
+      "cue": "B você, pelo Ás"
      },
      {
       "key": "C",
@@ -325,7 +325,7 @@
      "2s"
     ],
     "cue": "Resposta",
-    "explanation": "Reis e setes da mesa · ás vence a dama"
+    "explanation": "Reis e setes da mesa · Ás vence a dama"
    }
   },
   {

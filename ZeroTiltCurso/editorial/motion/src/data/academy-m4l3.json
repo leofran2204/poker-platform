@@ -24,7 +24,7 @@
    "id": "m4l3-02",
    "chapter": "Primeiro classifique a mão",
    "title": "Qual é a sua mão?",
-   "voice": "Comece pela mão. A mesa mostra nove e oito de copas, sete de paus e dois de ouros, e o pote tem vinte big blinds. Você tem valete e dez de copas. O river traz o ás de copas. Agora as suas cinco melhores cartas são ás, valete, dez, nove e oito de copas: um flush, e não apenas uma sequência.",
+   "voice": "Comece pela mão. A mesa mostra nove e oito de copas, sete de paus e dois de ouros, e o pote tem vinte big blinds. Você tem valete e dez de copas. O river traz o Ás de copas. Agora as suas cinco melhores cartas são Ás, valete, dez, nove e oito de copas: um flush, e não apenas uma sequência.",
    "visual": {
     "mode": "hand",
     "variant": "holdem",
@@ -92,7 +92,7 @@
    "id": "m4l3-03",
    "chapter": "Primeiro classifique a mão",
    "title": "Flush, mas não o nut flush",
-   "voice": "Mas esse flush ainda não é o nut flush, o maior possível. Com rei e dama de copas, o rival teria ás, rei, dama, nove e oito: um flush maior. E não há straight flush, porque falta uma carta de copas em sequência. Uma categoria errada contamina todo o plano de aposta.",
+   "voice": "Mas esse flush ainda não é o nut flush, o maior possível. Com rei e dama de copas, o rival teria Ás, rei, dama, nove e oito: um flush maior. E não há straight flush, porque falta uma carta de copas em sequência. Uma categoria errada contamina todo o plano de aposta.",
    "visual": {
     "mode": "money",
     "metrics": [
@@ -284,7 +284,7 @@
    "id": "m4l3-30",
    "chapter": "Laboratório",
    "title": "Leve a aula para a mesa",
-   "voice": "Agora leve a aula para a mesa de treino. Você tem um flush com ás, valete, dez, nove e oito. Um adversário com rei e dama de copas tem um flush maior, então a sua mão não é o nuts. Classifique a mão antes de comparar os tamanhos. Comece pelo treino guiado, repita no modo desafio e use o replay para comparar a outra linha na mesma distribuição.",
+   "voice": "Agora leve a aula para a mesa de treino. Você tem um flush com Ás, valete, dez, nove e oito. Um adversário com rei e dama de copas tem um flush maior, então a sua mão não é o nuts. Classifique a mão antes de comparar os tamanhos. Comece pelo treino guiado, repita no modo desafio e use o replay para comparar a outra linha na mesma distribuição.",
    "visual": {
     "mode": "steps",
     "lines": [

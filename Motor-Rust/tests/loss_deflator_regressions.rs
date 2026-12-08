@@ -511,11 +511,11 @@ fn pineapple_draw_turn_all_in_uses_cards_held_at_payment() {
     .unwrap();
     assert!(
         expected >= 0.85,
-        "trinca de ases favorita no turn: {expected}"
+        "trinca de Ases favorita no turn: {expected}"
     );
 
     let resolution = game.resolve_hand().unwrap();
-    // Sem rodada de descarte (all-in): fica com o par de ases, que faz a trinca.
+    // Sem rodada de descarte (all-in): fica com o par de Ases, que faz a trinca.
     assert_eq!(game.state.players[0].hole_cards, cards("As Ad"));
     assert_eq!(game.state.community_cards, cards("Ah 7c 2d 3h 4h"));
     let audit = resolution

@@ -1,13 +1,13 @@
 {
   "lessonId": "m5l4",
-  "contentHash": "2b3d33fbc307d1653513a6d77f4933909bfb4acd7a3a8f662afadc139804e3bf",
+  "contentHash": "2a048a8ccaf3a5315bf79b5441a6b94a85f9111a5d990bca5589019f01c472e3",
   "filename": "zt-academy-m5l4-v4",
   "title": "Aula m5l4 — Combinações, trocas e probabilidade",
   "renderer": "remotion",
   "rendererVersion": 2,
   "composition": "AcademyM5L4",
   "script": "src/data/academy-m5l4.json",
-  "scriptHash": "ea49c57b79d6bb2a41f428fb037a835d872fab6b91a9783be3a6ef651014587d",
+  "scriptHash": "a88ce43ae6fd8c27c0d34893871921ea16d7017d061ea505237dde71c965f687",
   "bettingRuleVersion": "pineapple_draw_v4",
   "durationSeconds": 165.89,
   "width": 1920,
@@ -17,7 +17,7 @@
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
-  "narrationHash": "418d16a74646bbdd684fa5198e03a692abf0ea86227405c17742ebf7dbea59dc",
+  "narrationHash": "7b0ae560fa37a48a696b75fa7777125a61a4ac133a4d787921bacbe71643ec12",
   "chapters": [
     {
       "start": 0.0,
@@ -47,8 +47,8 @@
   "sha256": "c5e4545df988181fc1e3018be8e8159b87be3811bb4ddc8962c60b4a7a64b719",
   "assetHashes": {
     "mp4": "c5e4545df988181fc1e3018be8e8159b87be3811bb4ddc8962c60b4a7a64b719",
-    "vtt": "ac8feb9623a5683e18a174583778dd959b53e752a5f95a6ae654e37b2a5b3d50",
+    "vtt": "79e59c4223c2270805b54e5d63850d4c8db707084291b41f5f4646a570917f5c",
     "webp": "e026604c20f77769a8464ce9eb846de5f5cb7d2da6cc4b00962e73320ff5a600"
   },
-  "mediaRevision": "45da4bd9dc4719f433720e9fe3b74d2a4e5ea0e35a8d19d64338587613d369d9"
+  "mediaRevision": "ac31c97c81dab957c354c7c807ed8982fb62b24f054a8eeb3874d914c70de907"
 }

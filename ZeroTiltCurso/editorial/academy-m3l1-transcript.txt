@@ -2,21 +2,21 @@ Esta é a Zero Tilt Academy. Na primeira aula do módulo três, vamos estudar o 
 
 Uma aposta no turn, depois de apostar no flop, precisa de uma razão. Ela pode receber de mãos piores, fazer mãos melhores desistirem, ou somar fold equity à chance de melhorar. A iniciativa, sozinha, não justifica a segunda aposta.
 
-Veja o exemplo. Os blinds entram, e você abre no botão com ás de espadas e dama de ouros, para dois big blinds e meio. O jogador do small blind desiste, e quem está no big blind paga. O flop vem dama de espadas, oito de paus e três de copas. Quem está no big blind dá check, você aposta dois com top pair, e ele paga.
+Veja o exemplo. Os blinds entram, e você abre no botão com Ás de espadas e dama de ouros, para dois big blinds e meio. O jogador do small blind desiste, e quem está no big blind paga. O flop vem dama de espadas, oito de paus e três de copas. Quem está no big blind dá check, você aposta dois com top pair, e ele paga.
 
 No turn chega o rei de ouros, e o big blind dá check de novo. A sua mão mudou: com o rei na mesa, a dama deixou de ser o par mais alto, e você passou de top pair a segundo par. Se o plano declarado é controlar o pote e preservar o valor de showdown, o check-back cumpre esse plano.
 
-Um rei pode ajudar parte do range de quem abriu, como ás e rei. Mas também melhora quem pagou: rei e dama vira dois pares, e outros reis que pagaram o flop passam na frente da sua dama. Por isso, não trate toda carta alta como uma carta que assusta automaticamente.
+Um rei pode ajudar parte do range de quem abriu, como Ás e rei. Mas também melhora quem pagou: rei e dama vira dois pares, e outros reis que pagaram o flop passam na frente da sua dama. Por isso, não trate toda carta alta como uma carta que assusta automaticamente.
 
 Depois de uma c-bet paga, o range de quem pagou já não é o do pré-flop: parte das mãos desistiu, e parte continuou. A carta do turn age sobre essa distribuição filtrada. A história da iniciativa não substitui a contagem das mãos plausíveis.
 
-Antes de apostar, diga quais mãos piores pagam e quais melhores desistem. Com ás e dama neste turn, algumas damas piores e alguns projetos podem pagar, mas quase nenhuma mão melhor desiste. Negar equity aos projetos pode fazer parte da razão, mas compare isso com o risco de enfrentar um raise e com o valor do check. Apostar aqui não vira, automaticamente, um segundo barril polarizado.
+Antes de apostar, diga quais mãos piores pagam e quais melhores desistem. Com Ás e dama neste turn, algumas damas piores e alguns projetos podem pagar, mas quase nenhuma mão melhor desiste. Negar equity aos projetos pode fazer parte da razão, mas compare isso com o risco de enfrentar um raise e com o valor do check. Apostar aqui não vira, automaticamente, um segundo barril polarizado.
 
 Se escolher apostar no turn, descreva antes o que fará num river favorável e num river que complete um projeto do rival. Use os stacks e o pote para saber quais tamanhos ainda cabem. No replay, compare o que você sabia antes do river com o que veio depois, sem usar o resultado para reescrever a hipótese.
 
-Exercício. O flop foi dama, oito e três, e o turn trouxe o rei de ouros. Qual destas mãos de quem pagou melhorou com o rei? A: oito e sete de copas. B: rei de paus e dama de copas. C: ás e cinco de paus. Pause o vídeo e responda.
+Exercício. O flop foi dama, oito e três, e o turn trouxe o rei de ouros. Qual destas mãos de quem pagou melhorou com o rei? A: oito e sete de copas. B: rei de paus e dama de copas. C: Ás e cinco de paus. Pause o vídeo e responda.
 
-Resposta: B. Rei e dama tinha top pair no flop e virou dois pares no turn. Oito e sete continua com o mesmo par de oitos, e ás e cinco continua sem par. O rei também melhora o range de quem pagou.
+Resposta: B. Rei e dama tinha top pair no flop e virou dois pares no turn. Oito e sete continua com o mesmo par de oitos, e Ás e cinco continua sem par. O rei também melhora o range de quem pagou.
 
 Agora leve a aula para a mesa de treino. Ás e dama passou a segundo par: o rei no turn não obriga você a apostar, nem acaba com o valor de showdown. Comece pelo treino guiado, repita no modo desafio e use o replay para comparar a outra linha na mesma distribuição.
 

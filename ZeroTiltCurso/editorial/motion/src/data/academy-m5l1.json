@@ -64,9 +64,9 @@
   },
   {
    "id": "m5l1-04",
-   "chapter": "O ás abaixo do seis",
+   "chapter": "O Ás abaixo do seis",
    "title": "Ás, seis, sete, oito e nove",
-   "voice": "Veja o ás abaixo do seis. A mesa mostra sete, oito, nove, rei e dama. Você tem ás e seis: a sequência baixa do Short Deck, ás, seis, sete, oito e nove, que termina no nove. Ela não vira uma sequência de ás alto. O rival tem dez e seis: seis, sete, oito, nove e dez, que termina no dez e vence.",
+   "voice": "Veja o Ás abaixo do seis. A mesa mostra sete, oito, nove, rei e dama. Você tem Ás e seis: a sequência baixa do Short Deck, Ás, seis, sete, oito e nove, que termina no nove. Ela não vira uma sequência de Ás alto. O rival tem dez e seis: seis, sete, oito, nove e dez, que termina no dez e vence.",
    "visual": {
     "mode": "hand",
     "variant": "holdem",
@@ -265,7 +265,7 @@
    "id": "m5l1-30",
    "chapter": "Laboratório",
    "title": "Leve a aula para a mesa",
-   "voice": "Agora leve a aula para a mesa de treino. Leia ás, seis, sete, oito e nove como a sequência baixa do Short Deck, que termina no nove. Uma sequência até o dez é maior, e a trinca supera a sequência na ZT. Comece pelo treino guiado, repita no modo desafio e use o replay para comparar a outra linha na mesma distribuição.",
+   "voice": "Agora leve a aula para a mesa de treino. Leia Ás, seis, sete, oito e nove como a sequência baixa do Short Deck, que termina no nove. Uma sequência até o dez é maior, e a trinca supera a sequência na ZT. Comece pelo treino guiado, repita no modo desafio e use o replay para comparar a outra linha na mesma distribuição.",
    "visual": {
     "mode": "steps",
     "lines": [
@@ -274,7 +274,7 @@
      "Trinca supera sequência"
     ],
     "cues": [
-     "Leia ás, seis",
+     "Leia Ás, seis",
      "Uma sequência até o dez",
      "a trinca supera"
     ]

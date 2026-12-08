@@ -25,7 +25,7 @@
    "id": "m5l5-02",
    "chapter": "Formação da mão",
    "title": "Uma carta da mão já basta",
-   "voice": "Com duas cartas na mão, você forma a melhor mão de cinco como no Texas Hold’em: pode usar as duas, uma só ou nenhuma. Aqui há quatro copas na mesa, e Ana tem o ás de copas: o flush mais alto possível. Não há o que melhorar, então ela mantém as três e descarta um sete. Uma carta da mão já basta para o flush.",
+   "voice": "Com duas cartas na mão, você forma a melhor mão de cinco como no Texas Hold’em: pode usar as duas, uma só ou nenhuma. Aqui há quatro copas na mesa, e Ana tem o Ás de copas: o flush mais alto possível. Não há o que melhorar, então ela mantém as três e descarta um sete. Uma carta da mão já basta para o flush.",
    "visual": {
     "mode": "hand",
     "dealer": 3,
@@ -102,7 +102,7 @@
        2,
        3
       ],
-      "text": "Flush de copas com o ás"
+      "text": "Flush de copas com o Ás"
      }
     ],
     "banner": "River · descarte"
@@ -244,15 +244,15 @@
    "id": "m5l5-quiz",
    "chapter": "Exercício",
    "title": "Sua vez",
-   "voice": "Exercício. No river, você tem ás de copas e dois setes. Na mesa, rei, nove, seis e três de copas, e o valete de paus. Qual carta você descarta? A: o ás de copas. B: um dos setes. Pause o vídeo e responda.",
+   "voice": "Exercício. No river, você tem Ás de copas e dois setes. Na mesa, rei, nove, seis e três de copas, e o valete de paus. Qual carta você descarta? A: o Ás de copas. B: um dos setes. Pause o vídeo e responda.",
    "visual": {
     "mode": "quiz",
     "question": "Qual carta você descarta?",
     "options": [
      {
       "key": "A",
-      "text": "O ás de copas",
-      "cue": "A o ás de copas"
+      "text": "O Ás de copas",
+      "cue": "A o Ás de copas"
      },
      {
       "key": "B",
@@ -280,15 +280,15 @@
    "id": "m5l5-answer",
    "chapter": "Exercício",
    "title": "Resposta",
-   "voice": "Resposta: B, um dos setes. O ás de copas, com as quatro copas da mesa, forma o flush. Uma carta da mão já basta. O par de setes não melhora essa mão.",
+   "voice": "Resposta: B, um dos setes. O Ás de copas, com as quatro copas da mesa, forma o flush. Uma carta da mão já basta. O par de setes não melhora essa mão.",
    "visual": {
     "mode": "answer",
     "question": "Qual carta você descarta?",
     "options": [
      {
       "key": "A",
-      "text": "O ás de copas",
-      "cue": "A o ás de copas"
+      "text": "O Ás de copas",
+      "cue": "A o Ás de copas"
      },
      {
       "key": "B",
@@ -310,7 +310,7 @@
      "Jc"
     ],
     "cue": "Resposta",
-    "explanation": "Quatro copas na mesa + ás de copas = flush · descarte um dos setes"
+    "explanation": "Quatro copas na mesa + Ás de copas = flush · descarte um dos setes"
    }
   },
   {
