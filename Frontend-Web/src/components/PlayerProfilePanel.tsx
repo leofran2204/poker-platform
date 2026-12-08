@@ -22,7 +22,7 @@ const VIEWPORT_MARGIN = 8;
 
 const pct = (value: number | null) => (value === null ? "—" : `${value}%`);
 
-/** Profit/Loss do bot da casa com sinal sempre visível: «+ R$ 30,00» ou «− R$ 50,00». */
+/** Lucro/Prejuízo do bot da casa com sinal sempre visível: «+ R$ 30,00» ou «− R$ 50,00». */
 export function formatProfitLoss(cents: number): string {
   const sign = cents > 0 ? "+" : cents < 0 ? "−" : "";
   const value = formatBrlFromCents(Math.abs(cents));
@@ -95,7 +95,7 @@ export function PlayerProfilePanel({ name, profile, tournament, anchor, onPointe
           </p>
           {typeof profile.profit_loss_cents === "number" && (
             <p className="zt-profile-pl">
-              Profit/Loss:{" "}
+              Lucro/Prejuízo:{" "}
               <strong className={profile.profit_loss_cents < 0 ? "is-loss" : profile.profit_loss_cents > 0 ? "is-profit" : ""}>
                 {formatProfitLoss(profile.profit_loss_cents)}
               </strong>

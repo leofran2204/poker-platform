@@ -29,13 +29,16 @@ A suspensão preventiva não constitui acusação nem penalidade.
 O bot da casa aparece identificado com o símbolo 🤖 e com nome iniciado por «bot_», reservado à Plataforma; a mesa com bot é sinalizada no lobby e na entrada.
 O bot da casa recebe da mesa exatamente as informações que um Jogador recebe no mesmo assento: as próprias cartas, as cartas comunitárias quando abertas a todos, as apostas e o painel de estatísticas do item 5.6.
 Ele não tem acesso a cartas fechadas de outros Jogadores, à ordem do baralho nem a qualquer informação privilegiada, e não troca informações com outros bots.
+O bot também não usa as cartas que a semente revelada no fim da mão permite reconstruir (item 7.3).
 No fim de cada mão, as cartas do bot da casa são mostradas a todos os Jogadores da mesa, mesmo quando ele desiste.
 No Jogo Real há no máximo 1 (um) bot da casa por mesa, inclusive nas mesas de torneio, e o bot deixa a mesa cash ao fim da mão quando um Jogador aguarda lugar na fila de espera.
 O bot da casa não participa de torneios gratuitos (freerolls) de Jogo Real.
-O bot joga com saldo próprio fornecido pela Plataforma, sem depósito nem saque por PIX e sem transferência a Jogadores.
+O bot joga com saldo próprio, formado por recursos da Plataforma e registrado separado dos saldos dos Jogadores; o saldo de Jogadores nunca financia bots.
+O bot não deposita nem saca por PIX e não transfere dinheiro a Jogadores.
+O que um bot ganha é receita da Plataforma, e o que ele perde é custo dela.
 O bot da casa não recebe o cashback do Loss Deflator; o Jogador que perde para um bot continua recebendo o cashback, descontado do que o bot ganhou no pote.
 O bot não gera comissão no Programa Agente ZT.
-O resultado em reais de cada bot no Jogo Real (Profit/Loss) e o total de mãos jogadas ficam visíveis no painel do bot para os Jogadores sentados na mesa.
+O resultado em reais de cada bot no Jogo Real (Lucro/Prejuízo, em inglês Profit/Loss) e o total de mãos jogadas ficam visíveis no painel do bot para os Jogadores sentados na mesa.
 O Jogador que não quiser jogar com bots pode escolher, no lobby, só as mesas sem bot.
 
 2.6. **Penalidades:** O descumprimento destas regras resultará na suspensão imediata da conta, perda do saldo de prêmios obtidos ilicitamente e congelamento dos fundos no Ledger imutável para investigação.
@@ -75,6 +78,7 @@ O selo e as características descrevem apenas o estilo de jogo, mudam conforme o
 Por serem calculadas e exibidas pela própria Plataforma, igualmente para todos os Jogadores da mesa, essas estatísticas não são assistência proibida pelo item 2.1.
 As marcas de cada mão ficam guardadas junto com o histórico de partidas, pelo prazo do item 5.4.
 O Jogador pode pedir informações sobre esses dados pelo suporte, nos termos do art. 18 da LGPD.
+Como o selo e as características são definidos por tratamento automatizado, o Jogador também pode pedir, pelo suporte, a revisão deles, nos termos do art. 20 da LGPD.
 
 ---
 

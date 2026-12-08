@@ -62,7 +62,7 @@ export function BotsPage() {
           <ul className="list-disc space-y-1 pl-5">
             <li>No fim de cada mão, as cartas do bot abrem para a mesa, mesmo quando ele desiste.</li>
             <li>
-              Clique no bot para ver o painel dele: o <strong>Profit/Loss</strong> no Jogo Real, em reais, e o total de mãos
+              Clique no bot para ver o painel dele: o <strong>Lucro/Prejuízo</strong> no Jogo Real, em reais, e o total de mãos
               que ele jogou.
             </li>
             <li>Um bot que visse as cartas dos outros quase nunca perderia. O resultado dele fica à vista de todos.</li>

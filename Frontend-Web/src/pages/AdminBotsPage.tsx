@@ -265,7 +265,7 @@ export function AdminBotsPage() {
                   <th className="px-2 py-1">Bot</th>
                   <th className="px-2 py-1">Saldo real</th>
                   <th className="px-2 py-1">Repassado</th>
-                  <th className="px-2 py-1">Profit/Loss</th>
+                  <th className="px-2 py-1">Lucro/Prejuízo</th>
                   <th className="px-2 py-1">Valor (R$)</th>
                   <th className="px-2 py-1" />
                 </tr>

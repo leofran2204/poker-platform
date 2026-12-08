@@ -317,7 +317,8 @@ Os bots completam mesas no Treino grátis (Play Money) e no Jogo Real, sem nenhu
   - Quem perde para o bot continua recebendo, descontado da fatia do bot no pote.
 - **Agente:** sem comissão de agente (`sponsored_by` nulo).
   - Pares com bot ficam fora da trava do cashback cruzado (item 2.4 dos Termos).
-- **Profit/Loss:** só de bot, em reais, no painel da mesa de Jogo Real.
+- **Lucro/Prejuízo (Profit/Loss):** só de bot, em reais, no painel da mesa de Jogo Real.
+  - A tela diz «Lucro/Prejuízo», em português (CDC, art. 31), decisão do proprietário em 08/12/2026.
   - Soma do `wallet_ledger` com motivos de jogo mais as fichas na mesa real; repasse do admin não conta.
 - **Passivo:** `/api/admin/liabilities` separa o dinheiro dos bots (`bots_real_cents`) do que é devido a jogadores.
 - **Estatísticas:** Play Money e Jogo Real nunca se somam (`hand_player_stats.money_mode`); o painel mostra também o total geral de mãos no modo da mesa.
