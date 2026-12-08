@@ -18,7 +18,7 @@ const reveal = {
   transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] },
 };
 const VARIANTS = [
-  ["pineapple","Brazilian Pineapple","Exclusivo ZT Poker","♥","Três cartas na mão. No flop, no turn e no river, na sua vez, mantenha ou troque uma antes de apostar. No river, depois da troca, descarte uma, aberta para a mesa, e jogue com duas.","3 cartas · 3 trocas · 1 descarte"],
+  ["pineapple","Brazilian Pineapple","Exclusivo ZT Poker","♥","Três cartas na mão. No flop e no turn, na sua vez, mantenha ou troque uma antes de apostar. No turn, depois da troca, descarte uma, aberta para a mesa. O river é como no Hold’em.","3 cartas · 2 trocas · 1 descarte"],
   ["shortdeck","Short Deck","Outra dinâmica","♦","Do 6 ao Ás. Aqui, flush supera full house e trinca supera sequência.","36 cartas"],
   ["omaha","No Limit Omaha","Mais combinações","♣","Quatro cartas na mão. Use exatamente duas delas e três comunitárias.","2 + 3 no showdown"],
   ["holdem","Texas Hold’em","O clássico","♠","Duas cartas na mão, cinco na mesa. Forme a melhor combinação de cinco.","52 cartas"],
@@ -51,8 +51,8 @@ function VisitorHome() {
   const [deflatorOpen,setDeflatorOpen]=useState(false);
   return <div className="hp">
     <section className="hp-hero" aria-labelledby="home-title">
-      <div className="hp-hero-inner"><div className="hp-hero-copy"><p className="hp-badge">Nova modalidade · exclusiva do Zero Tilt</p><h1 id="home-title">Brazilian Pineapple</h1><p className="hp-lead">Três cartas. Três trocas. Um descarte.</p><p className="hp-description">No flop, no turn e no river, na sua vez, você decide antes de apostar: manter ou trocar uma carta. No river, depois da troca, descarta uma e disputa o pote com duas, como no Hold’em.</p>
-        <div className="hp-actions"><Link to="/curso#trilha-pineapple" className="hp-button">Aprenda as regras</Link><PineappleDrawFilm /></div><p className="hp-note">Vídeos com legendas e capítulos · primeiro no Play Money, sem depósito · 18+</p></div>
+      <div className="hp-hero-inner"><div className="hp-hero-copy"><p className="hp-badge">Nova modalidade · exclusiva do Zero Tilt</p><h1 id="home-title">Brazilian Pineapple</h1><p className="hp-lead">Três cartas. Duas trocas. Um descarte.</p><p className="hp-description">No flop e no turn, na sua vez, você decide antes de apostar: manter ou trocar uma carta. No turn, depois da troca, descarta uma, aberta para todos. O river é jogado com duas, como no Hold’em.</p>
+        <div className="hp-actions"><Link to="/curso#trilha-pineapple" className="hp-button">Aprenda as regras</Link><PineappleDrawFilm /></div><p className="hp-note">Regra nova no Play Money, sem depósito. No Jogo Real e nos vídeos, o descarte ainda é no river · 18+</p></div>
         <figure className="hp-live-cover"><LiveHandShowcase /><figcaption><strong>Uma mão inteira, do começo ao fim.</strong> Valores ilustrativos. Quem está all-in não troca. O resto da regra está na Academy.</figcaption></figure>
       </div>
     </section>

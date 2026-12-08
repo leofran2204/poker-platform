@@ -115,6 +115,8 @@ export function PokerTable({
   // Na mesa os valores aparecem sem «R$» (02/12/2026): mais fáceis de ler e sem repetir a moeda.
   const money = formatAmount ?? formatTableAmount;
   const pineapple = bettingStructure?.startsWith("pineapple_draw") ?? false;
+  // v5 (08/12/2026): descarte aberto no turn e river sem troca; v4: descarte no river.
+  const discardStreet = bettingStructure === "pineapple_draw_v5" ? "turn" : "river";
   const wager = raiseAmount;
   const streetBase = pineapple ? (players.find(p => p.id === localPlayerId)?.bet ?? 0) + callAmount : 0;
   const potTotal = pots.reduce((s, p) => s + p.amount, 0);
@@ -486,7 +488,7 @@ export function PokerTable({
   }, [betLayoutKey]);
   const potSpotOf = () => measuredPotRef.current ?? POT_SPOT;
   const spotOf = (p: { id: string; seat: number }) => measuredRef.current[p.id] ?? betSpot(seatAt(p.seat));
-  // Descarte do river aberto (v4): a carta fica virada para cima na frente do
+  // Descarte aberto (river na v4, turn na v5): a carta fica virada para cima na frente do
   // jogador por 2 s e depois vai fechada para o muck, ao lado do pote.
   const MUCK_SPOT = { top: 44, left: 57 };
   const discardSpot = (layout: { top: number; left: number }) => {
@@ -1004,19 +1006,21 @@ export function PokerTable({
         />
       )}
 
-      {!showcase && pineapple &&<p className="text-center text-xs text-felt-200 mt-3">Sem ante · Na sua vez no flop, no turn e no river, troque uma carta ou mantenha as três · No river, depois da troca, descarte uma · Só então aposte · Dá para desistir sem trocar · Todas as rodadas: aumento limitado ao pote antes do call</p>}
+      {!showcase && pineapple &&<p className="text-center text-xs text-felt-200 mt-3">{discardStreet === "turn"
+        ? "Sem ante · Na sua vez no flop e no turn, troque uma carta ou mantenha as três · No turn, depois da troca, descarte uma · Só então aposte · River como no Hold'em, sem troca · Dá para desistir sem trocar · Todas as rodadas: aumento limitado ao pote antes do call"
+        : "Sem ante · Na sua vez no flop, no turn e no river, troque uma carta ou mantenha as três · No river, depois da troca, descarte uma · Só então aposte · Dá para desistir sem trocar · Todas as rodadas: aumento limitado ao pote antes do call"}</p>}
       {!showcase && drawing && !canDraw && <p className="text-center text-xs font-semibold text-gold-soft" role="status">{players.find((p) => p.is_active)?.name ?? "O jogador da vez"} decide a troca antes de apostar.</p>}
       {!showcase && discarding && !canDiscard && <p className="text-center text-xs font-semibold text-gold-soft" role="status">{players.find((p) => p.is_active)?.name ?? "O jogador da vez"} descarta uma carta antes de apostar.</p>}
       {!showcase && ante > 0 && <p className="text-center text-xs text-felt-200">Ante do BB {money(ante)} · pago {money(antePaid)} por {players.find(p => p.id === antePlayerId)?.name ?? "big blind"}</p>}
       <div className={showcase ? "hidden" : "zt-action-bar"}>
         {canDraw || canDiscard ? (
-          <div className="flex flex-wrap items-end gap-3" aria-label={canDiscard ? "Descarte do river" : "Troca antes da aposta"}>
+          <div className="flex flex-wrap items-end gap-3" aria-label={canDiscard ? `Descarte do ${discardStreet}` : "Troca antes da aposta"}>
             <div>
               <p className="text-xs font-semibold text-felt-200">
                 {canDiscard
-                  ? "Agora o descarte do river: escolha a carta que sai; depois você aposta com duas."
-                  : stage === "river"
-                    ? "Sua vez no river: troque uma carta ou mantenha as três; depois você descarta uma e aposta."
+                  ? `Agora o descarte do ${discardStreet}: escolha a carta que sai; depois você aposta com duas.`
+                  : stage === discardStreet
+                    ? `Sua vez no ${discardStreet}: troque uma carta ou mantenha as três; depois você descarta uma e aposta.`
                     : "Sua vez: escolha uma carta para trocar ou mantenha as três; depois você aposta."}
                 {callAmount > 0 && ` A pagar: ${money(callAmount)}.`}
               </p>

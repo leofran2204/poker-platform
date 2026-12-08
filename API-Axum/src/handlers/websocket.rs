@@ -462,6 +462,19 @@ async fn handle_game_socket(
     .ok()
     .flatten()
     .unwrap_or(false);
+    // Versão da regra do Brazilian Pineapple da mesa (migration 078): vazia é a v4.
+    let pineapple_rule = poker_engine::types::PineappleRule::parse(
+        &sqlx::query_scalar::<_, Option<String>>(
+            "SELECT rule_version FROM tables WHERE id=$1::uuid",
+        )
+        .bind(&table_id)
+        .fetch_optional(&state.db)
+        .await
+        .ok()
+        .flatten()
+        .flatten()
+        .unwrap_or_default(),
+    );
     let tournament_handle: Option<TableActorHandle> = if is_tournament_table {
         let tournament_id: Option<(String,)> = sqlx::query_as(
             "SELECT tournament_id::text FROM tournament_seats WHERE table_id = $1::uuid LIMIT 1",
@@ -515,7 +528,8 @@ async fn handle_game_socket(
                         .with_small_blind(small_blind)
                         .with_poker_variant(poker_engine::types::PokerVariant::parse(
                             &poker_variant,
-                        ));
+                        ))
+                        .with_pineapple_rule(pineapple_rule);
                 if let (Some(heads_up), Some(three_to_four), Some(five_plus)) = (
                     rake_cap_heads_up,
                     rake_cap_three_to_four,

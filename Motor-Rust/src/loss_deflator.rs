@@ -27,7 +27,7 @@
 // A ordem financeira obrigatória é pots → rake → Loss Deflator → pagamentos.
 
 use crate::deck::{contains_card, create_full_deck, Card};
-use crate::types::{GamePhase, PokerVariant, Pot};
+use crate::types::{GamePhase, PineappleRule, PokerVariant, Pot};
 use rand::seq::SliceRandom;
 use rand::SeedableRng;
 
@@ -632,6 +632,8 @@ pub struct SnapshotEquityCache {
 }
 
 struct SnapshotEquities {
+    /// Brazilian Pineapple v5 (descarte no turn) tem conta própria.
+    pineapple_v5: bool,
     board: Vec<CardKey>,
     /// Mãos normalizadas (cartas e lista em ordem), com a equity de cada uma.
     hands: Vec<(Vec<CardKey>, f64)>,
@@ -672,7 +674,8 @@ impl SnapshotEquityCache {
         wanted.push(hero.clone());
         wanted.sort_unstable();
         let found = self.entries.iter().find(|entry| {
-            entry.board == board
+            !entry.pineapple_v5
+                && entry.board == board
                 && entry.hands.len() == wanted.len()
                 && entry
                     .hands
@@ -704,11 +707,217 @@ impl SnapshotEquityCache {
             .collect();
         normalized.sort_by(|a, b| a.0.cmp(&b.0));
         self.entries.push(SnapshotEquities {
+            pineapple_v5: false,
             board,
             hands: normalized,
         });
         Some(equities[0])
     }
+
+    /// Como [`Self::equity`], com a versão da regra do Brazilian Pineapple da
+    /// mesa: na v5 o descarte acontece no turn ([`pineapple_v5_equities`]).
+    pub fn equity_for_rule(
+        &mut self,
+        hero_cards: &[Card],
+        villain_hands: &[&[Card]],
+        board_cards: &[Card],
+        variant: PokerVariant,
+        rule: PineappleRule,
+    ) -> Option<f64> {
+        if variant != PokerVariant::PineappleDraw || rule != PineappleRule::V5 {
+            return self.equity(hero_cards, villain_hands, board_cards, variant);
+        }
+        let board = card_keys(board_cards);
+        let hero = card_keys(hero_cards);
+        let mut wanted: Vec<Vec<CardKey>> = villain_hands.iter().map(|h| card_keys(h)).collect();
+        wanted.push(hero.clone());
+        wanted.sort_unstable();
+        let found = self.entries.iter().find(|entry| {
+            entry.pineapple_v5
+                && entry.board == board
+                && entry.hands.len() == wanted.len()
+                && entry
+                    .hands
+                    .iter()
+                    .zip(&wanted)
+                    .all(|((hand, _), w)| hand == w)
+        });
+        if let Some(entry) = found {
+            return entry
+                .hands
+                .iter()
+                .find(|(hand, _)| *hand == hero)
+                .map(|(_, equity)| *equity);
+        }
+        let mut hands: Vec<&[Card]> = Vec::with_capacity(1 + villain_hands.len());
+        hands.push(hero_cards);
+        hands.extend_from_slice(villain_hands);
+        let equities = pineapple_v5_equities(&hands, board_cards)?;
+        let mut normalized: Vec<(Vec<CardKey>, f64)> = hands
+            .iter()
+            .map(|hand| card_keys(hand))
+            .zip(equities.iter().copied())
+            .collect();
+        normalized.sort_by(|a, b| a.0.cmp(&b.0));
+        self.entries.push(SnapshotEquities {
+            pineapple_v5: true,
+            board,
+            hands: normalized,
+        });
+        Some(equities[0])
+    }
+}
+
+/// Mesas até o turn sorteadas no all-in pré-flop do Brazilian Pineapple v5.
+/// Cada amostra resolve o descarte do turn de cada jogador e soma todos os
+/// rivers possíveis de forma exata, o que reduz a variância por amostra.
+/// Medido em 08/12/2026 com seis mãos equivalentes (só os naipes trocados):
+/// desvio de 0,21 ponto percentual, margem de três desvios ≈ 0,6 ponto; cerca
+/// de 0,65 s por cálculo heads-up no build de release.
+pub const PINEAPPLE_V5_PREFLOP_SAMPLES: u64 = 40_000;
+
+/// Equity do Brazilian Pineapple v5 (`pineapple_draw_v5`), como
+/// [`get_multiway_win_probability_for_variant`].
+pub fn get_multiway_win_probability_pineapple_v5(
+    hero_cards: &[Card],
+    villain_hands: &[&[Card]],
+    board_cards: &[Card],
+) -> Option<f64> {
+    let mut hands: Vec<&[Card]> = Vec::with_capacity(1 + villain_hands.len());
+    hands.push(hero_cards);
+    hands.extend_from_slice(villain_hands);
+    pineapple_v5_equities(&hands, board_cards).map(|equities| equities[0])
+}
+
+/// Brazilian Pineapple v5: quem ainda tem 3 privadas descarta no turn pela
+/// regra pública [`crate::deck::pineapple_draw_turn_discard`], sem conhecer o
+/// river, e o river é jogado com 2 privadas, como no Hold'em. Quem está all-in
+/// não troca, e as trocas que outros ainda possam fazer não entram no cálculo.
+///
+/// - Cartas conhecidas são as da foto do all-in (inclusive a terceira de quem
+///   ainda não descartou); descartes abertos antes da foto contam como não
+///   vistos, como as trocas fechadas.
+/// - Mesa completa, ou todos já com 2 privadas: a conta é a mesma da v4.
+/// - Turn com descarte pendente: o descarte é resolvido agora; todos os rivers.
+/// - Flop: exato, com o turn e o river em ordem (o descarte depende do turn).
+/// - Pré-flop: [`PINEAPPLE_V5_PREFLOP_SAMPLES`] mesas até o turn, com semente das
+///   cartas conhecidas; em cada uma, todos os rivers.
+fn pineapple_v5_equities(hands: &[&[Card]], board_cards: &[Card]) -> Option<Vec<f64>> {
+    if !matches!(board_cards.len(), 0 | 3 | 4 | 5)
+        || hands.is_empty()
+        || hands.iter().any(|hand| !matches!(hand.len(), 2 | 3))
+    {
+        return None;
+    }
+    let full_deck = create_full_deck();
+    let mut known: Vec<Card> = hands.iter().flat_map(|hand| hand.iter().copied()).collect();
+    known.extend_from_slice(board_cards);
+    if known
+        .iter()
+        .enumerate()
+        .any(|(i, card)| !full_deck.contains(card) || known[..i].contains(card))
+    {
+        return None;
+    }
+    if hands.len() == 1 {
+        return Some(vec![1.0]);
+    }
+    let resolve = |hand: &[Card], board4: &[Card]| -> [Card; 2] {
+        match crate::deck::pineapple_draw_turn_discard(hand, board4) {
+            Some(spare) => {
+                let kept: Vec<Card> = (0..3).filter(|i| *i != spare).map(|i| hand[i]).collect();
+                [kept[0], kept[1]]
+            }
+            None => [hand[0], hand[1]],
+        }
+    };
+    if board_cards.len() == 5 || hands.iter().all(|hand| hand.len() == 2) {
+        return two_plus_three_equities_for_variant(
+            hands,
+            board_cards,
+            PokerVariant::PineappleDraw,
+            TWO_PLUS_THREE_MC_SAMPLES,
+        );
+    }
+
+    let deck: Vec<Card> = full_deck
+        .into_iter()
+        .filter(|card| !known.contains(card))
+        .collect();
+    let players = hands.len();
+    let mut sums = vec![0.0_f64; players];
+    let mut finals = vec![[deck[0]; 2]; players];
+    let mut scores = vec![0_u32; players];
+    // Soma as frações do pote de todos os rivers de uma mesa até o turn
+    // (`board4`), cada river com o mesmo peso; devolve quantos rivers somou.
+    let mut add_rivers =
+        |board4: &[Card], rivers: &mut dyn Iterator<Item = Card>, weight: f64, sums: &mut [f64]| {
+            for (slot, hand) in finals.iter_mut().zip(hands) {
+                *slot = if hand.len() == 3 {
+                    resolve(hand, board4)
+                } else {
+                    [hand[0], hand[1]]
+                };
+            }
+            let mut seven = [board4[0]; 7];
+            seven[..4].copy_from_slice(board4);
+            for river in rivers {
+                seven[4] = river;
+                for (score, pair) in scores.iter_mut().zip(&finals) {
+                    seven[5] = pair[0];
+                    seven[6] = pair[1];
+                    *score = seven_card_score(&seven);
+                }
+                let best = scores.iter().copied().max().unwrap_or(0);
+                let tied = scores.iter().filter(|value| **value == best).count() as f64;
+                for (sum, value) in sums.iter_mut().zip(scores.iter()) {
+                    if *value == best {
+                        *sum += weight / tied;
+                    }
+                }
+            }
+        };
+
+    if board_cards.len() == 4 {
+        // Turn com descarte pendente: a carta que sai continua fora do river,
+        // como toda carta da foto.
+        let weight = 1.0 / deck.len() as f64;
+        add_rivers(board_cards, &mut deck.iter().copied(), weight, &mut sums);
+        return Some(sums);
+    }
+    if board_cards.len() == 3 {
+        // Exato: turn e river em ordem, todos os pares (turn, river) equiprováveis.
+        let outcomes = (deck.len() * (deck.len() - 1)) as f64;
+        let mut board4 = [board_cards[0]; 4];
+        board4[..3].copy_from_slice(board_cards);
+        for (t, turn) in deck.iter().enumerate() {
+            board4[3] = *turn;
+            let mut rivers = deck
+                .iter()
+                .enumerate()
+                .filter(|(r, _)| *r != t)
+                .map(|(_, card)| *card);
+            add_rivers(&board4, &mut rivers, 1.0 / outcomes, &mut sums);
+        }
+        return Some(sums);
+    }
+
+    // Pré-flop: amostra uniforme de flop + turn (em ordem) sem reposição.
+    let mut canonical = known.clone();
+    canonical.sort_unstable_by_key(|card| (card.rank, card.suit));
+    let mut rng = monte_carlo_rng(&canonical);
+    let mut pool = deck.clone();
+    let per_sample = 1.0 / (PINEAPPLE_V5_PREFLOP_SAMPLES as f64 * (pool.len() - 4) as f64);
+    for _ in 0..PINEAPPLE_V5_PREFLOP_SAMPLES {
+        for slot in 0..4 {
+            let pick = rand::Rng::gen_range(&mut rng, slot..pool.len());
+            pool.swap(slot, pick);
+        }
+        let board4 = [pool[0], pool[1], pool[2], pool[3]];
+        let mut rivers = pool[4..].iter().copied();
+        add_rivers(&board4, &mut rivers, per_sample, &mut sums);
+    }
+    Some(sums)
 }
 
 /// Número de desfechos equiprováveis: completar o board e, depois, entregar
@@ -956,6 +1165,90 @@ fn best_two_plus_three(hole: &[Card], triples: &[[Card; 3]; 10]) -> u32 {
         }
     }
     best
+}
+
+/// Melhor mão de 5 entre 7 cartas, com a mesma pontuação de
+/// [`classic_five_card_score`] (o máximo das 21 combinações), sem montar as 21.
+/// Usada no descarte automático do Brazilian Pineapple v5 e na equity dele,
+/// que avaliam a mesma mão para cada river possível.
+pub fn seven_card_score(cards: &[Card; 7]) -> u32 {
+    let mut suit_masks = [0_u16; 4];
+    for card in cards {
+        suit_masks[card.suit as usize] |= 1_u16 << (card.rank as u32);
+    }
+    let [s0, s1, s2, s3] = suit_masks;
+    let rank_mask = s0 | s1 | s2 | s3;
+    // Maior rank de uma sequência de 5 no conjunto de bits (Ás também vale 1).
+    fn straight_high(mask: u16) -> Option<u32> {
+        let m = if mask & (1 << 14) != 0 {
+            mask | 0b10
+        } else {
+            mask
+        };
+        let runs = m & (m >> 1) & (m >> 2) & (m >> 3) & (m >> 4);
+        (runs != 0).then(|| 15 - runs.leading_zeros() + 4)
+    }
+    // Os `take` maiores ranks do conjunto, a partir da posição 16 do placar.
+    fn top_ranks(mut mask: u16, take: u32) -> u32 {
+        let mut score = 0;
+        for slot in 0..take {
+            if mask == 0 {
+                break;
+            }
+            let rank = 15 - mask.leading_zeros();
+            score |= rank << (16 - 4 * slot);
+            mask &= !(1 << rank);
+        }
+        score
+    }
+    // Com 7 cartas, um flush exclui quadra e full house: só a sequência de
+    // mesmo naipe ganha dele.
+    for mask in suit_masks {
+        if mask.count_ones() >= 5 {
+            return match straight_high(mask) {
+                Some(14) => (10 << 20) | (14 << 16),
+                Some(high) => (9 << 20) | (high << 16),
+                None => (6 << 20) | top_ranks(mask, 5),
+            };
+        }
+    }
+    // Quantas vezes cada rank aparece, por operações de bits entre os naipes.
+    let quads = s0 & s1 & s2 & s3;
+    let three_plus = (s0 & s1 & s2) | (s0 & s1 & s3) | (s0 & s2 & s3) | (s1 & s2 & s3);
+    let two_plus = (s0 & s1) | (s0 & s2) | (s0 & s3) | (s1 & s2) | (s1 & s3) | (s2 & s3);
+    let trips = three_plus & !quads;
+    let pairs = two_plus & !three_plus;
+    let highest = |mask: u16| 15 - mask.leading_zeros();
+    if quads != 0 {
+        let quad = highest(quads);
+        let kicker = top_ranks(rank_mask & !(1 << quad), 1) >> 4;
+        return (8 << 20) | (quad << 16) | kicker;
+    }
+    if trips != 0 {
+        let top = highest(trips);
+        let rest = (trips & !(1 << top)) | pairs;
+        if rest != 0 {
+            return (7 << 20) | (top << 16) | (highest(rest) << 12);
+        }
+    }
+    if let Some(high) = straight_high(rank_mask) {
+        return (5 << 20) | (high << 16);
+    }
+    if trips != 0 {
+        let top = highest(trips);
+        return (4 << 20) | (top << 16) | (top_ranks(rank_mask & !(1 << top), 2) >> 4);
+    }
+    if pairs != 0 {
+        let high_pair = highest(pairs);
+        let lower = pairs & !(1 << high_pair);
+        if lower != 0 {
+            let low_pair = highest(lower);
+            let kicker = top_ranks(rank_mask & !(1 << high_pair) & !(1 << low_pair), 1) >> 8;
+            return (3 << 20) | (high_pair << 16) | (low_pair << 12) | kicker;
+        }
+        return (2 << 20) | (high_pair << 16) | (top_ranks(rank_mask & !(1 << high_pair), 3) >> 4);
+    }
+    (1 << 20) | top_ranks(rank_mask, 5)
 }
 
 /// Pontuação total de exatamente 5 cartas no ranking clássico: maior vence,
@@ -1680,6 +1973,112 @@ mod two_plus_three_tests {
         )
         .unwrap();
         assert!((got - expected / 42.0).abs() < 1e-12);
+    }
+
+    #[test]
+    fn seven_card_score_matches_the_best_of_twenty_one() {
+        let mut rng = rand::rngs::StdRng::seed_from_u64(20261208);
+        let mut deck = create_full_deck();
+        for _ in 0..20_000 {
+            deck.shuffle(&mut rng);
+            let seven: [Card; 7] = deck[..7].try_into().unwrap();
+            let mut best = 0;
+            for skip_a in 0..7 {
+                for skip_b in (skip_a + 1)..7 {
+                    let five: Vec<Card> = (0..7)
+                        .filter(|i| *i != skip_a && *i != skip_b)
+                        .map(|i| seven[i])
+                        .collect();
+                    best = best.max(classic_five_card_score(&five.try_into().unwrap()));
+                }
+            }
+            assert_eq!(seven_card_score(&seven), best, "{seven:?}");
+        }
+    }
+
+    #[test]
+    fn pineapple_v5_turn_discard_keeps_the_made_hand_and_the_draws() {
+        let turn = crate::deck::pineapple_draw_turn_discard;
+        // Par de Ases: sai o 2.
+        assert_eq!(turn(&cards("As Ah 2c"), &cards("Kd 7s 4h 9c")), Some(2));
+        // Quatro de copas na mão + mesa: o par que completa o flush fica.
+        assert_eq!(turn(&cards("3c Ah 6h"), &cards("Kh 9h 2s 8d")), Some(0));
+        // Sem 4 cartas na mesa ou sem 3 privadas, não há descarte do turn.
+        assert_eq!(turn(&cards("As Ah 2c"), &cards("Kd 7s 4h")), None);
+        assert_eq!(turn(&cards("As Ah"), &cards("Kd 7s 4h 9c")), None);
+    }
+
+    #[test]
+    fn pineapple_v5_flop_equity_is_exact_with_the_turn_discard() {
+        let hero = cards("As Ad 7c");
+        let villain = cards("Ks Qs Js");
+        let board = cards("Ts 4h 2d");
+        let known: Vec<Card> = hero.iter().chain(&villain).chain(&board).copied().collect();
+        let deck: Vec<Card> = create_full_deck()
+            .into_iter()
+            .filter(|card| !known.contains(card))
+            .collect();
+        let keep = |hand: &[Card], board4: &[Card]| -> Vec<Card> {
+            let spare = crate::deck::pineapple_draw_turn_discard(hand, board4).unwrap();
+            (0..3).filter(|i| *i != spare).map(|i| hand[i]).collect()
+        };
+        let mut expected = 0.0;
+        let mut total = 0;
+        for turn in &deck {
+            let mut board4 = board.clone();
+            board4.push(*turn);
+            let (hero2, villain2) = (keep(&hero, &board4), keep(&villain, &board4));
+            for river in deck.iter().filter(|card| *card != turn) {
+                let mut full = board4.clone();
+                full.push(*river);
+                expected += match compare_hands(
+                    &evaluate_hand(&hero2, &full),
+                    &evaluate_hand(&villain2, &full),
+                ) {
+                    Ordering::Greater => 1.0,
+                    Ordering::Equal => 0.5,
+                    Ordering::Less => 0.0,
+                };
+                total += 1;
+            }
+        }
+        expected /= f64::from(total);
+        let got = get_multiway_win_probability_pineapple_v5(&hero, &[&villain], &board).unwrap();
+        assert!((got - expected).abs() < 1e-9, "{got} vs {expected}");
+        // Contra 2 privadas, na v4 o herói escolhe o par já sabendo o river:
+        // nunca vale menos que na v5, que escolhe no turn.
+        let villain_two = cards("Ks Qs");
+        let v5 = get_multiway_win_probability_pineapple_v5(&hero, &[&villain_two], &board).unwrap();
+        let v4 = get_multiway_win_probability_for_variant(
+            &hero,
+            &[&villain_two],
+            &board,
+            PokerVariant::PineappleDraw,
+        )
+        .unwrap();
+        assert!(v4 + 1e-9 >= v5, "{v4} < {v5}");
+    }
+
+    #[test]
+    fn pineapple_v5_preflop_equity_is_deterministic_and_adds_up() {
+        let hands = [cards("As Ad 7c"), cards("Ks Qs Js"), cards("9h 9c 2d")];
+        let refs: Vec<&[Card]> = hands.iter().map(|hand| hand.as_slice()).collect();
+        let first = pineapple_v5_equities(&refs, &[]).unwrap();
+        let again = pineapple_v5_equities(&refs, &[]).unwrap();
+        assert_eq!(first, again);
+        assert!((first.iter().sum::<f64>() - 1.0).abs() < 1e-9);
+        assert!(first.iter().all(|equity| (0.0..=1.0).contains(equity)));
+        let mut cache = SnapshotEquityCache::default();
+        let hero = cache
+            .equity_for_rule(
+                &hands[1],
+                &[&hands[0], &hands[2]],
+                &[],
+                PokerVariant::PineappleDraw,
+                PineappleRule::V5,
+            )
+            .unwrap();
+        assert!((hero - first[1]).abs() < 1e-12);
     }
 
     #[test]

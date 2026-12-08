@@ -62,11 +62,11 @@ pub enum PokerVariant {
     #[serde(alias = "short_deck_omaha", alias = "sd_omaha", alias = "omaha_four")]
     Omaha,
     /// Brazilian Pineapple (identificador `pineapple_draw`): 52 cartas, 3 privadas,
-    /// sem ante; no flop, no turn e no river, troca opcional de uma carta na
-    /// vez do jogador, antes de apostar; no river, depois da troca, descarte
-    /// de uma, aberta para a mesa, antes de apostar;
-    /// showdown com 2 privadas, como no
-    /// Hold'em (melhor mão de 5 entre as 2 privadas e as 5 comunitárias).
+    /// sem ante; troca opcional de uma carta na vez do jogador, antes de apostar,
+    /// e descarte de uma, aberta para a mesa, depois da troca da street do
+    /// descarte. Onde ficam a troca e o descarte depende de [`PineappleRule`].
+    /// Showdown com 2 privadas, como no Hold'em (melhor mão de 5 entre as 2
+    /// privadas e as 5 comunitárias).
     #[serde(alias = "pineapple", alias = "pineapple_triple_draw")]
     PineappleDraw,
 }
@@ -101,13 +101,63 @@ impl PokerVariant {
         }
     }
 
-    /// Modalidades com troca na vez do jogador (flop, turn e river) e descarte no river.
+    /// Modalidades com troca na vez do jogador e descarte aberto ([`PineappleRule`]).
     pub fn has_draw_rounds(self) -> bool {
         matches!(self, Self::PineappleDraw)
     }
 
     pub fn uses_short_deck(self) -> bool {
         matches!(self, Self::ShortDeck)
+    }
+}
+
+/// Versão da regra do Brazilian Pineapple, escolhida por mesa.
+///
+/// - `V4` (`pineapple_draw_v4`, no ar desde 22/11/2026): troca no flop, no turn
+///   e no river; no river, depois da troca, descarte aberto de uma carta.
+/// - `V5` (`pineapple_draw_v5`, decisão do dono em 08/12/2026): troca no flop e
+///   no turn; no turn, depois da troca, descarte aberto de uma carta; o river é
+///   jogado como no Hold'em, sem troca nem descarte.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PineappleRule {
+    #[default]
+    #[serde(rename = "pineapple_draw_v4")]
+    V4,
+    #[serde(rename = "pineapple_draw_v5")]
+    V5,
+}
+
+impl PineappleRule {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::V4 => "pineapple_draw_v4",
+            Self::V5 => "pineapple_draw_v5",
+        }
+    }
+
+    /// `pineapple_draw_v5` liga a v5; qualquer outro valor (inclusive vazio) é a v4.
+    pub fn parse(raw: &str) -> Self {
+        match raw.trim().to_ascii_lowercase().as_str() {
+            "pineapple_draw_v5" | "v5" => Self::V5,
+            _ => Self::V4,
+        }
+    }
+
+    /// Street do descarte aberto.
+    pub fn discard_phase(self) -> GamePhase {
+        match self {
+            Self::V4 => GamePhase::River,
+            Self::V5 => GamePhase::Turn,
+        }
+    }
+
+    /// Streets em que o jogador pode trocar uma carta antes de apostar.
+    pub fn draws_on(self, phase: GamePhase) -> bool {
+        match self {
+            Self::V4 => matches!(phase, GamePhase::Flop | GamePhase::Turn | GamePhase::River),
+            Self::V5 => matches!(phase, GamePhase::Flop | GamePhase::Turn),
+        }
     }
 }
 
@@ -128,6 +178,9 @@ pub struct TableConfig {
     pub rake_cap_schedule: Option<RakeCapSchedule>,
     #[serde(default)]
     pub poker_variant: PokerVariant,
+    /// Só vale no Brazilian Pineapple. Mesas antigas (sem o campo) seguem na v4.
+    #[serde(default)]
+    pub pineapple_rule: PineappleRule,
 }
 
 impl TableConfig {
@@ -141,6 +194,7 @@ impl TableConfig {
             rake_cap,
             rake_cap_schedule: None,
             poker_variant: PokerVariant::Holdem,
+            pineapple_rule: PineappleRule::V4,
         }
     }
 
@@ -160,6 +214,11 @@ impl TableConfig {
 
     pub fn with_poker_variant(mut self, variant: PokerVariant) -> Self {
         self.poker_variant = variant;
+        self
+    }
+
+    pub fn with_pineapple_rule(mut self, rule: PineappleRule) -> Self {
+        self.pineapple_rule = rule;
         self
     }
 

@@ -25,7 +25,7 @@
 
 use crate::deck::{
     compare_hands, create_deck, create_short_deck, deal_cards, evaluate_hand, evaluate_hand_omaha,
-    evaluate_hand_pineapple_draw, evaluate_hand_short_deck, pineapple_draw_best_discard,
+    evaluate_hand_pineapple_draw, evaluate_hand_short_deck, pineapple_draw_auto_discard,
     shuffle_deck, Card, HandResult,
 };
 use crate::hand_history::{
@@ -40,12 +40,19 @@ use std::collections::{HashMap, HashSet};
 
 /// Brazilian Pineapple (`pineapple_draw`): aumento limitado ao pote antes do
 /// call, só small e big blind (sem ante), e troca na vez do jogador: na
-/// primeira vez que age no flop, no turn e no river, ele mantém as três cartas
-/// ou troca uma; no river, depois disso, descarta uma, que fica aberta para a
-/// mesa (`PlayerState::river_discard`); só então aposta. A v3 (21/11/2026)
-/// tinha o descarte fechado; a v2 (20–21/11/2026) não tinha troca no river; a
-/// v1 (até 20/11/2026) tinha ante de 1 BB e rodada de troca depois das apostas.
+/// primeira vez que age numa street de troca, ele mantém as três cartas ou
+/// troca uma; na street do descarte, depois disso, descarta uma, que fica
+/// aberta para a mesa (`PlayerState::river_discard`); só então aposta.
+/// A versão vem da mesa ([`crate::types::PineappleRule`]):
+/// - v4 (desde 22/11/2026): troca no flop, no turn e no river; descarte no river.
+/// - v5 (08/12/2026): troca no flop e no turn; descarte no turn; river como no Hold'em.
+///
+/// A v3 (21/11/2026) tinha o descarte fechado; a v2 (20–21/11/2026) não tinha
+/// troca no river; a v1 (até 20/11/2026) tinha ante de 1 BB e rodada de troca
+/// depois das apostas.
 pub const PINEAPPLE_DRAW_RULE_VERSION: &str = "pineapple_draw_v4";
+/// Brazilian Pineapple v5: descarte aberto no turn e river sem troca.
+pub const PINEAPPLE_DRAW_V5_RULE_VERSION: &str = "pineapple_draw_v5";
 
 /// Public betting contract. Wagers are street totals; call_amount is the
 /// additional payment (capped by the stack). Only the active player has actions.
@@ -843,7 +850,7 @@ impl GameLoop {
 
     pub fn betting_structure(&self) -> &'static str {
         if self.config.poker_variant == crate::types::PokerVariant::PineappleDraw {
-            PINEAPPLE_DRAW_RULE_VERSION
+            self.config.pineapple_rule.as_str()
         } else {
             "no_limit_v1"
         }
@@ -853,7 +860,7 @@ impl GameLoop {
         let st = &self.state;
         let stack_total = player.current_bet.saturating_add(player.stack);
         let minimum = st.current_bet_to_match.saturating_add(st.min_raise);
-        let maximum = if self.betting_structure() == PINEAPPLE_DRAW_RULE_VERSION {
+        let maximum = if self.config.poker_variant == crate::types::PokerVariant::PineappleDraw {
             // total_bet already includes the current street and antes once.
             player
                 .current_bet
@@ -993,7 +1000,7 @@ impl GameLoop {
             ));
         }
 
-        if self.betting_structure() == PINEAPPLE_DRAW_RULE_VERSION {
+        if self.config.poker_variant == crate::types::PokerVariant::PineappleDraw {
             let legal = self.legal_actions(player_id);
             let valid = match move_type {
                 PlayerMove::Fold => legal.allows("fold"),
@@ -1225,9 +1232,9 @@ impl GameLoop {
     }
 
     /// Brazilian Pineapple: o jogador da vez ainda não trocou nesta street
-    /// (`draw_count` vazio) ou, no river, já trocou mas ainda tem três cartas
-    /// (falta o descarte). Só vale na primeira vez que ele age; se a vez volta
-    /// por aumento, ele só aposta. All-in não age, logo não troca.
+    /// (`draw_count` vazio) ou, na street do descarte (river na v4, turn na v5),
+    /// já trocou mas ainda tem três cartas. Só vale na primeira vez que ele age;
+    /// se a vez volta por aumento, ele só aposta. All-in não age, logo não troca.
     fn refresh_draw_step(&mut self) {
         let step = (self.config.poker_variant.has_draw_rounds()
             && self.history.is_some()
@@ -1236,12 +1243,9 @@ impl GameLoop {
             .flatten()
             .filter(|p| p.can_act() && p.hole_cards.len() == 3)
             .map(|p| p.draw_count.is_none());
-        let street = matches!(
-            self.state.phase,
-            GamePhase::Flop | GamePhase::Turn | GamePhase::River
-        );
-        self.state.drawing = street && step == Some(true);
-        self.state.discarding = self.state.phase == GamePhase::River && step == Some(false);
+        let rule = self.config.pineapple_rule;
+        self.state.drawing = rule.draws_on(self.state.phase) && step == Some(true);
+        self.state.discarding = self.state.phase == rule.discard_phase() && step == Some(false);
     }
 
     /// Recolhe as apostas da rodada que fechou e zera os direitos de aumento.
@@ -1272,25 +1276,28 @@ impl GameLoop {
     }
 
     /// Brazilian Pineapple: nova street pós-flop. Todos voltam a poder trocar
-    /// na primeira vez que agirem (no river, e depois descartar); quem está
-    /// all-in não age e, no river, fica com as duas melhores cartas.
+    /// na primeira vez que agirem (na street do descarte, e depois descartar);
+    /// quem está all-in não age e, na street do descarte, o sistema descarta
+    /// por ele ([`pineapple_draw_auto_discard`]).
     fn open_draw_street(&mut self) {
-        let river = self.state.phase == GamePhase::River;
+        let discard_street = self.state.phase == self.config.pineapple_rule.discard_phase();
         for i in 0..self.state.players.len() {
             self.state.players[i].draw_count = None;
-            if river && self.state.players[i].is_in_hand() && self.state.players[i].is_all_in {
+            if discard_street
+                && self.state.players[i].is_in_hand()
+                && self.state.players[i].is_all_in
+            {
                 self.discard_card(i, None);
             }
         }
     }
 
-    /// Brazilian Pineapple: processa o descarte do river, depois da troca e
-    /// antes da aposta.
+    /// Brazilian Pineapple: processa o descarte aberto (river na v4, turn na
+    /// v5), depois da troca e antes da aposta.
     fn player_discard(&mut self, idx: usize, move_type: PlayerMove) -> Result<(), GameLoopError> {
         let PlayerMove::Discard(choice) = move_type else {
             return Err(GameLoopError::InvalidActionForPhase(
-                "Depois da troca do river, descarte uma das suas três cartas antes de apostar"
-                    .into(),
+                "Depois da troca, descarte uma das suas três cartas antes de apostar".into(),
             ));
         };
         if choice.is_some_and(|position| position >= self.state.players[idx].hole_cards.len()) {
@@ -1304,16 +1311,17 @@ impl GameLoop {
         Ok(())
     }
 
-    /// Tira uma privada da mão de quem tem três. `None` descarta a carta que
-    /// deixa o jogador com as duas melhores para a mesa atual. `draw_count`
-    /// continua contando só as trocas da street.
+    /// Tira uma privada da mão de quem tem três. `None` usa o descarte
+    /// automático ([`pineapple_draw_auto_discard`]): com a mesa completa, as duas
+    /// melhores; com 4 cartas (v5), a melhor média sobre os rivers possíveis.
+    /// `draw_count` continua contando só as trocas da street.
     fn discard_card(&mut self, idx: usize, choice: Option<usize>) {
         let player = &self.state.players[idx];
         if player.hole_cards.len() != 3 {
             return;
         }
         let Some(position) = choice.or_else(|| {
-            pineapple_draw_best_discard(&player.hole_cards, &self.state.community_cards)
+            pineapple_draw_auto_discard(&player.hole_cards, &self.state.community_cards)
         }) else {
             return;
         };
@@ -1331,6 +1339,23 @@ impl GameLoop {
         self.state.discard_pile.push(discarded);
         if let Some(history) = &mut self.history {
             history.draws.push(record);
+        }
+    }
+
+    /// Brazilian Pineapple v5: antes de abrir o river, ninguém segue com três
+    /// privadas. Quem não chegou a agir no turn (apostas fechadas, all-in) fica
+    /// com o descarte automático, decidido sem conhecer o river.
+    fn settle_turn_discards(&mut self) {
+        if !self.config.poker_variant.has_draw_rounds()
+            || self.config.pineapple_rule.discard_phase() != GamePhase::Turn
+            || self.state.community_cards.len() != 4
+        {
+            return;
+        }
+        for i in 0..self.state.players.len() {
+            if self.state.players[i].is_in_hand() {
+                self.discard_card(i, None);
+            }
         }
     }
 
@@ -1390,6 +1415,7 @@ impl GameLoop {
                 }
             }
             GamePhase::River => {
+                self.settle_turn_discards();
                 let (burn, d1) = deal_cards(&self.state.deck, 1);
                 self.deal_log.push(DealTarget::Burn);
                 self.state.burn_pile.extend(burn);
@@ -1612,6 +1638,7 @@ impl GameLoop {
                     }
                 }
                 GamePhase::River => {
+                    self.settle_turn_discards();
                     let (burn, d1) = deal_cards(&self.state.deck, 1);
                     self.deal_log.push(DealTarget::Burn);
                     self.state.burn_pile.extend(burn);
@@ -2047,11 +2074,12 @@ impl GameLoop {
             let hero_cards = snapshot
                 .map(|s| s.hero.as_slice())
                 .unwrap_or(player.hole_cards.as_slice());
-            let Some(loser_equity) = equity_cache.equity(
+            let Some(loser_equity) = equity_cache.equity_for_rule(
                 hero_cards,
                 &villain_refs,
                 board_slice,
                 self.config.poker_variant,
+                self.config.pineapple_rule,
             ) else {
                 continue;
             };
@@ -2688,6 +2716,145 @@ mod tests {
             .iter()
             .filter(|action| matches!(action.action, Action::Swap | Action::Keep | Action::Discard))
             .all(|action| action.amount == 0));
+    }
+
+    fn pineapple_v5_loop(id: &str, players: &[(&str, u64)]) -> GameLoop {
+        let mut gl = pineapple_draw_loop(id, players);
+        gl.config = gl
+            .config
+            .clone()
+            .with_pineapple_rule(crate::types::PineappleRule::V5);
+        gl
+    }
+
+    #[test]
+    fn pineapple_v5_discards_on_the_turn_and_plays_the_river_like_holdem() {
+        let mut gl = pineapple_v5_loop(
+            "pd5",
+            &[("alice", 100_000), ("bob", 100_000), ("carol", 100_000)],
+        );
+        gl.start_hand().unwrap();
+        assert_eq!(gl.betting_structure(), PINEAPPLE_DRAW_V5_RULE_VERSION);
+        let mut turn_discards = 0;
+        while !gl.state.is_finished {
+            let id = gl.state.active_player().unwrap().id.clone();
+            let legal = gl.legal_actions(&id);
+            let phase = gl.state.phase;
+            if phase == GamePhase::River {
+                assert!(!gl.state.drawing && !gl.state.discarding);
+                assert!(!legal.allows("swap") && !legal.allows("discard"));
+                assert!(gl
+                    .state
+                    .players
+                    .iter()
+                    .filter(|p| p.is_in_hand())
+                    .all(|p| p.hole_cards.len() == 2));
+            }
+            if phase == GamePhase::Flop {
+                assert!(!legal.allows("discard"), "na v5 não há descarte no flop");
+            }
+            let mv = if legal.allows("swap") {
+                PlayerMove::Swap(0)
+            } else if legal.allows("discard") {
+                assert_eq!(phase, GamePhase::Turn);
+                turn_discards += 1;
+                PlayerMove::Discard(Some(2))
+            } else if legal.allows("check") {
+                PlayerMove::Check
+            } else {
+                PlayerMove::Call
+            };
+            let discarded_now = matches!(mv, PlayerMove::Discard(_));
+            gl.player_action(&id, mv).unwrap();
+            if discarded_now {
+                let me = gl.state.players.iter().find(|p| p.id == id).unwrap();
+                assert_eq!(me.hole_cards.len(), 2);
+                assert!(
+                    me.river_discard.is_some(),
+                    "o descarte fica aberto para a mesa"
+                );
+            }
+        }
+        assert_eq!(turn_discards, 3);
+        let history = gl.history.as_ref().unwrap();
+        assert_eq!(
+            history.betting_rule_version.as_deref(),
+            Some(PINEAPPLE_DRAW_V5_RULE_VERSION)
+        );
+        // 6 trocas (flop e turn, três jogadores) + 3 descartes no turn; nada no river.
+        assert_eq!(history.draws.len(), 9);
+        assert!(history
+            .draws
+            .iter()
+            .all(|draw| draw.phase != GamePhase::River));
+        assert_eq!(
+            history
+                .draws
+                .iter()
+                .filter(|draw| draw.received.is_none() && draw.phase == GamePhase::Turn)
+                .count(),
+            3
+        );
+    }
+
+    #[test]
+    fn pineapple_v5_all_in_player_discards_on_the_turn_without_seeing_the_river() {
+        let mut gl = pineapple_v5_loop(
+            "pd5-allin",
+            &[("short", 2_000), ("sb", 100_000), ("bb", 100_000)],
+        );
+        gl.start_hand().unwrap();
+        let short_cards = gl.state.players[0].hole_cards.clone();
+        gl.player_action("short", PlayerMove::AllIn).unwrap();
+        gl.player_action("sb", PlayerMove::Call).unwrap();
+        gl.player_action("bb", PlayerMove::Call).unwrap();
+        while !gl.state.is_finished {
+            let id = gl.state.active_player().unwrap().id.clone();
+            assert_ne!(id, "short", "all-in não troca nem aposta");
+            if gl.state.phase == GamePhase::Turn {
+                assert_eq!(gl.state.players[0].hole_cards.len(), 2);
+            }
+            let legal = gl.legal_actions(&id);
+            let mv = if legal.allows("swap") {
+                PlayerMove::Keep
+            } else if legal.allows("discard") {
+                PlayerMove::Discard(None)
+            } else {
+                PlayerMove::Check
+            };
+            gl.player_action(&id, mv).unwrap();
+        }
+        let board = gl.state.community_cards.clone();
+        let spare = crate::deck::pineapple_draw_turn_discard(&short_cards, &board[..4]).unwrap();
+        let mut kept = short_cards.clone();
+        kept.remove(spare);
+        assert_eq!(gl.state.players[0].hole_cards, kept);
+        let history = gl.history.as_ref().unwrap();
+        let short_draws: Vec<_> = history
+            .draws
+            .iter()
+            .filter(|draw| draw.player_id == "short")
+            .collect();
+        assert_eq!(short_draws.len(), 1);
+        assert_eq!(short_draws[0].phase, GamePhase::Turn);
+    }
+
+    #[test]
+    fn pineapple_v5_everyone_all_in_preflop_still_discards_before_the_river() {
+        let mut gl = pineapple_v5_loop("pd5-runout", &[("a", 2_500), ("b", 2_500)]);
+        gl.start_hand().unwrap();
+        let first = gl.state.active_player().unwrap().id.clone();
+        gl.player_action(&first, PlayerMove::AllIn).unwrap();
+        let second = gl.state.active_player().unwrap().id.clone();
+        gl.player_action(&second, PlayerMove::Call).unwrap();
+        assert!(gl.state.is_finished);
+        assert!(gl.state.players.iter().all(|p| p.hole_cards.len() == 2));
+        let history = gl.history.as_ref().unwrap();
+        assert!(history
+            .draws
+            .iter()
+            .all(|draw| draw.phase == GamePhase::Turn && draw.received.is_none()));
+        assert_eq!(history.draws.len(), 2);
     }
 
     #[test]

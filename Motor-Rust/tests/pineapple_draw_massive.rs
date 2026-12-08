@@ -1,4 +1,8 @@
-//! Suíte massiva dedicada ao Brazilian Pineapple (`pineapple_draw_v4`) 6-max,
+//! Suíte massiva dedicada ao Brazilian Pineapple 6-max, nas duas versões da regra:
+//! `pineapple_draw_v4` (descarte no river) e `pineapple_draw_v5` (descarte no turn,
+//! river sem troca; 08/12/2026). Na v5 as referências resolvem o descarte do turn
+//! por conta própria (outro avaliador) antes de cada river.
+//! Versão a versão,
 //! com o Loss Deflator LIGADO (ele vale em todas as modalidades; BUSINESS_RULES 11).
 //!
 //! Cobertura:
@@ -28,6 +32,7 @@
 //! Rodar (lenta em debug):
 //!   cargo test --release --features massive-tests --test pineapple_draw_massive -- --nocapture
 //! Ensaio curto: PINEAPPLE_MASSIVE_HANDS=2000 PINEAPPLE_MASSIVE_EVALS=5000.
+//! Só a v5: `--test pineapple_draw_massive pineapple_v5` (PINEAPPLE_MASSIVE_V5_HANDS).
 
 use poker_engine::deck::{
     compare_hands, create_deck, evaluate_hand, evaluate_hand_pineapple_draw,
@@ -35,13 +40,16 @@ use poker_engine::deck::{
 };
 use poker_engine::game_loop::{GameLoop, PlayerMove};
 use poker_engine::hand_history::{EndReason, GameType};
-use poker_engine::loss_deflator::get_multiway_win_probability_for_variant;
+use poker_engine::loss_deflator::{
+    get_multiway_win_probability_for_variant, get_multiway_win_probability_pineapple_v5,
+};
 use poker_engine::pineapple_draw::suggested_swap;
 use poker_engine::rake::{deduct_rake_for_hand_with_player_count, RakeRounding};
-use poker_engine::types::{GamePhase, PokerVariant, Pot, TableConfig};
+use poker_engine::types::{GamePhase, PineappleRule, PokerVariant, Pot, TableConfig};
 use rand::rngs::StdRng;
 use rand::seq::SliceRandom;
 use rand::{Rng, SeedableRng};
+use std::cell::Cell;
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::time::Instant;
@@ -58,6 +66,77 @@ const RAKE_BPS: u16 = 500;
 const RAKE_CAP: u64 = 10_000;
 /// Amostras do Monte Carlo do motor no pré-flop (`TWO_PLUS_THREE_MC_SAMPLES`).
 const ENGINE_MC_SAMPLES: f64 = 120_000.0;
+/// v5: mesas até o turn do motor (cada uma com todos os rivers) e amostras da
+/// referência, que resolve o descarte do turn com o avaliador lento.
+const ENGINE_V5_SAMPLES: f64 = 40_000.0;
+const REFERENCE_V5_MC_SAMPLES: u32 = 2_000;
+const REFERENCE_V5_MC_CASES: u32 = 20;
+const CASH_HANDS_V5: u32 = 20_000;
+
+thread_local! {
+    /// Versão da regra da suíte em andamento (cada teste roda na sua thread).
+    static RULE: Cell<PineappleRule> = const { Cell::new(PineappleRule::V4) };
+}
+
+fn rule() -> PineappleRule {
+    RULE.with(Cell::get)
+}
+
+/// Referência da regra do descarte do turn (v5), com o avaliador `evaluate_hand`:
+/// para cada carta que o jogador não vê, os três pares se comparam (2 pontos por
+/// par superado, 1 por empate); fica o par com mais pontos; no empate, descarta
+/// a carta mais baixa e, depois, a de menor posição.
+fn reference_turn_discard(hole: &[Card], board4: &[Card]) -> usize {
+    assert_eq!((hole.len(), board4.len()), (3, 4));
+    let pairs = [(0, 1, 2), (0, 2, 1), (1, 2, 0)];
+    let mut points = [0u32; 3];
+    for river in create_deck() {
+        if hole.contains(&river) || board4.contains(&river) {
+            continue;
+        }
+        let mut full = board4.to_vec();
+        full.push(river);
+        let hands: Vec<HandResult> = pairs
+            .iter()
+            .map(|(i, j, _)| evaluate_hand(&[hole[*i], hole[*j]], &full))
+            .collect();
+        for a in 0..3 {
+            for b in 0..3 {
+                if a != b {
+                    points[a] += match compare_hands(&hands[a], &hands[b]) {
+                        Ordering::Greater => 2,
+                        Ordering::Equal => 1,
+                        Ordering::Less => 0,
+                    };
+                }
+            }
+        }
+    }
+    let best = (0..3)
+        .max_by(|&a, &b| {
+            points[a].cmp(&points[b]).then_with(|| {
+                let (sa, sb) = (pairs[a].2, pairs[b].2);
+                (hole[sb].rank, sb).cmp(&(hole[sa].rank, sa))
+            })
+        })
+        .unwrap();
+    pairs[best].2
+}
+
+/// v5: quem ainda tem 3 privadas descarta pela referência do turn (board[..4]).
+fn resolve_turn_discards(hands: &[&[Card]], board: &[Card]) -> Vec<Vec<Card>> {
+    hands
+        .iter()
+        .map(|hand| {
+            if rule() == PineappleRule::V5 && hand.len() == 3 && board.len() >= 4 {
+                let spare = reference_turn_discard(hand, &board[..4]);
+                (0..3).filter(|i| *i != spare).map(|i| hand[i]).collect()
+            } else {
+                hand.to_vec()
+            }
+        })
+        .collect()
+}
 const REFERENCE_MC_SAMPLES: u32 = 20_000;
 const REFERENCE_MC_CASES: u32 = 120;
 
@@ -126,6 +205,17 @@ fn assert_same_hand(actual: &HandResult, expected: &HandResult, context: &str) {
 fn assert_optimal_discard(before: &[Card], kept: &[Card], board: &[Card], context: &str) {
     assert_eq!(before.len(), 3, "descarte parte de 3 privadas: {context}");
     assert_eq!(kept.len(), 2, "descarte deixa 2 privadas: {context}");
+    if rule() == PineappleRule::V5 {
+        // v5: o descarte acontece no turn, sem conhecer o river.
+        let spare = reference_turn_discard(before, &board[..4]);
+        let expected: Vec<Card> = (0..3).filter(|i| *i != spare).map(|i| before[i]).collect();
+        assert_eq!(
+            kept,
+            expected.as_slice(),
+            "descarte do turn (v5): {context}"
+        );
+        return;
+    }
     let best = reference_pineapple(before, board);
     assert_same_hand(&reference_pineapple(kept, board), &best, context);
     let spare = before
@@ -216,6 +306,22 @@ struct Snapshot {
     board: Vec<Card>,
     hero: Vec<Card>,
     opponents: Vec<(String, Vec<Card>)>,
+    /// BUSINESS_RULES 11: contam só os adversários ainda na mão no fim da
+    /// rodada de apostas em que o all-in foi pago (quem desiste nela sai).
+    sealed: bool,
+}
+
+/// Fecha a lista de adversários das fotos quando a rodada de apostas termina.
+fn seal_snapshots(game: &GameLoop, snapshots: &mut HashMap<String, Snapshot>) {
+    for snapshot in snapshots.values_mut().filter(|snapshot| !snapshot.sealed) {
+        snapshot.opponents.retain(|(id, _)| {
+            game.state
+                .players
+                .iter()
+                .any(|p| &p.id == id && p.is_in_hand())
+        });
+        snapshot.sealed = true;
+    }
 }
 
 struct PreState {
@@ -277,6 +383,7 @@ fn capture_paid_all_ins(
                         .filter(|other| other.id != hero.id && other.is_in_hand())
                         .map(|other| (other.id.clone(), pre.holes[&other.id].clone()))
                         .collect(),
+                    sealed: false,
                 },
             );
         }
@@ -285,7 +392,8 @@ fn capture_paid_all_ins(
 
 /// Parcela do jogador 0 num desfecho: 1/k se está entre os k vencedores.
 fn hero_share(hands: &[&[Card]], board: &[Card]) -> f64 {
-    let evaluations: Vec<HandResult> = hands
+    let resolved = resolve_turn_discards(hands, board);
+    let evaluations: Vec<HandResult> = resolved
         .iter()
         .map(|hand| evaluate_hand_pineapple_draw(hand, board))
         .collect();
@@ -337,8 +445,14 @@ fn exact_equity(hands: &[&[Card]], board: &[Card]) -> f64 {
             }
         }
         2 => {
+            // Na v5 o descarte depende de qual carta veio no turn: os pares
+            // (turn, river) entram em ordem.
+            let ordered = rule() == PineappleRule::V5;
             for first in 0..rest.len() {
-                for second in (first + 1)..rest.len() {
+                for second in 0..rest.len() {
+                    if second == first || (!ordered && second < first) {
+                        continue;
+                    }
                     full.push(rest[first]);
                     full.push(rest[second]);
                     sum += hero_share(hands, &full);
@@ -601,12 +715,16 @@ fn reference_loss_deflator(
         let mut hands: Vec<&[Card]> = vec![snapshot.hero.as_slice()];
         hands.extend(snapshot.opponents.iter().map(|(_, cards)| cards.as_slice()));
         let timer = Instant::now();
-        let replay = get_multiway_win_probability_for_variant(
-            &snapshot.hero,
-            &hands[1..],
-            &snapshot.board,
-            PokerVariant::PineappleDraw,
-        )
+        let replay = if rule() == PineappleRule::V5 {
+            get_multiway_win_probability_pineapple_v5(&snapshot.hero, &hands[1..], &snapshot.board)
+        } else {
+            get_multiway_win_probability_for_variant(
+                &snapshot.hero,
+                &hands[1..],
+                &snapshot.board,
+                PokerVariant::PineappleDraw,
+            )
+        }
         .expect("equity do Pineapple com a foto do all-in");
         stats.replay_secs += timer.elapsed().as_secs_f64();
         stats.replay_checks += 1;
@@ -622,14 +740,24 @@ fn reference_loss_deflator(
             if !near_tier_edge(exact) {
                 assert_eq!(tier_basis_points(exact), tier_basis_points(replay));
             }
-        } else if stats.independent_mc_checks < u64::from(REFERENCE_MC_CASES) {
+        } else if stats.independent_mc_checks
+            < u64::from(if rule() == PineappleRule::V5 {
+                REFERENCE_V5_MC_CASES
+            } else {
+                REFERENCE_MC_CASES
+            })
+        {
             let seed = 0x5EED_0000_u64 ^ (u64::from(hand_index) << 8) ^ stats.independent_mc_checks;
+            let (engine_samples, reference_samples) = if rule() == PineappleRule::V5 {
+                (ENGINE_V5_SAMPLES, REFERENCE_V5_MC_SAMPLES)
+            } else {
+                (ENGINE_MC_SAMPLES, REFERENCE_MC_SAMPLES)
+            };
             let independent =
-                independent_mc_equity(&hands, &snapshot.board, REFERENCE_MC_SAMPLES, seed);
+                independent_mc_equity(&hands, &snapshot.board, reference_samples, seed);
             stats.independent_mc_secs += timer.elapsed().as_secs_f64();
-            let tolerance = 5.0
-                * 0.5
-                * (1.0 / ENGINE_MC_SAMPLES + 1.0 / f64::from(REFERENCE_MC_SAMPLES)).sqrt();
+            let tolerance =
+                5.0 * 0.5 * (1.0 / engine_samples + 1.0 / f64::from(reference_samples)).sqrt();
             let gap = (independent - replay).abs();
             stats.independent_mc_checks += 1;
             stats.max_mc_gap = stats.max_mc_gap.max(gap);
@@ -920,10 +1048,30 @@ fn difference(left: &[Card], right: &[Card]) -> Vec<Card> {
     ignore = "suíte massiva; rode com --release --features massive-tests"
 )]
 fn pineapple_one_hundred_thousand_cash_hands_with_loss_deflator_are_exact() {
-    let hands = env_count("PINEAPPLE_MASSIVE_HANDS", CASH_HANDS);
+    run_cash_hands(
+        PineappleRule::V4,
+        env_count("PINEAPPLE_MASSIVE_HANDS", CASH_HANDS),
+    );
+}
+
+#[test]
+#[cfg_attr(
+    not(feature = "massive-tests"),
+    ignore = "suíte massiva; rode com --release --features massive-tests"
+)]
+fn pineapple_v5_cash_hands_with_loss_deflator_are_exact() {
+    run_cash_hands(
+        PineappleRule::V5,
+        env_count("PINEAPPLE_MASSIVE_V5_HANDS", CASH_HANDS_V5),
+    );
+}
+
+fn run_cash_hands(pineapple_rule: PineappleRule, hands: u32) {
+    RULE.with(|cell| cell.set(pineapple_rule));
     let config = TableConfig::new(BIG_BLIND, RAKE_BPS, RAKE_CAP)
         .with_small_blind(SMALL_BLIND)
-        .with_poker_variant(PokerVariant::PineappleDraw);
+        .with_poker_variant(PokerVariant::PineappleDraw)
+        .with_pineapple_rule(pineapple_rule);
     let mut deck_rng = StdRng::seed_from_u64(0x00B4_A21A_D3C1);
     let mut policy_rng = StdRng::seed_from_u64(0x00B4_A21A_9011);
     let mut stack_rng = StdRng::seed_from_u64(0x00B4_A21A_57AC);
@@ -1000,10 +1148,7 @@ fn pineapple_one_hundred_thousand_cash_hands_with_loss_deflator_are_exact() {
                 .map(|player| player.id.clone())
                 .expect("mão em andamento tem jogador da vez");
             let three_cards = cards_of(&game, &id).len() == 3;
-            let postflop = matches!(
-                game.state.phase,
-                GamePhase::Flop | GamePhase::Turn | GamePhase::River
-            );
+            let postflop = pineapple_rule.draws_on(game.state.phase);
             let first_turn = !drew_this_street.contains(&id);
             assert_eq!(
                 game.state.drawing,
@@ -1013,8 +1158,8 @@ fn pineapple_one_hundred_thousand_cash_hands_with_loss_deflator_are_exact() {
             );
             assert_eq!(
                 game.state.discarding,
-                game.state.phase == GamePhase::River && three_cards && !first_turn,
-                "descarte do river depois da troca: mão {hand_index}"
+                game.state.phase == pineapple_rule.discard_phase() && three_cards && !first_turn,
+                "descarte depois da troca, na street da regra: mão {hand_index}"
             );
 
             let pre = PreState::of(&game);
@@ -1119,6 +1264,9 @@ fn pineapple_one_hundred_thousand_cash_hands_with_loss_deflator_are_exact() {
                 );
             }
             board_seen = game.state.community_cards.len();
+            if game.state.phase != pre.phase || game.state.is_finished {
+                seal_snapshots(&game, &mut snapshots);
+            }
         }
 
         // Fechamento do baralho: privadas, mesa, queimadas, descartes e resto.
@@ -1296,8 +1444,10 @@ fn pineapple_one_hundred_thousand_cash_hands_with_loss_deflator_are_exact() {
                 for (actual, wanted) in resolution.loss_deflators.iter().zip(&expected) {
                     assert_eq!(actual.loser_id, wanted.loser, "perdedor: mão {hand_index}");
                     assert_eq!(
-                        actual.loser_equity, wanted.equity,
-                        "equity da foto: mão {hand_index}"
+                        actual.loser_equity,
+                        wanted.equity,
+                        "equity da foto: mão {hand_index} ({:?})",
+                        snapshots.get(&wanted.loser)
                     );
                     assert_eq!(actual.tier.basis_points(), wanted.basis_points);
                     assert_eq!(actual.phase, wanted.phase);

@@ -76,6 +76,19 @@ describe("contrato de apostas do Brazilian Pineapple na mesa", () => {
     expect(discard.match(/Selecionar carta \d para descartar/g)).toHaveLength(3);
   });
 
+  it("na v5, o descarte é no turn e o river não tem troca", () => {
+    const players = [
+      { ...base.players[0], cards: ["As", "Ks", "Ah"], bet: 0 },
+      { id: "op", name: "Oponente", chips: 9800, bet: 0, cards: [], is_active: false, is_dealer: false, seat: 1, draw_count: 1 },
+    ];
+    const turn = { stage: "turn", players, callAmount: 0, bettingStructure: "pineapple_draw_v5", communityCards: ["Ad", "Qc", "2s", "7h"] };
+    const swap = render({ ...turn, drawing: true, availableActions: ["keep", "swap", "fold"] });
+    expect(swap).toContain("Sua vez no turn: troque uma carta ou mantenha as três; depois você descarta uma e aposta.");
+    const discard = render({ ...turn, discarding: true, availableActions: ["discard", "fold"] });
+    expect(discard).toContain("Agora o descarte do turn");
+    expect(discard).not.toContain("descarte do river");
+  });
+
   it("mostra o relógio no anel do avatar de quem está na vez", () => {
     const players = [
       { ...base.players[0], is_active: false },
