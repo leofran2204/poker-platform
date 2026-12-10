@@ -51,9 +51,11 @@ As curvas de animação do vídeo ficam em `ZeroTiltCurso/editorial/motion/src/l
 |---|---|---|---|
 | Bugs no diff | `/code-review` | Comando | Problemas de tela |
 | Segurança do diff | `/security-review` | Comando | — |
+| Auditoria de segurança do código inteiro | `security-audit` (Cloudflare) | Comando | Diff de um PR · sistema no ar |
 | Limpeza de código | `/simplify` | Comando | Caçar bug |
 | Rodar o app e ver funcionando | `run` | Auto | — |
 | Gráficos | `dataviz` | Auto | — |
+| Documentação atual de biblioteca (Context7) | `find-docs` (projeto) | Auto | Remotion · o que o código instalado já responde |
 
 ---
 
@@ -64,6 +66,67 @@ As curvas de animação do vídeo ficam em `ZeroTiltCurso/editorial/motion/src/l
 | Avaliar skill antes de instalar | `avaliar-skill` | Auto | — |
 | Auditoria do setup | `detox-setup` | Auto | — |
 | Criar ou medir skill própria | `skill-creator` (app) | Auto | Avaliar skill de terceiro |
+
+---
+
+## MCP
+
+Servidor MCP não é skill: roda um programa e entrega ferramentas ao Claude.
+Os nomes das ferramentas ficam adiados até o uso, então o custo fixo de contexto é baixo.
+As instruções do servidor, quando existem, entram em toda sessão.
+Todos passaram pela `avaliar-skill` em 10/12/2026.
+
+| Área | Servidor | Escopo | Ferramentas que escrevem |
+|---|---|---|---|
+| Navegador: desempenho, console, rede, capturas | `chrome-devtools` 1.16.0 | Local, só neste projeto | Na página: `click`, `fill`, `type_text`, `evaluate_script`, `upload_file` |
+| Página, painel ou app para ver | `claude-artifacts` | App do Claude | Publicar, apagar, gravar dados, comentar |
+| Documento editável e comentável | Claude Docs | Conta claude.ai | Criar, editar, apagar, comentar |
+| Imagem e clipe por IA no Google Flow | `flow` | Global | Gerar (gasta créditos), lixeira, arquivos locais |
+| E-mail | Gmail | Conta claude.ai | Nenhuma: não autorizado |
+| Agenda | Google Agenda | Conta claude.ai | Nenhuma: não autorizado |
+| Arquivos | Google Drive | Conta claude.ai | Nenhuma: não autorizado |
+
+### `chrome-devtools`
+
+- **Origem:** `ChromeDevTools/chrome-devtools-mcp`, Apache-2.0, aprovado pelo dono em 10/12/2026.
+- **Opções:** `--isolated --headless --no-usage-statistics --no-performance-crux`.
+  Perfil temporário, sem janela, sem telemetria e sem URL enviada ao CrUX do Google.
+- **Não usar para:** conta logada com saldo real nem site em produção com carteira.
+- **Substitui:** o script caseiro de capturas pelo protocolo do Chrome.
+- **Remover:** `claude mcp remove chrome-devtools -s local`.
+
+### `claude-artifacts`
+
+- **Origem:** embutido no app do Claude e operado pela Anthropic; não aparece no `claude mcp list`.
+- **Texto de terceiros:** lê artifacts e comentários de outras pessoas da organização.
+- **Custo:** cerca de 3 mil caracteres de instruções em toda sessão.
+- **Não usar para:** o que o dono pedir como «documento» ou «doc», que vai para o Claude Docs.
+
+### Claude Docs
+
+- **Origem:** conector da conta claude.ai, servidor `api.anthropic.com`.
+- **Texto de terceiros:** comentários de quem recebe o documento.
+- **Custo:** cerca de 2 mil caracteres de instruções em toda sessão.
+- **Não usar para:** página, painel ou app, que vão para o `claude-artifacts`.
+
+### `flow`
+
+- **Origem:** `GTAI-1/flow-mcp`, 1.208 estrelas, conta pessoal.
+  Sem arquivo de licença no GitHub; o `package.json` diz ISC.
+- **Cópia local:** `C:\Users\leofr\flow-mcp`, versão `770e001` (21/11/2026); o GitHub tem mudanças até 09/12.
+- **Acessos:** entra na conta Google do dono num perfil próprio do Chrome e clica nos botões do Flow.
+  A rede vai só ao Flow, ao Hugging Face (modelos de voz e legenda) e à API Gemini (voz, com chave opcional).
+- **Atenção:** com o Chrome dele aberto, a porta local `9333` controla esse perfil logado, e qualquer programa da máquina pode usá-la.
+- **Telemetria:** nenhuma encontrada no código.
+- **Não usar para:** narração e legenda das aulas, que seguem a voz Macerio do curso; nem cédulas ou dinheiro na imagem.
+
+### Gmail, Google Agenda e Google Drive
+
+- **Origem:** conectores da conta claude.ai, servidores da Google (`googleapis.com`).
+- **Estado:** ligados e não autorizados; hoje só oferecem `authenticate`.
+  Mantidos assim por decisão do dono em 01/12/2026.
+- **Custo:** 2 nomes de ferramenta cada, sem instruções.
+- **Se um dia autorizar:** passar de novo pela `avaliar-skill`, porque e-mail traz texto de qualquer pessoa.
 
 ---
 
@@ -82,6 +145,10 @@ As curvas de animação do vídeo ficam em `ZeroTiltCurso/editorial/motion/src/l
 - **`better-interface` × `interface-review`:** a primeira revisa a tela inteira; a segunda, só o que a mudança causou.
 - **`interface-review` × `/code-review`:** uma olha a tela, a outra caça bug; num PR de tela, rodar as duas.
 - **Agentes `poker-*` × `geral-*`:** no projeto valem os `poker-*`.
+- **`security-audit` × `/security-review` × `poker-seguranca`:** o `/security-review` olha só o diff; a `security-audit` audita o código inteiro, só por comando; o agente pode usá-la como roteiro.
+  A auditoria completa abre vários agentes e gasta muitos tokens: combinar o escopo com o dono antes.
+- **`claude-artifacts` × Claude Docs:** vira doc só quando o dono pede «documento» ou «doc»; o resto vira página.
+- **`flow` × vídeos do curso:** o `flow` gera imagem e clipe; narração, legenda e montagem das aulas ficam no Remotion e na voz Macerio.
 
 ---
 
