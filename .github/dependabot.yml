@@ -5,45 +5,156 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # Correções pequenas chegam juntas, numa PR por semana.
+    groups:
+      pequenas:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    # Salto de versão grande exige migração própria: o robô não abre PR.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: cargo
     directory: /
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # Correções pequenas chegam juntas, numa PR por semana.
+    groups:
+      pequenas:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    # Salto de versão grande exige migração própria: o robô não abre PR.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      # Nestes pacotes 0.x a versão do meio quebra a API e mexe no baralho verificável.
+      - dependency-name: "rand*"
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: "sha2"
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: "hmac"
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: "base64"
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: "tower-http"
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: "redis"
+        update-types: ["version-update:semver-minor"]
 
   - package-ecosystem: cargo
     directory: /Motor-Rust
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # Correções pequenas chegam juntas, numa PR por semana.
+    groups:
+      pequenas:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    # Salto de versão grande exige migração própria: o robô não abre PR.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      # Nestes pacotes 0.x a versão do meio quebra a API e mexe no baralho verificável.
+      - dependency-name: "rand*"
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: "sha2"
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: "hmac"
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: "base64"
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: "tower-http"
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: "redis"
+        update-types: ["version-update:semver-minor"]
 
   - package-ecosystem: cargo
     directory: /API-Axum
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # Correções pequenas chegam juntas, numa PR por semana.
+    groups:
+      pequenas:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    # Salto de versão grande exige migração própria: o robô não abre PR.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      # Nestes pacotes 0.x a versão do meio quebra a API e mexe no baralho verificável.
+      - dependency-name: "rand*"
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: "sha2"
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: "hmac"
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: "base64"
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: "tower-http"
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: "redis"
+        update-types: ["version-update:semver-minor"]
 
   - package-ecosystem: npm
     directory: /Frontend-Web
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # Correções pequenas chegam juntas, numa PR por semana.
+    groups:
+      pequenas:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    # Salto de versão grande exige migração própria: o robô não abre PR.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: docker
     directory: /API-Axum
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # Correções pequenas chegam juntas, numa PR por semana.
+    groups:
+      pequenas:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    # Salto de versão grande exige migração própria: o robô não abre PR.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: docker
     directory: /Frontend-Web
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # Correções pequenas chegam juntas, numa PR por semana.
+    groups:
+      pequenas:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    # Salto de versão grande exige migração própria: o robô não abre PR.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: docker-compose
     directory: /Infraestrutura-Docker
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # Correções pequenas chegam juntas, numa PR por semana.
+    groups:
+      pequenas:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    # Salto de versão grande exige migração própria: o robô não abre PR.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]

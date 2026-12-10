@@ -15,7 +15,7 @@ RUN npm run build
 FROM golang:1.26.11-alpine@sha256:ecb67f987aa1a57794c91d19ade7ae0209f2f0f5496aaef9e6ae85ddf92d02ab AS caddy-builder
 
 RUN go install github.com/caddyserver/xcaddy/cmd/xcaddy@e0e8f68a0f4bef11bfd04c4fb3091052ad36132f \
-    && CGO_ENABLED=0 xcaddy build v2.11.4 \
+    && CGO_ENABLED=0 xcaddy build v2.11.9 \
         --output /usr/bin/caddy \
         --replace golang.org/x/crypto=golang.org/x/crypto@v0.57.0 \
         --replace golang.org/x/net=golang.org/x/net@v0.62.0 \
