@@ -831,3 +831,18 @@ Conferido depois: o site responde HTTP 200 e o código no ar traz a etiqueta «E
 - O build cache (11,6 GB) não foi tocado.
 
 Para voltar: rodar o mesmo script com `ac214e4d44b805649f1ffb157aeadaf4359f66e2`; não há migration a desfazer.
+## Publicação: aviso do item 10.1 do DePix na tela de depósito — 10/12/2026
+
+Publicado `c6acaeed16f04ace78b525c8c0cc0c456205e134` (merge do #76) às **18:26:04 UTC de 10/12 (15:26 em São Paulo)**, por ordem do proprietário («pode fazer o merge e o deploy da #76»).
+O `vps-release-attested.sh` foi rodado por esta sessão via SSH; antes, o disco da VPS estava em 45%.
+O Rust CI e o Container Supply Chain ficaram verdes no próprio `c6acaeed`; o CI do #76 passou inteiro.
+Saída: `DEPLOY_OK`, 1 «Migrations applied», 0 linhas ERROR no boot e `.env` preservado.
+Migrations: 79, sem migration nova.
+Mudança:
+- a tela de depósito mostra, antes do Pix, o aviso que o item 10.1 dos termos do DePix exige do lojista;
+- texto: «Ao pagar o Pix, você compra DePix, um ativo digital que vale sempre 1 real. O DePix comprado vira saldo na sua carteira Zero Tilt.».
+Conferido depois: o site responde e o código no ar traz o texto do aviso.
+
+Não conferido: a tela aberta com login no Jogo Real e o DePix ligado (a tela não tem teste automático).
+
+Para voltar: rodar o mesmo script com `e7c67db60c738b1a7db01d6be2491410ae0cf334`; não há migration a desfazer.
