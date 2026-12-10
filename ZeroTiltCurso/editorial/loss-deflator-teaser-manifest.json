@@ -6,28 +6,28 @@
   "rendererVersion": 2,
   "composition": "LossDeflatorTeaser",
   "script": "src/data/loss-deflator-teaser.json",
-  "scriptHash": "93763a2aa20b3c5fe5f8c261298ce6a984c324703a7c2efcb9e41cbd3bd7d64c",
+  "scriptHash": "b4e872d930cdafb5274c9c368377b45e9d1444f7443022c2136cff814daac254",
   "bettingRuleVersion": "no_limit_v1",
-  "durationSeconds": 112.87,
+  "durationSeconds": 113.11,
   "width": 1920,
   "height": 1080,
   "fps": 30,
-  "bytes": 11954529,
+  "bytes": 11960327,
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
-  "narrationHash": "f5cdf2aa0caad1c92a8ab57aeecf58af09d89d7e844af17d1a49c48b561e8e7b",
+  "narrationHash": "e80db0cae4270fc9fd2890bd157df5a48197486f7ab080f7ff2855cb32cc52a3",
   "chapters": [
     {
       "start": 0.0,
       "title": "Loss Deflator"
     }
   ],
-  "sha256": "7579d54ecd38f8aacb741b44777bc1b6a1342348d29194b889aad900f5e8dc0f",
+  "sha256": "1e938748c22a3f1c9567727fb05d6753fddb9bfcff618867b09063c5d37229d8",
   "assetHashes": {
-    "mp4": "7579d54ecd38f8aacb741b44777bc1b6a1342348d29194b889aad900f5e8dc0f",
-    "vtt": "a65690a86620090bd3dad19f0d1852eb6ab5923b5177d17a501a772c6919fbe3",
-    "webp": "b9cdb9667776d3edf39944d2f1513a7e9e2339a37a02b95bc9e8c6f217b740ad"
+    "mp4": "1e938748c22a3f1c9567727fb05d6753fddb9bfcff618867b09063c5d37229d8",
+    "vtt": "051246598b2c44c03784e5aafddb3b2f7d5424e5444c3fe8e38dfff5566c5179",
+    "webp": "498f8115de4b933f1980633991d7878cecd75c4127eae59f7e20214ce7ea26be"
   },
-  "mediaRevision": "f89e9c7600cd6f051510c8f99f3c01a39bd5e00ee7b5b6391e747b59108cd2d6"
+  "mediaRevision": "7e1a9e360d6428ef5fecdc0342de5cbd7559e1623cdce97247a2e58e3c6caf76"
 }

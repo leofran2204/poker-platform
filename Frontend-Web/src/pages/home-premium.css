@@ -13,7 +13,11 @@
 
 .hp-kicker { color: var(--lt-accent); font-size: 15px; font-weight: 700; }
 .hp-kicker + h2, .hp-kicker + h3 { margin-top: 8px; }
-.hp-badge { display: inline-block; padding: 6px 12px; border: 1px solid var(--lt-line); border-radius: 999px; background: var(--lt-surface); color: var(--lt-text); font-size: 14px; font-weight: 600; }
+/* Selo do topo (10/12/2026): etiqueta verde cheia + frase. A cor do texto da etiqueta é a do fundo,
+   para manter o contraste também dentro das caixas verdes (5,7:1 no claro e 5,8:1 na caixa). */
+.hp-badge { display: inline-flex; align-items: center; gap: 10px; max-width: 100%; padding: 4px 16px 4px 4px; border: 1px solid var(--lt-line-strong); border-radius: 999px; background: var(--lt-accent-soft); color: var(--lt-ink); font-size: 15px; font-weight: 700; line-height: 1.25; box-shadow: 0 1px 2px rgb(13 107 75 / 0.10), 0 6px 16px -8px rgb(13 107 75 / 0.45); }
+.hp-badge-tag { flex: none; padding: 5px 10px; border-radius: 999px; background: var(--lt-accent); color: var(--lt-surface); font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
+@media (max-width: 480px) { .hp-badge { gap: 8px; padding-right: 12px; font-size: 14px; } .hp-badge-tag { padding: 5px 8px; letter-spacing: 0.05em; } }
 
 .hp-button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 22px; border-radius: 8px; background: var(--lt-accent); color: #fff; font-size: 16px; font-weight: 700; transition: background .15s; }
 .hp-button:hover { background: var(--lt-accent-hover); }
@@ -137,9 +141,13 @@
 .hp-agent { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
 .hp-agent-numbers { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .hp-agent-numbers > div { padding: 22px 24px; border: 1px solid var(--lt-line); border-radius: var(--lt-radius); background: var(--lt-surface); }
-.hp-agent-numbers strong { display: block; color: var(--lt-ink); font-size: clamp(44px, 4.6vw, 60px); font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; }
+.hp-agent-numbers > div > strong { display: block; color: var(--lt-ink); font-size: clamp(44px, 4.6vw, 60px); font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; }
 .hp-agent-numbers > div > span { display: block; margin-top: 4px; color: var(--lt-muted); font-size: 15px; line-height: 1.5; }
 .hp-agent-numbers > p { grid-column: 1/-1; color: var(--lt-muted); font-size: 14px; line-height: 1.6; }
+/* Nota do NGR (10/12/2026): o asterisco do cartão aponta para esta linha, logo abaixo dos cartões. */
+.hp-agent-numbers > p.hp-footnote { color: var(--lt-text); }
+.hp-footnote strong { color: var(--lt-ink); font-weight: 700; }
+.hp-footnote-mark { margin-left: 1px; color: var(--lt-accent); font-size: 0.8em; font-weight: 800; }
 
 /* Fechamento */
 .hp-final { display: flex; flex-direction: column; align-items: center; gap: 24px; padding-block: 88px; text-align: center; }

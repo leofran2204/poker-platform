@@ -24,7 +24,7 @@
    "id": "t02",
    "chapter": "Brazilian Pineapple",
    "title": "Na sua vez, troca e aposta",
-   "voice": "No flop, na sua vez, você troca uma carta ou mantém as três, e só então aposta. Ana troca o sete e recebe um Ás: agora tem trinca de Ases. E aposta doze reais.",
+   "voice": "No flop, na sua vez, você troca uma carta ou mantém as três, e só então aposta. Ana troca o sete e recebe um Ás: agora tem trinca de Ases. E aposta doze fichas.",
    "visual": {
     "mode": "hand",
     "dealer": 3,
@@ -88,7 +88,7 @@
      },
      {
       "type": "bet",
-      "cue": "aposta doze reais",
+      "cue": "aposta doze fichas",
       "player": 0,
       "to": 1200
      }
@@ -101,7 +101,7 @@
    "id": "t03",
    "chapter": "Brazilian Pineapple",
    "title": "No turn, troca, descarte e aposta",
-   "voice": "No turn, a vez tem três passos: troca, descarte e aposta. Ana troca o rei, descarta a carta nova, que todos veem aberta, e passa. Beto mantém, descarta e passa. Caio troca uma carta, descarta outra e aposta trinta reais. Ana paga, e Beto desiste.",
+   "voice": "No turn, a vez tem três passos: troca, descarte e aposta. Ana troca o rei, descarta a carta nova, que todos veem aberta, e passa. Beto mantém, descarta e passa. Caio troca uma carta, descarta outra e aposta trinta fichas. Ana paga, e Beto desiste.",
    "visual": {
     "mode": "hand",
     "dealer": 3,
@@ -208,7 +208,7 @@
      },
      {
       "type": "bet",
-      "cue": "aposta trinta reais",
+      "cue": "aposta trinta fichas",
       "player": 2,
       "to": 3000
      },
@@ -236,7 +236,7 @@
    "id": "t04",
    "chapter": "Brazilian Pineapple",
    "title": "River e showdown",
-   "voice": "O river é jogado como no Hold’em, sem troca nem descarte. Ana aposta trinta e cinco reais, e Caio paga. No showdown, valem as duas cartas que ficaram na mão. Caio tem sequência, mas Ana tem full house de Ases, e o pote de duzentos e dois reais é dela.",
+   "voice": "O river é jogado como no Hold’em, sem troca nem descarte. Ana aposta trinta e cinco fichas, e Caio paga. No showdown, valem as duas cartas que ficaram na mão. Caio tem sequência, mas Ana tem full house de Ases, e o pote de duzentas e duas fichas é dela.",
    "visual": {
     "mode": "hand",
     "dealer": 3,
@@ -333,7 +333,7 @@
      },
      {
       "type": "award",
-      "cue": "o pote de duzentos",
+      "cue": "o pote de duzentas",
       "player": 0
      }
     ],

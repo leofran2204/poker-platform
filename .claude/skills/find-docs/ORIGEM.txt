@@ -1,0 +1,23 @@
+Origem da skill find-docs
+
+Repositório: https://github.com/upstash/context7
+Arquivo: skills/find-docs/SKILL.md
+Commit: 1d1ee6edbf (09/12/2026)
+Licença: MIT (Upstash)
+Ferramenta usada: ctx7 0.13.3 no npm, MIT
+Instalada em 10/12/2026, com aprovação do dono, pela avaliar-skill.
+
+Alterações feitas aqui:
+- Descrição trocada: a original mandava usar em toda pergunta sobre biblioteca,
+  mesmo conhecida; agora vale só para versão mais nova que o conhecimento do
+  Claude, troca de versão ou API que mudou. Não vale para Remotion.
+- ctx7@latest trocado por ctx7@0.13.3 em todos os comandos.
+- Removidos a instalação global, o login e a chave de API.
+- Acrescentado: sempre passar --tag com a versão instalada no projeto.
+- Telemetria desligada por CTX7_TELEMETRY_DISABLED=1 em .claude/settings.local.json.
+
+Código do ctx7 0.13.3 conferido por varredura (150 KB em 3 arquivos):
+- Rede: context7.com (consultas e telemetria), registry.npmjs.org (aviso de versão nova)
+  e raw.githubusercontent.com (só no setup).
+- Programa externo: só no comando upgrade, que a skill proíbe.
+- Telemetria: POST em context7.com/api/v2/cli/events, desligada pela variável acima.

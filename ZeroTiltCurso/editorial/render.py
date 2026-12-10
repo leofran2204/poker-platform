@@ -52,14 +52,15 @@ PRONUNCIATION_VERSION = MOTION_PRONUNCIATION_VERSION
 MOTION_ENGLISH_EXTRA = {'game', 'games'}
 # Entradas do glossário que continuam em português mesmo nesses vídeos.
 # 'flop' e 'river' em português ("flóp", "ríver" com R forte): em inglês a voz dizia "flap" e um R de interior; decisão do dono em 20/11/2026.
+# 'loss' e 'deflator' em português («lós deflêitorr»): em inglês a voz dizia algo como «deflender»; decisão do dono em 10/12/2026.
 PORTUGUESE_SPEECH = {'poker', 'tilt', 'texas', 'vs', 'gto', 'sb', '3-bete', 'pré-flop', 'pós-flop', 'flop', 'river',
-                     'sete', 'setes', 'dezessete'}
+                     'sete', 'setes', 'dezessete', 'loss', 'deflator'}
 PRONUNCIATIONS = {
     'pineapple': 'painépou', 'brazilian': 'brazílian',
     'poker': 'pôquer', 'academy': 'acádemi', 'tilt': 'tílt',
     'texas': 'téksas', 'holdem': 'rôuldem', "hold'em": 'rôuldem',
     'short': 'shórt', 'deck': 'dék', 'play': 'plêi', 'money': 'mâni',
-    'loss': 'lóss', 'deflator': 'diflêitor',
+    'loss': 'lós', 'deflator': 'deflêitorr',
     'flop': 'flóp', 'pré-flop': 'pré-flóp', 'pós-flop': 'pós-flóp',
     'turn': 'târn', 'river': 'ríver',
     'all-in': 'ól ín', 'all-ins': 'ól íns',

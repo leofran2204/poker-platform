@@ -5,7 +5,7 @@ import { Chip, ChipStack } from "../components/Chips";
 import { Sfx } from "../components/Frame";
 import { Table } from "../components/Table";
 import { Headline, Kicker, Pill } from "../components/Text";
-import { brl, glide, lerp, ramp } from "../lib/anim";
+import { fichas, glide, lerp, ramp } from "../lib/anim";
 import { flight, Point } from "../lib/deal";
 import { C, T, UI } from "../theme";
 import { SceneProps } from "../Video";
@@ -92,8 +92,8 @@ export type HandVisual = {
   variant?: "pineapple" | "holdem";
   /** Regra do Brazilian Pineapple; `pineapple_draw_v5`: troca no flop e no turn, descarte no turn. */
   rule?: string;
-  /** "bb": valores em centésimos de big blind (100 = 1 BB), exibidos como "3,5 BB". Padrão: reais. */
-  unit?: "brl" | "bb";
+  /** "bb": valores em centésimos de big blind (100 = 1 BB), exibidos como "3,5 BB". Padrão: fichas, como a mesa mostra. */
+  unit?: "fichas" | "bb";
   /** Mesa de 4 (padrão) ou 6 lugares. */
   layout?: 4 | 6;
   /** Lugar de cada jogador no layout (padrão: na ordem). Ex.: [0, 2] = você embaixo, rival em cima. */
@@ -124,7 +124,7 @@ const SIX: SeatSpot[] = [
 ];
 const LAYOUTS: Record<number, SeatSpot[]> = { 4: FOUR, 6: SIX };
 const bbs = (value: number) => `${(value / 100).toFixed(value % 100 === 0 ? 0 : value % 10 === 0 ? 1 : 2).replace(".", ",")} BB`;
-const reais = (value: number) => brl(value / 100);
+const chips = (value: number) => fichas(value / 100);
 const TABLE = { x: 960, y: 620, width: 1380, height: 560 };
 const BOARD: Point = { x: 960, y: 598 };
 const TOTAL: Point = { x: 960, y: 462 };
@@ -202,7 +202,7 @@ export const HandScene: React.FC<SceneProps> = (props) => {
   const count = (visual.events ?? []).length;
   const layout = LAYOUTS[visual.layout ?? 4] ?? FOUR;
   const SEATS = players.map((_, i) => layout[visual.seats?.[i] ?? i]);
-  const money = visual.unit === "bb" ? bbs : reais;
+  const money = visual.unit === "bb" ? bbs : chips;
   const holdem = visual.variant === "holdem";
   // v4: troca até o river e descarte no river; v5 (08/12/2026): troca até o turn e descarte no turn.
   const discardBoard = visual.rule === "pineapple_draw_v5" ? 4 : 5;

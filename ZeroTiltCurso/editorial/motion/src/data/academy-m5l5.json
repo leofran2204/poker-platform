@@ -112,7 +112,7 @@
    "id": "m5l5-03",
    "chapter": "Formação da mão",
    "title": "Quando a mesa é a melhor mão",
-   "voice": "A mesa também pode ser a melhor mão. Aqui o royal flush está inteiro nas cartas comunitárias. Ana e Caio chegam ao showdown, e nenhum dos dois tem nada melhor. O pote é dividido: dez reais para cada um.",
+   "voice": "A mesa também pode ser a melhor mão. Aqui o royal flush está inteiro nas cartas comunitárias. Ana e Caio chegam ao showdown, e nenhum dos dois tem nada melhor. O pote é dividido: dez fichas para cada um.",
    "visual": {
     "mode": "hand",
     "dealer": 3,
@@ -186,7 +186,7 @@
      },
      {
       "type": "award",
-      "cue": "dez reais para cada um",
+      "cue": "dez fichas para cada um",
       "players": [
        0,
        2

@@ -258,9 +258,11 @@ describe("integridade da Academy", () => {
     // Teaser do Loss Deflator no topo da home (decisão do dono em 08/12/2026): conta exata e aviso de risco.
     expect(films["loss-deflator-teaser"].title).toBe("Loss Deflator — teaser");
     expect(films["loss-deflator-teaser"].durationSeconds).toBeLessThanOrEqual(150);
-    expect(films["loss-deflator-teaser"].transcript).toContain("setenta e cinco reais");
+    expect(films["loss-deflator-teaser"].transcript).toContain("setenta e cinco fichas");
     expect(films["loss-deflator-teaser"].transcript).toContain("mas não a elimina");
     expect(films["loss-deflator-teaser"].transcript).toContain("maiores de dezoito anos");
+    // Sem dinheiro nas demonstrações (decisão do dono em 10/12/2026): valores em fichas, sem «R$» nem «reais».
+    for (const film of Object.values(films)) expect(film.transcript).not.toMatch(/R\$|\breais\b/);
     const home = readFileSync(new URL("../pages/HomePage.tsx", import.meta.url), "utf8");
     expect(home.indexOf("<LossDeflatorHero />")).toBeGreaterThan(-1);
     expect(home.indexOf("<LossDeflatorHero />")).toBeLessThan(home.indexOf('aria-labelledby="home-title"'));

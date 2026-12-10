@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { cashbackFor } from "@/lib/deflator";
-import { formatBrlFromCents, parseBrlToCents } from "@/lib/money";
+import { formatTableAmount, parseBrlToCents } from "@/lib/money";
 
 /** Simulador interativo: equity + pote → tier + quanto volta na hora. */
 export function DeflatorSimulator() {
@@ -50,7 +50,7 @@ export function DeflatorSimulator() {
         </div>
         <div>
           <label htmlFor="sim-pot" className="zt-label">
-            Pote líquido (R$)
+            Pote líquido (fichas)
           </label>
           <input
             id="sim-pot"
@@ -83,14 +83,14 @@ export function DeflatorSimulator() {
                 Se o azar bater e você perder: faixa de {result.percent}% · {result.tier.label}
               </p>
               <p className="mt-1 text-2xl font-bold text-emerald-300">
-                {formatBrlFromCents(result.cashbackCents)}{" "}
-                <span className="text-xs font-normal text-felt-300">de volta para você</span>
+                {formatTableAmount(result.cashbackCents)}{" "}
+                <span className="text-xs font-normal text-felt-300">fichas de volta para você</span>
               </p>
             </div>
             <div className="text-right text-xs text-felt-300">
               <p>
                 Vencedor fica com{" "}
-                <span className="font-mono text-cream">{formatBrlFromCents(winnerCents)}</span>
+                <span className="font-mono text-cream">{formatTableAmount(winnerCents)}</span> fichas
               </p>
               <p className="mt-0.5">A soma fecha exata — nada é criado.</p>
             </div>

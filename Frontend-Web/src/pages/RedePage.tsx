@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { isAuthenticated } from "@/lib/auth";
+import { NgrMark, NgrNote } from "@/components/NgrNote";
 
 const steps = [
   {
@@ -31,9 +32,11 @@ export function RedePage() {
               Um nível. Uma regra. Sem rodeios.
             </h1>
             <p className="mt-4 max-w-2xl text-sm leading-relaxed text-felt-200 sm:text-base">
-              O Agente ZT cuida dos jogadores que trouxe diretamente. Recebe 30% do NGR dessa
+              O Agente ZT cuida dos jogadores que trouxe diretamente. Recebe 30% do NGR
+              <NgrMark className="ml-px text-[0.8em] font-extrabold text-gold-soft" /> dessa
               carteira e mais 5 pontos percentuais no mês em que atingir a meta de desempenho.
             </p>
+            <NgrNote className="mt-3 max-w-2xl text-xs leading-relaxed text-felt-300" />
             <div className="mt-6 flex flex-wrap gap-3">
               <Link to={authed ? "/estrutura" : "/register"} className="zt-btn-primary">
                 {authed ? "Ver meu convite" : "Criar conta"}

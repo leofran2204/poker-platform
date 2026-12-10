@@ -24,7 +24,7 @@
    "id": "d02",
    "chapter": "Loss Deflator",
    "title": "O favorito",
-   "voice": "Numa mesa de Hold’em, Ana recebe um Par de Ases e aumenta. Caio vai all-in com cento e cinquenta reais, e Ana paga.",
+   "voice": "Numa mesa de Hold’em, Ana recebe um Par de Ases e aumenta. Caio vai all-in com cento e cinquenta fichas, e Ana paga.",
    "visual": {
     "mode": "hand",
     "dealer": 1,
@@ -185,7 +185,7 @@
    "id": "d04",
    "chapter": "Loss Deflator",
    "title": "O rei no river",
-   "voice": "Vem o flop, vem o turn, e nada muda. Até o river: um rei. Caio faz trinca. Numa mesa comum, Ana perderia os cento e cinquenta reais inteiros.",
+   "voice": "Vem o flop, vem o turn, e nada muda. Até o river: um rei. Caio faz trinca. Numa mesa comum, Ana perderia as cento e cinquenta fichas inteiras.",
    "visual": {
     "mode": "hand",
     "dealer": 1,
@@ -281,32 +281,32 @@
    "id": "d05",
    "chapter": "Loss Deflator",
    "title": "A conta do Loss Deflator",
-   "voice": "É aqui que entra o Loss Deflator, a proteção que a Zero Tilt criou para esse momento. O pote tem trezentos e um reais e cinquenta. Primeiro sai o rake, a taxa da mesa, de um real e cinquenta. Sobram trezentos reais de pote líquido, e vinte e cinco por cento dele voltam para Ana: setenta e cinco reais.",
+   "voice": "É aqui que entra o Loss Deflator, a proteção que a Zero Tilt criou para esse momento. O pote tem trezentas e uma fichas e meia. Primeiro sai o rake, a taxa da mesa, de uma ficha e meia. Sobram trezentas fichas de pote líquido, e vinte e cinco por cento dele voltam para Ana: setenta e cinco fichas.",
    "visual": {
     "mode": "money",
     "metrics": [
      [
       "Pote",
-      "R$ 301,50"
+      "301,50"
      ],
      [
       "Rake",
-      "− R$ 1,50"
+      "− 1,50"
      ],
      [
       "Pote líquido",
-      "R$ 300,00"
+      "300,00"
      ],
      [
       "25% volta para Ana",
-      "R$ 75,00"
+      "75,00"
      ]
     ],
     "cues": [
      "O pote tem",
      "Primeiro sai o rake",
-     "Sobram trezentos",
-     "setenta e cinco reais"
+     "Sobram trezentas",
+     "setenta e cinco fichas"
     ],
     "note": "Ana tinha 81% de chance: faixa de 76% a 85,9%, devolução de 25%"
    }
@@ -315,7 +315,7 @@
    "id": "d06",
    "chapter": "Loss Deflator",
    "title": "Uma parte volta",
-   "voice": "Caio leva duzentos e vinte e cinco reais, e Ana recebe setenta e cinco de volta, na hora. O valor sai do próprio pote: quem ganhou com a sorte leva um pouco menos.",
+   "voice": "Caio leva duzentas e vinte e cinco fichas, e Ana recebe setenta e cinco de volta, na hora. O valor sai do próprio pote: quem ganhou com a sorte leva um pouco menos.",
    "visual": {
     "mode": "hand",
     "dealer": 1,
@@ -391,7 +391,7 @@
      0,
      2
     ],
-    "banner": "Pote líquido: R$ 300,00",
+    "banner": "Pote líquido: 300,00",
     "variant": "holdem"
    },
    "padAfter": 0.8

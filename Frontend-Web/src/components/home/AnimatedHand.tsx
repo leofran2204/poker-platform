@@ -3,7 +3,7 @@ import { PokerTable } from "@/components/PokerTable";
 import { ShowcaseFrame } from "@/components/home/ShowcaseFrame";
 import { cashbackFor } from "@/lib/deflator";
 import { DEMO_TABLE_CAP, demoSeats, demoTableState, type AnimatedHandData } from "@/lib/demoTable";
-import { formatBrlFromCents } from "@/lib/money";
+import { formatTableAmount } from "@/lib/money";
 
 export type { AnimatedHandData, AnimatedSeat, AnimatedStreet, WinningFive } from "@/lib/demoTable";
 
@@ -304,13 +304,13 @@ export function AnimatedHand({ hand }: { hand: AnimatedHandData }) {
             </p>
             {split && (
               <p className="rounded-sm border border-rail/50 bg-felt-950/80 p-2.5 text-xs text-felt-200">
-                Pote de {formatBrlFromCents(hand.potCents)}: vencedor leva{" "}
+                Pote de {formatTableAmount(hand.potCents)} fichas: vencedor leva{" "}
                 <span className="font-mono font-bold text-cream">
-                  {formatBrlFromCents(hand.potCents - split.cashbackCents)}
+                  {formatTableAmount(hand.potCents - split.cashbackCents)}
                 </span>{" "}
                 · de volta para você{" "}
                 <span className="font-mono font-bold text-emerald-300">
-                  {formatBrlFromCents(split.cashbackCents)} ({split.percent}%)
+                  {formatTableAmount(split.cashbackCents)} ({split.percent}%)
                 </span>
                 .
               </p>

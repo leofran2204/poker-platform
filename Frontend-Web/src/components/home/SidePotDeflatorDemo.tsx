@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { formatBrlFromCents } from "@/lib/money";
+import { formatTableAmount } from "@/lib/money";
 
 const STEPS = [
   {
@@ -69,29 +69,29 @@ export function SidePotDeflatorDemo() {
           <div className="rounded-sm border border-amber-500/40 bg-felt-900/70 p-2">
             <strong className="block text-cream">A · all-in curto</strong>
             <span className="text-felt-300">Só pote principal</span>
-            {mainShared && <strong className="mt-1 block font-mono text-emerald-300">+ {formatBrlFromCents(3750)}</strong>}
+            {mainShared && <strong className="mt-1 block font-mono text-emerald-300">+ {formatTableAmount(3750)}</strong>}
           </div>
           <div className="rounded-sm border border-amber-500/40 bg-felt-900/70 p-2">
             <strong className="block text-cream">B · all-in maior</strong>
             <span className="text-felt-300">Principal + side pot</span>
-            {mainShared && <strong className="mt-1 block font-mono text-emerald-300">+ {formatBrlFromCents(settled ? 8750 : 3750)}</strong>}
+            {mainShared && <strong className="mt-1 block font-mono text-emerald-300">+ {formatTableAmount(settled ? 8750 : 3750)}</strong>}
           </div>
           <div className="rounded-sm border border-gold/50 bg-felt-900/70 p-2">
             <strong className="block text-cream">C · vencedor</strong>
             <span className="text-felt-300">Ganha os dois potes</span>
-            {settled && <strong className="mt-1 block font-mono text-gold-bright">{formatBrlFromCents(37500)}</strong>}
+            {settled && <strong className="mt-1 block font-mono text-gold-bright">{formatTableAmount(37500)}</strong>}
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-2">
           <div className={`rounded-sm border p-3 text-center ${mainShared ? "border-emerald-500/60 bg-emerald-950/30" : "border-felt-600 bg-felt-950/60"}`}>
             <p className="text-[11px] uppercase tracking-wider text-felt-300">Pote principal · A, B e C</p>
-            <strong className="font-mono text-base text-cream">{formatBrlFromCents(30000)}</strong>
+            <strong className="font-mono text-base text-cream">{formatTableAmount(30000)}</strong>
             {mainShared && <p className="mt-1 text-[11px] text-emerald-200">25% = R$ 75 · A R$ 37,50 + B R$ 37,50</p>}
           </div>
           <div className={`rounded-sm border p-3 text-center ${settled ? "border-emerald-500/60 bg-emerald-950/30" : "border-felt-600 bg-felt-950/60"}`}>
             <p className="text-[11px] uppercase tracking-wider text-felt-300">Side pot · só B e C</p>
-            <strong className="font-mono text-base text-cream">{formatBrlFromCents(20000)}</strong>
+            <strong className="font-mono text-base text-cream">{formatTableAmount(20000)}</strong>
             {settled && <p className="mt-1 text-[11px] text-emerald-200">25% = R$ 50 · só B recebe</p>}
           </div>
         </div>

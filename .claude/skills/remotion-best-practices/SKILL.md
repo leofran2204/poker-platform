@@ -1,6 +1,6 @@
 ---
 name: remotion-best-practices
-description: Router for all Remotion skills
+description: Router for all Remotion skills. Use for the Zero Tilt course videos, teasers and Shorts rendered with Remotion in ZeroTiltCurso/editorial/motion (animation, easing curves, captions, audio, rendering). Not for website UI animation.
 version: 4.0.548
 ---
 

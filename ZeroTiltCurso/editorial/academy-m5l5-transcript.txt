@@ -2,7 +2,7 @@ Esta é a Zero Tilt Academy. Na aula três do Brazilian Pineapple, vamos estudar
 
 Com duas cartas na mão, você forma a melhor mão de cinco como no Texas Hold’em: pode usar as duas, uma só ou nenhuma. Aqui, no turn, as quatro cartas da mesa são de copas, e Ana tem o Ás de copas: o flush mais alto possível. Não há o que melhorar, então ela mantém as três e descarta um sete. Uma carta da mão já basta para o flush.
 
-A mesa também pode ser a melhor mão. Aqui o royal flush está inteiro nas cartas comunitárias. Ana e Caio chegam ao showdown, e nenhum dos dois tem nada melhor. O pote é dividido: dez reais para cada um.
+A mesa também pode ser a melhor mão. Aqui o royal flush está inteiro nas cartas comunitárias. Ana e Caio chegam ao showdown, e nenhum dos dois tem nada melhor. O pote é dividido: dez fichas para cada um.
 
 Ranking e equity são coisas diferentes. O ranking classifica a mão que você tem agora. A equity é a sua parcela esperada do pote, contando as frações de empate. Antes do descarte do turn, ela também depende das trocas que ainda vão acontecer.
 
