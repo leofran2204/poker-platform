@@ -6,28 +6,28 @@
   "rendererVersion": 2,
   "composition": "PineappleDrawTrailer",
   "script": "src/data/pineapple-draw-trailer.json",
-  "scriptHash": "6ea1ef5a08ceff1e191c4ac7d2dca331dd688bd00f5ad20567399baacb593777",
+  "scriptHash": "b536e7f372ac1177015ffba3994576375af9733c1249edd351f6245f886226bd",
   "bettingRuleVersion": "pineapple_draw_v5",
-  "durationSeconds": 77.74,
+  "durationSeconds": 78.04,
   "width": 1920,
   "height": 1080,
   "fps": 30,
-  "bytes": 11255174,
+  "bytes": 11244063,
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
-  "narrationHash": "de41537500d142dd877101fe2a005e39ad335fd22be23b13b8d78c20108a5bac",
+  "narrationHash": "c1e6a40d46db020306138428b9f43283971e00310ac2f731686520a7edb90641",
   "chapters": [
     {
       "start": 0.0,
       "title": "Brazilian Pineapple"
     }
   ],
-  "sha256": "5d8546b15206c826562f2a959ef72e2bbdedb73b7a962dd1ae4cacb14b0f8466",
+  "sha256": "48513227fdc44f3028ec3c64e87531acddfcd6edf4af8a517665fbb602899ab2",
   "assetHashes": {
-    "mp4": "5d8546b15206c826562f2a959ef72e2bbdedb73b7a962dd1ae4cacb14b0f8466",
-    "vtt": "595c06276d3fc9c6dfbfd85ffc31d4a5e6ddfe85d90ecdbce52049aa8504f911",
-    "webp": "711186f7a87dbf19aac443490113c6109498fe79a567192b4fb2123253c92a9a"
+    "mp4": "48513227fdc44f3028ec3c64e87531acddfcd6edf4af8a517665fbb602899ab2",
+    "vtt": "81208ad78fc00560a2939553a88fb3f9c7ae67adf074342b6b5aa955ebc7e2ea",
+    "webp": "14d16e21e6bd080576c217217d222f5549b4a86c0664a4f4a39197e5c447d249"
   },
-  "mediaRevision": "9efabb9a1b9fc314b9f750062747b072c1260e29ff314c572357e93c29753aa9"
+  "mediaRevision": "60cdde63520356549a20836863210e4d9fa142a05974fa79f153c90f19633384"
 }

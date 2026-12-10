@@ -47,8 +47,9 @@ export const glide = (frame: number, start: number, fps: number, duration = 30) 
 
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
-export const brl = (value: number) =>
-  `R$ ${value.toFixed(2).replace(".", ",")}`;
+/** Fichas como a mesa mostra: o número, sem «R$» (decisão do dono em 10/12/2026). */
+export const fichas = (value: number) =>
+  value.toFixed(2).replace(".", ",");
 
 /** Entrada padrão de elementos: sobe e aparece. */
 export const rise = (frame: number, start: number, distance = 34, length = 22) => {

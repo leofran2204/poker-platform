@@ -1,23 +1,23 @@
 {
   "lessonId": "m5l5",
-  "contentHash": "681aa0aa7bf87b47416443fd89e5f797ac8f2f365c8ec5009acf9550285c2106",
+  "contentHash": "6e3ad937980646334b815ac6a307b4322c0004a4aebdd6879d8a888a33b723d5",
   "filename": "zt-academy-m5l5-v4",
   "title": "Aula m5l5 — Showdown, empates e leitura de equity",
   "renderer": "remotion",
   "rendererVersion": 2,
   "composition": "AcademyM5L5",
   "script": "src/data/academy-m5l5.json",
-  "scriptHash": "235bbfb56c7fd4ed2e4c217f667c0b17896d5fbf7371c649872e154cf9f025e4",
+  "scriptHash": "82030676920cefc59eae519d23ef56dd9bacd434307d2e41c29ddcc7ba0798d0",
   "bettingRuleVersion": "pineapple_draw_v5",
-  "durationSeconds": 161.17,
+  "durationSeconds": 161.24,
   "width": 1920,
   "height": 1080,
   "fps": 30,
-  "bytes": 14679916,
+  "bytes": 14635165,
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
-  "narrationHash": "9af7668bd01dd23732ca3aa844fefc705fc389d206181021f84811f8cc98122b",
+  "narrationHash": "5dfe2c323562e3b834f572e3249da255e13a733bdaff9a34814d6f6cf6140a39",
   "chapters": [
     {
       "start": 0.0,
@@ -28,31 +28,31 @@
       "title": "Formação da mão"
     },
     {
-      "start": 57.43,
+      "start": 57.5,
       "title": "Ranking não é equity"
     },
     {
-      "start": 75.27,
+      "start": 75.33,
       "title": "Loss Deflator"
     },
     {
-      "start": 95.57,
+      "start": 95.63,
       "title": "Exercício"
     },
     {
-      "start": 131.57,
+      "start": 131.63,
       "title": "Laboratório"
     },
     {
-      "start": 147.1,
+      "start": 147.17,
       "title": "Fechamento"
     }
   ],
-  "sha256": "fd804646845dd9ffeabc8b44f014d15c835e2d1f034a4895a7a2192623f4a59b",
+  "sha256": "db9ec613cfd5c0f4e46ba8988e683f9251d920807e35f5cae3afbe8dbfeacb09",
   "assetHashes": {
-    "mp4": "fd804646845dd9ffeabc8b44f014d15c835e2d1f034a4895a7a2192623f4a59b",
-    "vtt": "233608919e3ba6391bf21601cc1844a98abf07c75782a0dd7aca29f2e2c8d451",
-    "webp": "1e4f1b34c8ff3dfb858423c03f08fb8c75912b7ee2271d845590f275734a69fd"
+    "mp4": "db9ec613cfd5c0f4e46ba8988e683f9251d920807e35f5cae3afbe8dbfeacb09",
+    "vtt": "46575743a2775a8b74b8b944361841e49eabcfeecfe25f24260a5589cd6b8c69",
+    "webp": "d3049e51f473d2db8248c7dfb4e2419884ae5da1bedb99917c3798e53195d0a4"
   },
-  "mediaRevision": "9e48eca8c22c1e8a20bef4f77b4ff102d974a34f462322c773f902ea0ba37483"
+  "mediaRevision": "084b7a555e0df28dbf764422f893e8cdea5749b2e172afe8ddc1fa45e083ceee"
 }

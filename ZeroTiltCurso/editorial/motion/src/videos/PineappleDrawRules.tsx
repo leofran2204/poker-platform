@@ -5,7 +5,7 @@ import { ChipStack, Pot } from "../components/Chips";
 import { Sfx, SpadeMark } from "../components/Frame";
 import { Seat, Table } from "../components/Table";
 import { Body, Headline, Kicker, Panel, Pill, Stamp } from "../components/Text";
-import { brl, CLAMP, glide, pop, ramp, rise } from "../lib/anim";
+import { fichas, CLAMP, glide, pop, ramp, rise } from "../lib/anim";
 import { flight, Point, toward } from "../lib/deal";
 import { C, DISPLAY, UI } from "../theme";
 import { SceneMap, SceneProps } from "../Video";
@@ -585,7 +585,7 @@ const Bets: React.FC<SceneProps> = (props) => {
             x={seats[i].x}
             y={seats[i].y}
             name={player.name}
-            stack={brl(stack(i) / 100)}
+            stack={fichas(stack(i) / 100)}
             hero={player.name.includes("você")}
             dealer={i === dealer}
             active={i === actor ? 1 : 0}
@@ -603,7 +603,7 @@ const Bets: React.FC<SceneProps> = (props) => {
         const f = recent ? flight(frame, recent.at, fps, seats[i], at, 0) : { x: at.x, y: at.y, opacity: 1, rotate: 0 };
         return (
           <Abs key={`bet-${i}`} x={f.x} y={f.y} style={{ opacity: f.opacity }}>
-            <ChipStack count={Math.min(6, 1 + Math.floor(bets[i] / 150))} color={i % 2 ? "blue" : "red"} size={44} label={brl(bets[i] / 100)} />
+            <ChipStack count={Math.min(6, 1 + Math.floor(bets[i] / 150))} color={i % 2 ? "blue" : "red"} size={44} label={fichas(bets[i] / 100)} />
           </Abs>
         );
       })}
@@ -613,7 +613,7 @@ const Bets: React.FC<SceneProps> = (props) => {
           const f = flight(frame, action.at, fps, seats[action.player], visual.board ? { x: 1200, y: 380 } : { x: 960, y: 440 }, 0);
           return (
             <Abs key={`ante-${action.at}`} x={f.x} y={f.y} style={{ opacity: f.opacity }}>
-              <ChipStack count={3} color="gold" size={44} label={`ANTE ${brl((action.ante ?? 0) / 100)}`} />
+              <ChipStack count={3} color="gold" size={44} label={`ANTE ${fichas((action.ante ?? 0) / 100)}`} />
             </Abs>
           );
         })}
@@ -632,7 +632,7 @@ const Bets: React.FC<SceneProps> = (props) => {
         </div>
       )}
       <Abs x={960} y={visual.board ? 420 : 560}>
-        <Pot value={brl(Math.round(potTarget) / 100)} />
+        <Pot value={fichas(Math.round(potTarget) / 100)} />
       </Abs>
       <Note text={visual.note} at={actions.length ? actions[actions.length - 1].at + 24 : 30} />
       {actions.map((action) => (

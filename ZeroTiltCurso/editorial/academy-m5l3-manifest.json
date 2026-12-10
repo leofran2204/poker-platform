@@ -7,17 +7,17 @@
   "rendererVersion": 2,
   "composition": "AcademyM5L3",
   "script": "src/data/academy-m5l3.json",
-  "scriptHash": "f2bdcc33754b0cc4b9d47223f9c78ddc5af0e6812ae87b1aaeb5ae6fb4ffecc1",
+  "scriptHash": "b98195779fe439203778e3b2b997bc7d9b6c32c25ac7c5ac9aec56e3b8d996fd",
   "bettingRuleVersion": "pineapple_draw_v5",
-  "durationSeconds": 332.48,
+  "durationSeconds": 332.54,
   "width": 1920,
   "height": 1080,
   "fps": 30,
-  "bytes": 38061172,
+  "bytes": 37941954,
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
-  "narrationHash": "459cd2b8a3805b65991cf98390019bbd9b29d82953eac87dd1f836a990ed7b8b",
+  "narrationHash": "dbd7ba74a00956121983615eb521332bca67f7f2b21e32552b5d12b3d1171245",
   "chapters": [
     {
       "start": 0.0,
@@ -32,31 +32,31 @@
       "title": "O que trocar"
     },
     {
-      "start": 132.3,
+      "start": 132.37,
       "title": "O que descartar"
     },
     {
-      "start": 180.53,
+      "start": 180.6,
       "title": "O que a troca revela"
     },
     {
-      "start": 245.1,
+      "start": 245.17,
       "title": "Exercício"
     },
     {
-      "start": 302.87,
+      "start": 302.93,
       "title": "Laboratório"
     },
     {
-      "start": 318.4,
+      "start": 318.47,
       "title": "Fechamento"
     }
   ],
-  "sha256": "61933b8c7a73dddfa8cdc97c7fe37325e9ab4e42a93adb911fad741b001e57d4",
+  "sha256": "02eea751e6d95551c6cee48177ea2ea774dc58c4f70ceb9c734d5c00cad31a0d",
   "assetHashes": {
-    "mp4": "61933b8c7a73dddfa8cdc97c7fe37325e9ab4e42a93adb911fad741b001e57d4",
-    "vtt": "90a891cbdeba02f4d30a1e7b5566bebeb93d1a4c5e46a585bed849e8fd1b9fd3",
+    "mp4": "02eea751e6d95551c6cee48177ea2ea774dc58c4f70ceb9c734d5c00cad31a0d",
+    "vtt": "42fd42948de7c68dcaa5608a41a9269e31ed1fbb3023d4af1078d283e186a3fe",
     "webp": "c81fb9b0174727628ab7e0fa5b4ac7cf3a8d69508619a2a625622b5a5da6762f"
   },
-  "mediaRevision": "eb66518c53866907a0ac1a6759a203e2a5fd9cc3da2aef1dd6ceabc8654a2c6c"
+  "mediaRevision": "c7f0a726b8571e5a8ee8df3d2408b8bf6b5b6efd7acdcb0b4f74b07f7327a9bb"
 }
