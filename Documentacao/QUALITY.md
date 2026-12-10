@@ -807,3 +807,27 @@ Não conferido: uma mão real na v5 com login, no Play Money e no Jogo Real.
 
 Para voltar: rodar o mesmo script com `5d54859b1980abafe6f6ec5f0fa88061029af779`.
 Antes, apagar a linha 79 de `_sqlx_migrations` e devolver a mesa do Jogo Real para a v4 (`rule_version` vazio).
+
+## Publicação: fichas nos vídeos, pronúncia do Loss Deflator, selos e nota do NGR — 10/12/2026
+
+Publicado `e7c67db60c738b1a7db01d6be2491410ae0cf334` (merge do #74) às **17:41:39 UTC de 10/12 (14:41 em São Paulo)**, por ordem do proprietário («pode fazer o deploy da PR #74»).
+O `vps-release-attested.sh` foi rodado por esta sessão via SSH.
+O Rust CI e o Container Supply Chain ficaram verdes no próprio `e7c67db6`.
+Saída: `DEPLOY_OK`, 1 «Migrations applied», 0 linhas ERROR no boot e `.env` preservado.
+Migrations: 79, sem migration nova.
+Mudança:
+- fichas no lugar de dinheiro nos 6 vídeos e na home (`e23f6960`);
+- «lós deflêitorr» na narração dos vídeos;
+- selos da home com a etiqueta «EXCLUSIVO» e nota do NGR com asterisco na home, Rede e Estrutura (`47bf88a4`);
+- skills `find-docs` e `security-audit` e seção MCP do mapa de skills (`562ce418`, só no repositório).
+Conferido depois: o site responde HTTP 200 e o código no ar traz a etiqueta «EXCLUSIVO».
+
+**Incidente na primeira tentativa (17:16 UTC):** o disco da VPS estava em 98% (94 de 96 GB).
+- A imagem da API baixou e passou na assinatura; a do site falhou com `no space left on device`.
+- O script parou antes de trocar os containers; o site seguiu no ar com `ac214e4d`.
+- Causa: 107 imagens Docker acumuladas de publicações antigas.
+- Correção, com ordem do proprietário: `docker image prune -a -f --filter "until=72h"` liberou 57,3 GB (disco em 42%).
+- Imagens dos últimos 3 dias, containers, banco e volumes ficaram intactos.
+- O build cache (11,6 GB) não foi tocado.
+
+Para voltar: rodar o mesmo script com `ac214e4d44b805649f1ffb157aeadaf4359f66e2`; não há migration a desfazer.
