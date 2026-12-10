@@ -1,6 +1,6 @@
 Origem: https://github.com/jakubkrehel/skills
 Commit: db4bc36c5ad3689c880b638a9d97aefee2ce25d4 (versão 1.26.0 do plugin «interfaces»)
-Copiado em 10/12/2026, sem alterações.
+Copiado em 10/12/2026; uma alteração local, descrita no fim deste arquivo.
 Pastas: afk better-accessibility better-colors better-interface better-layout better-motion better-typography better-ui better-writing break build-design explain-interface interface-review state-machine upskill variant viewport-audit 
 
 Licença original:
@@ -26,3 +26,6 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Alteração local (10/12/2026): a descrição da better-motion ganhou a frase final que a limita ao site (Frontend-Web) e manda vídeo do Remotion para a remotion-best-practices.
+Motivo: as duas disputavam pedidos de animação; ver .claude/MAPA-SKILLS.md.

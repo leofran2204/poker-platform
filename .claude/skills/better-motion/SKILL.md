@@ -1,6 +1,6 @@
 ---
 name: better-motion
-description: Decides what should animate and builds it, with exact values for duration, easing, scale and distance and recipes for enters, exits, icon swaps, shared layout animation and drag.
+description: Decides what should animate and builds it, with exact values for duration, easing, scale and distance and recipes for enters, exits, icon swaps, shared layout animation and drag. Only for the website UI in Frontend-Web; for course videos, teasers and Shorts rendered with Remotion, use remotion-best-practices instead.
 ---
 
 # Motion

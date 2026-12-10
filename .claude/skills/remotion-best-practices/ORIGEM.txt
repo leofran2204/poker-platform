@@ -1,1 +1,2 @@
 origem: github.com/remotion-dev/skills @ 10b5cd071dbddba63e0cf14f651a0dea529eae53 (copiado em 2026-12-03)
+alteração local (10/12/2026): a descrição ganhou o uso nos vídeos do Zero Tilt (ZeroTiltCurso/editorial/motion) e «Not for website UI animation», para não disputar com a better-motion; ver .claude/MAPA-SKILLS.md

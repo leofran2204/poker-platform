@@ -28,6 +28,7 @@ Caminho do repositório: `c:/Users/leofr/Projetos/Poker_Project` (nunca OneDrive
 | Deploy | `Infraestrutura-Docker/DEPLOY_HETZNER.md`, `DEPLOY_HOME_CLOUDFLARE.md`, índice `DEPLOYMENT_VALIDATION.md` | |
 | UI ZT Poker e Academy | `Frontend-Web/README.md` | Catálogo = STATUS. |
 | Legal | `TERMOS_DE_USO_E_SERVICO.md`, `PRIVACIDADE_DOMINIO.md` | Não misturar com ops. |
+| Skills instaladas e qual atua em cada área | `.claude/MAPA-SKILLS.md` | Skill nova só pela `avaliar-skill`, com a linha no mapa. |
 | Enciclopédia antiga / metas Fase 2 / cronograma detalhado | `Documentacao/historico/` | Snapshot. Não é vigente. |
 
 Índice humano: `Documentacao/README.md`. Scripts: `scripts/README.md`.
@@ -41,6 +42,10 @@ Antes de adicionar `.md`, skill, agente opencode, script de ops ou “guia”:
 3. Arquivo novo só com justificativa explícita (assunto que nenhum dono cobre) e um único propósito.
 
 Proibido: segundo STATUS, segundo QUALITY, segundo cronograma, segundo README de stack, segundo AGENTS.
+
+**Skills: quem vence.**
+Regra do dono e deste arquivo vence regra de skill (marca, fontes, cores, termos, nada de dinheiro nos vídeos).
+Se duas skills servem à mesma tarefa, vale a titular de `.claude/MAPA-SKILLS.md`.
 
 Ganchos de descoberta (não são contrato): `CLAUDE.md` (`@AGENTS.md`), `GEMINI.md`, `.github/copilot-instructions.md`. Não copiar este arquivo para lá. `.hermes.md` é o piloto Hermes (só observar) e **substitui** este arquivo nessa ferramenta.
 
