@@ -846,3 +846,23 @@ Conferido depois: o site responde e o código no ar traz o texto do aviso.
 Não conferido: a tela aberta com login no Jogo Real e o DePix ligado (a tela não tem teste automático).
 
 Para voltar: rodar o mesmo script com `e7c67db60c738b1a7db01d6be2491410ae0cf334`; não há migration a desfazer.
+## Publicação: atualizações do Dependabot — 10/12/2026
+
+Publicado `e41fe293bc193b1324cc5bd28ddd4cde8400fe66` (merge do #80) às **20:46:49 UTC de 10/12 (17:46 em São Paulo)**, por ordem do proprietário («pode rodar o deploy»).
+O `vps-release-attested.sh` foi rodado por esta sessão via SSH; antes, o disco da VPS estava em 47%.
+O Rust CI e o Container Supply Chain ficaram verdes no próprio `e41fe293`; o CI de cada PR passou inteiro.
+Saída: `DEPLOY_OK`, 1 «Migrations applied», 0 linhas ERROR no boot e `.env` preservado.
+Migrations: 79, sem migration nova.
+Mudança:
+- #78: Dependabot agrupa as atualizações minor e patch numa PR por semana em cada pasta e não abre PR de salto major;
+- #78: Caddy compilado pelo xcaddy passa de v2.11.4 para v2.11.9;
+- #79: imagem do Rust da API 1.100.1;
+- #80: Go 1.27.4 na compilação do Caddy e imagem base do Caddy 2.11.9 (a 1.27.0 proposta tinha 4 CVEs altas);
+- #81 e #82: pacotes do motor e da API (minor e patch);
+- #83 e #84: ações dos workflows de CI;
+- #85: 12 pacotes do site (React 19.3.1, Vite 8.4.1, Tailwind 4.3.5 e outros).
+Conferido depois: o site, `/api/health` e `/health` respondem HTTP 200.
+
+Não conferido: uma mão jogada com login depois da publicação.
+
+Para voltar: rodar o mesmo script com `c6acaeed16f04ace78b525c8c0cc0c456205e134`; não há migration a desfazer.
