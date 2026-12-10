@@ -6,76 +6,76 @@
   "rendererVersion": 2,
   "composition": "PineappleDrawRules",
   "script": "src/data/pineapple-draw-rules.json",
-  "scriptHash": "22cd804c17999e4d3249bf6334a53559fd12605caecec6f933d576c03c4f9329",
-  "bettingRuleVersion": "pineapple_draw_v4",
-  "durationSeconds": 664.68,
+  "scriptHash": "e3ba980fb243484dd3bcfeba4e5293be7f472c043f7d0fd476b8125a081f2701",
+  "bettingRuleVersion": "pineapple_draw_v5",
+  "durationSeconds": 719.98,
   "width": 1920,
   "height": 1080,
   "fps": 30,
-  "bytes": 92981268,
+  "bytes": 97762687,
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
-  "narrationHash": "8d1f88dbe7ad6dad58973c49c40812f03bb41265d38eeec527f1b70468c7d1cd",
+  "narrationHash": "5e55ce3628f3a2674f44abec39382b0ec1ab871bdc356757f3b48b7a8d00b046",
   "chapters": [
     {
       "start": 0.0,
       "title": "O jogo"
     },
     {
-      "start": 64.53,
+      "start": 70.87,
       "title": "Pré-flop"
     },
     {
-      "start": 187.3,
+      "start": 193.63,
       "title": "Flop: troca e aposta na vez"
     },
     {
-      "start": 261.23,
-      "title": "Turn: troca e aposta na vez"
+      "start": 267.6,
+      "title": "Turn: troca, descarte e aposta"
     },
     {
-      "start": 305.33,
-      "title": "River: troca, descarte e aposta"
+      "start": 349.17,
+      "title": "River: como no Hold’em"
     },
     {
-      "start": 387.0,
+      "start": 376.67,
       "title": "Showdown"
     },
     {
-      "start": 414.83,
+      "start": 404.5,
       "title": "A troca em detalhe"
     },
     {
-      "start": 448.17,
+      "start": 439.73,
       "title": "Tempo para agir"
     },
     {
-      "start": 500.93,
+      "start": 494.9,
       "title": "Formação da mão"
     },
     {
-      "start": 538.63,
+      "start": 534.33,
       "title": "Apostas"
     },
     {
-      "start": 585.97,
+      "start": 581.67,
       "title": "All-in"
     },
     {
-      "start": 605.4,
+      "start": 602.57,
       "title": "Loss Deflator"
     },
     {
-      "start": 623.83,
+      "start": 677.77,
       "title": "Recapitule e pratique"
     }
   ],
-  "sha256": "1e34635150f2b651eef4ea779227d613ab5faeee1665ea4041be1b6fecd5cd14",
+  "sha256": "da59089165a792039666bd17c0fd3ce86ef274cfc6d333c5b1525d1b8152e561",
   "assetHashes": {
-    "mp4": "1e34635150f2b651eef4ea779227d613ab5faeee1665ea4041be1b6fecd5cd14",
-    "vtt": "f4f8e94d9d30bce741254616e4a42b0b9e523c1bfbc097d1120dd3bae70f8b35",
-    "webp": "b4dc028bd7bcf676ad0e09bdd1f2fd39a85a1b2e459d3310acbea8fe803318fa"
+    "mp4": "da59089165a792039666bd17c0fd3ce86ef274cfc6d333c5b1525d1b8152e561",
+    "vtt": "8ea7c13c7d4ba2613bb8afdad749192bdc104cf6ce859e328f4248a37d7f40a5",
+    "webp": "5a777e927dcdce44d6771d53158595de0e7e2d4eff8294ae6e83c41119c0182e"
   },
-  "mediaRevision": "c5440882c05d25e35df96343334ff8531894a1f600aca9dd2abe7b310e0c0340"
+  "mediaRevision": "5b6015f491d23a7207e6f5bb1e1d69f80bf87893e6beabbfc90ea9e80d135ae2"
 }

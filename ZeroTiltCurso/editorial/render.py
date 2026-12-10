@@ -965,7 +965,7 @@ def check_motion(manifest, video, key):
     assert manifest['narrationHash']==video['narrationHash']==motion_narration_fingerprint(script), key
     assert manifest['pronunciationVersion']==video['pronunciationVersion']==MOTION_PRONUNCIATION_VERSION, key
     rule = script.get('bettingRuleVersion')
-    assert manifest.get('bettingRuleVersion')==video.get('bettingRuleVersion')==rule in (None, 'pineapple_draw_v4'), key
+    assert manifest.get('bettingRuleVersion')==video.get('bettingRuleVersion')==rule in (None, 'pineapple_draw_v4', 'pineapple_draw_v5', 'no_limit_v1'), key
     assert video['transcript']=='\n\n'.join(s['voice'] for s in script['scenes']), key
     return script
 
@@ -986,7 +986,7 @@ def check_publications(decode=False, ready_only=False, only=None):
                 manifest=json.loads((HERE/f"academy-{lesson['id']}-manifest.json").read_text(encoding='utf-8'))
                 script=check_motion(manifest, video, lesson['id'])
                 if lesson['id'] in PINEAPPLE_MOTION_LESSONS:
-                    assert script['bettingRuleVersion']=='pineapple_draw_v4', lesson['id']
+                    assert script['bettingRuleVersion']=='pineapple_draw_v5', lesson['id']  # aulas na v5 desde 09/12/2026
                 assert script['lesson']==manifest['lessonId']==lesson['id'], lesson['id']
                 assert video['contentHash']==manifest['contentHash']==lesson_fingerprint(lesson,training), f"{lesson['id']}: texto da aula mudou depois do vídeo"
             elif module['id']!='m0':
@@ -1027,9 +1027,9 @@ def check_publications(decode=False, ready_only=False, only=None):
                         assert manifest['pronunciationVersion']==video['pronunciationVersion']==PRONUNCIATION_VERSION, lesson['id']
                         assert manifest['narrationHash']==video['narrationHash']==narration_fingerprint(episode['scenes']), lesson['id']
             entries.append((lesson['id'],video,manifest))
-    # Filme de regras e trailer do Brazilian Pineapple (home e Academy).
+    # Filme de regras e teaser do Brazilian Pineapple (home e Academy) e teaser do Loss Deflator (topo da home).
     films=json.loads(FILMS_FILE.read_text(encoding='utf-8'))
-    assert sorted(films)==['pineapple-draw-rules','pineapple-draw-trailer'], sorted(films)
+    assert sorted(films)==['loss-deflator-teaser','pineapple-draw-rules','pineapple-draw-trailer'], sorted(films)
     for film_id,film in films.items():
         manifest=json.loads((HERE/f'{film_id}-manifest.json').read_text(encoding='utf-8'))
         name=film['filename']

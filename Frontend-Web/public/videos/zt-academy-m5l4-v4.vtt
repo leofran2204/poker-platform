@@ -21,154 +21,158 @@ com as hipóteses declaradas.
 Com três cartas na mão, existem três
 duplas possíveis para levar ao showdown.
 
-00:00:22.289 --> 00:00:26.228
-Aqui, no turn, Ana tem Ás, rei e valete.
+00:00:22.289 --> 00:00:27.529
+Aqui, no turn, antes do descarte,
+Ana tem Ás, rei e valete.
 
-00:00:26.426 --> 00:00:30.996
+00:00:27.727 --> 00:00:32.310
 O rei e o valete fecham a sequência
 com o Ás, a dama e o dez da mesa.
 
-00:00:31.194 --> 00:00:33.444
-O Ás da mão é a carta que sobra.
+00:00:32.508 --> 00:00:34.591
+O Ás da mão é a carta que sobra:
 
-00:00:34.783 --> 00:00:39.095
+00:00:34.789 --> 00:00:36.627
+é ela que vai para o descarte.
+
+00:00:37.950 --> 00:00:42.262
 Conte as mãos de cinco cartas que
 usam no máximo duas das suas três.
 
-00:00:39.293 --> 00:00:41.982
+00:00:42.460 --> 00:00:45.149
 Com o flop na mesa, são três.
 
-00:00:42.180 --> 00:00:44.649
-Com o turn, já são quinze.
+00:00:45.347 --> 00:00:49.066
+No turn, antes do descarte, já são quinze.
 
-00:00:44.847 --> 00:00:47.936
-E com o river, chegam a quarenta e seis.
+00:00:49.264 --> 00:00:53.731
+Depois do descarte, você joga
+com duas, como no Hold’em.
 
-00:00:48.134 --> 00:00:49.894
+00:00:53.929 --> 00:00:55.716
 Elas compartilham cartas:
 
-00:00:50.041 --> 00:00:52.871
-não são quarenta e seis
-chances independentes.
+00:00:55.875 --> 00:00:58.461
+não são quinze chances independentes.
 
-00:00:54.217 --> 00:00:56.171
+00:00:59.817 --> 00:01:01.771
 Agora uma chance exata.
 
-00:00:56.369 --> 00:01:01.261
+00:01:01.969 --> 00:01:06.887
 Você tem Ás, rei e sete;
 na mesa, Ás, dama e dois.
 
-00:01:01.459 --> 00:01:06.403
+00:01:07.085 --> 00:01:12.029
 Você conhece seis cartas, então
 restam quarenta e seis desconhecidas.
 
-00:01:06.601 --> 00:01:09.019
+00:01:12.227 --> 00:01:14.671
 Dois Ases estão entre elas.
 
-00:01:09.217 --> 00:01:13.620
+00:01:14.869 --> 00:01:19.284
 Ao trocar o sete, a chance de receber
 um Ás é de dois em quarenta e seis:
 
-00:01:13.805 --> 00:01:16.081
+00:01:19.469 --> 00:01:21.758
 cerca de quatro vírgula três por cento.
 
-00:01:17.417 --> 00:01:19.990
+00:01:23.117 --> 00:01:25.690
 Essa conta não diz se você vai ganhar.
 
-00:01:20.188 --> 00:01:25.291
+00:01:25.888 --> 00:01:30.991
 Os oponentes também trocam, a mesa muda
 e, no fim, só duas das suas cartas
 
-00:01:25.291 --> 00:01:25.982
+00:01:30.991 --> 00:01:31.682
 contam.
 
-00:01:26.180 --> 00:01:29.332
+00:01:31.880 --> 00:01:35.032
 As cartas que eles trocaram
 continuam desconhecidas:
 
-00:01:29.518 --> 00:01:31.369
+00:01:35.218 --> 00:01:37.069
 não invente o valor delas.
 
-00:01:31.566 --> 00:01:34.345
-Só o descarte do river aparece aberto.
+00:01:37.266 --> 00:01:39.994
+Só o descarte do turn aparece aberto.
 
-00:01:35.683 --> 00:01:36.941
+00:01:41.317 --> 00:01:42.575
 Exercício.
 
-00:01:37.139 --> 00:01:40.794
+00:01:42.773 --> 00:01:46.403
 Você tem Ás de ouros, rei
 de ouros e sete de paus.
 
-00:01:40.992 --> 00:01:45.318
+00:01:46.601 --> 00:01:50.926
 Na mesa, Ás de copas, dama
 de paus e dois de espadas.
 
-00:01:45.515 --> 00:01:47.263
+00:01:51.124 --> 00:01:52.872
 Você troca o sete.
 
-00:01:47.461 --> 00:01:49.712
+00:01:53.070 --> 00:01:55.333
 Qual a chance de receber um Ás?
 
-00:01:49.910 --> 00:01:50.356
+00:01:55.531 --> 00:01:55.977
 A:
 
-00:01:50.490 --> 00:01:52.315
+00:01:56.111 --> 00:01:57.936
 dois em quarenta e seis.
 
-00:01:52.513 --> 00:01:53.049
+00:01:58.134 --> 00:01:58.671
 B:
 
-00:01:53.196 --> 00:01:55.098
+00:01:58.817 --> 00:02:00.720
 dois em cinquenta e dois.
 
-00:01:55.296 --> 00:01:55.910
+00:02:00.918 --> 00:02:01.531
 C:
 
-00:01:56.134 --> 00:01:57.934
+00:02:01.755 --> 00:02:03.555
 três em quarenta e seis.
 
-00:01:58.131 --> 00:02:00.124
+00:02:03.753 --> 00:02:05.745
 Pause o vídeo e responda.
 
-00:02:03.817 --> 00:02:04.792
+00:02:09.450 --> 00:02:10.425
 Resposta:
 
-00:02:05.003 --> 00:02:07.279
+00:02:10.636 --> 00:02:12.912
 A, dois em quarenta e seis.
 
-00:02:07.477 --> 00:02:11.390
+00:02:13.110 --> 00:02:17.061
 Você conhece seis cartas,
 e duas delas são Ases.
 
-00:02:11.588 --> 00:02:15.436
+00:02:17.259 --> 00:02:21.108
 Restam quarenta e seis cartas
 desconhecidas e dois Ases.
 
-00:02:16.783 --> 00:02:20.090
+00:02:22.450 --> 00:02:25.757
 Agora leve a aula para a
 mesa de treino da Academy.
 
-00:02:20.288 --> 00:02:24.734
+00:02:25.955 --> 00:02:30.401
 Comece pelo treino guiado e depois
 repita no modo desafio, respondendo
 
-00:02:24.734 --> 00:02:26.662
+00:02:30.401 --> 00:02:32.329
 à pergunta antes de cada ação.
 
-00:02:26.860 --> 00:02:30.992
+00:02:32.527 --> 00:02:36.659
 Use o replay para comparar uma
 alternativa na mesma distribuição.
 
-00:02:32.317 --> 00:02:34.799
+00:02:37.983 --> 00:02:40.465
 Registre sua justificativa no caderno:
 
-00:02:34.997 --> 00:02:38.644
+00:02:40.663 --> 00:02:44.310
 acertar a leitura e respeitar as
 hipóteses importa mais do que ganhar a
 
-00:02:38.644 --> 00:02:39.142
+00:02:44.310 --> 00:02:44.808
 mão.
 
-00:02:39.340 --> 00:02:43.704
+00:02:45.006 --> 00:02:49.370
 O treino usa fichas sem valor,
 e este curso não promete lucro.

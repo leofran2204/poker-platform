@@ -1,16 +1,16 @@
 {
  "id": "academy-m5l3",
- "title": "Aula m5l3 — Três cartas, três trocas e um descarte",
+ "title": "Aula m5l3 — Três cartas, duas trocas e um descarte",
  "voice": "pt-BR-MacerioMultilingualNeural",
  "rate": "-3%",
  "fps": 30,
- "bettingRuleVersion": "pineapple_draw_v4",
+ "bettingRuleVersion": "pineapple_draw_v5",
  "lesson": "m5l3",
  "scenes": [
   {
    "id": "m5l3-01",
    "chapter": "Abertura",
-   "title": "Três cartas, três trocas e um descarte",
+   "title": "Três cartas, duas trocas e um descarte",
    "voice": "Esta é a Zero Tilt Academy. Na aula um do Brazilian Pineapple, vamos treinar as decisões da sua vez: o que trocar, quando manter, o que descartar e o que a troca dos outros revela. As regras completas estão no vídeo Regras na prática.",
    "visual": {
     "mode": "intro",
@@ -25,21 +25,21 @@
    "id": "m5l3-02",
    "chapter": "A ordem da mão",
    "title": "A ordem da mão",
-   "voice": "A ordem da mão é sempre a mesma. Três cartas e a primeira rodada de apostas, ainda sem troca. No flop, cada jogador, na sua vez, troca ou mantém e depois aposta. No turn, de novo: troca na sua vez e depois aposta. No river, cada um, na sua vez, troca ou mantém, descarta uma carta e só então aposta. Por fim, as cartas são mostradas no showdown.",
+   "voice": "A ordem da mão é sempre a mesma. Três cartas e a primeira rodada de apostas, ainda sem troca. No flop, cada jogador, na sua vez, troca ou mantém e depois aposta. No turn, cada um, na sua vez, troca ou mantém, descarta uma carta e só então aposta. O river é jogado como no Texas Hold’em: sem troca e sem descarte, só apostas. Por fim, as cartas são mostradas no showdown.",
    "visual": {
     "mode": "steps",
     "lines": [
      "Três cartas · apostas, sem troca",
      "Flop · na sua vez, troca e aposta",
-     "Turn · na sua vez, troca e aposta",
-     "River · na sua vez, troca, descarte e aposta",
+     "Turn · na sua vez, troca, descarte e aposta",
+     "River · só apostas, como no Hold’em",
      "Showdown"
     ],
     "cues": [
      "Três cartas",
      "No flop",
      "No turn",
-     "No river",
+     "O river é jogado",
      "Por fim"
     ]
    }
@@ -146,6 +146,7 @@
       "to": 300
      }
     ],
+    "rule": "pineapple_draw_v5",
     "banner": "Flop · troca e aposta"
    }
   },
@@ -153,7 +154,7 @@
    "id": "m5l3-05",
    "chapter": "O que trocar",
    "title": "Quando manter: as três trabalham",
-   "voice": "Agora, Ana tem Ás e rei de copas e o rei de paus. Na mesa, rei de ouros, sete e dois de copas. Os dois reis da mão formam trinca. E o Ás e o rei de copas, com as duas copas da mesa, buscam o flush mais alto. São dois planos, e cada um usa uma dupla diferente: trocar qualquer carta mataria um deles. Ana mantém as três e aposta quatro reais. No river, o descarte escolhe o plano que vai ao showdown. E todos veem que ela não trocou nenhuma.",
+   "voice": "Agora, Ana tem Ás e rei de copas e o rei de paus. Na mesa, rei de ouros, sete e dois de copas. Os dois reis da mão formam trinca. E o Ás e o rei de copas, com as duas copas da mesa, buscam o flush mais alto. São dois planos, e cada um usa uma dupla diferente: trocar qualquer carta mataria um deles. Ana mantém as três e aposta quatro reais. No turn, o descarte escolhe o plano que segue até o showdown. E todos veem que ela não trocou nenhuma.",
    "visual": {
     "mode": "hand",
     "dealer": 3,
@@ -215,6 +216,7 @@
       "to": 400
      }
     ],
+    "rule": "pineapple_draw_v5",
     "banner": "Flop · manter também é escolha"
    }
   },
@@ -222,7 +224,7 @@
    "id": "m5l3-06",
    "chapter": "O que descartar",
    "title": "Troque o que você ia descartar",
-   "voice": "No river, Ana tem Ás de paus, rei de ouros e cinco de copas. Na mesa, Ás, rei, oito, três e dois. Ás e rei formam dois pares, e o cinco vai para o descarte. Mas, no river, a troca vem antes do descarte, e trocar a carta que você ia descartar não custa nada: se a carta nova não ajudar, é ela que vai embora. Ana troca o cinco. Um Ás ou um rei daria trinca: são quatro cartas boas entre as quarenta e quatro que ela não vê, cerca de nove por cento. Vem um seis de ouros, que não ajuda. Ana descarta o seis e fica com os mesmos dois pares de antes. Depois, ela passa a vez. O único custo é a informação: todos veem que ela trocou uma carta e veem o seis que ela descartou.",
+   "voice": "No turn, Ana tem Ás de paus, rei de ouros e cinco de copas. Na mesa, Ás, rei, oito e três. Ás e rei formam dois pares, e o cinco vai para o descarte. Mas, no turn, a troca vem antes do descarte, e trocar a carta que você ia descartar não custa nada: se a carta nova não ajudar, é ela que vai embora. Ana troca o cinco. Um Ás ou um rei daria trinca: são quatro cartas boas entre as quarenta e cinco que ela não vê, cerca de nove por cento. Vem um seis de ouros, que não ajuda. Ana descarta o seis e fica com os mesmos dois pares de antes. Depois, ela passa a vez. O único custo é a informação: todos veem que ela trocou uma carta e veem o seis que ela descartou.",
    "visual": {
     "mode": "hand",
     "dealer": 3,
@@ -270,16 +272,15 @@
     "board": [
      "As",
      "Kc",
-     "8d",
-     "3s"
+     "8d"
     ],
     "pot": 1600,
     "events": [
      {
       "type": "board",
-      "cue": "três e dois",
+      "cue": "oito e três",
       "cards": [
-       "2h"
+       "3s"
       ]
      },
      {
@@ -301,7 +302,8 @@
       "player": 0
      }
     ],
-    "banner": "River · troca, descarte e aposta"
+    "rule": "pineapple_draw_v5",
+    "banner": "Turn · troca, descarte e aposta"
    }
   },
   {
@@ -401,6 +403,7 @@
       "to": 400
      }
     ],
+    "rule": "pineapple_draw_v5",
     "banner": "Flop · leitura da troca"
    }
   },
@@ -408,19 +411,19 @@
    "id": "m5l3-08",
    "chapter": "O que a troca revela",
    "title": "O que a quantidade conta",
-   "voice": "Resumindo a leitura. Manter as três costuma indicar uma mão feita ou dois planos, mas pode ser blefe. Trocar uma indica que sobrava uma carta, e a carta trocada nunca aparece. No river, a carta descartada aparece aberta: ela mostra o que o jogador não quis e deixa de ser uma carta que os outros podem ter. Junte essas pistas às apostas antes de decidir.",
+   "voice": "Resumindo a leitura. Manter as três costuma indicar uma mão feita ou dois planos, mas pode ser blefe. Trocar uma indica que sobrava uma carta, e a carta trocada nunca aparece. No turn, a carta descartada aparece aberta: ela mostra o que o jogador não quis e deixa de ser uma carta que os outros podem ter. Junte essas pistas às apostas antes de decidir.",
    "visual": {
     "mode": "steps",
     "lines": [
      "Manteve: mão feita, dois planos ou blefe",
      "Trocou uma: sobrava uma carta, que nunca aparece",
-     "Descarte do river: aberto, mostra o que ele não quis",
+     "Descarte do turn: aberto, mostra o que ele não quis",
      "Junte as pistas às apostas"
     ],
     "cues": [
      "Manter as três",
      "Trocar uma",
-     "No river, a carta descartada",
+     "No turn, a carta descartada",
      "Junte essas pistas"
     ]
    }
@@ -429,7 +432,7 @@
    "id": "m5l3-quiz",
    "chapter": "Exercício",
    "title": "Sua vez",
-   "voice": "Exercício. No river, você tem dama de espadas, dama de ouros e cinco de paus. Na mesa, dama de copas, dez de ouros, oito de espadas, três de paus e dois de copas. Você vai descartar o cinco. Trocar o cinco antes do descarte pode piorar a sua mão final? A: sim, a carta nova pode ser pior. B: não, se ela não ajudar, você a descarta. C: só se o oponente vir a carta. Pause o vídeo e responda.",
+   "voice": "Exercício. No turn, você tem dama de espadas, dama de ouros e cinco de paus. Na mesa, dama de copas, dez de ouros, oito de espadas e três de paus. Você vai descartar o cinco. Trocar o cinco antes do descarte pode piorar a sua mão final? A: sim, a carta nova pode ser pior. B: não, se ela não ajudar, você a descarta. C: só se o oponente vir a carta. Pause o vídeo e responda.",
    "visual": {
     "mode": "quiz",
     "question": "Trocar o 5♣ antes do descarte pode piorar a sua mão final?",
@@ -460,8 +463,7 @@
      "Qh",
      "Td",
      "8s",
-     "3c",
-     "2h"
+     "3c"
     ]
    },
    "padAfter": 3.0
@@ -501,8 +503,7 @@
      "Qh",
      "Td",
      "8s",
-     "3c",
-     "2h"
+     "3c"
     ],
     "cue": "Resposta",
     "explanation": "Se a carta nova não ajudar, ela vai para o descarte · o custo é só a informação"

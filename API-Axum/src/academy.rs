@@ -6,7 +6,7 @@ use poker_engine::{
     game_loop::{GameLoop, PlayerMove},
     hand_history::GameType,
     pineapple_draw::suggested_swap,
-    types::{GamePhase, PokerVariant, TableConfig},
+    types::{GamePhase, PineappleRule, PokerVariant, TableConfig},
 };
 use serde::{Deserialize, Serialize};
 use std::{collections::HashMap, sync::OnceLock};
@@ -462,12 +462,12 @@ fn question(game: &GameLoop, s: &Scenario) -> (StudyQuestion, String, String) {
         let (prompt, explanation) = if limits.discarding {
             (
                 "Qual privada você descarta para ficar com a melhor mão?",
-                "No river, depois da troca, o descarte é obrigatório: você fica com duas privadas e forma a melhor mão de cinco com elas e as cinco comunitárias, como no Hold’em. Pode usar as duas, uma só ou nenhuma. Descarte a carta que não melhora a mão.",
+                "No turn, depois da troca, o descarte é obrigatório e aberto para a mesa: você fica com duas privadas e, no showdown, forma a melhor mão de cinco com elas e as cinco comunitárias, como no Hold’em. Pode usar as duas, uma só ou nenhuma. Descarte a carta que não melhora a mão.",
             )
-        } else if board.len() == 5 {
+        } else if board.len() == 4 {
             (
                 "Qual privada fica fora da sua melhor mão agora?",
-                "No river a troca vem antes do descarte: a carta que fica fora da melhor mão sairia de qualquer jeito, então trocá-la só pode somar. Depois você descarta uma e fica com duas. A quantidade trocada é vista por todos.",
+                "No turn a troca vem antes do descarte: a carta que fica fora da melhor mão sairia de qualquer jeito, então trocá-la só pode somar. Depois você descarta uma, aberta para a mesa, e fica com duas. A quantidade trocada é vista por todos.",
             )
         } else {
             (
@@ -492,9 +492,9 @@ fn question(game: &GameLoop, s: &Scenario) -> (StudyQuestion, String, String) {
             let result = evaluate(s.variant,&p.hole_cards,board);
             ("Qual é a categoria da sua melhor mão agora?".into(),category(result.rank).into(),"".into(),"A categoria foi calculada pelo avaliador da modalidade usando somente suas cartas e o board atual. Ela não mede equity contra um range.".into())
         },
-        "selection" if s.variant == PokerVariant::PineappleDraw => ("Com quantas cartas privadas você chega ao showdown nesta modalidade?".into(),"2".into(),"cartas".into(),"O Brazilian Pineapple começa com três privadas e termina com duas: no river, depois da troca, uma é descartada antes da última rodada de apostas. A mão é a melhor de cinco entre as duas privadas e as cinco comunitárias, como no Hold’em.".into()),
+        "selection" if s.variant == PokerVariant::PineappleDraw => ("Com quantas cartas privadas você chega ao showdown nesta modalidade?".into(),"2".into(),"cartas".into(),"O Brazilian Pineapple começa com três privadas e termina com duas: no turn, depois da troca, uma é descartada, aberta para a mesa, antes das apostas do turn. O river é como no Hold’em. A mão é a melhor de cinco entre as duas privadas e as cinco comunitárias, como no Hold’em.".into()),
         "selection" => ("Quantas cartas privadas você deve usar no showdown desta modalidade?".into(),"2".into(),"cartas".into(),"O Omaha 4 exige exatamente duas privadas e três comunitárias. Nenhuma sexta carta desempata a mão.".into()),
-        "combinations" if s.variant == PokerVariant::PineappleDraw && p.hole_cards.len() == 3 => ("De quantas formas você pode escolher as duas privadas que ficam depois do descarte do river?".into(),"3".into(),"duplas".into(),"C(3,2) = 3: cada carta descartada deixa uma dupla diferente. As três duplas compartilham cartas; compare a melhor mão de cada uma com a mesa antes de decidir.".into()),
+        "combinations" if s.variant == PokerVariant::PineappleDraw && p.hole_cards.len() == 3 => ("De quantas formas você pode escolher as duas privadas que ficam depois do descarte do turn?".into(),"3".into(),"duplas".into(),"C(3,2) = 3: cada carta descartada deixa uma dupla diferente. As três duplas compartilham cartas; compare a melhor mão de cada uma com a mesa antes de decidir.".into()),
         "combinations" if board.len()>=3 => {
             let h=p.hole_cards.len(); let b=board.len(); let combinations=h*(h-1)/2*b*(b-1)*(b-2)/6;
             ("Quantas candidatas 2+3 existem neste estado?".into(),combinations.to_string(),"combinações".into(),format!("C({h},2) × C({b},3) = {combinations}. As candidatas compartilham cartas e não são vitórias independentes."))
@@ -708,7 +708,10 @@ pub fn replay(request: StudyRequest) -> Result<StudyResponse, String> {
         .find(|s| s.id == request.scenario)
         .ok_or("Cenário inexistente")?;
     let mut game = GameLoop::new(
-        TableConfig::new(100, 0, 0).with_poker_variant(s.variant),
+        // Brazilian Pineapple: regra vigente, a v5 (descarte aberto no turn, decisão do dono em 08/12/2026).
+        TableConfig::new(100, 0, 0)
+            .with_poker_variant(s.variant)
+            .with_pineapple_rule(PineappleRule::CURRENT),
         "academy".into(),
         "Mesa de estudo".into(),
         GameType::Cash,
@@ -1033,7 +1036,7 @@ mod tests {
                     }
                     assert!(actions.len() < 40, "scenario stalled: {}", s.id);
                     // No passo de troca, alterna manter e trocar a primeira carta;
-                    // no river, descarta a primeira.
+                    // no turn, descarta a primeira.
                     let (action, amount) = if result.legal.discarding {
                         ("discard", 0)
                     } else if result.legal.drawing {
@@ -1061,8 +1064,8 @@ mod tests {
     fn every_scenario_accepts_fold_and_only_legal_all_ins_without_financial_side_effects() {
         for s in &catalog().scenarios {
             for action in ["fold", "all_in"] {
-                // Brazilian Pineapple: a primeira decisão é a troca (flop, turn e
-                // river); no river, depois dela, o descarte. Desistir sem trocar
+                // Brazilian Pineapple: a primeira decisão é a troca (flop e turn);
+                // no turn, depois dela, o descarte. Desistir sem trocar
                 // vale; aposta não. Depois de manter (e descartar), testa nas apostas.
                 let mut prefix = vec![];
                 let opening = replay(request(&s.id, 7, vec![])).unwrap().legal;
@@ -1116,8 +1119,8 @@ mod tests {
                 let result = replay(request(&s.id, 7, attempt)).unwrap();
                 assert!(result.state.finished, "{} {action}", s.id);
                 if s.variant == PokerVariant::PineappleDraw {
-                    // Três privadas até o descarte do river; duas depois dele.
-                    // Quem desiste antes do river fica com as três.
+                    // Três privadas até o descarte do turn; duas depois dele.
+                    // Quem desiste antes do descarte fica com as três.
                     let discarded = river_discard
                         || opening.discarding
                         || (action == "all_in" && result.state.board.len() == 5);
@@ -1147,11 +1150,11 @@ mod tests {
 
     #[test]
     fn objective_answers_are_graded_on_server_and_bad_inputs_rejected() {
-        // Brazilian Pineapple no turn: na vez do herói, primeiro a troca (o Á
+        // Brazilian Pineapple no flop: na vez do herói, primeiro a troca (o Á
         // fica fora do K-J que faz sequência com a mesa); depois, na mesma vez,
         // as apostas, com a contagem das três duplas possíveis.
         let first = replay(request("pine-combinacoes", 5, vec![])).unwrap();
-        assert_eq!(first.state.phase, "turn");
+        assert_eq!(first.state.phase, "flop");
         assert!(first.legal.drawing);
         assert!(!first.legal.can_check);
         let passive = |legal: &StudyLegal| if legal.can_check { "check" } else { "call" };
@@ -1167,7 +1170,7 @@ mod tests {
             after_draw.reviews[0].expected
         );
         assert!(!after_draw.legal.drawing);
-        assert_eq!(after_draw.state.phase, "turn");
+        assert_eq!(after_draw.state.phase, "flop");
         actions.push(StudyAction {
             action: passive(&after_draw.legal).into(),
             amount: 0,
@@ -1175,7 +1178,7 @@ mod tests {
         });
         let mut state = replay(request("pine-combinacoes", 5, actions.clone())).unwrap();
         assert!(state.reviews[1].correct, "{}", state.reviews[1].expected);
-        while state.state.phase == "turn" {
+        while state.state.phase == "flop" {
             assert!(!state.state.finished && actions.len() < 6);
             actions.push(StudyAction {
                 action: passive(&state.legal).into(),
@@ -1184,9 +1187,9 @@ mod tests {
             });
             state = replay(request("pine-combinacoes", 5, actions.clone())).unwrap();
         }
-        // River: primeiro a troca (ou manter), depois o descarte e só então a
-        // aposta; a pergunta do descarte é a carta que sai.
-        assert_eq!(state.state.phase, "river");
+        // Turn (v5): primeiro a troca (ou manter), depois o descarte aberto e só
+        // então a aposta; a pergunta do descarte é a carta que sai.
+        assert_eq!(state.state.phase, "turn");
         assert!(state.legal.drawing);
         assert!(!state.legal.discarding);
         assert!(!state.legal.can_check);
@@ -1252,8 +1255,9 @@ mod tests {
     fn pineapple_draw_catalog_has_no_ante_and_rejects_previous_sessions() {
         let response = replay(request("pine-distribuicao", 7, vec![])).unwrap();
         // v6 (20/11/2026): sem ante e troca na vez do jogador; v7 (21/11/2026):
-        // troca também no river, antes do descarte.
-        assert_eq!(response.version, 7);
+        // troca também no river, antes do descarte; v8 (08/12/2026): regra v5,
+        // descarte aberto no turn e river como no Hold’em.
+        assert_eq!(response.version, 8);
         assert_eq!(response.state.players[0].card_count, 3);
         assert_eq!(response.state.ante, 0);
         assert_eq!(response.state.ante_paid, 0);
@@ -1264,9 +1268,9 @@ mod tests {
         assert_eq!(response.legal.eligible_pot_after_call, 250);
         assert_eq!(
             response.legal.betting_structure,
-            poker_engine::game_loop::PINEAPPLE_DRAW_RULE_VERSION
+            PineappleRule::CURRENT.as_str()
         );
-        for version in [5, 6] {
+        for version in [5, 6, 7] {
             assert!(replay(StudyRequest {
                 version,
                 ..request("pine-distribuicao", 7, vec![])
@@ -1328,7 +1332,7 @@ mod tests {
                 "{action}"
             );
         }
-        // Quatro copas na mesa e uma na mão: no river, a troca vem antes; a
+        // Quatro copas na mesa e uma na mão: no turn, a troca vem antes; a
         // carta que sobra (e o descarte certo) é um dos setes.
         let river = replay(request("pine-board", 3, vec![])).unwrap();
         assert!(river.legal.drawing);

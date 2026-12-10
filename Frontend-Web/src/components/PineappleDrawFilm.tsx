@@ -4,7 +4,8 @@ import type { CourseVideoInfo } from "@/lib/course";
 import { formatLessonDuration } from "@/lib/courseDuration";
 import { CourseVideoPlayer } from "./CourseVideoPlayer";
 
-type FilmId = keyof typeof films;
+/** Filmes do Brazilian Pineapple; o teaser do Loss Deflator fica no topo da home (LossDeflatorHero). */
+type FilmId = "pineapple-draw-trailer" | "pineapple-draw-rules";
 
 /**
  * Filmes do Brazilian Pineapple produzidos em Remotion (`motion/produce.py --publish`).
@@ -75,8 +76,8 @@ export function PineappleDrawFilm({ academy = false }: { academy?: boolean }) {
         <img src={`${rules.posterUrl}?r=${rules.mediaRevision}`} width="1280" height="720" alt="" className="h-full w-full object-cover" />
         <span className="flex flex-col justify-center gap-2 p-5">
           <span className="text-xs font-bold uppercase tracking-wider text-gold-soft">Comece aqui · Regras na prática</span>
-          <span className="text-lg font-bold text-cream">Três cartas. Três trocas. Um descarte.</span>
-          <span className="text-sm leading-relaxed text-felt-200">Uma mão inteira, comentada ação por ação, ensina cada regra: a troca na sua vez, o descarte do river, o relógio, o limite do pote, all-in e Loss Deflator. Depois, siga para as aulas 1, 2 e 3.</span>
+          <span className="text-lg font-bold text-cream">Três cartas. Duas trocas. Um descarte.</span>
+          <span className="text-sm leading-relaxed text-felt-200">Uma mão inteira, comentada ação por ação, ensina cada regra: a troca na sua vez, o descarte do turn, o relógio, o limite do pote, all-in e Loss Deflator. Depois, siga para as aulas 1, 2 e 3.</span>
           <span className="text-xs text-gold-soft">▶ Assistir · {formatLessonDuration(rules.durationSeconds!)} · português com legendas e capítulos</span>
         </span>
       </button>

@@ -1,23 +1,23 @@
 {
   "lessonId": "m5l3",
-  "contentHash": "14cefda15c46347847497d213ebe313c80ea86b55b091e329f07cbaa7e9ff2a0",
+  "contentHash": "87fd0143bc31369275ccc199ba52300262492b05e186ab03c7faeb3b58efbb3f",
   "filename": "zt-academy-m5l3-v4",
-  "title": "Aula m5l3 — Três cartas, três trocas e um descarte",
+  "title": "Aula m5l3 — Três cartas, duas trocas e um descarte",
   "renderer": "remotion",
   "rendererVersion": 2,
   "composition": "AcademyM5L3",
   "script": "src/data/academy-m5l3.json",
-  "scriptHash": "6fc996ae4dfdb194d8ed2260f3930594857c21e2dbb42e14a91850c6af48087e",
-  "bettingRuleVersion": "pineapple_draw_v4",
-  "durationSeconds": 332.78,
+  "scriptHash": "f2bdcc33754b0cc4b9d47223f9c78ddc5af0e6812ae87b1aaeb5ae6fb4ffecc1",
+  "bettingRuleVersion": "pineapple_draw_v5",
+  "durationSeconds": 332.48,
   "width": 1920,
   "height": 1080,
   "fps": 30,
-  "bytes": 38137052,
+  "bytes": 38061172,
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
-  "narrationHash": "fbbb448049e2253d64079e767590ffaf1fb873e1e58c8a04cdf98d51e6cca518",
+  "narrationHash": "459cd2b8a3805b65991cf98390019bbd9b29d82953eac87dd1f836a990ed7b8b",
   "chapters": [
     {
       "start": 0.0,
@@ -28,35 +28,35 @@
       "title": "A ordem da mão"
     },
     {
-      "start": 44.87,
+      "start": 46.23,
       "title": "O que trocar"
     },
     {
-      "start": 130.7,
+      "start": 132.3,
       "title": "O que descartar"
     },
     {
-      "start": 179.73,
+      "start": 180.53,
       "title": "O que a troca revela"
     },
     {
-      "start": 244.27,
+      "start": 245.1,
       "title": "Exercício"
     },
     {
-      "start": 303.17,
+      "start": 302.87,
       "title": "Laboratório"
     },
     {
-      "start": 318.7,
+      "start": 318.4,
       "title": "Fechamento"
     }
   ],
-  "sha256": "067b39924fab9a5f52170c0b8f67bbccead37f149650db2f6e085fd04c9458f6",
+  "sha256": "61933b8c7a73dddfa8cdc97c7fe37325e9ab4e42a93adb911fad741b001e57d4",
   "assetHashes": {
-    "mp4": "067b39924fab9a5f52170c0b8f67bbccead37f149650db2f6e085fd04c9458f6",
-    "vtt": "b938168886764d0a54016d614ce1cf5071628ba8d1272a563ac3ba8b5148ef69",
-    "webp": "77638c5f322cfbf38ef6b1e39a890dfbe36cd56d97a30ce08399e791929272a9"
+    "mp4": "61933b8c7a73dddfa8cdc97c7fe37325e9ab4e42a93adb911fad741b001e57d4",
+    "vtt": "90a891cbdeba02f4d30a1e7b5566bebeb93d1a4c5e46a585bed849e8fd1b9fd3",
+    "webp": "c81fb9b0174727628ab7e0fa5b4ac7cf3a8d69508619a2a625622b5a5da6762f"
   },
-  "mediaRevision": "c9d56f877c7d1e45f6b9730b0fd61b971a25920e021587b2d64ff227579e5b83"
+  "mediaRevision": "eb66518c53866907a0ac1a6759a203e2a5fd9cc3da2aef1dd6ceabc8654a2c6c"
 }

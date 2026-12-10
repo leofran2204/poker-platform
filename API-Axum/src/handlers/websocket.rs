@@ -462,9 +462,9 @@ async fn handle_game_socket(
     .ok()
     .flatten()
     .unwrap_or(false);
-    // Versão da regra do Brazilian Pineapple da mesa (migration 078): vazia é a v4.
-    let pineapple_rule = poker_engine::types::PineappleRule::parse(
-        &sqlx::query_scalar::<_, Option<String>>(
+    // Versão da regra do Brazilian Pineapple da mesa (migrations 078 e 079): vazia é a regra vigente, a v5.
+    let pineapple_rule = poker_engine::types::PineappleRule::for_table(
+        sqlx::query_scalar::<_, Option<String>>(
             "SELECT rule_version FROM tables WHERE id=$1::uuid",
         )
         .bind(&table_id)
@@ -473,7 +473,7 @@ async fn handle_game_socket(
         .ok()
         .flatten()
         .flatten()
-        .unwrap_or_default(),
+        .as_deref(),
     );
     let tournament_handle: Option<TableActorHandle> = if is_tournament_table {
         let tournament_id: Option<(String,)> = sqlx::query_as(

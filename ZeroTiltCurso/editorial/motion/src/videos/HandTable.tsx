@@ -90,6 +90,8 @@ export type HandVisual = {
   events?: HandEvent[];
   /** "holdem" (Texas, Short Deck e Omaha): sem etapa de troca nem descarte. Padrão: "pineapple". */
   variant?: "pineapple" | "holdem";
+  /** Regra do Brazilian Pineapple; `pineapple_draw_v5`: troca no flop e no turn, descarte no turn. */
+  rule?: string;
   /** "bb": valores em centésimos de big blind (100 = 1 BB), exibidos como "3,5 BB". Padrão: reais. */
   unit?: "brl" | "bb";
   /** Mesa de 4 (padrão) ou 6 lugares. */
@@ -137,7 +139,7 @@ const BACK_GAP = 28;
 /** Cartas abertas dos adversários no showdown. */
 const OPEN_W = 86;
 const OPEN_GAP = 92;
-/** Descarte do river: aberto para todos por 2 s (regra pineapple_draw_v4) e depois fechado para o muck. */
+/** Descarte aberto (river na v4, turn na v5): aberto para todos por 2 s e depois fechado para o muck. */
 const SHOW_W = 92;
 const SHOW_SECONDS = 2;
 /** Leque do herói: cada carta cobre metade da anterior e só o canto aparece. */
@@ -202,6 +204,8 @@ export const HandScene: React.FC<SceneProps> = (props) => {
   const SEATS = players.map((_, i) => layout[visual.seats?.[i] ?? i]);
   const money = visual.unit === "bb" ? bbs : reais;
   const holdem = visual.variant === "holdem";
+  // v4: troca até o river e descarte no river; v5 (08/12/2026): troca até o turn e descarte no turn.
+  const discardBoard = visual.rule === "pineapple_draw_v5" ? 4 : 5;
 
   // Quadro de cada evento: a frase da narração; sem frase, logo depois do anterior.
   const events: Timed[] = [];
@@ -246,14 +250,14 @@ export const HandScene: React.FC<SceneProps> = (props) => {
           const floor = previous ? previous.steps[previous.steps.length - 1].at + 6 : props.audioAt;
           const mine: Timed | null = explicit && explicit.player === who ? explicit : null;
           const start: number = mine ? mine.at : Math.max(floor, Math.min(boundary, event.at - 12));
-          const draws: boolean = !holdem && boardCount >= 3 && !drew[who];
+          const draws: boolean = !holdem && boardCount >= 3 && boardCount <= discardBoard && !drew[who];
           const facing: number = Math.max(...roundBets) - roundBets[who];
           open = {
             player: who,
             start,
             steps: [],
             // Se a vez volta por causa de um aumento, só há aposta.
-            stages: draws ? (boardCount >= 5 ? ["draw", "discard", "bet"] : ["draw", "bet"]) : ["bet"],
+            stages: draws ? (boardCount === discardBoard ? ["draw", "discard", "bet"] : ["draw", "bet"]) : ["bet"],
             toCall: Math.min(facing, left[who]),
             maxBet: Math.max(...roundBets),
             elapsed: mine?.elapsed ?? 0,
@@ -607,7 +611,7 @@ export const HandScene: React.FC<SceneProps> = (props) => {
               opacity = move.opacity;
             }
             if (card.leave === "show" && frame >= card.to) {
-              // Descarte do river: vai aberto para a frente do jogador, fica 2 s e segue fechado para o muck.
+              // Descarte aberto: vai para a frente do jogador, fica 2 s e segue fechado para o muck.
               const spotShow = SEATS[player].show;
               const come = progress(frame, card.to, fps, 12);
               const go = progress(frame, card.to + SHOW_SECONDS * fps, fps, 18);

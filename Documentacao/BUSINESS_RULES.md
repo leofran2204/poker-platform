@@ -35,7 +35,7 @@ Plataforma de poker online inspirada no Full Tilt Poker (skin moderna, lobby den
 | `holdem` (Texas Hold’em) | 52 | 2 | até 9 |
 | `short_deck` (Texas Hold’em Short Deck) | 36 (6–A) | 2 | até 8 |
 | `omaha` (Omaha 4) | 52 | **4** (usa exatamente 2 hole + 3 board) | até 6 |
-| `pineapple_draw` (Brazilian Pineapple) | 52 | **3**; v5 (Play Money): troca no flop e no turn, descarte aberto no turn, river como no Hold’em; v4 (Jogo Real e torneios): troca também no river e descarte no river; showdown com 2; sem ante | até 6 |
+| `pineapple_draw` (Brazilian Pineapple) | 52 | **3**; v5 (todas as mesas desde 08/12/2026): troca no flop e no turn, descarte aberto no turn, river como no Hold’em; v4 só em mesa com a versão gravada; showdown com 2; sem ante | até 6 |
 
 **Carteiras:** Play Money (cash + MTT, reset diário) e Jogo Real (isolado). `money_mode` da mesa/torneio deve coincidir com o modo do cliente (`play` \| `real`).
 
@@ -82,7 +82,8 @@ Plataforma de poker online inspirada no Full Tilt Poker (skin moderna, lobby den
 - **Nome e identificador:** o jogador vê **Brazilian Pineapple** (decisão do proprietário em 11/11/2026: o nome marca uma modalidade criada no Brasil). No código, no banco e nos históricos o identificador é `pineapple_draw`. O identificador `brazilian_pineapple` pertence ao formato antigo (2 privadas + 1 a cada street, sem descarte), que saiu do catálogo e permanece só no histórico.
 - Substitui o formato antigo (decisão do proprietário em 09/11/2026). A migration 062 tira mesas e torneios do formato antigo do catálogo e abre o Brazilian Pineapple atual só no Play Money. A migration 070 abre o Jogo Real com os mesmos valores (mesa 0,50/0,50 com buy-in de R$ 75 e torneio de R$ 10 com garantido de R$ 100), com 1 rebuy por jogador no torneio, como os outros torneios reais (decisão do proprietário em 25/11/2026: publicar só depois da validação no Play Money com pessoas). Mãos, settlements e torneios antigos ficam preservados no histórico, identificados por `betting_rule_version`.
 - Baralho tradicional de **52** cartas (ranks 2–A); até **6 jogadores**.
-- **Ordem da mão (decisões do proprietário em 20 e 21/11/2026, que substituem a de 11/11):**
+- **Regra vigente:** a v5, descrita em «Descarte no turn» abaixo. A ordem a seguir é a da v4, que vale só em mesa com `pineapple_draw_v4` gravado e nas mãos antigas do histórico.
+- **Ordem da mão na v4 (decisões do proprietário em 20 e 21/11/2026, que substituem a de 11/11):**
   1. Cada jogador recebe **3** cartas privadas. Rodada de apostas. Não há troca no pré-flop.
   2. **Flop** (3 comunitárias). Rodada de apostas com **troca na vez do jogador**.
   3. **Turn**. Rodada de apostas com **troca na vez do jogador**.
@@ -100,11 +101,15 @@ Plataforma de poker online inspirada no Full Tilt Poker (skin moderna, lobby den
 - Implementação: `PokerVariant::PineappleDraw`, `evaluate_hand_pineapple_draw`, `pineapple_draw_best_discard`; troca e descarte em `game_loop.rs` (`refresh_draw_step`, `player_draw`, `open_draw_street`, `player_discard`, `settle_pending_discards`). API: ações `keep`, `swap`, `discard` (posição 0 a 2 em `card` ou `amount`) e `auto_discard`; o estado da mesa publica `drawing` (o jogador da vez ainda não trocou na street), `discarding` (no river, já trocou e ainda tem três cartas) e, por jogador, `river_discard` (`PlayerState::river_discard`, a carta descartada no river, pública). `draw_count` conta só as trocas da street (0 ou 1); o descarte não entra. A heurística pública de troca de bots, laboratório e simulações (`pineapple_draw::suggested_swap`) não participa da liquidação.
 - Referência de simulação (11/11/2026; 20 mil mãos por modalidade, 6 jogadores até o showdown, política passiva): a mão vencedora é sequência ou melhor em 73,0% das mãos no Brazilian Pineapple, 78,7% no Omaha 4 e 40,1% no Hold’em; trocas e descarte acrescentam até 18 decisões por mão. Teste `pineapple_draw_simulation` (feature `massive-tests`).
 
-#### Descarte no turn — `pineapple_draw_v5` (Play Money, decisão de 08/12/2026)
+#### Descarte no turn — `pineapple_draw_v5` (todas as mesas, decisões de 08/12/2026)
 
-A v5 vale nas mesas cash do Play Money.
-O Jogo Real, os torneios, a mesa de treino da Academy e os vídeos seguem na v4 até nova decisão do proprietário.
-Cada mesa guarda a própria regra em `tables.rule_version` (migration 078); sem valor, vale a v4.
+A v5 começou no Play Money (migration 078).
+No mesmo dia, o proprietário decidiu levá-la a tudo (migration 079): cash e torneios, Play Money e Jogo Real.
+A mesa de estudo da Academy, as aulas m5l3 a m5l5 e os vídeos também ensinam a v5.
+Cada mesa pode fixar a regra em `tables.rule_version`.
+Sem valor, vale a regra vigente, a v5 (`PineappleRule::CURRENT` e `PineappleRule::for_table`).
+Os torneios, a mesa de estudo e a calibração dos bots usam `PineappleRule::CURRENT`.
+A mesa aberta por um bot lê `rule_version` como a mesa aberta por um jogador.
 
 - **Turn:** na primeira vez que age, o jogador **troca ou mantém**, depois **descarta** uma carta aberta para a mesa e só então age.
   Também pode desistir sem trocar nem descartar.

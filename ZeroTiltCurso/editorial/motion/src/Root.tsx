@@ -5,11 +5,13 @@ import m5l4Script from "./data/academy-m5l4.json";
 import m5l5Script from "./data/academy-m5l5.json";
 import rulesScript from "./data/pineapple-draw-rules.json";
 import trailerScript from "./data/pineapple-draw-trailer.json";
+import deflatorScript from "./data/loss-deflator-teaser.json";
 import m5l3Timings from "./generated/academy-m5l3.timings.json";
 import m5l4Timings from "./generated/academy-m5l4.timings.json";
 import m5l5Timings from "./generated/academy-m5l5.timings.json";
 import rulesTimings from "./generated/pineapple-draw-rules.timings.json";
 import trailerTimings from "./generated/pineapple-draw-trailer.timings.json";
+import deflatorTimings from "./generated/loss-deflator-teaser.timings.json";
 import { Script, Timings } from "./lib/timeline";
 import { H, W } from "./theme";
 import { totalFrames, Video } from "./Video";
@@ -35,6 +37,14 @@ const VIDEOS: Entry[] = [
     timings: trailerTimings as Timings,
     scenes: PINEAPPLE_DRAW_SCENES,
     label: "ZT POKER · BRAZILIAN PINEAPPLE",
+    chrome: false,
+  },
+  {
+    id: "LossDeflatorTeaser",
+    script: deflatorScript as Script,
+    timings: deflatorTimings as Timings,
+    scenes: PINEAPPLE_DRAW_SCENES,
+    label: "ZT POKER · LOSS DEFLATOR",
     chrome: false,
   },
   { id: "AcademyM5L3", script: m5l3Script as Script, timings: m5l3Timings as Timings, scenes: PINEAPPLE_DRAW_SCENES, label: "ZT ACADEMY · BRAZILIAN PINEAPPLE · AULA 1" },

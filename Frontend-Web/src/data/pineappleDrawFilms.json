@@ -1,77 +1,96 @@
 {
+  "loss-deflator-teaser": {
+    "filename": "zt-loss-deflator-teaser-v1",
+    "title": "Loss Deflator — teaser",
+    "publicationStatus": "published",
+    "durationSeconds": 112.87,
+    "transcript": "Você já perdeu uma mão que estava ganha? Você joga certo, vai ao all-in como favorito, e a sorte leva o pote. Na Zero Tilt, essa história termina diferente.\n\nNuma mesa de Hold’em, Ana recebe um Par de Ases e aumenta. Caio vai all-in com cento e cinquenta reais, e Ana paga.\n\nCartas abertas: Par de Ases contra Par de Reis. Ana tem oitenta e um por cento de chance de vencer.\n\nVem o flop, vem o turn, e nada muda. Até o river: um rei. Caio faz trinca. Numa mesa comum, Ana perderia os cento e cinquenta reais inteiros.\n\nÉ aqui que entra o Loss Deflator, a proteção que a Zero Tilt criou para esse momento. O pote tem trezentos e um reais e cinquenta. Primeiro sai o rake, a taxa da mesa, de um real e cinquenta. Sobram trezentos reais de pote líquido, e vinte e cinco por cento dele voltam para Ana: setenta e cinco reais.\n\nCaio leva duzentos e vinte e cinco reais, e Ana recebe setenta e cinco de volta, na hora. O valor sai do próprio pote: quem ganhou com a sorte leva um pouco menos.\n\nA parte que volta depende da sua chance no all-in: sete por cento a partir de cinquenta e seis, quinze a partir de sessenta e seis, vinte e cinco a partir de setenta e seis, e trinta e cinco a partir de oitenta e seis por cento.\n\nO Loss Deflator vale em todas as modalidades, no cash e nos torneios, no Play Money e no Jogo Real. A sorte pesa menos, e a decisão pesa mais. O Loss Deflator diminui a perda, mas não a elimina. Poker envolve risco. Só para maiores de dezoito anos.",
+    "chapters": [
+      {
+        "start": 0.0,
+        "title": "Loss Deflator"
+      }
+    ],
+    "renderer": "remotion",
+    "rendererVersion": 2,
+    "pronunciationVersion": "pt-BR-poker-v3-multilingual",
+    "narrationHash": "f5cdf2aa0caad1c92a8ab57aeecf58af09d89d7e844af17d1a49c48b561e8e7b",
+    "mediaRevision": "f89e9c7600cd6f051510c8f99f3c01a39bd5e00ee7b5b6391e747b59108cd2d6",
+    "bettingRuleVersion": "no_limit_v1"
+  },
   "pineapple-draw-rules": {
     "filename": "zt-pineapple-draw-rules-v1",
     "title": "Brazilian Pineapple — Regras na prática",
     "publicationStatus": "published",
-    "durationSeconds": 664.68,
-    "transcript": "Esta é a Zero Tilt Academy. Neste vídeo, você aprende as regras do Brazilian Pineapple acompanhando uma mão inteira, comentada ação por ação. É uma modalidade de pôquer criada no Brasil, com três cartas na mão, três trocas e um descarte.\n\nEsta é a mesa do Brazilian Pineapple, com até seis jogadores. No centro ficam cinco cartas comunitárias, que valem para todos: as três do flop, a do turn e a do river. Cada jogador recebe três cartas só suas e, no fim, forma a melhor mão de cinco cartas.\n\nA ordem da mão é sempre a mesma. Três cartas e a primeira rodada de apostas, ainda sem troca. No flop, cada jogador, na sua vez, troca ou mantém e depois aposta. No turn, de novo: troca na sua vez e depois aposta. No river, cada um, na sua vez, troca ou mantém, descarta uma carta e só então aposta. Por fim, as cartas são mostradas no showdown.\n\nAgora, uma mão completa, passo a passo. Neste exemplo, a mesa tem quatro jogadores, mas o Brazilian Pineapple aceita até seis. Duda está no botão, que marca a posição do dealer. Cada jogador recebe três cartas fechadas, que só ele vê. Ana, a primeira à esquerda do botão, paga o small blind de cinquenta centavos. Beto, o seguinte, paga o big blind de um real. Não há ante: são só essas duas apostas obrigatórias.\n\nComeça a primeira rodada de apostas, ainda sem troca. Quem fala primeiro é Caio, o jogador à esquerda do big blind. Repare na barra verde sob a placa dele: é o relógio. Cada jogada tem quinze segundos e, se eles acabarem, ainda há cinco segundos de tempo extra. No canto da tela ficam os botões da vez: como há uma aposta a pagar, as opções de Caio são Fold, Call ou Raise. Para continuar na mão, ele precisa pelo menos pagar um real, o valor do big blind. Caio faz mais: dá raise, ou seja, aumenta a aposta. O máximo é o valor a pagar mais o pote antes do pagamento: um real mais um real e cinquenta, ou seja, dois reais e cinquenta. Caio vai ao máximo. Duda paga os dois reais e cinquenta. Agora Ana, que está no small blind, dá reraise, que é aumentar de novo depois de um aumento. Pela mesma conta, dois reais a pagar mais seis e cinquenta de pote, ela pode ir até nove reais, e vai. Como já tinha cinquenta centavos na mesa, ela completa com oito e cinquenta. Para seguir na mão, cada um precisa igualar os nove reais. Beto paga mais oito, porque o big blind de um real já conta. Caio paga mais seis e cinquenta. Duda também paga mais seis e cinquenta. Todos igualaram a aposta, então a rodada termina e as fichas vão para o pote: trinta e seis reais.\n\nO flop abre três cartas comunitárias: Ás, dama e seis. Daqui em diante, quem fala primeiro é o jogador mais à esquerda do botão que ainda está na mão: aqui, Ana. No Brazilian Pineapple, a troca acontece na vez de cada jogador. Primeiro, ele decide se troca uma carta ou mantém as três; só depois aposta, paga, passa ou desiste. Por isso, os botões de Ana começam por Trocar e Manter; depois da troca, aparecem Check e Aposta. Ana troca o sete. A carta trocada sai do jogo, e outra vem do baralho: um Ás. Agora Ana tem trinca de Ases. Com a troca feita, ela aposta doze reais. Pelo limite do pote, poderia apostar até trinta e seis.\n\nAgora é a vez de Beto, com doze reais a pagar. Ele também troca uma carta e depois paga os doze. Caio troca uma e paga. Duda não acertou nada e desiste sem trocar: quem vai desistir não precisa decidir a troca. Todos veem quantas cartas cada um trocou, mas não quais. As apostas vão para o pote, que chega a setenta e dois reais.\n\nO turn abre a quarta carta, o rei de copas. Nova rodada, de novo a partir de Ana, e de novo cada um decide a troca na sua vez. Ana mantém as três cartas. Com trinca, ela prefere dar check, ou seja, passar a vez sem apostar, para deixar os outros apostarem. O check só é possível quando ninguém apostou ainda na rodada. Beto também mantém e dá check. Caio mantém e aposta trinta reais. Com uma aposta na mesa, a vez volta para Ana. Ela já decidiu a troca nesta rodada, então agora só escolhe a aposta: paga os trinta. Beto desiste. O pote chega a cento e trinta e dois reais.\n\nO river abre a quinta carta, o seis de espadas. No river, a vez de cada jogador tem três passos: primeiro troca uma carta ou mantém as três, depois descarta uma e fica com duas, e só então age. Ana troca o rei. Ela ia descartar o rei de qualquer jeito, então trocar antes não custa nada: se a carta nova não ajudar, é ela que vai embora. Vem um dois de paus, que não ajuda. Ana descarta o dois e fica com os dois Ases. O descarte é obrigatório para quem segue na mão, e a carta descartada fica aberta por dois segundos, para todos verem, antes de ir para a pilha de descarte. A carta trocada, não: essa ninguém vê. Depois, Ana aposta trinta e cinco reais. Ela poderia apostar até quarenta e nove, tudo o que ainda tem. O pote, de cento e trinta e dois, permitiria mais, mas ninguém aposta mais fichas do que tem na mesa.\n\nAgora é a vez de Caio, com trinta e cinco reais a pagar. Ele segue a mesma lógica: troca a dama, que também ia descartar, e recebe um quatro de espadas. Descarta o quatro, que todos veem aberto, e fica com valete e dez, que fecham a sequência, e paga. As apostas se igualaram, e as fichas vão para o pote: duzentos e dois reais.\n\nAgora é o showdown, a hora de mostrar as cartas. Caio mostra valete e dez: com o Ás, o rei e a dama da mesa, forma uma sequência até o Ás. Ana mostra os dois Ases: com o Ás e os dois seis da mesa, forma um full house, três Ases e dois seis. Repare que cada um usou as duas cartas da mão. Full house vence sequência, e o pote de duzentos e dois reais vai para Ana.\n\nResumindo a troca. Ela acontece na sua vez, no flop, no turn e no river: primeiro você troca uma carta ou mantém as três, e depois age. No river, entre a troca e a aposta, vem o descarte, e a carta descartada aparece aberta para todos. A troca vale só na primeira vez que você age na rodada; se a vez voltar por causa de um aumento, você só decide a aposta. Quem vai desistir pode desistir sem trocar. Todos veem quantas cartas cada jogador trocou; ninguém vê quais.\n\nAgora, o relógio. Cada jogada tem quinze segundos, marcados pela barra sob a placa. Quando eles acabam, a barra fica vermelha, aparece o aviso de tempo extra e toca um som curto: são mais cinco segundos. O relógio recomeça a cada jogada, e a troca e a aposta usam o mesmo tempo. Quando chega a sua vez, também toca um som, e o título da aba do navegador pisca com o aviso. Ana mantém e passa a vez. Agora é a vez de Beto, e ele demora. O tempo normal acaba, depois o tempo extra, e o sistema age por ele: sem aposta a pagar, mantém as cartas e dá check. Com aposta a pagar, seria fold, mesmo antes da troca. No river, o sistema também faz o descarte, guardando as duas melhores cartas, e a descartada aparece aberta.\n\nCom duas cartas na mão, você forma a melhor mão de cinco como no Texas Hold’em: pode usar as duas, uma só ou nenhuma. Aqui há quatro copas na mesa, e Ana tem o Ás de copas: o flush mais alto possível. Não há o que melhorar, então ela mantém as três e descarta um sete. Uma carta da mão já basta para o flush.\n\nO ranking é o clássico. Sequência vence trinca. Já o full house fica acima de qualquer flush, mesmo do mais alto. E Ás, dois, três, quatro e cinco formam a sequência mais baixa.\n\nAs apostas seguem poucas regras. Antes das cartas, há só duas apostas obrigatórias, o small blind e o big blind. Nesta modalidade, ninguém paga ante antes das cartas. E, em todas as rodadas, o aumento máximo é o pote formado antes do call.\n\nVeja o limite na prática. O pote tem quatro reais, então Ana pode apostar até quatro reais. Ana mantém as cartas e aposta quatro. Agora o pote tem oito, e pagar custa quatro. Beto pode aumentar para até doze reais: quatro para pagar mais os oito do pote. Beto mantém as cartas e aumenta. Caio desiste. Duda desiste. Ana paga.\n\nQuem está all-in não age mais, então não troca cartas. No river, fica automaticamente com as duas melhores, e a carta descartada aparece aberta, como a de todos. E, quando ninguém mais pode apostar, não há troca nem escolha de descarte: a mesa é completada direto.\n\nO Loss Deflator vale também aqui. Se você perde um all-in em que era favorito, com pelo menos cinquenta e seis por cento de chance, uma parte do pote volta para você: de sete a trinta e cinco por cento, conforme a sua vantagem. A conta usa as cartas que cada um tinha no instante do all-in.\n\nRecapitulando. Três cartas e a primeira rodada de apostas, ainda sem troca. No flop, cada jogador, na sua vez, troca ou mantém e depois aposta. No turn, de novo: troca na sua vez e depois aposta. No river, cada um, na sua vez, troca ou mantém, descarta uma carta e só então aposta. Por fim, as cartas são mostradas no showdown.\n\nAgora, pratique com Play Money e estude as três aulas do Brazilian Pineapple na Zero Tilt Academy. Poker envolve risco. Só para maiores de dezoito anos.",
+    "durationSeconds": 719.98,
+    "transcript": "Esta é a Zero Tilt Academy. Neste vídeo, você aprende as regras do Brazilian Pineapple acompanhando uma mão inteira, comentada ação por ação. É uma modalidade de pôquer criada no Brasil, com três cartas na mão, duas trocas e um descarte. Esta é a regra de todas as mesas da Zero Tilt, no cash e nos torneios.\n\nEsta é a mesa do Brazilian Pineapple, com até seis jogadores. No centro ficam cinco cartas comunitárias, que valem para todos: as três do flop, a do turn e a do river. Cada jogador recebe três cartas só suas e, no fim, forma a melhor mão de cinco cartas.\n\nA ordem da mão é sempre a mesma. Três cartas e a primeira rodada de apostas, ainda sem troca. No flop, cada jogador, na sua vez, troca ou mantém e depois aposta. No turn, cada um, na sua vez, troca ou mantém, descarta uma carta e só então aposta. O river é jogado como no Texas Hold’em: sem troca e sem descarte, só apostas. Por fim, as cartas são mostradas no showdown.\n\nAgora, uma mão completa, passo a passo. Neste exemplo, a mesa tem quatro jogadores, mas o Brazilian Pineapple aceita até seis. Duda está no botão, que marca a posição do dealer. Cada jogador recebe três cartas fechadas, que só ele vê. Ana, a primeira à esquerda do botão, paga o small blind de cinquenta centavos. Beto, o seguinte, paga o big blind de um real. Não há ante: são só essas duas apostas obrigatórias.\n\nComeça a primeira rodada de apostas, ainda sem troca. Quem fala primeiro é Caio, o jogador à esquerda do big blind. Repare na barra verde sob a placa dele: é o relógio. Cada jogada tem quinze segundos e, se eles acabarem, ainda há cinco segundos de tempo extra. No canto da tela ficam os botões da vez: como há uma aposta a pagar, as opções de Caio são Fold, Call ou Raise. Para continuar na mão, ele precisa pelo menos pagar um real, o valor do big blind. Caio faz mais: dá raise, ou seja, aumenta a aposta. O máximo é o valor a pagar mais o pote antes do pagamento: um real mais um real e cinquenta, ou seja, dois reais e cinquenta. Caio vai ao máximo. Duda paga os dois reais e cinquenta. Agora Ana, que está no small blind, dá reraise, que é aumentar de novo depois de um aumento. Pela mesma conta, dois reais a pagar mais seis e cinquenta de pote, ela pode ir até nove reais, e vai. Como já tinha cinquenta centavos na mesa, ela completa com oito e cinquenta. Para seguir na mão, cada um precisa igualar os nove reais. Beto paga mais oito, porque o big blind de um real já conta. Caio paga mais seis e cinquenta. Duda também paga mais seis e cinquenta. Todos igualaram a aposta, então a rodada termina e as fichas vão para o pote: trinta e seis reais.\n\nO flop abre três cartas comunitárias: Ás, dama e seis. Daqui em diante, quem fala primeiro é o jogador mais à esquerda do botão que ainda está na mão: aqui, Ana. No Brazilian Pineapple, a troca acontece na vez de cada jogador. Primeiro, ele decide se troca uma carta ou mantém as três; só depois aposta, paga, passa ou desiste. Por isso, os botões de Ana começam por Trocar e Manter; depois da troca, aparecem Check e Aposta. Ana troca o sete. A carta trocada sai do jogo, e outra vem do baralho: um Ás. Agora Ana tem trinca de Ases. Com a troca feita, ela aposta doze reais. Pelo limite do pote, poderia apostar até trinta e seis.\n\nAgora é a vez de Beto, com doze reais a pagar. Ele também troca uma carta e depois paga os doze. Caio troca uma e paga. Duda não acertou nada e desiste sem trocar: quem vai desistir não precisa decidir a troca. Todos veem quantas cartas cada um trocou, mas não quais. As apostas vão para o pote, que chega a setenta e dois reais.\n\nO turn abre a quarta carta, o rei de copas. No turn, a vez de cada jogador tem três passos: primeiro troca uma carta ou mantém as três, depois descarta uma e fica com duas, e só então age. Ana troca o rei. Ela ia descartar o rei de qualquer jeito, então trocar antes não custa nada: se a carta nova não ajudar, é ela que vai embora. Vem um dois de paus, que não ajuda. Ana descarta o dois e fica com os dois Ases. O descarte é obrigatório para quem segue na mão, e a carta descartada fica aberta por dois segundos, para todos verem. A carta trocada, não: essa ninguém vê. Com trinca, Ana prefere dar check, para deixar os outros apostarem.\n\nBeto mantém as três cartas, descarta o três de paus, fica com o par de noves e também dá check. Caio segue a lógica de Ana: troca a dama, que também ia descartar, e recebe um quatro de espadas. Descarta o quatro, que todos veem aberto, e fica com valete e dez, que já fecham a sequência. Então aposta trinta reais. A vez volta para Ana. Ela já trocou e descartou nesta rodada, então só escolhe a aposta: paga os trinta. Beto desiste. O pote chega a cento e trinta e dois reais.\n\nO river abre a quinta carta, o seis de espadas. No river não há troca nem descarte: a rodada é jogada como no Texas Hold’em. Ana aposta trinta e cinco reais. Ela poderia apostar até quarenta e nove, tudo o que ainda tem.\n\nAgora é a vez de Caio, com trinta e cinco a pagar. Com a sequência, ele paga. O pote chega a duzentos e dois reais.\n\nAgora é o showdown, a hora de mostrar as cartas. Caio mostra valete e dez: com o Ás, o rei e a dama da mesa, forma uma sequência até o Ás. Ana mostra os dois Ases: com o Ás e os dois seis da mesa, forma um full house, três Ases e dois seis. Repare que cada um usou as duas cartas da mão. Full house vence sequência, e o pote de duzentos e dois reais vai para Ana.\n\nResumindo a troca. Ela acontece na sua vez, no flop e no turn: primeiro você troca uma carta ou mantém as três, e depois age. No turn, entre a troca e a aposta, vem o descarte, e a carta descartada aparece aberta para todos. No river, não há troca. A troca vale só na primeira vez que você age na rodada; se a vez voltar por causa de um aumento, você só decide a aposta. Quem vai desistir pode desistir sem trocar. Todos veem quantas cartas cada jogador trocou; ninguém vê quais.\n\nAgora, o relógio. Cada jogada tem quinze segundos, marcados pela barra sob a placa. Quando eles acabam, a barra fica vermelha, aparece o aviso de tempo extra e toca um som curto: são mais cinco segundos. O relógio recomeça a cada jogada, e a troca e a aposta usam o mesmo tempo. Quando chega a sua vez, também toca um som, e o título da aba do navegador pisca com o aviso. Ana mantém e passa a vez. Agora é a vez de Beto, e ele demora. O tempo normal acaba, depois o tempo extra, e o sistema age por ele: sem aposta a pagar, mantém as cartas e dá check. Com aposta a pagar, seria fold, mesmo antes da troca. No turn, o sistema também faz o descarte: guarda as duas cartas com a melhor média contra todas as cartas que ainda podem vir no river, e a descartada aparece aberta.\n\nCom duas cartas na mão, você forma a melhor mão de cinco como no Texas Hold’em: pode usar as duas, uma só ou nenhuma. Aqui, no turn, as quatro cartas da mesa são de copas, e Ana tem o Ás de copas: o flush mais alto possível. Não há o que melhorar, então ela mantém as três e descarta um sete. Uma carta da mão já basta para o flush.\n\nO ranking é o clássico. Sequência vence trinca. Já o full house fica acima de qualquer flush, mesmo do mais alto. E Ás, dois, três, quatro e cinco formam a sequência mais baixa.\n\nAs apostas seguem poucas regras. Antes das cartas, há só duas apostas obrigatórias, o small blind e o big blind. Nesta modalidade, ninguém paga ante antes das cartas. E, em todas as rodadas, o aumento máximo é o pote formado antes do call.\n\nVeja o limite na prática. O pote tem quatro reais, então Ana pode apostar até quatro reais. Ana mantém as cartas e aposta quatro. Agora o pote tem oito, e pagar custa quatro. Beto pode aumentar para até doze reais: quatro para pagar mais os oito do pote. Beto mantém as cartas e aumenta. Caio desiste. Duda desiste. Ana paga.\n\nQuem está all-in não age mais, então não troca cartas. No turn, o sistema descarta por ele, pela mesma regra do tempo esgotado, e a carta descartada aparece aberta, como a de todos. E, quando ninguém mais pode apostar, não há troca nem escolha de descarte: a mesa é completada direto.\n\nO Loss Deflator vale também aqui. Se você perde um all-in em que tinha pelo menos cinquenta e seis por cento de chance, uma parte do pote líquido, depois do rake, volta para você: sete por cento a partir de cinquenta e seis, quinze a partir de sessenta e seis, vinte e cinco a partir de setenta e seis, e trinta e cinco a partir de oitenta e seis. A conta usa as cartas do instante do all-in: quem ainda tem três fica com as duas do descarte automático do turn, e trocas futuras não entram.\n\nVeja um exemplo. No turn, Ana tem trinca de reis. Ela mantém, descarta o sete e vai all-in com dezenove reais e cinquenta. Beto mantém, descarta o três e paga com dama e valete. Cartas abertas: Beto precisa de um dez, e Ana tem noventa e um por cento de chance. No river, vem justamente o dez. Beto faz sequência e vence a mão.\n\nDo pote de sessenta reais sai o rake de três reais, e sobram cinquenta e sete de pote líquido. Como Ana tinha mais de oitenta e seis por cento de chance, trinta e cinco por cento voltam para ela: dezenove reais e noventa e cinco centavos. Beto leva trinta e sete reais e cinco centavos, porque a devolução sai do próprio pote.\n\nRecapitulando. Três cartas e a primeira rodada de apostas, ainda sem troca. No flop, cada jogador, na sua vez, troca ou mantém e depois aposta. No turn, cada um, na sua vez, troca ou mantém, descarta uma carta e só então aposta. O river é jogado como no Texas Hold’em: sem troca e sem descarte, só apostas. Por fim, as cartas são mostradas no showdown.\n\nAgora, pratique com Play Money e estude as três aulas do Brazilian Pineapple na Zero Tilt Academy. Poker envolve risco. Só para maiores de dezoito anos.",
     "chapters": [
       {
         "start": 0.0,
         "title": "O jogo"
       },
       {
-        "start": 64.53,
+        "start": 70.87,
         "title": "Pré-flop"
       },
       {
-        "start": 187.3,
+        "start": 193.63,
         "title": "Flop: troca e aposta na vez"
       },
       {
-        "start": 261.23,
-        "title": "Turn: troca e aposta na vez"
+        "start": 267.6,
+        "title": "Turn: troca, descarte e aposta"
       },
       {
-        "start": 305.33,
-        "title": "River: troca, descarte e aposta"
+        "start": 349.17,
+        "title": "River: como no Hold’em"
       },
       {
-        "start": 387.0,
+        "start": 376.67,
         "title": "Showdown"
       },
       {
-        "start": 414.83,
+        "start": 404.5,
         "title": "A troca em detalhe"
       },
       {
-        "start": 448.17,
+        "start": 439.73,
         "title": "Tempo para agir"
       },
       {
-        "start": 500.93,
+        "start": 494.9,
         "title": "Formação da mão"
       },
       {
-        "start": 538.63,
+        "start": 534.33,
         "title": "Apostas"
       },
       {
-        "start": 585.97,
+        "start": 581.67,
         "title": "All-in"
       },
       {
-        "start": 605.4,
+        "start": 602.57,
         "title": "Loss Deflator"
       },
       {
-        "start": 623.83,
+        "start": 677.77,
         "title": "Recapitule e pratique"
       }
     ],
     "renderer": "remotion",
     "rendererVersion": 2,
     "pronunciationVersion": "pt-BR-poker-v3-multilingual",
-    "narrationHash": "8d1f88dbe7ad6dad58973c49c40812f03bb41265d38eeec527f1b70468c7d1cd",
-    "mediaRevision": "c5440882c05d25e35df96343334ff8531894a1f600aca9dd2abe7b310e0c0340",
-    "bettingRuleVersion": "pineapple_draw_v4"
+    "narrationHash": "5e55ce3628f3a2674f44abec39382b0ec1ab871bdc356757f3b48b7a8d00b046",
+    "mediaRevision": "5b6015f491d23a7207e6f5bb1e1d69f80bf87893e6beabbfc90ea9e80d135ae2",
+    "bettingRuleVersion": "pineapple_draw_v5"
   },
   "pineapple-draw-trailer": {
     "filename": "zt-pineapple-draw-trailer-v1",
     "title": "Brazilian Pineapple — teaser",
     "publicationStatus": "published",
-    "durationSeconds": 64.34,
-    "transcript": "Três cartas na mão, três chances de trocar e um descarte no final. Este é o Brazilian Pineapple, o pôquer criado no Brasil, na Zero Tilt.\n\nNo flop, na sua vez, você troca uma carta ou mantém as três, e só então aposta. Ana troca o sete e recebe um Ás: agora tem trinca de Ases. E aposta doze reais.\n\nNo river, a vez tem três passos: troca, descarte e aposta. Ana troca o rei, descarta a carta nova, que todos veem aberta, e aposta trinta e cinco reais. Caio troca uma carta, descarta outra e paga.\n\nNo showdown, valem as duas cartas que ficaram na mão. Caio tem sequência, mas Ana tem full house de Ases, e o pote de duzentos e dois reais é dela.\n\nAprenda as regras na Zero Tilt Academy e pratique com Play Money. Poker envolve risco. Só para maiores de dezoito anos.",
+    "durationSeconds": 77.74,
+    "transcript": "Três cartas na mão, duas chances de trocar e um descarte. Este é o Brazilian Pineapple, o pôquer criado no Brasil, na Zero Tilt.\n\nNo flop, na sua vez, você troca uma carta ou mantém as três, e só então aposta. Ana troca o sete e recebe um Ás: agora tem trinca de Ases. E aposta doze reais.\n\nNo turn, a vez tem três passos: troca, descarte e aposta. Ana troca o rei, descarta a carta nova, que todos veem aberta, e passa. Beto mantém, descarta e passa. Caio troca uma carta, descarta outra e aposta trinta reais. Ana paga, e Beto desiste.\n\nO river é jogado como no Hold’em, sem troca nem descarte. Ana aposta trinta e cinco reais, e Caio paga. No showdown, valem as duas cartas que ficaram na mão. Caio tem sequência, mas Ana tem full house de Ases, e o pote de duzentos e dois reais é dela.\n\nAprenda as regras na Zero Tilt Academy e pratique com Play Money. Poker envolve risco. Só para maiores de dezoito anos.",
     "chapters": [
       {
         "start": 0.0,
@@ -81,8 +100,8 @@
     "renderer": "remotion",
     "rendererVersion": 2,
     "pronunciationVersion": "pt-BR-poker-v3-multilingual",
-    "narrationHash": "05d4752c57834ebb7e6737bd519e4b570b677e69fb80627de8ff2c0f23f57e01",
-    "mediaRevision": "6c1a59616e834a4b394f66b468786b177a0c2826fda1cadd54b1042967ced2ea",
-    "bettingRuleVersion": "pineapple_draw_v4"
+    "narrationHash": "de41537500d142dd877101fe2a005e39ad335fd22be23b13b8d78c20108a5bac",
+    "mediaRevision": "9efabb9a1b9fc314b9f750062747b072c1260e29ff314c572357e93c29753aa9",
+    "bettingRuleVersion": "pineapple_draw_v5"
   }
 }

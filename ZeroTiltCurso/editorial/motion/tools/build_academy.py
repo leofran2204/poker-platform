@@ -1463,7 +1463,7 @@ def m6l3():
         steps(f"{p}-06", "Quatro jogos", "Use os quatro jogos como teste de regras",
               "Use os quatro jogos como teste de regras. No Hold'em, pergunte se a mesa pode jogar sozinha. No Short Deck, refaça o universo de cartas e o ranking. "
               "No Omaha, confirme duas privadas entre quatro. "
-              "E no Brazilian Pineapple, decida a troca na sua vez, antes de agir, no flop, no turn e no river; no river, depois da troca, escolha as duas privadas que ficam.",
+              "E no Brazilian Pineapple, decida a troca na sua vez, antes de agir, no flop e no turn; no turn, depois da troca, escolha as duas privadas que ficam.",
               ["Hold'em: a mesa joga sozinha?", "Short Deck: universo e ranking", "Omaha: duas privadas entre quatro", "Brazilian Pineapple: troca na sua vez"],
               ["pergunte se a mesa", "No Short Deck", "No Omaha", "no Brazilian Pineapple"]),
         steps(f"{p}-07", "Prática distribuída", "Teste antes de reler",

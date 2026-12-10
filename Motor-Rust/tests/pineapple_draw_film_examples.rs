@@ -2,13 +2,15 @@
 //! m5l3–m5l5) conferidos contra o motor: cartas sem repetição, apostas, trocas e
 //! descartes na ordem e nos limites do jogo, stacks e pote de cada cena, mãos
 //! destacadas e vencedores.
+//! Cada roteiro diz a própria regra em `bettingRuleVersion`: desde 08/12/2026 (migration 079)
+//! todos usam a v5, com o descarte aberto no turn.
 use poker_engine::deck::{
     compare_hands, create_deck, evaluate_hand, evaluate_hand_pineapple_draw,
-    pineapple_draw_best_discard, Card, Rank, Suit,
+    pineapple_draw_best_discard, pineapple_draw_turn_discard, Card, Rank, Suit,
 };
 use poker_engine::game_loop::{GameLoop, PlayerMove};
 use poker_engine::hand_history::GameType;
-use poker_engine::types::{GamePhase, PokerVariant, TableConfig};
+use poker_engine::types::{GamePhase, PineappleRule, PokerVariant, TableConfig};
 use serde_json::Value;
 use std::cmp::Ordering;
 
@@ -23,6 +25,10 @@ fn scripts() -> Vec<Value> {
     .iter()
     .map(|raw| serde_json::from_str(raw).unwrap())
     .collect()
+}
+
+fn rule_of(script: &Value) -> PineappleRule {
+    PineappleRule::parse(script["bettingRuleVersion"].as_str().unwrap_or_default())
 }
 
 fn hand_scenes(script: &Value) -> Vec<Value> {
@@ -76,11 +82,12 @@ fn index(value: &Value) -> usize {
     value.as_u64().unwrap() as usize
 }
 
-fn game() -> GameLoop {
+fn game(rule: PineappleRule) -> GameLoop {
     let mut game = GameLoop::new(
         TableConfig::new(100, 0, 0)
             .with_small_blind(50)
-            .with_poker_variant(PokerVariant::PineappleDraw),
+            .with_poker_variant(PokerVariant::PineappleDraw)
+            .with_pineapple_rule(rule),
         "film".into(),
         "Film".into(),
         GameType::Cash,
@@ -192,8 +199,8 @@ fn every_hand_scene_uses_each_card_once() {
 }
 
 /// A mão-modelo (vídeo Regras na prática) inteira no motor: mesma ordem de ações,
-/// mesmos valores, sem ante, troca na vez de cada jogador no flop, no turn e no
-/// river (antes da ação dele) e, no river, descarte depois da troca.
+/// mesmos valores, sem ante, troca na vez de cada jogador antes da ação dele e,
+/// na rua do descarte (river na v4, turn na v5), descarte depois da troca.
 #[test]
 fn model_hand_is_legal_in_the_engine_from_deal_to_showdown() {
     let mut found = 0;
@@ -206,7 +213,8 @@ fn model_hand_is_legal_in_the_engine_from_deal_to_showdown() {
             continue;
         };
         found += 1;
-        let mut game = game();
+        let rule = rule_of(&script);
+        let mut game = game(rule);
         let name = script["id"].as_str().unwrap();
         for (n, scene) in scenes[start..].iter().enumerate() {
             let id = format!("{name}/{}", scene["id"].as_str().unwrap());
@@ -234,7 +242,11 @@ fn model_hand_is_legal_in_the_engine_from_deal_to_showdown() {
                         );
                         assert_eq!(game.ante_paid(), 0, "{id}: sem ante");
                         if total == 5 {
-                            assert!(game.state.drawing, "{id}: o river abre com a troca");
+                            assert_eq!(
+                                game.state.drawing,
+                                rule.draws_on(GamePhase::River),
+                                "{id}: troca no river só na v4"
+                            );
                         }
                     }
                     "swap" | "keep" => {
@@ -251,9 +263,13 @@ fn model_hand_is_legal_in_the_engine_from_deal_to_showdown() {
                     "discard" => {
                         assert!(
                             game.state.discarding,
-                            "{id}: descarte na vez do jogador no river, depois da troca"
+                            "{id}: descarte na vez do jogador, depois da troca"
                         );
-                        assert_eq!(game.state.phase, GamePhase::River);
+                        assert_eq!(
+                            game.state.phase,
+                            rule.discard_phase(),
+                            "{id}: rua do descarte"
+                        );
                         play(&mut game, &event, &id);
                     }
                     _ => {
@@ -305,6 +321,7 @@ fn model_hand_is_legal_in_the_engine_from_deal_to_showdown() {
 fn highlighted_hands_winners_and_discards_match_the_evaluator() {
     let mut highlights = 0;
     for script in scripts() {
+        let v5 = rule_of(&script) == PineappleRule::V5;
         for scene in hand_scenes(&script) {
             let id = scene["id"].as_str().unwrap();
             let v = &scene["visual"];
@@ -328,8 +345,8 @@ fn highlighted_hands_winners_and_discards_match_the_evaluator() {
                     "swap" => {
                         let player = index(&event["player"]);
                         assert!(
-                            matches!(board.len(), 3..=5),
-                            "{id}: troca no flop, no turn ou no river"
+                            matches!(board.len(), 3..=5) && (!v5 || board.len() <= 4),
+                            "{id}: troca no flop, no turn ou (v4) no river"
                         );
                         assert_eq!(holes[player].len(), 3);
                         holes[player][index(&event["position"])] =
@@ -337,8 +354,19 @@ fn highlighted_hands_winners_and_discards_match_the_evaluator() {
                     }
                     "discard" => {
                         let player = index(&event["player"]);
-                        assert_eq!(board.len(), 5, "{id}: descarte com a mesa completa");
                         let position = index(&event["position"]);
+                        if v5 {
+                            // v5: descarte no turn, a mesma carta que o descarte automático escolhe.
+                            assert_eq!(board.len(), 4, "{id}: descarte no turn");
+                            assert_eq!(
+                                pineapple_draw_turn_discard(&holes[player], &board),
+                                Some(position),
+                                "{id}: descarte de p{player} diferente do automático"
+                            );
+                            holes[player].remove(position);
+                            continue;
+                        }
+                        assert_eq!(board.len(), 5, "{id}: descarte com a mesa completa");
                         // O jogador do vídeo fica sempre com a melhor dupla.
                         let best = evaluate_hand_pineapple_draw(&holes[player], &board);
                         let mut kept = holes[player].clone();
@@ -422,13 +450,14 @@ fn highlighted_hands_winners_and_discards_match_the_evaluator() {
             }
         }
     }
-    assert_eq!(highlights, 7, "mãos destacadas conferidas");
+    assert_eq!(highlights, 8, "mãos destacadas conferidas"); // + a sequência de Beto no exemplo do Loss Deflator
 }
 
 /// Cena “O limite do pote, na prática”: aposta máxima, aumento máximo e pote final.
 #[test]
 fn pot_limit_scene_matches_engine_limits() {
     let script = &scripts()[0];
+    let rule = rule_of(script);
     let scene = script["scenes"]
         .as_array()
         .unwrap()
@@ -436,7 +465,7 @@ fn pot_limit_scene_matches_engine_limits() {
         .find(|s| s["title"] == "O limite do pote, na prática")
         .expect("cena do limite do pote")
         .clone();
-    let mut game = game();
+    let mut game = game(rule);
     for (id, mv) in [
         ("p2", PlayerMove::Call),
         ("p3", PlayerMove::Call),
@@ -463,4 +492,21 @@ fn pot_limit_scene_matches_engine_limits() {
     assert_eq!(game.state.phase, GamePhase::Turn);
     assert!(game.state.drawing);
     assert_eq!(game.state.total_pot(), 2800);
+}
+
+/// Desde 08/12/2026 (migration 079) a v5 vale em tudo: mesa sem versão gravada nasce na v5,
+/// e uma versão gravada, como a v4, continua valendo para aquela mesa.
+#[test]
+fn table_without_rule_version_uses_the_current_rule() {
+    assert_eq!(PineappleRule::CURRENT, PineappleRule::V5);
+    assert_eq!(PineappleRule::for_table(None), PineappleRule::V5);
+    assert_eq!(PineappleRule::for_table(Some("  ")), PineappleRule::V5);
+    assert_eq!(
+        PineappleRule::for_table(Some("pineapple_draw_v5")),
+        PineappleRule::V5
+    );
+    assert_eq!(
+        PineappleRule::for_table(Some("pineapple_draw_v4")),
+        PineappleRule::V4
+    );
 }

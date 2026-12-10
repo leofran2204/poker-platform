@@ -14,7 +14,7 @@ use tracing::{error, info};
 
 use poker_engine::game_loop::{GameLoop, PlayerMove};
 use poker_engine::hand_history::GameType;
-use poker_engine::types::{PokerVariant, TableConfig};
+use poker_engine::types::{PineappleRule, PokerVariant, TableConfig};
 
 use crate::game_actor::{sign_settlement, PlayerCommand, TablePlayer};
 use crate::state::{AppState, TableActorHandle};
@@ -573,7 +573,9 @@ impl TournamentActor {
         }
         let config = TableConfig::new(spec.big_blind, 0, 0)
             .with_small_blind(spec.small_blind)
-            .with_poker_variant(PokerVariant::parse(&spec.variant));
+            .with_poker_variant(PokerVariant::parse(&spec.variant))
+            // Brazilian Pineapple nos torneios: regra vigente, a v5 (decisão do dono em 08/12/2026).
+            .with_pineapple_rule(PineappleRule::CURRENT);
         // O Loss Deflator vale também nos torneios: o cashback sai das fichas do
         // próprio pote (sem rake no MTT) e é auditado em `loss_deflators_json`.
         let mut gl = GameLoop::new(
