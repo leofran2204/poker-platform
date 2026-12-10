@@ -1,23 +1,23 @@
 {
   "lessonId": "m5l4",
-  "contentHash": "2a048a8ccaf3a5315bf79b5441a6b94a85f9111a5d990bca5589019f01c472e3",
+  "contentHash": "cec5aeb7236b977127454f99c62adda7f4f4800d9abb03811268a9208b534ba4",
   "filename": "zt-academy-m5l4-v4",
   "title": "Aula m5l4 — Combinações, trocas e probabilidade",
   "renderer": "remotion",
   "rendererVersion": 2,
   "composition": "AcademyM5L4",
   "script": "src/data/academy-m5l4.json",
-  "scriptHash": "a88ce43ae6fd8c27c0d34893871921ea16d7017d061ea505237dde71c965f687",
-  "bettingRuleVersion": "pineapple_draw_v4",
-  "durationSeconds": 165.89,
+  "scriptHash": "c9cccb99bf8aaeb3ea01740c05406b53fc8714199f90b6109d8ad5ba81979b86",
+  "bettingRuleVersion": "pineapple_draw_v5",
+  "durationSeconds": 171.54,
   "width": 1920,
   "height": 1080,
   "fps": 30,
-  "bytes": 12375213,
+  "bytes": 13072781,
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
-  "narrationHash": "7b0ae560fa37a48a696b75fa7777125a61a4ac133a4d787921bacbe71643ec12",
+  "narrationHash": "5b7b5c4ca908411be4f516c2024e4c05b3b3900d3932a85af731e115801c8bc0",
   "chapters": [
     {
       "start": 0.0,
@@ -28,27 +28,27 @@
       "title": "Três duplas possíveis"
     },
     {
-      "start": 53.7,
+      "start": 59.3,
       "title": "Uma chance exata"
     },
     {
-      "start": 95.17,
+      "start": 100.8,
       "title": "Exercício"
     },
     {
-      "start": 136.27,
+      "start": 141.93,
       "title": "Laboratório"
     },
     {
-      "start": 151.8,
+      "start": 157.47,
       "title": "Fechamento"
     }
   ],
-  "sha256": "c5e4545df988181fc1e3018be8e8159b87be3811bb4ddc8962c60b4a7a64b719",
+  "sha256": "71e80858a0225a1f0b2f9156e0cb52a15d9c6b8f4f86009b9c430590865d79b4",
   "assetHashes": {
-    "mp4": "c5e4545df988181fc1e3018be8e8159b87be3811bb4ddc8962c60b4a7a64b719",
-    "vtt": "79e59c4223c2270805b54e5d63850d4c8db707084291b41f5f4646a570917f5c",
-    "webp": "e026604c20f77769a8464ce9eb846de5f5cb7d2da6cc4b00962e73320ff5a600"
+    "mp4": "71e80858a0225a1f0b2f9156e0cb52a15d9c6b8f4f86009b9c430590865d79b4",
+    "vtt": "4812808af32886162172f6b62293e8c4609c5ea7bd80544dbdcad87d90ca76cb",
+    "webp": "a41c521eb67f033da38dc9df7aa7644c09c96e8ef9a561bad13727c210e599b5"
   },
-  "mediaRevision": "ac31c97c81dab957c354c7c807ed8982fb62b24f054a8eeb3874d914c70de907"
+  "mediaRevision": "061e48daf62494aee326cbbc3894583d590b622c1a21b8d2a0305a08b08bd19d"
 }

@@ -361,6 +361,7 @@ type BotTableRow = (
     Option<i64>,
     Option<i64>,
     String,
+    Option<String>,
 );
 
 impl BotFleet {
@@ -1529,7 +1530,7 @@ impl BotFleet {
         let row: Option<BotTableRow> = sqlx::query_as(
             "SELECT name, small_blind, big_blind, rake_basis_points, rake_cap, \
              rake_cap_heads_up, rake_cap_three_to_four, rake_cap_five_plus, \
-             COALESCE(poker_variant, 'holdem') \
+             COALESCE(poker_variant, 'holdem'), rule_version \
              FROM tables WHERE id = $1",
         )
         .bind(table_uuid)
@@ -1546,6 +1547,7 @@ impl BotFleet {
             cap_34,
             cap_5p,
             variant,
+            rule_version,
         )) = row
         else {
             return Err(BotError("mesa nao encontrada".to_string()));
@@ -1560,7 +1562,11 @@ impl BotFleet {
             rake_cap as u64,
         )
         .with_small_blind(small_blind as u64)
-        .with_poker_variant(poker_engine::types::PokerVariant::parse(&variant));
+        .with_poker_variant(poker_engine::types::PokerVariant::parse(&variant))
+        // Mesma regra do fluxo do WS: sem isso, mesa aberta por bot ficava na v4.
+        .with_pineapple_rule(poker_engine::types::PineappleRule::for_table(
+            rule_version.as_deref(),
+        ));
         if let (Some(hu), Some(t34), Some(f5p)) = (cap_hu, cap_34, cap_5p) {
             config = config.with_rake_cap_schedule(poker_engine::types::RakeCapSchedule {
                 heads_up: hu as u64,

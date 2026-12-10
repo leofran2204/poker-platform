@@ -184,7 +184,7 @@ describe("integridade da Academy", () => {
         expect(manifest.renderer, lesson.id).toBe("remotion");
         expect(manifest.lessonId, lesson.id).toBe(lesson.id);
         expect(manifest.scriptHash, lesson.id).toMatch(/^[a-f0-9]{64}$/);
-        const rule = PINEAPPLE_MOTION_LESSONS.includes(lesson.id) ? "pineapple_draw_v4" : undefined;
+        const rule = PINEAPPLE_MOTION_LESSONS.includes(lesson.id) ? "pineapple_draw_v5" : undefined;
         expect(lesson.video?.bettingRuleVersion, lesson.id).toBe(rule);
         expect(manifest.bettingRuleVersion, lesson.id).toBe(rule);
         expect(lesson.video?.url, lesson.id).toBe(`/videos/zt-academy-${lesson.id}-v4.mp4`);
@@ -217,8 +217,11 @@ describe("integridade da Academy", () => {
     }
   }, 30_000); // Lê e calcula SHA-256 dos 25 MP4, inclusive em discos mais lentos.
 
-  it("Regras na prática e teaser do Brazilian Pineapple batem com manifesto, transcrição e mídia", () => {
-    expect(Object.keys(films).sort()).toEqual(["pineapple-draw-rules", "pineapple-draw-trailer"]);
+  it("filmes da home (Brazilian Pineapple e Loss Deflator) batem com manifesto, transcrição e mídia", () => {
+    expect(Object.keys(films).sort()).toEqual(["loss-deflator-teaser", "pineapple-draw-rules", "pineapple-draw-trailer"]);
+    // O teaser do Loss Deflator é uma mão de Texas Hold'em (no_limit_v1), conferida no motor.
+    const rule = (id: string) => id === "loss-deflator-teaser" ? "no_limit_v1" : "pineapple_draw_v5";
+    const subject = (id: string) => id === "loss-deflator-teaser" ? "Loss Deflator" : "Brazilian Pineapple";
     for (const [id, film] of Object.entries(films)) {
       const manifest = JSON.parse(readFileSync(editorial(`${id}-manifest.json`), "utf8"));
       expect(manifest.filmId).toBe(id);
@@ -228,14 +231,14 @@ describe("integridade da Academy", () => {
       expect(film.renderer).toBe("remotion");
       expect(manifest.renderer).toBe("remotion");
       expect(film.rendererVersion).toBe(manifest.rendererVersion);
-      expect(film.bettingRuleVersion).toBe("pineapple_draw_v4");
-      expect(manifest.bettingRuleVersion).toBe("pineapple_draw_v4");
+      expect(film.bettingRuleVersion).toBe(rule(id));
+      expect(manifest.bettingRuleVersion).toBe(rule(id));
       expect(film.pronunciationVersion).toBe("pt-BR-poker-v3-multilingual");
       expect(film.narrationHash).toBe(manifest.narrationHash);
       expect(film.chapters).toEqual(manifest.chapters);
       expect(film.durationSeconds).toBe(manifest.durationSeconds);
       expect(film.transcript.replace(/\r\n/g, "\n")).toBe(readFileSync(editorial(`${id}-transcript.txt`), "utf8").replace(/\r\n/g, "\n").trim());
-      expect(film.transcript).toContain("Brazilian Pineapple");
+      expect(film.transcript).toContain(subject(id));
       expect(film.transcript.toLowerCase()).not.toMatch(/pineapple draw|exatamente duas|\brua\b|rival/);
       const hashes = Object.fromEntries(["mp4", "vtt", "webp"].map(ext => [ext, sha256(readFileSync(new URL(`../../public/videos/${film.filename}.${ext}`, import.meta.url)))]));
       expect(hashes, id).toEqual(manifest.assetHashes);
@@ -250,8 +253,17 @@ describe("integridade da Academy", () => {
     expect(films["pineapple-draw-rules"].durationSeconds).toBeLessThanOrEqual(720);
     expect(films["pineapple-draw-rules"].chapters).toHaveLength(13);
     expect(films["pineapple-draw-trailer"].title).toBe("Brazilian Pineapple — teaser");
-    expect(films["pineapple-draw-trailer"].durationSeconds).toBeLessThanOrEqual(75);
-    expect(films["pineapple-draw-rules"].transcript).toContain("três trocas");
+    expect(films["pineapple-draw-trailer"].durationSeconds).toBeLessThanOrEqual(80);
+    expect(films["pineapple-draw-rules"].transcript).toContain("duas trocas");
+    // Teaser do Loss Deflator no topo da home (decisão do dono em 08/12/2026): conta exata e aviso de risco.
+    expect(films["loss-deflator-teaser"].title).toBe("Loss Deflator — teaser");
+    expect(films["loss-deflator-teaser"].durationSeconds).toBeLessThanOrEqual(150);
+    expect(films["loss-deflator-teaser"].transcript).toContain("setenta e cinco reais");
+    expect(films["loss-deflator-teaser"].transcript).toContain("mas não a elimina");
+    expect(films["loss-deflator-teaser"].transcript).toContain("maiores de dezoito anos");
+    const home = readFileSync(new URL("../pages/HomePage.tsx", import.meta.url), "utf8");
+    expect(home.indexOf("<LossDeflatorHero />")).toBeGreaterThan(-1);
+    expect(home.indexOf("<LossDeflatorHero />")).toBeLessThan(home.indexOf('aria-labelledby="home-title"'));
   }, 30_000);
 
   it("a legenda começa desligada: só aparece quando o aluno liga no player", () => {
@@ -266,7 +278,7 @@ describe("integridade da Academy", () => {
     const names = new Set(active.filter(Boolean).map(url => url!.split("/").pop()));
     for (const film of Object.values(films)) for (const ext of ["mp4", "vtt", "webp"]) names.add(`${film.filename}.${ext}`);
     const files = readdirSync(fileURLToPath(new URL("../../public/videos", import.meta.url))).filter(file => /\.(mp4|vtt|webp|jpg)$/i.test(file));
-    expect(files.length).toBe((28 + 2) * 3);
+    expect(files.length).toBe((28 + 3) * 3); // 28 aulas + 2 filmes do Brazilian Pineapple + teaser do Loss Deflator
     expect(files.some(file => /brazilian|hybrid|apresentacao|m5l[345]-v3/.test(file))).toBe(false);
     for (const file of files) expect(names.has(file), `Mídia sem referência vigente: ${file}`).toBe(true);
   });

@@ -1,0 +1,437 @@
+{
+ "id": "loss-deflator-teaser",
+ "title": "Loss Deflator — teaser",
+ "voice": "pt-BR-MacerioMultilingualNeural",
+ "rate": "-3%",
+ "fps": 30,
+ "bettingRuleVersion": "no_limit_v1",
+ "scenes": [
+  {
+   "id": "d01",
+   "chapter": "Loss Deflator",
+   "title": "Loss Deflator",
+   "voice": "Você já perdeu uma mão que estava ganha? Você joga certo, vai ao all-in como favorito, e a sorte leva o pote. Na Zero Tilt, essa história termina diferente.",
+   "visual": {
+    "mode": "intro",
+    "kicker": "Zero Tilt Poker · Loss Deflator",
+    "lines": [
+     "Quando a sorte vira, uma parte volta."
+    ],
+    "badge": "Em todas as mesas da ZT"
+   }
+  },
+  {
+   "id": "d02",
+   "chapter": "Loss Deflator",
+   "title": "O favorito",
+   "voice": "Numa mesa de Hold’em, Ana recebe um Par de Ases e aumenta. Caio vai all-in com cento e cinquenta reais, e Ana paga.",
+   "visual": {
+    "mode": "hand",
+    "dealer": 1,
+    "hero": 0,
+    "players": [
+     {
+      "name": "Ana · você",
+      "stack": 15000,
+      "cards": [
+       "As",
+       "Ah"
+      ]
+     },
+     {
+      "name": "Beto",
+      "stack": 15000,
+      "cards": [
+       "7c",
+       "2d"
+      ]
+     },
+     {
+      "name": "Caio",
+      "stack": 15000,
+      "cards": [
+       "Kd",
+       "Kc"
+      ]
+     },
+     {
+      "name": "Duda",
+      "stack": 15000,
+      "cards": [
+       "9s",
+       "4h"
+      ]
+     }
+    ],
+    "board": [],
+    "pot": 0,
+    "events": [
+     {
+      "type": "post",
+      "player": 2,
+      "to": 75
+     },
+     {
+      "type": "post",
+      "player": 3,
+      "to": 150
+     },
+     {
+      "type": "deal",
+      "cue": "Ana recebe"
+     },
+     {
+      "type": "raise",
+      "cue": "e aumenta",
+      "player": 0,
+      "to": 450
+     },
+     {
+      "type": "fold",
+      "player": 1
+     },
+     {
+      "type": "allin",
+      "cue": "Caio vai all-in",
+      "player": 2,
+      "to": 15000
+     },
+     {
+      "type": "fold",
+      "player": 3
+     },
+     {
+      "type": "call",
+      "cue": "e Ana paga",
+      "player": 0,
+      "to": 15000
+     },
+     {
+      "type": "collect",
+      "delay": 0.6
+     }
+    ],
+    "banner": "Pré-flop",
+    "variant": "holdem"
+   }
+  },
+  {
+   "id": "d03",
+   "chapter": "Loss Deflator",
+   "title": "Oitenta e um por cento",
+   "voice": "Cartas abertas: Par de Ases contra Par de Reis. Ana tem oitenta e um por cento de chance de vencer.",
+   "visual": {
+    "mode": "hand",
+    "dealer": 1,
+    "hero": 0,
+    "players": [
+     {
+      "name": "Ana · você",
+      "stack": 0,
+      "cards": [
+       "As",
+       "Ah"
+      ]
+     },
+     {
+      "name": "Beto",
+      "stack": 15000,
+      "cards": [
+       "7c",
+       "2d"
+      ],
+      "folded": true
+     },
+     {
+      "name": "Caio",
+      "stack": 0,
+      "cards": [
+       "Kd",
+       "Kc"
+      ]
+     },
+     {
+      "name": "Duda",
+      "stack": 14850,
+      "cards": [
+       "9s",
+       "4h"
+      ],
+      "folded": true
+     }
+    ],
+    "board": [],
+    "pot": 30150,
+    "events": [
+     {
+      "type": "reveal",
+      "cue": "Cartas abertas",
+      "players": [
+       0,
+       2
+      ]
+     },
+     {
+      "type": "banner",
+      "cue": "oitenta e um por cento",
+      "text": "All-in · Ana tem 81% de chance"
+     }
+    ],
+    "banner": "All-in",
+    "variant": "holdem"
+   }
+  },
+  {
+   "id": "d04",
+   "chapter": "Loss Deflator",
+   "title": "O rei no river",
+   "voice": "Vem o flop, vem o turn, e nada muda. Até o river: um rei. Caio faz trinca. Numa mesa comum, Ana perderia os cento e cinquenta reais inteiros.",
+   "visual": {
+    "mode": "hand",
+    "dealer": 1,
+    "hero": 0,
+    "players": [
+     {
+      "name": "Ana · você",
+      "stack": 0,
+      "cards": [
+       "As",
+       "Ah"
+      ]
+     },
+     {
+      "name": "Beto",
+      "stack": 15000,
+      "cards": [
+       "7c",
+       "2d"
+      ],
+      "folded": true
+     },
+     {
+      "name": "Caio",
+      "stack": 0,
+      "cards": [
+       "Kd",
+       "Kc"
+      ]
+     },
+     {
+      "name": "Duda",
+      "stack": 14850,
+      "cards": [
+       "9s",
+       "4h"
+      ],
+      "folded": true
+     }
+    ],
+    "board": [],
+    "pot": 30150,
+    "events": [
+     {
+      "type": "board",
+      "cue": "Vem o flop",
+      "cards": [
+       "Qc",
+       "8d",
+       "3s"
+      ]
+     },
+     {
+      "type": "board",
+      "cue": "vem o turn",
+      "cards": [
+       "5h"
+      ]
+     },
+     {
+      "type": "board",
+      "cue": "um rei",
+      "cards": [
+       "Ks"
+      ]
+     },
+     {
+      "type": "highlight",
+      "cue": "Caio faz trinca",
+      "player": 2,
+      "hole": [
+       0,
+       1
+      ],
+      "boardPick": [
+       4,
+       0,
+       1
+      ],
+      "text": "Trinca de Reis"
+     }
+    ],
+    "open": [
+     0,
+     2
+    ],
+    "banner": "River",
+    "variant": "holdem"
+   },
+   "padAfter": 0.6
+  },
+  {
+   "id": "d05",
+   "chapter": "Loss Deflator",
+   "title": "A conta do Loss Deflator",
+   "voice": "É aqui que entra o Loss Deflator, a proteção que a Zero Tilt criou para esse momento. O pote tem trezentos e um reais e cinquenta. Primeiro sai o rake, a taxa da mesa, de um real e cinquenta. Sobram trezentos reais de pote líquido, e vinte e cinco por cento dele voltam para Ana: setenta e cinco reais.",
+   "visual": {
+    "mode": "money",
+    "metrics": [
+     [
+      "Pote",
+      "R$ 301,50"
+     ],
+     [
+      "Rake",
+      "− R$ 1,50"
+     ],
+     [
+      "Pote líquido",
+      "R$ 300,00"
+     ],
+     [
+      "25% volta para Ana",
+      "R$ 75,00"
+     ]
+    ],
+    "cues": [
+     "O pote tem",
+     "Primeiro sai o rake",
+     "Sobram trezentos",
+     "setenta e cinco reais"
+    ],
+    "note": "Ana tinha 81% de chance: faixa de 76% a 85,9%, devolução de 25%"
+   }
+  },
+  {
+   "id": "d06",
+   "chapter": "Loss Deflator",
+   "title": "Uma parte volta",
+   "voice": "Caio leva duzentos e vinte e cinco reais, e Ana recebe setenta e cinco de volta, na hora. O valor sai do próprio pote: quem ganhou com a sorte leva um pouco menos.",
+   "visual": {
+    "mode": "hand",
+    "dealer": 1,
+    "hero": 0,
+    "players": [
+     {
+      "name": "Ana · você",
+      "stack": 0,
+      "cards": [
+       "As",
+       "Ah"
+      ]
+     },
+     {
+      "name": "Beto",
+      "stack": 15000,
+      "cards": [
+       "7c",
+       "2d"
+      ],
+      "folded": true
+     },
+     {
+      "name": "Caio",
+      "stack": 0,
+      "cards": [
+       "Kd",
+       "Kc"
+      ]
+     },
+     {
+      "name": "Duda",
+      "stack": 14850,
+      "cards": [
+       "9s",
+       "4h"
+      ],
+      "folded": true
+     }
+    ],
+    "board": [
+     "Qc",
+     "8d",
+     "3s",
+     "5h",
+     "Ks"
+    ],
+    "pot": 30000,
+    "events": [
+     {
+      "type": "award",
+      "cue": "Caio leva",
+      "players": [
+       2
+      ],
+      "amounts": [
+       22500
+      ]
+     },
+     {
+      "type": "award",
+      "cue": "Ana recebe",
+      "players": [
+       0
+      ],
+      "amounts": [
+       7500
+      ],
+      "label": "Loss Deflator · 25%"
+     }
+    ],
+    "open": [
+     0,
+     2
+    ],
+    "banner": "Pote líquido: R$ 300,00",
+    "variant": "holdem"
+   },
+   "padAfter": 0.8
+  },
+  {
+   "id": "d07",
+   "chapter": "Loss Deflator",
+   "title": "Quanto mais favorito, mais volta",
+   "voice": "A parte que volta depende da sua chance no all-in: sete por cento a partir de cinquenta e seis, quinze a partir de sessenta e seis, vinte e cinco a partir de setenta e seis, e trinta e cinco a partir de oitenta e seis por cento.",
+   "visual": {
+    "mode": "steps",
+    "lines": [
+     "56% a 65,9% de chance · volta 7%",
+     "66% a 75,9% · volta 15%",
+     "76% a 85,9% · volta 25%",
+     "86% a 99,9% · volta 35%"
+    ],
+    "cues": [
+     "sete por cento",
+     "quinze a partir",
+     "vinte e cinco a partir",
+     "trinta e cinco a partir"
+    ],
+    "note": "Porcentagem do pote líquido, depois do rake"
+   }
+  },
+  {
+   "id": "d99",
+   "chapter": "Loss Deflator",
+   "title": "Comece pelo treino",
+   "voice": "O Loss Deflator vale em todas as modalidades, no cash e nos torneios, no Play Money e no Jogo Real. A sorte pesa menos, e a decisão pesa mais. O Loss Deflator diminui a perda, mas não a elimina. Poker envolve risco. Só para maiores de dezoito anos.",
+   "visual": {
+    "mode": "outro",
+    "lines": [
+     "Todas as modalidades · cash e torneios",
+     "Play Money e Jogo Real",
+     "18+ • Jogue com responsabilidade"
+    ]
+   },
+   "padAfter": 2.0
+  }
+ ]
+}

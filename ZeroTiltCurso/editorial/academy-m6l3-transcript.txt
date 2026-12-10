@@ -8,7 +8,7 @@ Agora revise com o que se sabia no momento do call. Contra rei e dama de copas, 
 
 Revise em duas passagens. Na primeira, esconda o resultado e reconstrua a informação disponível: modalidade, cartas, board, posições, stacks e ações. Escreva pelo menos duas alternativas legais. Na segunda, veja a continuação e identifique o que foi resultado aleatório, mudança de informação ou falha no raciocínio.
 
-Use os quatro jogos como teste de regras. No Hold'em, pergunte se a mesa pode jogar sozinha. No Short Deck, refaça o universo de cartas e o ranking. No Omaha, confirme duas privadas entre quatro. E no Brazilian Pineapple, decida a troca na sua vez, antes de agir, no flop, no turn e no river; no river, depois da troca, escolha as duas privadas que ficam.
+Use os quatro jogos como teste de regras. No Hold'em, pergunte se a mesa pode jogar sozinha. No Short Deck, refaça o universo de cartas e o ranking. No Omaha, confirme duas privadas entre quatro. E no Brazilian Pineapple, decida a troca na sua vez, antes de agir, no flop e no turn; no turn, depois da troca, escolha as duas privadas que ficam.
 
 Responda aos exercícios antes de abrir as explicações, e volte em outra sessão para explicar o raciocínio com as suas palavras. Dunlosky e colaboradores classificam os testes de prática e o estudo distribuído como técnicas de alta utilidade, numa revisão educacional. Essa revisão não mediu ganhos financeiros neste curso.
 

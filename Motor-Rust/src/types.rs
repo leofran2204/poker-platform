@@ -144,6 +144,19 @@ impl PineappleRule {
         }
     }
 
+    /// Regra vigente para mesas e torneios novos.
+    /// Decisão do dono em 08/12/2026: a v5 vale em tudo (cash e torneios, Play Money e Jogo Real).
+    pub const CURRENT: Self = Self::V5;
+
+    /// Regra de uma mesa a partir de `tables.rule_version` (migration 079).
+    /// Vazio é a regra vigente (`CURRENT`); um valor gravado, como `pineapple_draw_v4`, fixa aquela versão.
+    pub fn for_table(raw: Option<&str>) -> Self {
+        match raw.map(str::trim) {
+            Some(value) if !value.is_empty() => Self::parse(value),
+            _ => Self::CURRENT,
+        }
+    }
+
     /// Street do descarte aberto.
     pub fn discard_phase(self) -> GamePhase {
         match self {

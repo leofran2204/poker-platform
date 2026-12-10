@@ -54,7 +54,7 @@ Catálogo cash vigente (Play Money e Jogo Real, mesas espelhadas, **não** mistu
 | Hold’em NL 0,75/1,50 | 52 cartas, 2 hole | 0,75 / 1,50 | 9 | R$ 150 |
 | Texas Hold’em Short Deck | 36 cartas (sem 2–5); trinca > sequência; flush > full house; wheel A-6-7-8-9 | 0,50 / 0,50 | 8 | R$ 100 |
 | Omaha 4 | 52 cartas; 4 hole; showdown = exatamente 2 hole + 3 board; ranking clássico | 0,50 / 0,50 | 6 | R$ 100 |
-| Brazilian Pineapple (só Play Money) | 52 cartas; 3 hole; showdown com 2 hole, como no Hold’em; ranking clássico. **No ar na demo desde 22/11/2026 (v4):** sem ante; troca na vez do jogador no flop, no turn e no river; descarte aberto no river, depois da troca | 0,50 / 0,50 | 6 | R$ 75 |
+| Brazilian Pineapple (só Play Money) | 52 cartas; 3 hole; showdown com 2 hole, como no Hold’em; ranking clássico. **Regra v5 em todas as mesas desde 08/12/2026:** sem ante; troca na vez do jogador no flop e no turn; descarte aberto no turn, depois da troca; river como no Hold’em | 0,50 / 0,50 | 6 | R$ 75 |
 
 Texas Short Deck no Zero Tilt **não é um rótulo no lobby**: o motor troca baralho e avaliador (`create_short_deck`, `evaluate_hand_short_deck`). Omaha 4 e Brazilian Pineapple usam baralho de 52 e ranking clássico, com avaliadores próprios; o Brazilian Pineapple tem ainda a troca e o descarte no motor. Isso é o tipo de detalhe que um parceiro técnico testa em cinco minutos — e que uma operação “de fachada” não tem.
 

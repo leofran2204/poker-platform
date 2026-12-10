@@ -4,18 +4,18 @@
  "voice": "pt-BR-MacerioMultilingualNeural",
  "rate": "-3%",
  "fps": 30,
- "bettingRuleVersion": "pineapple_draw_v4",
+ "bettingRuleVersion": "pineapple_draw_v5",
  "scenes": [
   {
    "id": "t01",
    "chapter": "Brazilian Pineapple",
    "title": "Brazilian Pineapple",
-   "voice": "Três cartas na mão, três chances de trocar e um descarte no final. Este é o Brazilian Pineapple, o pôquer criado no Brasil, na Zero Tilt.",
+   "voice": "Três cartas na mão, duas chances de trocar e um descarte. Este é o Brazilian Pineapple, o pôquer criado no Brasil, na Zero Tilt.",
    "visual": {
     "mode": "intro",
     "kicker": "Zero Tilt Poker · modalidade criada no Brasil",
     "lines": [
-     "Três cartas. Três trocas. Um descarte."
+     "Três cartas. Duas trocas. Um descarte."
     ],
     "badge": "Exclusivo ZT · primeiro no Play Money"
    }
@@ -93,14 +93,15 @@
       "to": 1200
      }
     ],
+    "rule": "pineapple_draw_v5",
     "banner": "Flop · troca e aposta"
    }
   },
   {
    "id": "t03",
    "chapter": "Brazilian Pineapple",
-   "title": "No river, troca, descarte e aposta",
-   "voice": "No river, a vez tem três passos: troca, descarte e aposta. Ana troca o rei, descarta a carta nova, que todos veem aberta, e aposta trinta e cinco reais. Caio troca uma carta, descarta outra e paga.",
+   "title": "No turn, troca, descarte e aposta",
+   "voice": "No turn, a vez tem três passos: troca, descarte e aposta. Ana troca o rei, descarta a carta nova, que todos veem aberta, e passa. Beto mantém, descarta e passa. Caio troca uma carta, descarta outra e aposta trinta reais. Ana paga, e Beto desiste.",
    "visual": {
     "mode": "hand",
     "dealer": 3,
@@ -108,7 +109,7 @@
     "players": [
      {
       "name": "Ana · você",
-      "stack": 4900,
+      "stack": 7900,
       "cards": [
        "Ah",
        "Kd",
@@ -122,6 +123,139 @@
        "9s",
        "9d",
        "3c"
+      ]
+     },
+     {
+      "name": "Caio",
+      "stack": 7900,
+      "cards": [
+       "Qh",
+       "Jh",
+       "Th"
+      ]
+     },
+     {
+      "name": "Duda",
+      "stack": 9100,
+      "cards": [
+       "Tc",
+       "8c",
+       "2d"
+      ],
+      "folded": true
+     }
+    ],
+    "board": [
+     "As",
+     "Qd",
+     "6h"
+    ],
+    "pot": 7200,
+    "events": [
+     {
+      "type": "board",
+      "cue": "No turn",
+      "cards": [
+       "Kh"
+      ]
+     },
+     {
+      "type": "swap",
+      "cue": "Ana troca o rei",
+      "player": 0,
+      "position": 1,
+      "receive": "2c"
+     },
+     {
+      "type": "discard",
+      "cue": "descarta a carta nova",
+      "player": 0,
+      "position": 1
+     },
+     {
+      "type": "check",
+      "cue": "aberta, e passa",
+      "player": 0
+     },
+     {
+      "type": "keep",
+      "cue": "Beto mantém",
+      "player": 1
+     },
+     {
+      "type": "discard",
+      "cue": "mantém, descarta",
+      "player": 1,
+      "position": 2
+     },
+     {
+      "type": "check",
+      "cue": "descarta e passa",
+      "player": 1
+     },
+     {
+      "type": "swap",
+      "cue": "Caio troca uma carta",
+      "player": 2,
+      "position": 0,
+      "receive": "4s"
+     },
+     {
+      "type": "discard",
+      "cue": "descarta outra",
+      "player": 2,
+      "position": 0
+     },
+     {
+      "type": "bet",
+      "cue": "aposta trinta reais",
+      "player": 2,
+      "to": 3000
+     },
+     {
+      "type": "call",
+      "cue": "Ana paga",
+      "player": 0,
+      "to": 3000
+     },
+     {
+      "type": "fold",
+      "cue": "Beto desiste",
+      "player": 1
+     },
+     {
+      "type": "collect",
+      "delay": 0.6
+     }
+    ],
+    "rule": "pineapple_draw_v5",
+    "banner": "Turn · troca, descarte e aposta"
+   }
+  },
+  {
+   "id": "t04",
+   "chapter": "Brazilian Pineapple",
+   "title": "River e showdown",
+   "voice": "O river é jogado como no Hold’em, sem troca nem descarte. Ana aposta trinta e cinco reais, e Caio paga. No showdown, valem as duas cartas que ficaram na mão. Caio tem sequência, mas Ana tem full house de Ases, e o pote de duzentos e dois reais é dela.",
+   "visual": {
+    "mode": "hand",
+    "dealer": 3,
+    "hero": 0,
+    "players": [
+     {
+      "name": "Ana · você",
+      "stack": 4900,
+      "cards": [
+       "Ah",
+       "Ac"
+      ]
+     },
+     {
+      "name": "Beto",
+      "stack": 7900,
+      "cards": [
+       "9s",
+       "9d"
       ],
       "folded": true
      },
@@ -129,7 +263,6 @@
       "name": "Caio",
       "stack": 4900,
       "cards": [
-       "Qh",
        "Jh",
        "Th"
       ]
@@ -155,114 +288,27 @@
     "events": [
      {
       "type": "board",
-      "cue": "No river",
+      "cue": "O river é jogado",
       "cards": [
        "6s"
       ]
      },
      {
-      "type": "swap",
-      "cue": "Ana troca o rei",
-      "player": 0,
-      "position": 1,
-      "receive": "2c"
-     },
-     {
-      "type": "discard",
-      "cue": "descarta a carta nova",
-      "player": 0,
-      "position": 1
-     },
-     {
       "type": "bet",
-      "cue": "aposta trinta e cinco",
+      "cue": "Ana aposta trinta e cinco",
       "player": 0,
       "to": 3500
      },
      {
-      "type": "swap",
-      "cue": "Caio troca uma carta",
-      "player": 2,
-      "position": 0,
-      "receive": "4s"
-     },
-     {
-      "type": "discard",
-      "cue": "descarta outra",
-      "player": 2,
-      "position": 0
-     },
-     {
       "type": "call",
-      "cue": "e paga",
+      "cue": "e Caio paga",
       "player": 2,
-      "to": 3500,
-      "delay": 0.2
+      "to": 3500
      },
      {
       "type": "collect",
-      "delay": 0.8
-     }
-    ],
-    "banner": "River · troca, descarte e aposta"
-   }
-  },
-  {
-   "id": "t04",
-   "chapter": "Brazilian Pineapple",
-   "title": "Showdown",
-   "voice": "No showdown, valem as duas cartas que ficaram na mão. Caio tem sequência, mas Ana tem full house de Ases, e o pote de duzentos e dois reais é dela.",
-   "visual": {
-    "mode": "hand",
-    "dealer": 3,
-    "hero": 0,
-    "players": [
-     {
-      "name": "Ana · você",
-      "stack": 1400,
-      "cards": [
-       "Ah",
-       "Ac"
-      ]
+      "delay": 0.6
      },
-     {
-      "name": "Beto",
-      "stack": 7900,
-      "cards": [
-       "9s",
-       "9d",
-       "3c"
-      ],
-      "folded": true
-     },
-     {
-      "name": "Caio",
-      "stack": 1400,
-      "cards": [
-       "Jh",
-       "Th"
-      ]
-     },
-     {
-      "name": "Duda",
-      "stack": 9100,
-      "cards": [
-       "Tc",
-       "8c",
-       "2d"
-      ],
-      "folded": true
-     }
-    ],
-    "board": [
-     "As",
-     "Qd",
-     "6h",
-     "Kh",
-     "6s"
-    ],
-    "pot": 20200,
-    "events": [
      {
       "type": "reveal",
       "cue": "valem as duas cartas",
@@ -291,6 +337,7 @@
       "player": 0
      }
     ],
+    "rule": "pineapple_draw_v5",
     "banner": "Showdown"
    },
    "padAfter": 1.0

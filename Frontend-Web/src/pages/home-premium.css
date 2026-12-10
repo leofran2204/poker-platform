@@ -24,6 +24,11 @@
 .hp-hero { border-bottom: 1px solid var(--lt-line); }
 .hp-hero-inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 56px; align-items: center; max-width: 1200px; margin: auto; padding: 64px 32px 72px; }
 .hp h1 { margin: 20px 0 20px; }
+/* Topo com o teaser do Loss Deflator; o Brazilian Pineapple vem logo abaixo, com título h2 no tamanho do h1. */
+.hp h2.hp-hero-title { margin: 20px 0 20px; font-size: clamp(40px, 5vw, 60px); font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; }
+.hp-deflator-film { margin: 0; }
+.hp-deflator-film video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; background: #0b1f17; box-shadow: 0 18px 40px rgb(0 0 0 / 0.18); }
+.hp-deflator-film figcaption { margin-top: 12px; color: var(--lt-text); font-size: 14px; line-height: 1.5; }
 .hp-description { max-width: 520px; color: var(--lt-text); font-size: 18px; line-height: 1.65; }
 .hp-lead { color: var(--lt-ink); font-size: 20px; font-weight: 700; line-height: 1.4; }
 .hp-lead + .hp-description { margin-top: 10px; }
@@ -143,6 +148,8 @@
 @media (max-width: 1000px) {
   .hp-hero-inner { grid-template-columns: 1fr; gap: 40px; padding-block: 48px 56px; }
   .hp-live-cover { max-width: 680px; }
+  /* Numa coluna, o teaser do Loss Deflator vem antes do texto: é a primeira coisa que o visitante vê. */
+  .hp-deflator-film { order: -1; max-width: 680px; }
   .hp-academy, .hp-control, .hp-agent { grid-template-columns: 1fr; gap: 36px; }
   .hp-variants { grid-template-columns: repeat(2, 1fr); }
 }

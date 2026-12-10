@@ -1,22 +1,22 @@
 {
   "lessonId": "m6l3",
-  "contentHash": "db96b2a0c4185fd6f5099a6a81bbf0fa333d84cbdae2597603a44adff63b7eee",
+  "contentHash": "3f49c4834d43e9454df6add6fc024b0ab405de916dccf919caef287de3e18cf7",
   "filename": "zt-academy-m6l3-v4",
   "title": "Aula m6l3 — Revisão final: o método completo",
   "renderer": "remotion",
   "rendererVersion": 2,
   "composition": "AcademyM6L3",
   "script": "src/data/academy-m6l3.json",
-  "scriptHash": "256a16d14395baeb547ff04f0bbaa113db1cc472e3cfe0c40f76a56ca39a76f4",
-  "durationSeconds": 269.85,
+  "scriptHash": "e89a7741ab06c2bfdc8537ff637e297381a932bbae96b7f4c6875fd62dbaab99",
+  "durationSeconds": 269.12,
   "width": 1920,
   "height": 1080,
   "fps": 30,
-  "bytes": 19347997,
+  "bytes": 19318671,
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
-  "narrationHash": "1dd0fffb44494be7a9293eedcce6dfdbaed846f048077d331498ae92f1364828",
+  "narrationHash": "293586318d1699e1e091f5f05369df1d11498bc05403bda4460b1944094e8f12",
   "chapters": [
     {
       "start": 0.0,
@@ -39,27 +39,27 @@
       "title": "Quatro jogos"
     },
     {
-      "start": 144.67,
+      "start": 143.9,
       "title": "Prática distribuída"
     },
     {
-      "start": 187.43,
+      "start": 186.67,
       "title": "Exercício"
     },
     {
-      "start": 238.23,
+      "start": 237.5,
       "title": "Laboratório"
     },
     {
-      "start": 255.77,
+      "start": 255.03,
       "title": "Fechamento"
     }
   ],
-  "sha256": "d46018561d82aa58c10320bfd7f734f828674ccd1de2f5a7957027035924aaba",
+  "sha256": "fc808f0a8e37dd77da1b5ab8ae84e1433f465aedb68c420e02a776b1499f046d",
   "assetHashes": {
-    "mp4": "d46018561d82aa58c10320bfd7f734f828674ccd1de2f5a7957027035924aaba",
-    "vtt": "0327ccbf9a99fef9a8f5876061e8304dd5062538b68d209806e1f5534d90d242",
-    "webp": "2caf36e3b2e4793336311a45aa6a565fcffb1a68192a60a4bbb2b030d75514cc"
+    "mp4": "fc808f0a8e37dd77da1b5ab8ae84e1433f465aedb68c420e02a776b1499f046d",
+    "vtt": "c8df5f959c291932b173b9ac5061bca81b1c2a74ce5f6c6daf18ea682f9d4061",
+    "webp": "f8e16983472ae64b76effc6d51bfbc0ac943270f1006dcc3978f8aa1d2184ad7"
   },
-  "mediaRevision": "897cd7eb2d26b72b62c8465838782509bce9706ca528bdb19c8e5786020f0151"
+  "mediaRevision": "3c3aaf133a40320200396051993f049e21254d622f81e3123804aeb67b45a0ed"
 }

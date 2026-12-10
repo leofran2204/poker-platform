@@ -45,7 +45,7 @@ Esta é a arquitetura curricular da reformulação; não um catálogo de funcion
 | 9. Short Deck — estratégia | Combinatória própria, equidades, posição, draws, stacks e ajustes | Cenários recalculados com 36 cartas; não reutilizar percentuais de Hold’em de 52 cartas |
 | 10. Omaha 4 — fundamentos | Quatro privadas, exatamente 2+3, ranking clássico e estrutura de aposta aplicável | Bot explora erros de um único Ás do naipe e falsas quadras; aluno seleciona 2+3 |
 | 11. Omaha 4 — estratégia | Conectividade, naipes, nut potential, blockers, redraws, wraps, SPR e multiway | Bots com draws dominados, nuts e redraws; cálculo com as quatro cartas conhecidas |
-| 12. Brazilian Pineapple — fundamentos | 3 privadas no começo e 2 no fim: troca opcional de uma na sua vez, antes de apostar, no flop, no turn e no river; no river, depois da troca, descarte aberto de uma; mão formada como no Hold’em e ranking clássico | Troca e descarte com bots; all-in não troca; sem troca quando as apostas acabaram |
+| 12. Brazilian Pineapple — fundamentos | 3 privadas no começo e 2 no fim: troca opcional de uma na sua vez, antes de apostar, no flop e no turn; no turn, depois da troca, descarte aberto de uma; river como no Hold’em; mão formada como no Hold’em e ranking clássico | Troca e descarte com bots; all-in não troca; sem troca quando as apostas acabaram |
 | 13. Brazilian Pineapple — estratégia | Qual carta trocar, valor de manter, leitura da quantidade trocada pelos oponentes, escolha das duas cartas que ficam e incerteza futura | Pergunta “qual privada fica fora da melhor mão” na troca e no descarte; reavaliar a mão a cada street |
 | 14. Cash, torneios e regras ZT | Rake, Loss Deflator, side pots, blinds, stacks; chip EV versus valor de premiação e introdução a ICM | Cenários específicos de cash/MTT; modelo econômico e premiação sempre explícitos |
 | 15. Estudo avançado e revisão | Equilíbrio, exploração, frequências, limites de solver, nodelocking, amostra e plano de estudo | Alternância de perfis; comparar decisões em cenários novos e revisar erros recorrentes |
@@ -60,7 +60,7 @@ Sequência: fundamentos comuns → trilha da modalidade escolhida → aprofundam
 | Texas Hold’em | 52 / 2 | Melhor cinco entre sete; pode usar 0, 1 ou 2 privadas; ranking clássico |
 | Texas Hold’em Short Deck | 36, de 6 a A / 2 | Melhor cinco; trinca > sequência; flush > full house; sequência baixa A-6-7-8-9 |
 | Omaha 4 | 52 / 4 | Exatamente 2 privadas + 3 comunitárias; ranking clássico |
-| Brazilian Pineapple | 52 / 3 | Showdown com 2 privadas, como no Hold’em; ranking clássico; sem ante; troca opcional de uma na vez do jogador, antes de apostar, no flop, no turn e no river; descarte aberto de uma no river, depois da troca; all-in não troca |
+| Brazilian Pineapple | 52 / 3 | Showdown com 2 privadas, como no Hold’em; ranking clássico; sem ante; troca opcional de uma na vez do jogador, antes de apostar, no flop e no turn; descarte aberto de uma no turn, depois da troca; river como no Hold’em; all-in não troca |
 
 Fontes normativas internas: `BUSINESS_RULES.md`, `Motor-Rust/src/deck.rs`, distribuição, troca e descarte em `Motor-Rust/src/game_loop.rs` (`advance_phase`, `open_draw_street`, `refresh_draw_step`, `player_draw`, `player_discard`) e catálogo no STATUS. Referências externas de Omaha, Short Deck ou Pineapple precisam ser confrontadas com essas regras. Não anunciar Omaha Short Deck, não confundir o Brazilian Pineapple com outros jogos chamados Pineapple e não assumir que toda mesa Omaha implementa a estrutura de apostas de um site externo.
 
@@ -129,7 +129,7 @@ Teoria e fontes revisadas; exemplos e exercícios específicos da variante; víd
 | Grupo | Aulas | Acesso |
 |---|---|---|
 | Fundamentos | m0l4–m0l8 | Regras primeiro; primeiros passos disponível separadamente |
-| Brazilian Pineapple | m5l3, m5l4, m5l5 | Regras na prática (vídeo) → três cartas, três trocas e um descarte: decisões da vez (o que trocar, quando manter, o que descartar, o que a troca dos outros revela) → combinações/probabilidades → showdown/equity (vídeos refeitos em 21/11/2026 na regra `pineapple_draw_v4`: descarte aberto e relógio de 15 + 5 s) |
+| Brazilian Pineapple | m5l3, m5l4, m5l5 | Regras na prática (vídeo) → três cartas, duas trocas e um descarte: decisões da vez (o que trocar, quando manter, o que descartar, o que a troca dos outros revela) → combinações/probabilidades → showdown/equity (vídeos refeitos em 08/12/2026 na regra `pineapple_draw_v5`: descarte aberto no turn, river como no Hold’em e relógio de 15 + 5 s) |
 | Texas Short Deck | m5l1 | Após regras comuns |
 | Omaha 4 | m5l2 | Após regras comuns |
 | Texas pré-flop, flop, turn, river | m1–m4 | Progressão a partir dos fundamentos |

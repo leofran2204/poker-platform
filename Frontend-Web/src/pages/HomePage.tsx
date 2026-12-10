@@ -5,6 +5,7 @@ import { isAuthenticated } from "@/lib/auth";
 import { PineappleDrawFilm } from "@/components/PineappleDrawFilm";
 import { PlayingCard } from "@/components/PlayingCard";
 import { LiveHandShowcase } from "@/components/home/LiveHandShowcase";
+import { LossDeflatorHero } from "@/components/home/LossDeflatorHero";
 import "./home-premium.css";
 
 const Games = lazy(() => import("@/components/home/GamesSection").then(m => ({default: m.GamesSection})));
@@ -50,9 +51,10 @@ function VisitorHome() {
   const [gamesOpen,setGamesOpen]=useState(false);
   const [deflatorOpen,setDeflatorOpen]=useState(false);
   return <div className="hp">
+    <LossDeflatorHero />
     <section className="hp-hero" aria-labelledby="home-title">
-      <div className="hp-hero-inner"><div className="hp-hero-copy"><p className="hp-badge">Nova modalidade · exclusiva do Zero Tilt</p><h1 id="home-title">Brazilian Pineapple</h1><p className="hp-lead">Três cartas. Duas trocas. Um descarte.</p><p className="hp-description">No flop e no turn, na sua vez, você decide antes de apostar: manter ou trocar uma carta. No turn, depois da troca, descarta uma, aberta para todos. O river é jogado com duas, como no Hold’em.</p>
-        <div className="hp-actions"><Link to="/curso#trilha-pineapple" className="hp-button">Aprenda as regras</Link><PineappleDrawFilm /></div><p className="hp-note">Regra nova no Play Money, sem depósito. No Jogo Real e nos vídeos, o descarte ainda é no river · 18+</p></div>
+      <div className="hp-hero-inner"><div className="hp-hero-copy"><p className="hp-badge">Nova modalidade · exclusiva do Zero Tilt</p><h2 id="home-title" className="hp-hero-title">Brazilian Pineapple</h2><p className="hp-lead">Três cartas. Duas trocas. Um descarte.</p><p className="hp-description">No flop e no turn, na sua vez, você decide antes de apostar: manter ou trocar uma carta. No turn, depois da troca, descarta uma, aberta para todos. O river é jogado com duas, como no Hold’em.</p>
+        <div className="hp-actions"><Link to="/curso#trilha-pineapple" className="hp-button">Aprenda as regras</Link><PineappleDrawFilm /></div><p className="hp-note">Regra nova em todas as mesas, do Play Money ao Jogo Real · 18+</p></div>
         <figure className="hp-live-cover"><LiveHandShowcase /><figcaption><strong>Uma mão inteira, do começo ao fim.</strong> Valores ilustrativos. Quem está all-in não troca. O resto da regra está na Academy.</figcaption></figure>
       </div>
     </section>

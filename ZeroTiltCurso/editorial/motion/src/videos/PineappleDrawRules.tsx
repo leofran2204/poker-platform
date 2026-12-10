@@ -647,10 +647,17 @@ const Metrics: React.FC<SceneProps> = (props) => {
   const visual = visualOf(props);
   const metrics = visual.metrics ?? [];
   const isPots = visual.mode === "sidepots";
+  // Se algum valor não cabe na coluna (cerca de 0,55 em por caractere), todos os valores usam um corpo único
+  // que cabe; senão, cada um mantém o corpo pelo tamanho.
+  const sizeOf = (value: string) => (value.length <= 6 ? 92 : value.length <= 9 ? 78 : 62);
+  const column = (1640 - 30 * (metrics.length - 1)) / Math.max(1, metrics.length) - 72;
+  const overflows = metrics.some(([, value]) => 0.55 * value.length * sizeOf(value) > column);
+  const longest = Math.max(1, ...metrics.map(([, value]) => value.length));
+  const fit = overflows ? Math.floor(column / (0.56 * longest)) : Infinity;
   return (
     <AbsoluteFill>
       <Header props={props} />
-      <div style={{ position: "absolute", left: 140, top: 380, width: 1640, display: "grid", gridTemplateColumns: `repeat(${metrics.length}, 1fr)`, gap: 30 }}>
+      <div style={{ position: "absolute", left: 140, top: 380, width: 1640, display: "grid", gridTemplateColumns: `repeat(${metrics.length}, minmax(0, 1fr))`, gap: 30 }}>
         {metrics.map(([label, value], i) => {
           const at = safeCue(props, visual.cues?.[i], spaced(props, i, metrics.length));
           const last = i === metrics.length - 1;
@@ -661,7 +668,7 @@ const Metrics: React.FC<SceneProps> = (props) => {
                 style={{
                   fontFamily: DISPLAY,
                   fontWeight: 700,
-                  fontSize: value.length <= 6 ? 92 : value.length <= 9 ? 78 : 62,
+                  fontSize: Math.min(sizeOf(value), fit),
                   color: last ? C.gold : C.ivory,
                   marginTop: 18,
                   lineHeight: 1.05,

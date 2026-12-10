@@ -4,7 +4,7 @@
  "voice": "pt-BR-MacerioMultilingualNeural",
  "rate": "-3%",
  "fps": 30,
- "bettingRuleVersion": "pineapple_draw_v4",
+ "bettingRuleVersion": "pineapple_draw_v5",
  "lesson": "m5l4",
  "scenes": [
   {
@@ -25,7 +25,7 @@
    "id": "m5l4-02",
    "chapter": "Três duplas possíveis",
    "title": "Três cartas, três duplas",
-   "voice": "Com três cartas na mão, existem três duplas possíveis para levar ao showdown. Aqui, no turn, Ana tem Ás, rei e valete. O rei e o valete fecham a sequência com o Ás, a dama e o dez da mesa. O Ás da mão é a carta que sobra.",
+   "voice": "Com três cartas na mão, existem três duplas possíveis para levar ao showdown. Aqui, no turn, antes do descarte, Ana tem Ás, rei e valete. O rei e o valete fecham a sequência com o Ás, a dama e o dez da mesa. O Ás da mão é a carta que sobra: é ela que vai para o descarte.",
    "visual": {
     "mode": "hand",
     "dealer": 3,
@@ -93,6 +93,7 @@
       "text": "Sequência até o Ás: rei e valete da mão"
      }
     ],
+    "rule": "pineapple_draw_v5",
     "banner": "Turn"
    }
   },
@@ -100,19 +101,19 @@
    "id": "m5l4-03",
    "chapter": "Três duplas possíveis",
    "title": "Quantas mãos de cinco cartas?",
-   "voice": "Conte as mãos de cinco cartas que usam no máximo duas das suas três. Com o flop na mesa, são três. Com o turn, já são quinze. E com o river, chegam a quarenta e seis. Elas compartilham cartas: não são quarenta e seis chances independentes.",
+   "voice": "Conte as mãos de cinco cartas que usam no máximo duas das suas três. Com o flop na mesa, são três. No turn, antes do descarte, já são quinze. Depois do descarte, você joga com duas, como no Hold’em. Elas compartilham cartas: não são quinze chances independentes.",
    "visual": {
     "mode": "steps",
     "lines": [
      "Flop: 3 mãos possíveis",
-     "Turn: 15",
-     "River: 46",
+     "Turn, antes do descarte: 15",
+     "Depois do descarte: duas cartas, como no Hold’em",
      "Compartilham cartas: não são chances independentes"
     ],
     "cues": [
      "o flop",
-     "o turn",
-     "o river",
+     "No turn",
+     "Depois do descarte",
      "compartilham cartas"
     ]
    }
@@ -141,7 +142,7 @@
    "id": "m5l4-05",
    "chapter": "Uma chance exata",
    "title": "O que a conta não diz",
-   "voice": "Essa conta não diz se você vai ganhar. Os oponentes também trocam, a mesa muda e, no fim, só duas das suas cartas contam. As cartas que eles trocaram continuam desconhecidas: não invente o valor delas. Só o descarte do river aparece aberto.",
+   "voice": "Essa conta não diz se você vai ganhar. Os oponentes também trocam, a mesa muda e, no fim, só duas das suas cartas contam. As cartas que eles trocaram continuam desconhecidas: não invente o valor delas. Só o descarte do turn aparece aberto.",
    "visual": {
     "mode": "steps",
     "lines": [

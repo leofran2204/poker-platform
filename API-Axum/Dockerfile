@@ -51,7 +51,7 @@ WORKDIR /app
 
 # Certificados TLS + curl (somente healthcheck Compose em loopback 127.0.0.1)
 # Refresh this value when Debian security updates invalidate the cached apt layer.
-ARG SECURITY_REFRESH=2026-11-29
+ARG SECURITY_REFRESH=2026-12-09
 RUN apt-get update \
     && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y \
     && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates curl \
@@ -59,6 +59,8 @@ RUN apt-get update \
     && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' perl-base)" ge '5.36.0-7+deb12u4' \
     && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libpam-modules)" ge '1.5.2-6+deb12u3' \
     && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libzstd1)" ge '1.5.4+dfsg2-5+deb12u1' \
+    && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libmount1)" ge '2.38.1-5+deb12u4' \
+    && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libc-bin)" ge '2.36-9+deb12u15' \
     && rm -rf /var/lib/apt/lists/*
 
 # Copia o binário e as migrations garantindo permissão para o usuário appuser
