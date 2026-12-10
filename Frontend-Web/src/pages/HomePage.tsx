@@ -7,6 +7,7 @@ import { PlayingCard } from "@/components/PlayingCard";
 import { LiveHandShowcase } from "@/components/home/LiveHandShowcase";
 import { LossDeflatorHero } from "@/components/home/LossDeflatorHero";
 import "./home-premium.css";
+import { NgrMark, NgrNote } from "@/components/NgrNote";
 
 const Games = lazy(() => import("@/components/home/GamesSection").then(m => ({default: m.GamesSection})));
 const Deflator = lazy(() => import("@/components/home/LossDeflatorSection").then(m => ({default: m.LossDeflatorSection})));
@@ -53,7 +54,7 @@ function VisitorHome() {
   return <div className="hp">
     <LossDeflatorHero />
     <section className="hp-hero" aria-labelledby="home-title">
-      <div className="hp-hero-inner"><div className="hp-hero-copy"><p className="hp-badge">Nova modalidade · exclusiva do Zero Tilt</p><h2 id="home-title" className="hp-hero-title">Brazilian Pineapple</h2><p className="hp-lead">Três cartas. Duas trocas. Um descarte.</p><p className="hp-description">No flop e no turn, na sua vez, você decide antes de apostar: manter ou trocar uma carta. No turn, depois da troca, descarta uma, aberta para todos. O river é jogado com duas, como no Hold’em.</p>
+      <div className="hp-hero-inner"><div className="hp-hero-copy"><p className="hp-badge"><span className="hp-badge-tag">Exclusivo</span> Nova modalidade brasileira</p><h2 id="home-title" className="hp-hero-title">Brazilian Pineapple</h2><p className="hp-lead">Três cartas. Duas trocas. Um descarte.</p><p className="hp-description">No flop e no turn, na sua vez, você decide antes de apostar: manter ou trocar uma carta. No turn, depois da troca, descarta uma, aberta para todos. O river é jogado com duas, como no Hold’em.</p>
         <div className="hp-actions"><Link to="/curso#trilha-pineapple" className="hp-button">Aprenda as regras</Link><PineappleDrawFilm /></div><p className="hp-note">Regra nova em todas as mesas, do Play Money ao Jogo Real · 18+</p></div>
         <figure className="hp-live-cover"><LiveHandShowcase /><figcaption><strong>Uma mão inteira, do começo ao fim.</strong> Valores ilustrativos. Quem está all-in não troca. O resto da regra está na Academy.</figcaption></figure>
       </div>
@@ -73,7 +74,7 @@ function VisitorHome() {
       <article><h3>Conheça o Loss Deflator</h3><p>Entenda quando se aplica a redistribuição de parte do pote líquido e acompanhe os exemplos. O mecanismo não elimina perdas.</p><button type="button" className="hp-link" aria-expanded={deflatorOpen} aria-controls="home-deflator-details" onClick={()=>setDeflatorOpen(!deflatorOpen)}>{deflatorOpen ? "Fechar explicação" : "Ver regras e simulação"}</button></article>
       <article><h3>Respeite seu limite</h3><p>Defina tempo e orçamento. Faça uma pausa quando a vontade de recuperar perdas começar a guiar suas decisões.</p><Link to="/jogo-responsavel" className="hp-link">Jogo responsável</Link></article>
     </div><div id="home-deflator-details" className="hp-full" hidden={!deflatorOpen}>{deflatorOpen && <div className="hp-expanded"><Suspense fallback={<p role="status">Carregando explicação…</p>}><Deflator /></Suspense></div>}</div></section>
-    <section className="hp-band" aria-labelledby="agent-title"><div className="hp-section hp-agent"><div><p className="hp-kicker">Agente ZT Poker</p><h2 id="agent-title">Uma comunidade. Um único nível.</h2><p className="hp-body">Traga jogadores diretamente, acompanhe sua operação e desenvolva sua comunidade.</p><Link to="/rede" className="hp-link">Conhecer o programa</Link></div><div className="hp-agent-numbers"><div><strong>30%</strong><span>do NGR dos jogadores diretos</span></div><div><strong>35%</strong><span>ao atingir a meta mensal</span></div><p>Sujeito à aprovação, às regras do programa e ao fechamento mensal conciliado. NGR é a receita líquida elegível, não o valor dos depósitos.</p></div></div></section>
+    <section className="hp-band" aria-labelledby="agent-title"><div className="hp-section hp-agent"><div><p className="hp-kicker">Agente ZT Poker</p><h2 id="agent-title">Uma comunidade. Um único nível.</h2><p className="hp-body">Traga jogadores diretamente, acompanhe sua operação e desenvolva sua comunidade.</p><Link to="/rede" className="hp-link">Conhecer o programa</Link></div><div className="hp-agent-numbers"><div><strong>30%</strong><span>do NGR<NgrMark className="hp-footnote-mark" /> dos jogadores diretos</span></div><div><strong>35%</strong><span>ao atingir a meta mensal</span></div><NgrNote className="hp-footnote" /><p>Sujeito à aprovação, às regras do programa e ao fechamento mensal conciliado.</p></div></div></section>
     <section className="hp-section hp-final" aria-labelledby="final-title"><h2 id="final-title">Sua próxima decisão? Começar a aprender.</h2><Link to="/register" className="hp-button">Criar conta grátis</Link><p>18+ · Poker envolve risco de perda. Jogue com responsabilidade.</p></section>
   </div>;
 }

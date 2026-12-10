@@ -4,6 +4,7 @@ import { fetchEstrutura } from "@/api/client";
 import type { AgentDirectPlayer, EstruturaResponse } from "@/api/types";
 import { isAuthenticated } from "@/lib/auth";
 import { formatBrlFromCents } from "@/lib/money";
+import { NgrMark, NgrNote } from "@/components/NgrNote";
 
 type MoneyMode = "play" | "real";
 
@@ -89,8 +90,10 @@ export function EstruturaPage() {
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold-soft">Agente ZT Poker</p>
           <h1 className="mt-1 text-2xl font-bold text-gold-bright">Meu painel</h1>
           <p className="mt-1 max-w-3xl text-sm text-felt-200">
-            Um nível direto. Comissão de 30% do NGR, chegando a 35% no mês da meta.
+            Um nível direto. Comissão de 30% do NGR
+            <NgrMark className="ml-px text-[0.8em] font-extrabold text-gold-soft" />, chegando a 35% no mês da meta.
           </p>
+          <NgrNote className="mt-1 max-w-3xl text-xs leading-relaxed text-felt-400" />
         </div>
         <span className={`zt-chip ${data.agent_status === "active" ? "border-emerald-700 text-emerald-300" : "border-amber-700 text-amber-200"}`}>
           {data.agent_status === "active" ? "Agente ativo" : data.agent_status === "suspended" ? "Agente suspenso" : "Aguardando aprovação"}
