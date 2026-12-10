@@ -781,3 +781,29 @@ Não conferido: uma mão real na mesa do Play Money com login.
 Para voltar: rodar o mesmo script com `d2caf7a89af51435c17ebc8584b96316f27925f9`.
 Antes, apagar a linha 78 de `_sqlx_migrations`: o sqlx da versão anterior não conhece a 078 e recusa subir.
 A coluna `rule_version` pode ficar.
+
+## Publicação: Brazilian Pineapple v5 em todas as mesas e teaser do Loss Deflator — 10/12/2026
+
+Publicado `ac214e4d44b805649f1ffb157aeadaf4359f66e2` (merge do #72) às **03:09:07 UTC de 10/12 (00:09 em São Paulo)**, por ordem do proprietário («pode entrar na VPS e publicar»).
+O `vps-release-attested.sh` foi rodado por esta sessão via SSH.
+O Rust CI e o Container Supply Chain ficaram verdes no próprio `ac214e4d`; o CI do #72 passou com 20 verificações.
+Saída: 1 «Migrations applied», 0 linhas ERROR no boot e `.env` preservado.
+Migrations: 79, com a nova 079 (todas as mesas Pineapple em `pineapple_draw_v5`).
+Antes da publicação, esta sessão conferiu `_sqlx_migrations` na VPS: máximo 78 e 78 linhas.
+Mudança:
+- Brazilian Pineapple v5 em todas as mesas, inclusive o Jogo Real, torneios, mesa de estudo da Academy e calibração dos bots;
+- mesa sem `rule_version` usa a v5; a mesa aberta por bot deixou de ignorar `rule_version`;
+- aulas m5l3 a m5l5 e m6l3 refeitas na v5 (vídeo, texto, quiz e mesa de estudo, versão 8 do treino);
+- vídeo de regras com o capítulo do Loss Deflator e teaser do Loss Deflator no topo da home.
+O primeiro CI do #72 falhou em 2 pontos, corrigidos em `57991c1a`:
+- os testes de `/api/academy/play` mandavam a versão 7 do treino;
+- o cache do CI reaproveitava a camada antiga do apt na imagem da API, com CVE-2026-53613 (util-linux) e CVE-2026-136270 (glibc);
+  o `SECURITY_REFRESH` passou para 2026-12-09, e o build confere `libmount1` e `libc-bin` corrigidos.
+Conferido em produção sem login:
+- `/` e o vídeo `zt-loss-deflator-teaser-v1.mp4` respondem 200;
+- no banco, as 2 mesas cash Pineapple (Play Money e Jogo Real) têm `pineapple_draw_v5`.
+
+Não conferido: uma mão real na v5 com login, no Play Money e no Jogo Real.
+
+Para voltar: rodar o mesmo script com `5d54859b1980abafe6f6ec5f0fa88061029af779`.
+Antes, apagar a linha 79 de `_sqlx_migrations` e devolver a mesa do Jogo Real para a v4 (`rule_version` vazio).
