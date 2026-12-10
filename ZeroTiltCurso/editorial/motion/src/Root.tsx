@@ -18,6 +18,7 @@ import { totalFrames, Video } from "./Video";
 import { ACADEMY_LESSONS } from "./generated/academy-index";
 import { ACADEMY_SCENES } from "./videos/AcademyScenes";
 import { PINEAPPLE_DRAW_SCENES } from "./videos/PineappleDrawRules";
+import { CURVES_PREVIEW_FRAMES, CurvesPreview } from "./videos/CurvesPreview";
 import type { SceneMap } from "./Video";
 
 type Entry = { id: string; script: Script; timings: Timings; scenes: SceneMap; label: string; chrome?: boolean };
@@ -81,5 +82,7 @@ export const Root: React.FC = () => (
         height={H}
       />
     ))}
+    {/* Conferência das curvas de lib/anim.ts: só no Studio, fora do produce.py. */}
+    <Composition id="Curvas" component={CurvesPreview} durationInFrames={CURVES_PREVIEW_FRAMES} fps={30} width={W} height={H} />
   </>
 );
