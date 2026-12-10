@@ -446,6 +446,10 @@ export function WalletPage() {
                       {info.automated_mode === "production" ? "DePix · Pagamento real" : "DePix Sandbox"}
                     </div>
                     <p className="mt-1 text-xs text-felt-300">{info.instructions}</p>
+                    <p className="mt-2 text-sm font-semibold text-cream" data-testid="depix-purchase-notice">
+                      Ao pagar o Pix, você compra DePix, um ativo digital que vale sempre 1 real. O DePix comprado
+                      vira saldo na sua carteira Zero Tilt.
+                    </p>
                     <p className="mt-1 text-[11px] text-felt-400">
                       O CPF/CNPJ é enviado somente à DePix para gerar a cobrança e não é salvo pela plataforma.
                     </p>
