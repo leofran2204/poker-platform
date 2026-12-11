@@ -22,7 +22,7 @@ RUN go install github.com/caddyserver/xcaddy/cmd/xcaddy@e0e8f68a0f4bef11bfd04c4f
         --replace golang.org/x/text=golang.org/x/text@v0.42.0 \
         --replace google.golang.org/grpc=google.golang.org/grpc@v1.83.2 \
         --replace github.com/go-jose/go-jose/v4=github.com/go-jose/go-jose/v4@v4.1.6 \
-        --replace github.com/klauspost/compress=github.com/klauspost/compress@v1.18.7
+        --replace github.com/klauspost/compress=github.com/klauspost/compress@v1.20.2
 
 # Stage 3: Caddy serves SPA + reverse_proxy API/WS
 FROM caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
