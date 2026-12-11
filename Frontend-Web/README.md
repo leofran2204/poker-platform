@@ -29,8 +29,13 @@ Interface do jogador e painel B2B em **TypeScript + React + Vite + Tailwind CSS*
 
 ## Marca
 
-- Apelido **ZT Poker**. Header: Ás + **Zero Tilt**. Slogan: **Estude. Jogue. Sem tilt.**
-- Símbolo: `public/brand/mark.jpg` (Ás com ZeroTilt / Poker). Favicon e Open Graph usam o mesmo arquivo.
+- Apelido **ZT Poker**. Header: escudo + **Zero Tilt**. Slogan: **Estude. Jogue. Sem tilt.**
+- Símbolo desde 11/12/2026: Escudo do nível, em `public/brand/escudo.svg` (topo, login, cadastro, curso e certificado).
+  - Versão com a fita «ZERO TILT ACADEMY»: `public/brand/escudo-fita.svg`.
+  - Favicon: `escudo.svg` e, de reserva, `escudo-32.png`; ícone do celular: `escudo-180.png`.
+  - Open Graph: `og-zt-poker.png` (1200×630).
+  - Os arquivos saem de `brand-candidates/svg/gerar-logos.mjs`, que fica fora do git.
+- O `mark.jpg` (Ás antigo) não é mais usado pelo site.
 
 ## Home
 

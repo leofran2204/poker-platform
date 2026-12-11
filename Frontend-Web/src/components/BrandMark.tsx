@@ -3,15 +3,15 @@ type BrandMarkProps = {
   className?: string;
 };
 
-/** Símbolo oficial (Ás). O nome “Zero Tilt” fica em tipo ao lado. */
-export function BrandMark({ size = 28, className }: BrandMarkProps) {
+/** Símbolo oficial (Escudo do nível, desde 11/12/2026). O nome fica em tipo ao lado. */
+export function BrandMark({ size = 32, className }: BrandMarkProps) {
   return (
     <img
-      src="/brand/mark.jpg"
+      src="/brand/escudo.svg"
       alt=""
       width={size}
       height={size}
-      className={className ?? "h-7 w-7 shrink-0 rounded-xs object-cover ring-1 ring-gold/40"}
+      className={className ?? "h-8 w-8 shrink-0 object-contain"}
       aria-hidden
     />
   );
