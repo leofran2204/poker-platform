@@ -883,3 +883,20 @@ Conferido depois: o site, `/api/health` e `/health` respondem HTTP 200; a home t
 Não conferido: a prévia de link no WhatsApp, que depende do cache dele.
 
 Para voltar: rodar o mesmo script com `e41fe293bc193b1324cc5bd28ddd4cde8400fe66`; não há migration a desfazer.
+
+## Publicação: remoção do mark.jpg e vite 8.4.2 — 13/12/2026
+
+Publicado `b1de59efd070cda53a9a2f36e6c6e31f2e7f1054` (merge do #90) às **17:36:02 UTC de 13/12 (14:36 em São Paulo)**, por ordem do proprietário («faz o merge das PRs, em seguida pode fazer o deploy»).
+O `vps-release-attested.sh` foi rodado por esta sessão via SSH; antes, o disco da VPS estava em 53%.
+O Rust CI e o Container Supply Chain ficaram verdes no próprio `b1de59ef`; o CI das três PRs passou inteiro.
+Saída: `DEPLOY_OK`, 1 «Migrations applied», 0 linhas ERROR no boot e `.env` preservado.
+Migrations: 79, sem migration nova.
+Mudança:
+- #90: apaga o `mark.jpg` (Ás antigo), que o site não usava desde `d71bf7d3`;
+- #88: vite 8.4.1 → 8.4.2 no site (Dependabot);
+- #89: registro da publicação de `d71bf7d3`.
+Conferido depois: o site, `/api/health` e `/health` respondem HTTP 200; `escudo.svg` responde como imagem; `/brand/mark.jpg` não existe mais (cai na página do site).
+
+Não conferido: uma mão jogada com login depois da publicação.
+
+Para voltar: rodar o mesmo script com `d71bf7d395478f1c3fb0aefed18c55288f4e84cb`; não há migration a desfazer.
