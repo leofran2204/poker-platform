@@ -866,3 +866,20 @@ Conferido depois: o site, `/api/health` e `/health` respondem HTTP 200.
 Não conferido: uma mão jogada com login depois da publicação.
 
 Para voltar: rodar o mesmo script com `c6acaeed16f04ace78b525c8c0cc0c456205e134`; não há migration a desfazer.
+
+## Publicação: logo Escudo do nível — 13/12/2026
+
+Publicado `d71bf7d395478f1c3fb0aefed18c55288f4e84cb` (merge do #87) às **16:53:39 UTC de 13/12 (13:53 em São Paulo)**, por ordem do proprietário («pode fazer o commit, push e deploy»).
+O `vps-release-attested.sh` foi rodado por esta sessão via SSH; antes, o disco da VPS estava em 50%.
+O Rust CI e o Container Supply Chain ficaram verdes no próprio `d71bf7d3`; o CI da PR passou inteiro.
+A assinatura da imagem do site falhou duas vezes por erro 502 do Rekor (Sigstore) e passou na terceira tentativa.
+Saída: `DEPLOY_OK`, 1 «Migrations applied», 0 linhas ERROR no boot e `.env` preservado.
+Migrations: 79, sem migration nova.
+Mudança:
+- #87: o Escudo do nível substitui o Ás (`mark.jpg`) no topo, no login, no cadastro, no curso, no certificado, no favicon, no ícone do celular e na prévia de link;
+- #87: `klauspost/compress` 1.20.2 no Caddy, pela CVE-2026-116591 (alta), que barrava a imagem do site no Trivy.
+Conferido depois: o site, `/api/health` e `/health` respondem HTTP 200; a home traz `escudo.svg` e `og-zt-poker.png`; captura do topo com o escudo.
+
+Não conferido: a prévia de link no WhatsApp, que depende do cache dele.
+
+Para voltar: rodar o mesmo script com `e41fe293bc193b1324cc5bd28ddd4cde8400fe66`; não há migration a desfazer.
