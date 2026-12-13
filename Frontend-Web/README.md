@@ -35,7 +35,7 @@ Interface do jogador e painel B2B em **TypeScript + React + Vite + Tailwind CSS*
   - Favicon: `escudo.svg` e, de reserva, `escudo-32.png`; ícone do celular: `escudo-180.png`.
   - Open Graph: `og-zt-poker.png` (1200×630).
   - Os arquivos saem de `brand-candidates/svg/gerar-logos.mjs`, que fica fora do git.
-- O `mark.jpg` (Ás antigo) não é mais usado pelo site.
+- O `mark.jpg` (Ás antigo) foi apagado em 13/12/2026.
 
 ## Home
 
