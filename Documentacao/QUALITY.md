@@ -1046,3 +1046,19 @@ O freeroll seguia rodando e travava a janela ociosa; por ordem do proprietário,
 Ele não volta sozinho ao lobby: reabrir pelo painel ou recriar.
 
 Para voltar: rodar o mesmo script com `7f7b2b3aa6e94e3683390b8db1e9a051d4903019`; não há migration a desfazer.
+
+## Publicação: tentativas de KYC com CPF de outra conta — 15/12/2026
+
+Publicado `aa266965e3e9a7cd2b0bd72e536b5ed587299a0a` (merge do #107) às **21:08:59 UTC de 15/12 (18:08 em São Paulo)**, por ordem do proprietário («depois pode fazer o commit, push e deploy»).
+O `vps-release-attested.sh` foi rodado por esta sessão via SSH, com a janela ociosa conferida antes (0 assentos, 0 torneios, 0 transações pendentes).
+O Rust CI e o Container Supply Chain ficaram verdes no próprio `aa266965`.
+Saída: `DEPLOY_OK`, 1 «Migrations applied», 0 linhas ERROR no boot e `.env` preservado.
+Migrations: 80, sem migration nova.
+Mudança:
+- CPF recusado por já pertencer a outra conta grava `KYC_DUPLICATE_TAX_ID` em `audit_logs`; a resposta ao jogador não muda;
+- rota admin `GET /api/admin/kyc-duplicate-attempts` (90 dias, por par de contas);
+- página de Proteção com a lista «Tentativas com CPF de outra conta», com os 4 últimos dígitos do CPF (decisão do proprietário).
+Conferido antes: fmt, clippy `-D warnings`, 177 testes da lib da API, o e2e `test_e2e_kyc_duplicate_cpf_attempt_is_recorded_for_admin` num banco local com as 80 migrations, e tsc, ESLint, 240 testes e build do site.
+Conferido depois: `/api/health` HTTP 200; a rota nova responde 401 sem login; o site serve a lista nova na página de Proteção.
+
+Para voltar: rodar o mesmo script com `6dc2faa09c96c5813d31dac53d2c6d11694cfe3f`; não há migration a desfazer.
