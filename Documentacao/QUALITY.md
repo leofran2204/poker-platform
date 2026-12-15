@@ -923,3 +923,26 @@ Conferido depois:
 Não conferido: uma mão jogada na v6 com login depois da publicação.
 
 Para voltar: rodar o mesmo script com `e5d2a22a06be48a21b91d08a1ba08ac5d35a8b1a` e criar uma migration nova que devolva as mesas à v5; a 080 não se desfaz sozinha.
+
+## Publicação: nome de sala de terceiros retirado da plataforma — 15/12/2026
+
+Publicado `bc50404f906455d4ddbf6747444c0b8e8eed4eb6` (merge do #94) às **05:50:50 UTC de 15/12 (02:50 em São Paulo)**, por ordem do proprietário (tirar da plataforma toda citação a uma sala de terceiros; «pode seguir, inclusive publicar na VPS»).
+O `vps-release-attested.sh` foi rodado por esta sessão via SSH; antes, o disco da VPS estava em 58%.
+A primeira tentativa (05:21 UTC) parou na trava da janela ociosa, sem tocar em nada: havia 1 assento ativo de Play Money.
+A segunda começou sozinha às 05:50 UTC, quando a mesa esvaziou.
+O Rust CI e o Container Supply Chain ficaram verdes no próprio `bc50404f`; o CI da PR passou inteiro.
+Saída: `DEPLOY_OK`, 1 «Migrations applied», 0 linhas ERROR no boot e `.env` preservado.
+Migrations: 80, sem migration nova.
+Mudança:
+- e-mail de verificação: rodapé «Zero Tilt · Texas Hold'em» e texto simples «Texas Hold'em · motor em Rust»;
+- `Frontend-Web/README.md` e `package.json` sem o nome;
+- 8 documentos trocam a marca por «visual clássico de feltro».
+Conferido depois:
+- o site, `/api/health` e `/health` respondem HTTP 200;
+- o binário da API em produção tem 0 ocorrências do nome antigo e 1 do rodapé novo;
+- a home e os JS servidos têm 0 ocorrências do nome antigo;
+- a busca pelo nome antigo no `master` dá 0 resultados.
+
+Não conferido: um e-mail de verificação real recebido depois da publicação.
+
+Para voltar: rodar o mesmo script com `e51485d70beafd6adddb5c9c4419b4c35fddabeb`; não há migration a desfazer.
