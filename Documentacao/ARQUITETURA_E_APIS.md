@@ -193,6 +193,18 @@ Contador de usuários **logados** com heartbeat recente — distinto dos assento
 - `POST /api/lobby/leave` só liquida entre mãos, transferindo o stack persistido de volta à carteira e registrando o cash-out.
 - O WebSocket aceita apenas o dono de um assento ativo e financiado em mesa `OPEN`; não fornece stack de demonstração.
 - O navegador primeiro solicita `POST /api/lobby/tables/:id/ws-ticket` com a sessão (cookie do site ou Bearer JWT). O WebSocket recebe somente o ticket opaco, vinculado à mesa, com validade de 60 segundos e consumo único (Redis quando configurado).
+- **Assistir sem sentar** (botão «Assistir» do lobby, desde 15/12/2026):
+  `POST /api/lobby/tables/:id/watch-ticket` exige login, mas não exige lugar, buy-in nem KYC.
+  Vale para Treino grátis e Jogo Real; no Jogo Real, a autoexclusão ativa recusa com `403`.
+  - Recusa com `404` se a mesa não estiver `OPEN`.
+  - Recusa com `409` se a mesa não tiver ator rodando ou já tiver 30 pessoas assistindo (`MAX_SPECTATORS_PER_TABLE`).
+  - O ticket usa o mesmo `/ws/game/:id`, com o campo `spectator: true`; ticket antigo sem o campo vale como de jogador.
+  - O socket de quem assiste não cria ator, não senta e não manda comando de jogador ao ator (nem `Disconnect`).
+  - `action`, `sit_in`, `sit_out` e ações binárias recebem `error`; `fair_seed` é ignorado.
+  - Ao entrar, recebe `welcome` com `player_id: null` e `spectator: true`, depois `table_info` e o `table_state` atual (`PlayerCommand::GetState`).
+  - Tudo passa por `filter_table_state` com um id vazio: as cartas fechadas saem como de adversário e `available_actions` vem vazio.
+  - A cada entrada e saída, todos os sockets da mesa recebem `{"type":"spectators","count":N}`; o `welcome` dos jogadores também traz `spectators`.
+  - O site abre o modo em `/table/:id?assistir=1`: sem Sit-out, sem diário de mãos e sem contar tempo de jogo.
 - `hand_id` identifica a mão no `table_state` para correlacionar ações com o histórico persistido, inclusive quando calls distintos têm o mesmo preço na mesma street.
 - `GameLoop::legal_actions(player_id)` é a fonte de ações e limites para cash, MTT, bots, treinos e geradores. Os atores carregam `_legal_actions` por jogador internamente; o filtro WS remove esse campo de todos e projeta somente o contrato do destinatário. Espectadores e mãos terminadas recebem ações vazias.
 - `available_actions` contém `fold`, `check`/`call`, `bet`/`raise` e `allin` apenas quando legais. `minimum_wager` e `maximum_wager` são **totais da rodada**, não incrementos; zero quando não há aposta/aumento completo disponível. `call_amount` mantém o contrato existente: **pagamento adicional** limitado ao saldo. `betting_structure` identifica `pineapple_draw_v4` ou `no_limit_v1` na mão ativa. No Brazilian Pineapple, `drawing: true` (flop, turn e river) ou `discarding: true` (river, depois da troca) no `table_state` indica que o jogador da vez ainda não trocou ou descartou: ele recebe `keep`, `swap` e `fold` (ou `discard` e `fold`), com `call_amount` só informativo; depois da troca a vez continua com ele, já com as ações de aposta. `swap` e `discard` levam a posição da carta (0–2) em `card` (ou em `amount`). Cada jogador expõe `draw_count` (0 ou 1 na street atual; `null` antes de decidir), mas nunca as cartas trocadas, e `river_discard` (código da carta descartada no river, `null` antes do descarte): o descarte é público para todos os sockets desde `pineapple_draw_v4`, inclusive o automático; a mesa do site o mostra aberto por 2 s e depois fechado no muck.

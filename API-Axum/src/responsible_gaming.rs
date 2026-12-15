@@ -614,6 +614,18 @@ pub fn ensure_not_house_bot(is_bot: bool) -> Result<(), ApiError> {
     Ok(())
 }
 
+/// Quem está em autoexclusão também não assiste a mesas de Jogo Real
+/// (botão «Assistir», 15/12/2026). Assistir não pede KYC nem conta tempo de jogo.
+pub async fn ensure_real_money_watch_allowed(pool: &PgPool, user_id: &str) -> Result<(), ApiError> {
+    let settings = load_settings(pool, user_id).await?;
+    if settings.10 || settings.9.is_some_and(|until| until > crate::clock::now()) {
+        return Err(ApiError::Forbidden(
+            "Mesas de Jogo Real ficam fechadas durante a autoexclusão.".into(),
+        ));
+    }
+    Ok(())
+}
+
 pub async fn ensure_real_money_allowed(pool: &PgPool, user_id: &str) -> Result<(), ApiError> {
     let (kyc, is_bot): (String, bool) =
         sqlx::query_as("SELECT kyc_status, is_bot FROM users WHERE id=$1::uuid")

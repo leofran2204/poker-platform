@@ -545,6 +545,13 @@ export async function createWsTicket(tableId: string): Promise<WebSocketTicketRe
   });
 }
 
+/** Ticket para assistir a uma mesa em andamento sem sentar (botão «Assistir», 15/12/2026). */
+export async function createWatchTicket(tableId: string): Promise<WebSocketTicketResponse> {
+  return request<WebSocketTicketResponse>(`/api/lobby/tables/${tableId}/watch-ticket`, {
+    method: "POST",
+  });
+}
+
 export async function listAdminClubs(): Promise<ClubResponse[]> {
   return request<ClubResponse[]>("/api/admin/clubs");
 }

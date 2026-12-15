@@ -19,6 +19,11 @@ use crate::state::{AppState, TableActorHandle, WebSocketTicket};
 
 const WS_TICKET_TTL_SECONDS: u64 = 60;
 const WS_TICKET_REDIS_PREFIX: &str = "poker:ws-ticket";
+/// Teto de quem assiste a uma mesa ao mesmo tempo (botão «Assistir», 15/12/2026).
+pub const MAX_SPECTATORS_PER_TABLE: usize = 30;
+/// Quem assiste recebe a mesa como alguém sem lugar: `filter_table_state` nunca
+/// trata um id vazio como «eu», então nenhuma carta fechada sai antes do showdown.
+const SPECTATOR_VIEWER: &str = "";
 
 #[derive(Deserialize)]
 pub struct WsQuery {
@@ -55,6 +60,74 @@ fn action_amount(message: &serde_json::Value, action: &str) -> u64 {
             .unwrap_or(u64::MAX);
     }
     amount.unwrap_or(0)
+}
+
+/// Contagem de quem assiste por mesa. Uma mesa vive num processo só (um ator),
+/// então a contagem local basta.
+fn spectator_counts() -> &'static std::sync::Mutex<std::collections::HashMap<String, usize>> {
+    static COUNTS: std::sync::OnceLock<std::sync::Mutex<std::collections::HashMap<String, usize>>> =
+        std::sync::OnceLock::new();
+    COUNTS.get_or_init(Default::default)
+}
+
+/// Quantas pessoas assistem à mesa agora.
+pub fn spectators_watching(table_id: &str) -> usize {
+    spectator_counts()
+        .lock()
+        .map(|counts| counts.get(table_id).copied().unwrap_or(0))
+        .unwrap_or(0)
+}
+
+/// Lugar de quem assiste: ocupa uma vaga ao nascer e a devolve ao cair.
+struct SpectatorSlot {
+    table_id: String,
+}
+
+impl SpectatorSlot {
+    /// Ocupa uma vaga se a mesa ainda não chegou ao teto.
+    fn take(table_id: &str) -> Option<Self> {
+        let mut counts = spectator_counts().lock().ok()?;
+        let count = counts.entry(table_id.to_string()).or_insert(0);
+        if *count >= MAX_SPECTATORS_PER_TABLE {
+            return None;
+        }
+        *count += 1;
+        Some(Self {
+            table_id: table_id.to_string(),
+        })
+    }
+}
+
+impl Drop for SpectatorSlot {
+    fn drop(&mut self) {
+        if let Ok(mut counts) = spectator_counts().lock() {
+            if let Some(count) = counts.get_mut(&self.table_id) {
+                *count = count.saturating_sub(1);
+                if *count == 0 {
+                    counts.remove(&self.table_id);
+                }
+            }
+        }
+    }
+}
+
+/// Avisa todos da mesa (jogadores e quem assiste) de quantos assistem agora.
+fn broadcast_spectator_count(handle: &TableActorHandle, table_id: &str) {
+    let _ = handle.tx_broadcast.send(serde_json::json!({
+        "type": "spectators",
+        "count": spectators_watching(table_id),
+    }));
+}
+
+async fn send_ws_error(
+    ws_sender: &mut futures_util::stream::SplitSink<WebSocket, Message>,
+    message: &str,
+) {
+    let _ = ws_sender
+        .send(Message::Text(
+            serde_json::json!({ "type": "error", "message": message }).to_string(),
+        ))
+        .await;
 }
 
 async fn forward_player_action(
@@ -222,6 +295,60 @@ pub async fn create_ws_ticket(
         username: auth_user.username,
         table_id,
         expires_at: unix_timestamp() + WS_TICKET_TTL_SECONDS as i64,
+        spectator: false,
+    };
+    store_ws_ticket(&state, &ticket, ticket_record).await?;
+
+    Ok(Json(WsTicketResponse {
+        ticket,
+        expires_in: WS_TICKET_TTL_SECONDS,
+    }))
+}
+
+/// POST /api/lobby/tables/:id/watch-ticket
+/// Ticket de uso único para assistir a uma mesa em andamento sem sentar
+/// (botão «Assistir», 15/12/2026). Exige login; não exige lugar, buy-in nem KYC.
+/// O socket desse ticket só recebe a mesa filtrada como para um adversário e
+/// não aceita nenhuma ação.
+pub async fn create_watch_ticket(
+    State(state): State<AppState>,
+    RequireAuth(auth_user): RequireAuth,
+    Path(table_id): Path<String>,
+) -> Result<Json<WsTicketResponse>, ApiError> {
+    let table_id = uuid::Uuid::parse_str(&table_id)
+        .map_err(|_| ApiError::BadRequest("Invalid table id".to_string()))?
+        .to_string();
+    let money_mode: Option<String> = sqlx::query_scalar(
+        "SELECT COALESCE(money_mode, 'play') FROM tables WHERE id = $1::uuid AND status = 'OPEN'",
+    )
+    .bind(&table_id)
+    .fetch_optional(&state.db)
+    .await?;
+    let Some(money_mode) = money_mode else {
+        return Err(ApiError::NotFound("Mesa não encontrada".to_string()));
+    };
+    if money_mode == "real" {
+        crate::responsible_gaming::ensure_real_money_watch_allowed(&state.db, &auth_user.user_id)
+            .await?;
+    }
+    if !state.active_tables.read().await.contains_key(&table_id) {
+        return Err(ApiError::Conflict(
+            "Esta mesa ainda não começou a jogar. Tente daqui a pouco.".to_string(),
+        ));
+    }
+    if spectators_watching(&table_id) >= MAX_SPECTATORS_PER_TABLE {
+        return Err(ApiError::Conflict(format!(
+            "Esta mesa já tem {MAX_SPECTATORS_PER_TABLE} pessoas assistindo. Tente daqui a pouco."
+        )));
+    }
+
+    let ticket = uuid::Uuid::new_v4().to_string();
+    let ticket_record = WebSocketTicket {
+        user_id: auth_user.user_id,
+        username: auth_user.username,
+        table_id,
+        expires_at: unix_timestamp() + WS_TICKET_TTL_SECONDS as i64,
+        spectator: true,
     };
     store_ws_ticket(&state, &ticket, ticket_record).await?;
 
@@ -273,6 +400,17 @@ async fn handle_game_socket(
     let (user_id, username) = match ticket {
         Some(ticket) if !ticket.is_empty() => {
             match consume_ws_ticket(&state, &ticket, &table_id).await {
+                Ok(Some(record)) if record.spectator => {
+                    handle_spectator_socket(
+                        ws_sender,
+                        ws_receiver,
+                        state,
+                        table_id,
+                        record.username,
+                    )
+                    .await;
+                    return;
+                }
                 Ok(Some(record)) => (record.user_id, record.username),
                 Ok(None) => {
                     warn!("WebSocket connection rejected: missing, expired, or already consumed ticket");
@@ -626,7 +764,8 @@ async fn handle_game_socket(
     let welcome = serde_json::json!({
         "type": "welcome",
         "player_id": &user_id,
-        "seat": seat
+        "seat": seat,
+        "spectators": spectators_watching(&table_id)
     });
 
     if tx_outbound
@@ -853,6 +992,160 @@ async fn handle_game_socket(
     info!("WebSocket disconnected for user {}", username_clone);
 }
 
+/// Socket de quem só assiste: nunca cria ator, nunca senta, nunca manda comando
+/// de jogador ao ator (nem `Disconnect`, que derrubaria um jogador com o mesmo
+/// login em outra aba) e recebe tudo pelo mesmo filtro dos adversários.
+async fn handle_spectator_socket(
+    mut ws_sender: futures_util::stream::SplitSink<WebSocket, Message>,
+    mut ws_receiver: futures_util::stream::SplitStream<WebSocket>,
+    state: AppState,
+    table_id: String,
+    username: String,
+) {
+    let Some(handle) = state.active_tables.read().await.get(&table_id).cloned() else {
+        send_ws_error(
+            &mut ws_sender,
+            "Esta mesa não está jogando agora. Volte ao lobby e tente outra.",
+        )
+        .await;
+        return;
+    };
+    let Some(slot) = SpectatorSlot::take(&table_id) else {
+        send_ws_error(
+            &mut ws_sender,
+            "Esta mesa já está com o máximo de pessoas assistindo. Tente daqui a pouco.",
+        )
+        .await;
+        return;
+    };
+    let _connection_guard = crate::track_websocket_connection();
+    info!("User '{}' watching table {}", username, table_id);
+
+    let (tx_outbound, mut rx_outbound) = mpsc::channel::<Message>(64);
+    let mut rx_broadcast = handle.tx_broadcast.subscribe();
+    let ws_sender_task = tokio::spawn(async move {
+        loop {
+            tokio::select! {
+                broadcast_message = rx_broadcast.recv() => {
+                    match broadcast_message {
+                        Ok(message) => {
+                            let safe_message = filter_table_state(message, SPECTATOR_VIEWER);
+                            if ws_sender.send(Message::Text(safe_message.to_string())).await.is_err() {
+                                break;
+                            }
+                        }
+                        Err(tokio::sync::broadcast::error::RecvError::Lagged(skipped)) => {
+                            warn!(skipped, "Spectator broadcast receiver lagged; waiting for the next authoritative state");
+                        }
+                        Err(tokio::sync::broadcast::error::RecvError::Closed) => break,
+                    }
+                }
+                outbound_message = rx_outbound.recv() => {
+                    match outbound_message {
+                        Some(message) => {
+                            if ws_sender.send(message).await.is_err() {
+                                break;
+                            }
+                        }
+                        None => break,
+                    }
+                }
+            }
+        }
+    });
+
+    let welcome = serde_json::json!({
+        "type": "welcome",
+        "player_id": null,
+        "seat": null,
+        "spectator": true,
+        "spectators": spectators_watching(&table_id)
+    });
+    let _ = tx_outbound.send(Message::Text(welcome.to_string())).await;
+    broadcast_spectator_count(&handle, &table_id);
+    // Quem chega no meio da mão vê a mesa já, sem esperar a próxima jogada.
+    let (tx_info, mut rx_info) = mpsc::channel(1);
+    let (tx_state, mut rx_state) = mpsc::channel(1);
+    let asked = handle
+        .tx_cmd
+        .send(PlayerCommand::GetTableInfo {
+            respond_to: tx_info,
+        })
+        .await
+        .is_ok()
+        && handle
+            .tx_cmd
+            .send(PlayerCommand::GetState {
+                respond_to: tx_state,
+            })
+            .await
+            .is_ok();
+    if asked {
+        for payload in [rx_info.recv().await, rx_state.recv().await]
+            .into_iter()
+            .flatten()
+        {
+            let safe = filter_table_state(payload, SPECTATOR_VIEWER);
+            let _ = tx_outbound.send(Message::Text(safe.to_string())).await;
+        }
+    }
+
+    let read_only = serde_json::json!({
+        "type": "error",
+        "message": "Você está assistindo. Para jogar, sente-se na mesa pelo lobby."
+    })
+    .to_string();
+    while let Some(Ok(msg)) = ws_receiver.next().await {
+        match msg {
+            Message::Text(text) => {
+                let msg_type = serde_json::from_str::<serde_json::Value>(&text)
+                    .ok()
+                    .and_then(|parsed| {
+                        parsed
+                            .get("type")
+                            .and_then(|value| value.as_str())
+                            .map(str::to_owned)
+                    })
+                    .unwrap_or_default();
+                match msg_type.as_str() {
+                    "ping" => {
+                        let _ = tx_outbound
+                            .send(Message::Text(
+                                serde_json::json!({"type": "pong"}).to_string(),
+                            ))
+                            .await;
+                    }
+                    "action" | "sit_in" | "sit_out" => {
+                        let _ = tx_outbound.send(Message::Text(read_only.clone())).await;
+                    }
+                    // Semente do baralho e pedidos de jogador: ignorados.
+                    _ => {}
+                }
+            }
+            Message::Binary(bytes) => {
+                if let Ok(packet) = BinaryPacket::decode(&bytes) {
+                    if BinaryOpcode::try_from(packet.opcode).ok() == Some(BinaryOpcode::Ping) {
+                        let pong = BinaryPacket::new(BinaryOpcode::Pong, Vec::new()).encode();
+                        let _ = tx_outbound.send(Message::Binary(pong)).await;
+                    } else {
+                        let _ = tx_outbound.send(Message::Text(read_only.clone())).await;
+                    }
+                }
+            }
+            Message::Ping(payload) => {
+                let _ = tx_outbound.send(Message::Pong(payload)).await;
+            }
+            Message::Close(_) => break,
+            _ => {}
+        }
+    }
+
+    ws_sender_task.abort();
+    drop(slot);
+    broadcast_spectator_count(&handle, &table_id);
+    info!("User '{}' stopped watching table {}", username, table_id);
+}
+
 /// Redaction boundary for every server-originated WebSocket payload.
 ///
 /// A recipient may see only their own hole cards. Credentials and server seeds
@@ -1023,8 +1316,74 @@ fn redact_global_sensitive_fields(value: &mut serde_json::Value) {
 
 #[cfg(test)]
 mod tests {
-    use super::{action_amount, filter_table_state};
+    use super::{
+        action_amount, filter_table_state, spectators_watching, SpectatorSlot,
+        MAX_SPECTATORS_PER_TABLE, SPECTATOR_VIEWER,
+    };
     use serde_json::json;
+
+    fn running_hand(finished: bool) -> serde_json::Value {
+        json!({
+            "type": "table_state",
+            "is_finished": finished,
+            "players": [
+                {"id": "ana", "cards": ["Ah", "Kd", "7c"], "folded": false,
+                 "_legal_actions": {"available_actions": ["fold", "call"], "call_amount": 200}},
+                {"id": "bia", "cards": ["Qs", "Qc", "2d"], "folded": false},
+                {"id": "caio", "cards": ["9h", "9d", "3s"], "folded": true}
+            ]
+        })
+    }
+
+    #[test]
+    fn spectator_never_sees_closed_cards_while_the_hand_runs() {
+        let filtered = filter_table_state(running_hand(false), SPECTATOR_VIEWER);
+        for player in filtered["players"].as_array().expect("players array") {
+            assert_eq!(
+                player["cards"],
+                json!([]),
+                "vazou carta de {}",
+                player["id"]
+            );
+            assert!(player.get("_legal_actions").is_none());
+        }
+        assert_eq!(filtered["available_actions"], json!([]));
+    }
+
+    #[test]
+    fn spectator_sees_the_showdown_like_any_opponent() {
+        let filtered = filter_table_state(running_hand(true), SPECTATOR_VIEWER);
+        let players = filtered["players"].as_array().expect("players array");
+        assert_eq!(players[0]["cards"], json!(["Ah", "Kd", "7c"]));
+        assert_eq!(players[1]["cards"], json!(["Qs", "Qc", "2d"]));
+        // Quem desistiu não mostra as cartas, nem para quem assiste.
+        assert_eq!(players[2]["cards"], json!([]));
+    }
+
+    #[test]
+    fn spectator_slots_stop_at_the_cap_and_come_back_on_leave() {
+        let table = "mesa-teste-teto-de-espectadores";
+        let mut slots: Vec<SpectatorSlot> = (0..MAX_SPECTATORS_PER_TABLE)
+            .map(|_| SpectatorSlot::take(table).expect("vaga dentro do teto"))
+            .collect();
+        assert_eq!(spectators_watching(table), MAX_SPECTATORS_PER_TABLE);
+        assert!(SpectatorSlot::take(table).is_none(), "passou do teto");
+        slots.pop();
+        assert_eq!(spectators_watching(table), MAX_SPECTATORS_PER_TABLE - 1);
+        slots.push(SpectatorSlot::take(table).expect("vaga devolvida"));
+        slots.clear();
+        assert_eq!(spectators_watching(table), 0);
+    }
+
+    #[test]
+    fn ticket_without_the_spectator_field_is_a_player_ticket() {
+        // Tickets gravados no Redis antes desta versão continuam valendo como de jogador.
+        let ticket: crate::state::WebSocketTicket = serde_json::from_value(json!({
+            "user_id": "u", "username": "n", "table_id": "t", "expires_at": 1
+        }))
+        .expect("ticket antigo");
+        assert!(!ticket.spectator);
+    }
 
     #[test]
     fn hides_opponent_cards_while_hand_runs() {

@@ -196,6 +196,9 @@ impl TournamentActor {
             PlayerCommand::GetTableInfo { respond_to } => {
                 let _ = respond_to.send(self.table_info_json().await).await;
             }
+            PlayerCommand::GetState { respond_to } => {
+                let _ = respond_to.send(self.state_payload()).await;
+            }
             PlayerCommand::SetSitting { player_id, sitting } => {
                 self.handle_set_sitting(player_id, sitting);
             }
@@ -913,6 +916,11 @@ impl TournamentActor {
     }
 
     pub(crate) fn broadcast_state(&self) {
+        let _ = self.tx_broadcast.send(self.state_payload());
+    }
+
+    /// O `table_state` sem filtro; cada socket filtra o seu (`filter_table_state`).
+    pub(crate) fn state_payload(&self) -> serde_json::Value {
         let mut players_json = Vec::new();
         let mut community_cards = Vec::new();
         let mut stage = "waiting".to_string();
@@ -966,7 +974,7 @@ impl TournamentActor {
                 }));
             }
         }
-        let _ = self.tx_broadcast.send(serde_json::json!({
+        serde_json::json!({
             "type": "table_state",
             "table_id": self.table_id,
             "tournament_id": self.tournament_id,
@@ -1005,7 +1013,7 @@ impl TournamentActor {
             }).unwrap_or(0),
             "time_bank_reserve": self.active_time_bank_reserve_secs(),
             "fair": self.fair.state_json(self.game_loop.as_ref())
-        }));
+        })
     }
 }
 

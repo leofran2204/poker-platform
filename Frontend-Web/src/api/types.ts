@@ -638,7 +638,16 @@ export interface ShowdownEntry {
 }
 
 export type ServerMessage =
-  | { type: "welcome"; player_id: string; seat: number }
+  | {
+      type: "welcome";
+      /** `null` para quem só assiste. */
+      player_id: string | null;
+      seat: number | null;
+      spectator?: boolean;
+      /** Quantas pessoas assistem à mesa agora. */
+      spectators?: number;
+    }
+  | { type: "spectators"; count: number }
   | {
       type: "table_state";
       /** Presente nas mesas de torneio. */

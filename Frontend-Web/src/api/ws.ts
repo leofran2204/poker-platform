@@ -1,4 +1,4 @@
-import { createWsTicket } from "./client";
+import { createWatchTicket, createWsTicket } from "./client";
 import type { ClientMessage, ServerMessage } from "./types";
 import { fatalWsTicketMessage, isFatalWsTicketError } from "./wsFatal";
 
@@ -32,6 +32,8 @@ export class TableSocket {
   constructor(
     private tableId: string,
     private handlers: TableWsHandlers,
+    /** Só assistir: pede o ticket de espectador e nunca manda ação. */
+    private spectator = false,
   ) {
     window.addEventListener("online", this.handleOnline);
   }
@@ -51,7 +53,9 @@ export class TableSocket {
     this.handlers.onStatus?.("connecting", "Conectando à mesa…");
 
     try {
-      const { ticket } = await createWsTicket(this.tableId);
+      const { ticket } = this.spectator
+        ? await createWatchTicket(this.tableId)
+        : await createWsTicket(this.tableId);
       if (this.closedByUser) return;
 
       const url = wsUrl(this.tableId, ticket);
@@ -95,8 +99,8 @@ export class TableSocket {
       this.connecting = false;
       // 401 (sessão) e 403 (sem assento ativo na mesa aberta) são finais:
       // repetir não adianta — informa e para em vez de girar para sempre.
-      if (isFatalWsTicketError(error)) {
-        this.handlers.onStatus?.("error", fatalWsTicketMessage(error));
+      if (isFatalWsTicketError(error, this.spectator)) {
+        this.handlers.onStatus?.("error", fatalWsTicketMessage(error, this.spectator));
         return;
       }
       const message = error instanceof Error ? error.message : "Erro ao conectar";
@@ -112,6 +116,7 @@ export class TableSocket {
   }
 
   sendAction(action: string, amount = 0): void {
+    if (this.spectator) return;
     this.send({ type: "action", action, amount });
   }
 

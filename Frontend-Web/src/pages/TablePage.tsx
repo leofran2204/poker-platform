@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { getTable, getTableProfiles, leaveTable, sendPlayHeartbeat } from "@/api/client";
 import type {
   PlayerWsData,
@@ -42,6 +42,11 @@ const PROFILE_REFRESH_MS = 120_000;
 export function TablePage() {
   const { id = "" } = useParams();
   const navigate = useNavigate();
+  // Só assistir (`/table/:id?assistir=1`, 15/12/2026): sem lugar, sem ação, cartas fechadas escondidas.
+  const [searchParams] = useSearchParams();
+  const watching = searchParams.get("assistir") === "1";
+  /** Quantas pessoas assistem à mesa agora (jogadores também veem). */
+  const [spectators, setSpectators] = useState(0);
   const socketRef = useRef<TableSocket | null>(null);
 
   const [status, setStatus] = useState<WsStatus>("disconnected");
@@ -170,6 +175,7 @@ export function TablePage() {
           case "welcome":
             setLocalPlayerId(msg.player_id);
             localIdRef.current = msg.player_id;
+            setSpectators(msg.spectators ?? 0);
             {
               const stored = loadHands(id);
               setJournalCount(stored.length);
@@ -179,9 +185,10 @@ export function TablePage() {
           case "table_state":
             {
               // Manda a semente para cada lacre novo e confere o baralho no fim da mão.
-              fairRef.current ??= new FairTracker((commit, seed) =>
-                socketRef.current?.send({ type: "fair_seed", commit, seed }),
-              );
+              // Quem assiste confere o baralho também, mas não manda semente (não tem lugar).
+              fairRef.current ??= new FairTracker((commit, seed) => {
+                if (!watching) socketRef.current?.send({ type: "fair_seed", commit, seed });
+              });
               const pending = fairRef.current.onState(msg, localIdRef.current);
               const lacre = msg.fair?.hash ?? null;
               setFairView((prev) => (prev.hash === lacre ? prev : { hash: lacre, result: null }));
@@ -259,8 +266,8 @@ export function TablePage() {
                   entries,
                 });
                 setResultOpen(true);
-                // Grava a mão no diário com os snapshots acumulados.
-                if (snapsRef.current.length > 0) {
+                // Grava a mão no diário com os snapshots acumulados (só de quem joga).
+                if (snapsRef.current.length > 0 && !watching) {
                   const me = (msg.players ?? []).find((p) => p.id === localIdRef.current);
                   const journal: JournalHand = {
                     key: Date.now(),
@@ -340,6 +347,9 @@ export function TablePage() {
               }
             }
             break;
+          case "spectators":
+            setSpectators(msg.count);
+            break;
           case "table_info":
             setTableName(msg.name || id);
             tableNameRef.current = msg.name || id;
@@ -357,7 +367,7 @@ export function TablePage() {
             break;
         }
       },
-    });
+    }, watching);
     socketRef.current = sock;
     void sock.connect();
 
@@ -366,10 +376,11 @@ export function TablePage() {
       socketRef.current = null;
       if (dealTimer.current !== null) window.clearTimeout(dealTimer.current);
     };
-  }, [id]);
+  }, [id, watching]);
 
   useEffect(() => {
-    if (moneyMode !== "real" || !isAuthenticated()) return;
+    // Assistir não conta tempo de jogo.
+    if (moneyMode !== "real" || !isAuthenticated() || watching) return;
     let cancelled = false;
     const heartbeat = async () => {
       try {
@@ -390,7 +401,7 @@ export function TablePage() {
     void heartbeat();
     const timer = window.setInterval(() => void heartbeat(), 30_000);
     return () => { cancelled = true; window.clearInterval(timer); };
-  }, [moneyMode]);
+  }, [moneyMode, watching]);
 
   useEffect(() => {
     if (!id || !isAuthenticated()) return;
@@ -429,6 +440,11 @@ export function TablePage() {
   }
 
   async function handleLeave() {
+    if (watching) {
+      socketRef.current?.disconnect();
+      navigate("/lobby");
+      return;
+    }
     const inHand = stage !== "waiting" && stage !== "finished";
     if (inHand && !window.confirm("Sair no meio da mão? Você pode ser foldado.")) return;
     try {
@@ -443,7 +459,7 @@ export function TablePage() {
   if (!isAuthenticated()) {
     return (
       <div className="zt-panel p-8 text-center">
-        <p className="text-felt-300">Login necessário para jogar.</p>
+        <p className="text-felt-300">Login necessário para {watching ? "assistir" : "jogar"}.</p>
         <Link to="/login" className="zt-btn-primary mt-4 inline-flex">
           Entrar
         </Link>
@@ -466,6 +482,11 @@ export function TablePage() {
             ) : null}
             {tableMeta?.max_players ? (
               <span className="zt-chip">{tableMeta.max_players}-max</span>
+            ) : null}
+            {spectators > 0 ? (
+              <span className="zt-chip" title="Pessoas vendo a mesa sem jogar. Elas não veem as cartas fechadas.">
+                👁 {spectators} assistindo
+              </span>
             ) : null}
             {tableMeta?.small_blind != null && tableMeta?.big_blind != null ? (
               <span className="zt-chip tabular-nums">
@@ -507,44 +528,53 @@ export function TablePage() {
           ) : null}
         </div>
         <div className="zt-table-tools flex flex-wrap gap-2">
+          {!watching && (
+            <>
+              <button
+                type="button"
+                className="zt-btn-secondary"
+                onClick={() => {
+                  setReplayHand(lastJournal);
+                  setJournalOpen(true);
+                }}
+                disabled={!lastJournal}
+                title={lastJournal ? "Rever a última mão" : "Jogue uma mão até o fim"}
+              >
+                ↺ Replay
+              </button>
+              <button
+                type="button"
+                className="zt-btn-secondary"
+                onClick={() => {
+                  setReplayHand(null);
+                  setJournalOpen(true);
+                }}
+              >
+                📥 Mãos{journalCount > 0 ? ` (${journalCount})` : ""}
+              </button>
+              <button
+                type="button"
+                className="zt-btn-secondary"
+                onClick={() => {
+                  if (sittingOut) {
+                    socketRef.current?.sendSitIn();
+                    setSittingOut(false);
+                  } else {
+                    socketRef.current?.sendSitOut();
+                    setSittingOut(true);
+                  }
+                }}
+              >
+                {sittingOut ? "Voltar a jogar" : "Sit-out"}
+              </button>
+            </>
+          )}
           <button
             type="button"
             className="zt-btn-secondary"
-            onClick={() => {
-              setReplayHand(lastJournal);
-              setJournalOpen(true);
-            }}
-            disabled={!lastJournal}
-            title={lastJournal ? "Rever a última mão" : "Jogue uma mão até o fim"}
+            aria-label={watching ? "Parar de assistir" : "Sair da mesa"}
+            onClick={() => void handleLeave()}
           >
-            ↺ Replay
-          </button>
-          <button
-            type="button"
-            className="zt-btn-secondary"
-            onClick={() => {
-              setReplayHand(null);
-              setJournalOpen(true);
-            }}
-          >
-            📥 Mãos{journalCount > 0 ? ` (${journalCount})` : ""}
-          </button>
-          <button
-            type="button"
-            className="zt-btn-secondary"
-            onClick={() => {
-              if (sittingOut) {
-                socketRef.current?.sendSitIn();
-                setSittingOut(false);
-              } else {
-                socketRef.current?.sendSitOut();
-                setSittingOut(true);
-              }
-            }}
-          >
-            {sittingOut ? "Voltar a jogar" : "Sit-out"}
-          </button>
-          <button type="button" className="zt-btn-secondary" aria-label="Sair da mesa" onClick={() => void handleLeave()}>
             {/* No celular fica só «Sair», para os quatro botões caberem numa linha. Um span só por
                 fora: o botão é flex, e dois pedaços soltos ganhariam o espaço do gap entre eles. */}
             <span>
@@ -553,6 +583,16 @@ export function TablePage() {
           </button>
         </div>
       </div>
+
+      {watching && (
+        <div className="rounded-sm border-2 border-gold/60 bg-felt-850 px-4 py-3 text-sm text-cream" role="status">
+          <strong>👁 Você está assistindo.</strong> As cartas fechadas só aparecem no showdown, de quem foi até o fim
+          da mão.{" "}
+          <Link to="/lobby" className="font-semibold underline">
+            Sentar numa mesa
+          </Link>
+        </div>
+      )}
 
       {actionError && (
         <div className="rounded-sm border-2 border-red-800 bg-red-950/40 px-4 py-3 text-sm text-red-200" role="alert">

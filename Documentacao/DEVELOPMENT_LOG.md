@@ -2133,3 +2133,26 @@ Pedido do proprietário: todo vídeo da Academy só para quem tem cadastro, e na
 - **v6 do Brazilian Pineapple em todas as mesas: migration 080 (14/12).** `080_pineapple_draw_v6_everywhere.sql` grava a v6 em todas as mesas `pineapple_draw`, inclusive as que a 079 deixou na v5.
   - Antes de criar: `origin/master` e VPS com máximo 079.
   - Banco local com as 79 migrations: rodada duas vezes, 2 mesas na v6 e 1 registro `CATALOG_PINEAPPLE_DRAW_V6_080` em `audit_logs`.
+
+---
+
+## 2026-12-15 — Botão «Assistir» e lugar vazio claro nas mesinhas do lobby
+
+Pedido do proprietário: um botão para qualquer interessado espiar uma mesa em andamento.
+Decisões dele: só com login, no Treino grátis e no Jogo Real.
+Commit, push e deploy por ordem do proprietário («pode commitar, push e deploy»).
+
+- **Assistir sem sentar.** `POST /api/lobby/tables/:id/watch-ticket` dá um ticket de espectador para o mesmo `/ws/game/:id`.
+  - Exige login; não exige lugar, buy-in nem KYC; no Jogo Real, a autoexclusão ativa recusa.
+  - Recusa mesa parada (sem ator) e mesa com 30 pessoas assistindo (`MAX_SPECTATORS_PER_TABLE`).
+  - O socket de quem assiste não cria ator, não senta e não manda comando de jogador; `action`, `sit_in` e `sit_out` recebem erro.
+  - Tudo passa por `filter_table_state` com um id vazio: cartas fechadas como de adversário e nenhuma ação.
+  - Quem chega no meio da mão recebe o estado atual pelo comando novo `PlayerCommand::GetState` (cash e torneio).
+  - Todos da mesa recebem `{"type":"spectators","count":N}` a cada entrada e saída.
+- **Site.** Botão «👁 Assistir» no cartão de mesa com jogadores; a mesa abre em `/table/:id?assistir=1`.
+  - Faixa «Você está assistindo», etiqueta «N assistindo» para todos e só o botão «Sair».
+  - Quem assiste não manda semente do baralho, não grava mãos no diário e não conta tempo de jogo.
+- **Lugar vazio nas mesinhas do lobby.** A bolinha escura parecia um buraco no feltro (proprietário).
+  - A decisão de 03/12 (círculo claro e tracejado) só tinha entrado na mesa grande; agora vale também em `.zt-mini-seat`.
+- **Testes.** API: 174 internos e 19 de rota, com 4 novos de espectador e 1 de rota sem login; site: 234, com 2 novos.
+  - Ponta a ponta local com 3 bots numa mesa PM de Brazilian Pineapple: 11 de 11 checagens, 37 estados de mão rodando sem nenhuma carta fechada.

@@ -533,6 +533,10 @@ Um exemplo de equity exata com cartas e regressão automatizada está em [`LOSS_
     - `Lobby`: Navegando entre mesas.
     - `Playing`: Sentado em uma mesa ativa.
     - `Observing`: Assistindo a uma mesa sem apostar.
+      Desde 15/12/2026, pelo botão «Assistir» do lobby, só com login, no Treino grátis e no Jogo Real.
+      Quem assiste vê o mesmo que um adversário: cartas fechadas só no showdown, de quem foi até o fim.
+      Teto de 30 pessoas assistindo por mesa; os jogadores veem quantas assistem.
+      Assistir não pede KYC nem conta tempo de jogo; no Jogo Real, a autoexclusão ativa impede.
 - **Criação Automática**: Se o jogador tentar entrar em um jogo com parâmetros específicos e não houver mesa disponível, o sistema pode sugerir a criação de uma nova.
 
 ### 14.3 📡 Sincronização em Tempo Real — WebSocket
