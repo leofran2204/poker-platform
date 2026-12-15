@@ -73,6 +73,19 @@ export interface AdminKycItem {
   submitted_at: string | null;
 }
 
+export interface AdminKycDuplicateAttempt {
+  user_id: string;
+  username: string | null;
+  email: string | null;
+  owner_user_id: string;
+  owner_username: string | null;
+  owner_email: string | null;
+  owner_kyc_status: string | null;
+  tax_id_last4: string | null;
+  attempts: number;
+  last_attempt_at: string;
+}
+
 export interface SupportTicketResponse {
   id: string;
   category: string;

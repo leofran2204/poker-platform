@@ -59,6 +59,23 @@ pub struct AdminKycItem {
     pub submitted_at: Option<String>,
 }
 
+/// Tentativas recusadas de usar o CPF de outra conta, agrupadas por par de contas.
+#[derive(Debug, Serialize)]
+pub struct AdminKycDuplicateAttempt {
+    pub user_id: String,
+    pub username: Option<String>,
+    pub email: Option<String>,
+    pub owner_user_id: String,
+    pub owner_username: Option<String>,
+    pub owner_email: Option<String>,
+    pub owner_kyc_status: Option<String>,
+    pub tax_id_last4: Option<String>,
+    pub attempts: i64,
+    pub last_attempt_at: String,
+}
+
+const KYC_DUPLICATE_TAX_ID_ACTION: &str = "KYC_DUPLICATE_TAX_ID";
+
 fn require_admin(auth: &crate::middleware::auth::AuthUser) -> Result<(), ApiError> {
     if auth.role != "admin" {
         return Err(ApiError::Forbidden("Admin role required".into()));
@@ -146,14 +163,15 @@ pub async fn submit_kyc(
     crate::responsible_gaming::validate_adult(date)?;
     let tax_id = normalize_tax_id(&body.tax_id)?;
     let hash = tax_id_hash(&tax_id);
-    let duplicate: bool = sqlx::query_scalar(
-        "SELECT EXISTS(SELECT 1 FROM users WHERE kyc_tax_id_hash=$1 AND id<>$2::uuid)",
+    let owner_user_id: Option<String> = sqlx::query_scalar(
+        "SELECT id::text FROM users WHERE kyc_tax_id_hash=$1 AND id<>$2::uuid LIMIT 1",
     )
     .bind(&hash)
     .bind(&auth.user_id)
-    .fetch_one(&state.db)
+    .fetch_optional(&state.db)
     .await?;
-    if duplicate {
+    if let Some(owner_user_id) = owner_user_id {
+        record_duplicate_tax_id_attempt(&state.db, &auth.user_id, &owner_user_id).await;
         return Err(ApiError::Conflict(
             "Este CPF já está associado a outra conta".into(),
         ));
@@ -223,6 +241,75 @@ pub async fn list_kyc(
             })
             .collect(),
     ))
+}
+
+/// Registra a tentativa recusada (sinal de multiconta) para o admin ver.
+/// Falha ao gravar não muda a resposta dada ao jogador.
+async fn record_duplicate_tax_id_attempt(db: &sqlx::PgPool, user_id: &str, owner_user_id: &str) {
+    let result = sqlx::query("INSERT INTO audit_logs(user_id,action,metadata) VALUES($1,$2,$3)")
+        .bind(user_id)
+        .bind(KYC_DUPLICATE_TAX_ID_ACTION)
+        .bind(serde_json::json!({"existing_user_id": owner_user_id}))
+        .execute(db)
+        .await;
+    if let Err(err) = result {
+        tracing::warn!(error = %err, "failed to record KYC duplicate tax id attempt");
+    }
+}
+
+/// Tentativas dos últimos 90 dias, a mais recente primeiro.
+pub async fn fetch_duplicate_tax_id_attempts(
+    db: &sqlx::PgPool,
+) -> Result<Vec<AdminKycDuplicateAttempt>, sqlx::Error> {
+    type Row = (
+        String,
+        Option<String>,
+        Option<String>,
+        String,
+        Option<String>,
+        Option<String>,
+        Option<String>,
+        Option<String>,
+        i64,
+        OffsetDateTime,
+    );
+    let rows: Vec<Row> = sqlx::query_as(
+        "SELECT a.user_id,u.username,u.email,COALESCE(a.metadata->>'existing_user_id',''), \
+         o.username,o.email,o.kyc_status,o.kyc_tax_id_last4,COUNT(*)::bigint,MAX(a.created_at) \
+         FROM audit_logs a \
+         LEFT JOIN users u ON u.id::text=a.user_id \
+         LEFT JOIN users o ON o.id::text=a.metadata->>'existing_user_id' \
+         WHERE a.action=$1 AND a.created_at > NOW() - INTERVAL '90 days' \
+         GROUP BY a.user_id,a.metadata->>'existing_user_id',u.username,u.email, \
+         o.username,o.email,o.kyc_status,o.kyc_tax_id_last4 \
+         ORDER BY MAX(a.created_at) DESC LIMIT 200",
+    )
+    .bind(KYC_DUPLICATE_TAX_ID_ACTION)
+    .fetch_all(db)
+    .await?;
+    Ok(rows
+        .into_iter()
+        .map(|row| AdminKycDuplicateAttempt {
+            user_id: row.0,
+            username: row.1,
+            email: row.2,
+            owner_user_id: row.3,
+            owner_username: row.4,
+            owner_email: row.5,
+            owner_kyc_status: row.6,
+            tax_id_last4: row.7,
+            attempts: row.8,
+            last_attempt_at: row.9.to_rfc3339(),
+        })
+        .collect())
+}
+
+pub async fn list_kyc_duplicate_attempts(
+    RequireAuth(auth): RequireAuth,
+    State(state): State<AppState>,
+) -> Result<Json<Vec<AdminKycDuplicateAttempt>>, ApiError> {
+    require_admin(&auth)?;
+    Ok(Json(fetch_duplicate_tax_id_attempts(&state.db).await?))
 }
 
 pub async fn review_kyc(
