@@ -968,3 +968,24 @@ Conferido depois:
 Não conferido: o botão numa mesa de produção com jogadores (havia 0 assentos ativos na hora).
 
 Para voltar: rodar o mesmo script com `bc50404f906455d4ddbf6747444c0b8e8eed4eb6`; não há migration a desfazer.
+
+## Publicação: assento mantido com a mesa em 2 abas e aviso com o número de bots — 15/12/2026
+
+Publicado `7dd2c9e7f3557be089fbe411a1678b45483230c9` (merge do #98) às **07:03:58 UTC de 15/12 (04:03 em São Paulo)**, por ordem do proprietário («pode fazer commit, push e deploy»).
+O `vps-release-attested.sh` foi rodado por esta sessão via SSH; antes, o disco da VPS estava em 61% e havia 0 jogadores nas mesas.
+O Rust CI e o Container Supply Chain ficaram verdes no próprio `7dd2c9e7`; o CI da PR passou inteiro.
+Saída: `DEPLOY_OK`, 1 «Migrations applied», 0 linhas ERROR no boot e `.env` preservado.
+Migrations: 80, sem migration nova.
+Origem: achados do teste dos selos em produção, com a conta de teste `teste_selos` no Treino grátis.
+Mudança:
+- mesa cash: o `TableActor` conta os sockets de cada jogador, e só a queda do último abre a graça de 45 s;
+- falha ao mandar o `welcome` agora avisa a mesa (`Disconnect`);
+- aviso da mesa com o número de bots da casa, no singular ou no plural;
+- painel de bots: o atalho «Mesa 2-2-2-2» preenche o «Quantos», e o erro aparece ao lado de «Ligar bots».
+Conferido depois:
+- com a conta de teste sentada, 2 sockets abertos e 1 fechado, a rota de perfis seguiu com 200 (sentada) 60 s depois; a saída devolveu as 2.500 fichas;
+- o JS servido tem o aviso no plural («bots da casa.»).
+
+Não conferido: o aviso na tela de uma mesa com vários bots, e o mesmo caso das 2 abas no torneio (fica de fora desta mudança).
+
+Para voltar: rodar o mesmo script com `b8bcdec7841aa92d23add2c98bcb90bc71d5e45c`; não há migration a desfazer.
