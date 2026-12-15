@@ -4,7 +4,6 @@ import { LiveHandShowcase } from "./LiveHandShowcase";
 import type { HandScene, PinId } from "./pineappleHand3dScene";
 import {
   actionBar,
-  CHIP_VALUES,
   DEALER,
   HERO,
   SEAT_NAMES,
@@ -38,7 +37,7 @@ function seatState(table: TableState, seat: Seat, active?: Seat): string {
   return active === seat ? " active" : "";
 }
 
-/** Placa do jogador com o desenho da mesa real: avatar em cima, nome e fichas embaixo; a última ação, na borda. */
+/** Placa do jogador com o desenho da mesa real: avatar em cima, nome e fichas embaixo; a última ação, logo abaixo da placa. */
 function SeatPin({ seat, table, active, pinRef }: { seat: Seat; table: TableState; active?: Seat; pinRef: (el: HTMLDivElement | null) => void }) {
   const hero = seat === HERO;
   const name = SEAT_NAMES[seat];
@@ -201,15 +200,6 @@ export function PineappleHand3D() {
           ))}
           <div ref={pinRef("pot")} className={`ph3d-pin ph3d-pot${table.winner || !total ? " is-gone" : ""}`}>
             Pote total <strong>{chips(total)}</strong>
-          </div>
-          <div className="ph3d-legend">
-            {/* O mesmo texto da face da ficha, da menor para a maior. */}
-            {CHIP_VALUES.filter(v => v.value >= 100).reverse().map(v => (
-              <span key={v.value}>
-                <i style={{ background: v.color }} />
-                {v.label}
-              </span>
-            ))}
           </div>
         </div>
         {mode !== "ready" && <p className="ph3d-loading">Preparando a mesa…</p>}
