@@ -11,7 +11,7 @@ Leia em voz alta em 4 minutos. Se alguém pedir “prova”, o site e o reposit�
 
 ## 1. O que é
 
-Zero Tilt é uma **sala de pôquer recreativa**, feita do zero (não é skin em cima de cassino). Motor e API em **Rust**, tela em **TypeScript**. Inspiração de mesa: Full Tilt clássico, em português de verdade.
+Zero Tilt é uma **sala de pôquer recreativa**, feita do zero (não é skin em cima de cassino). Motor e API em **Rust**, tela em **TypeScript**. Mesa de visual clássico, em português de verdade.
 
 A tese tem três pernas:
 

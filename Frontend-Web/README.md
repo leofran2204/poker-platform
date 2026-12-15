@@ -4,7 +4,7 @@ Interface do jogador e painel B2B em **TypeScript + React + Vite + Tailwind CSS*
 
 ## Direção visual
 
-- Inspiração **Full Tilt** clássico: feltro verde, rail dourado, lobby tabular denso
+- Visual clássico de mesa: feltro verde, rail dourado, lobby tabular denso
 - Mesa (decisão do proprietário em 20/11/2026, inspirada nas mesas de app atuais, sem copiar marca): placa do jogador com avatar, nome e fichas; cartas dos adversários pequenas e sobrepostas saindo de trás da placa; cartas do herói em leque, maiores, mostrando o canto; comunitárias em destaque; barra de tempo sob a placa de quem está na vez (verde no tempo normal, dourada na reserva, vermelha nos últimos 10 s; decisão de 21/11/2026) com o "Pote total" (pote + apostas da rodada) acima; selo de troca ("Trocou 1", "Manteve", "Descartou") abaixo da placa. Os vídeos da Academy (`ZeroTiltCurso/editorial/motion/src/videos/HandTable.tsx`) seguem o mesmo desenho.
 - Acabamento **moderno** (espaçamento, tipografia Segoe/Tahoma, botões sólidos)
 - Evitar estética “IA genérica” (glassmorphism excessivo, gradientes neon, emojis de marketing)

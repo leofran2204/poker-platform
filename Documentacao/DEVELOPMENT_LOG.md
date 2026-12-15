@@ -162,7 +162,7 @@
 
 | Item | Detalhe |
 |------|---------|
-| **Objetivo** | Barra no tom felt/gold (sem branco), bloco Zero Tilt sem Full Tilt, H2 fontes e notícias com foto oficial |
+| **Objetivo** | Barra no tom felt/gold (sem branco), bloco Zero Tilt sem marca de terceiros, H2 fontes e notícias com foto oficial |
 | **Frontend** | `index.css` scrollbar `thin #5a4a1a #0a1f0a` + `*::-webkit-scrollbar` felt/gold; `HomePage.tsx` `Sem tilt. Só pôquer.` + `Mente fria/Jogo limpo/Feito para evoluir`; `articleFetch.ts` `placeholder/728x90` filtrado + 3 proxies + `og:image:secure_url`; `NewsTips.tsx` `enclosure` + `correctPtOrthography` para todo RSS futuro |
 | **Fix** | Barra branca → felt/gold; `A♠` fantasma em “todas as mesas” (case-sensitive cards); `dealers em todas as mesas` sem imagem no meio |
 | **Testes** | `tsc -b` + `vite build` 60 módulos 324KB + `cargo fmt` PASS |
@@ -329,7 +329,7 @@
 |------|---------|
 | **API** | `password_confirm`; status `pending_email_verification`; `POST /api/auth/verify-email` e `/resend-verification` |
 | **Migration** | `015_email_verification.sql` (códigos hash SHA-256, TTL 15 min) |
-| **E-mail** | Template boas-vindas Full Tilt; provider **resend** no deploy demo (2026-08-05); `log` em lab/testes |
+| **E-mail** | Template boas-vindas feltro e dourado; provider **resend** no deploy demo (2026-08-05); `log` em lab/testes |
 | **Flag** | `REQUIRE_EMAIL_VERIFICATION` (padrão true em runtime; false nos testes) |
 | **Front** | Confirmar senha; página `/verify-email`; login redireciona se pendente |
 | **Join mesa** | JWT só com conta `active` |
@@ -341,7 +341,7 @@
 | Item | Detalhe |
 |------|---------|
 | **Decisão** | Abandonar regra “100% Rust no frontend”. UI canônica em **TypeScript + React + Vite + Tailwind** (`Frontend-Web/`). |
-| **Visual** | Skin moderna inspirada no **Full Tilt** (felt, rail dourado, lobby tabular) — sem estética genérica de landing “AI”. |
+| **Visual** | Skin moderna de visual clássico (felt, rail dourado, lobby tabular) — sem estética genérica de landing “AI”. |
 | **Deploy** | `docker-compose` → `Frontend-Web/Dockerfile`; `Frontend-Dioxus/` marcado legado. |
 | **Docs** | `ARQUITETURA_MOTOR.md` v4.0, BUSINESS_RULES, README, DASHBOARD, STATUS_OPERACIONAL, QUALITY, CRONOGRAMA. |
 | **Regulação** | Trilho de compliance / real-money planejado para **janeiro de 2027**. |
@@ -534,7 +534,7 @@
 - **2 páginas atualizadas** em `Frontend-Dioxus/src/pages/`:
   - `login.rs` — `AuthFlow` enum (Login/MfaRequired/Success/Error) com `use_signal` para gerenciar estado do fluxo. Renderiza `LoginForm` ou `MfaInput` conforme estado. Navega para lobby em sucesso via `use_navigator()`
   - `register.rs` — Renderiza `RegisterForm`, valida senha e confirmação, navega para login em sucesso
-- **CSS puro (~100 linhas)** adicionado em `assets/index.html` com visual Full Tilt Poker (inputs escuros, botões dourados, feedback visual de erro/sucesso)
+- **CSS puro (~100 linhas)** adicionado em `assets/index.html` com visual clássico de feltro (inputs escuros, botões dourados, feedback visual de erro/sucesso)
 - **`components/mod.rs` atualizado** — declara `login_form`, `register_form`, `mfa_input`
 - **`pages/mod.rs` atualizado** — re-exporta `login`, `register`
 - **Lições aprendidas:**
@@ -691,7 +691,7 @@
 ---
 *Próximo passo: Commit + push das alterações.*
 
-### [12] 🎰 Componentes de Lobby — 5 Componentes Dioxus + CSS Puro Full Tilt Poker (2026-07-12)
+### [12] 🎰 Componentes de Lobby — 5 Componentes Dioxus + CSS Puro de Feltro (2026-07-12)
 **O que foi feito:**
 - **5 componentes criados** em `Frontend-Dioxus/src/components/`:
   - `table_card.rs` — Card de mesa com GameType (Cash/Tournament), blinds (R$0.25/R$0.50), ocupação (3/9), 7 testes
@@ -699,7 +699,7 @@
   - `join_button.rs` — Botão Entrar/Cheia/Assistir com estados (Available/Full/Watching), 5 testes
   - `player_count.rs` — Contador visual X/Y com barra de progresso colorida (verde/amarelo/vermelho), 8 testes
   - `lobby_list.rs` — Lista combinando TableCard + PlayerCount + JoinButton com filtros, 5 testes
-- **CSS puro (~250 linhas)** em `assets/index.html` com visual Full Tilt Poker:
+- **CSS puro (~250 linhas)** em `assets/index.html` com visual clássico de feltro:
   - Dark felt background (#1a3a1a), gold accents (#8b6914), red felt (#2d1a1a)
   - Table cards com bordas douradas, hover effects, gradientes
   - Filtros com chips visuais, botões com estados (entrar/cheia/assistir)

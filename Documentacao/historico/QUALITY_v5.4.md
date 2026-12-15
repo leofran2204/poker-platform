@@ -226,7 +226,7 @@ Na próxima aula, revisão rápida dos conceitos do tópico anterior antes de av
 | Métrica               | Valor                                                                  |
 |-----------------------|------------------------------------------------------------------------|
 | **Linguagem**         | Rust (motor + API) + TypeScript (SPA)                                 |
-| **Frontend**          | React 18 + Vite + Tailwind (`Frontend-Web`) — Full Tilt skin          |
+| **Frontend**          | React 18 + Vite + Tailwind (`Frontend-Web`) — skin própria            |
 | **Testes totais**     | 1.813 testes determinísticos no Motor-Rust; perfil autorizado com 79 cenários de carga adicionais |
 | **Estresse API/WS**   | **1.000.800 mensagens WebSockets** em 100 mesas + 50 Red Team workers  |
 | **Módulos do motor**  | 10 módulos principais                                                  |

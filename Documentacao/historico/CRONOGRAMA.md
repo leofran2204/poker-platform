@@ -18,7 +18,7 @@
 ```
 FASE 1 ████████████████████████████ 100%  Fundação (docs + regras + stack)
 FASE 2 ████████████████████████████ 100%  Motor de Jogo Rust + API Axum (1.904 testes + 1M Fuzzing)
-FASE 3 ████████████████████████████ 100%  Front-end canônico TypeScript Full Tilt (`Frontend-Web`; S11→S24). Dioxus = histórico.
+FASE 3 ████████████████████████████ 100%  Front-end canônico TypeScript (`Frontend-Web`; S11→S24). Dioxus = histórico.
 FASE 4 ████████████████████████████ 100%  Infraestrutura (Docker + Caddy HTTPS LE em VPS + CI/CD)
 FASE 5 ████████████████████████████ 100%  Segurança & Pagamentos (TLS LE + JWT + MFA + Hardening + PIX mock + Resend e-mail)
 FASE 6 ████████████████████████████ 100%  IA Antifraude & Analytics (BotDetector + Collusion + Prometheus + Red Team 50w)
@@ -83,7 +83,7 @@ FASE 7 ████████████████████████�
 | 3.4  | Toolchain GNU configurado (rust-toolchain.toml)   | 2026-07-03 | ✅          | —           |
 | 3.5  | **Roteamento** (dioxus-router 0.6, 4 rotas + Navbar, 2 testes) | 2026-07-11 | ✅          | —           |
 | 3.6  | **Componentes de Mesa** (7 componentes, 22 testes) | 2026-07-11 | ✅          | —           |
-| 3.7  | **Componentes de Lobby** (5 componentes, 34 testes, CSS Full Tilt) | 2026-07-12 | ✅          | —           |
+| 3.7  | **Componentes de Lobby** (5 componentes, 34 testes, CSS de feltro) | 2026-07-12 | ✅          | —           |
 | 3.8  | **Componentes de Auth** (login, registro, MFA, 61 testes) | 2026-07-12 | ✅          | —           |
 | 3.9  | **Integração API ↔ Front** (WebSockets `WsClient` stateful) | 2026-07-17 | ✅          | —           |
 | 3.10 | **Modais PIX (Depósito & Saque)** (`DepositModal` & `WithdrawModal`) | 2026-07-22 | ✅          | —           |
@@ -183,7 +183,7 @@ FASE 7 ████████████████████████�
 2026-09-01 ██  S20 — Big Blind Ante 26 níveis (032) ante morto + 1828 Motor + 35 API + VPS 4/4 healthy
 2026-09-01 ██  S20b — História completa (8+7 blocos) + PT-BR normalizado + Dica do Pró
 2026-09-01 ██  S20c — UI polimento: laterais com história, sem vazios login, sem painel duplicado, sem A♠, fontes H2
-2026-09-01 ██  S20d — Polimento total: barra felt/gold, Zero Tilt sem Full Tilt, H2 revisado, notícias com foto oficial
+2026-09-01 ██  S20d — Polimento total: barra felt/gold, Zero Tilt sem marca de terceiros, H2 revisado, notícias com foto oficial
 2026-09-04 ██  S21 — Texas rename (035) + FT 8 (036) + Omaha 5/Pineapple 6 (037) + scheduled 21:30 + seats (038) + SD 8-max (039) + 040 fixo + ranking trips>straight + Pix Leofran + saque 24h + sim 100k/mesa + VPS 2h 980 mãos R$135
 2026-09-04 ██  S21b — PM 150+150 sem rebuy (041/044) + cash→150 (042) + restore MTT (043) + Dockerfile cache build ~20s + validado fim a fim
 2026-09-07 ██  S22 — 3 mesas/torneio + caps (048) + fee 15% + total_fees (049) + ator MTT + run-out + halt auditável + bots MTT + 1º campeão ao vivo

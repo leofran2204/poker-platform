@@ -42,7 +42,7 @@ Zero Tilt escolhe o lado difícil:
 | Catálogo **curto** e frentes **fixas** | Não precisa “escolher stake até quebrar” | Liquidez concentrada (o único problema do pôquer) |
 | **Texas Short Deck**, **Omaha 4** e **Brazilian Pineapple** nativos no motor | Mais formatos sem misturar as regras | Diferenciação vs. “só NL Hold’em 100bb” |
 | Big Blind Ante (26 níveis) nos MTT | Torneio moderno, sem ante morto bagunçando pote | Formato que o jogador de 2020+ já espera |
-| Skin Full Tilt, PT-BR de verdade | Nostalgia + clareza (não Google Translate) | Identidade; não é mais um skin cinza |
+| Skin clássica de feltro, PT-BR de verdade | Nostalgia + clareza (não Google Translate) | Identidade; não é mais um skin cinza |
 | Dica do Pró + história do pôquer (8 capítulos mundo + 7 Brasil) | A sala ensina em vez de só extrair | Recreacional fica; regular não se sente otário |
 | Play Money ≠ Jogo Real | Treina sem misturar salário | Risco reputacional menor até a licença |
 
