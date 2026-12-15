@@ -546,6 +546,21 @@ async fn test_websocket_ticket_without_token_returns_401() {
 }
 
 #[tokio::test]
+async fn test_watch_ticket_without_token_returns_401() {
+    // Assistir exige login (decisão do dono, 15/12/2026).
+    let app = poker_api::build_router(make_test_state());
+    let (status, _) = send_request(
+        app,
+        Method::POST,
+        "/api/lobby/tables/00000000-0000-0000-0000-000000000000/watch-ticket",
+        None,
+    )
+    .await;
+
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+}
+
+#[tokio::test]
 async fn test_admin_table_routes_without_token_return_401() {
     let create_body = serde_json::json!({
         "name": "R$ 1/2",

@@ -25,6 +25,10 @@ pub struct WebSocketTicket {
     pub username: String,
     pub table_id: String,
     pub expires_at: i64,
+    /// Ticket de quem só assiste (botão «Assistir», 15/12/2026): não senta,
+    /// não age e vê a mesa como um adversário (cartas fechadas escondidas).
+    #[serde(default)]
+    pub spectator: bool,
 }
 
 /// AppState is wrapped in `Arc` and shared across all Axum handlers.

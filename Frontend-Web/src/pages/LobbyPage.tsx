@@ -410,18 +410,31 @@ export function LobbyPage() {
                         <dd>{deckTypeLabel(t)}</dd>
                       </div>
                     </dl>
-                    <button
-                      type="button"
-                      className={full ? "zt-btn-secondary w-full" : "zt-btn-primary w-full"}
-                      disabled={joiningId === t.id}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        if (full) void handleWaitlist(t);
-                        else void handleJoin(t);
-                      }}
-                    >
-                      {joiningId === t.id ? "Entrando…" : full ? "Entrar na fila" : "Sentar na mesa"}
-                    </button>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        className={`${full ? "zt-btn-secondary" : "zt-btn-primary"} min-w-0 flex-1 whitespace-nowrap px-3`}
+                        disabled={joiningId === t.id}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (full) void handleWaitlist(t);
+                          else void handleJoin(t);
+                        }}
+                      >
+                        {joiningId === t.id ? "Entrando…" : full ? "Entrar na fila" : "Sentar na mesa"}
+                      </button>
+                      {/* Espiar uma mesa em andamento sem sentar (15/12/2026): cartas fechadas não aparecem. */}
+                      {t.players > 0 && (
+                        <Link
+                          to={`/table/${t.id}?assistir=1`}
+                          className="zt-btn-secondary shrink-0 whitespace-nowrap px-3"
+                          title="Ver a mesa sem sentar. As cartas fechadas não aparecem."
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          👁 Assistir
+                        </Link>
+                      )}
+                    </div>
                   </motion.article>
                 );
               })}

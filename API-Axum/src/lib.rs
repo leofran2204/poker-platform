@@ -95,6 +95,7 @@ pub fn track_websocket_connection() -> WebSocketConnectionGuard {
 ///   - POST /api/lobby/join
 ///   - POST /api/lobby/leave
 ///   - POST /api/lobby/tables/:id/ws-ticket (short-lived WebSocket ticket)
+///   - POST /api/lobby/tables/:id/watch-ticket (ticket to watch a running table)
 ///   - GET  /api/lobby/tables/:id/profiles (perfil de estilo de quem está sentado)
 ///   - POST /api/tournament/register
 ///   - POST /api/tournament/rebuy
@@ -383,6 +384,16 @@ pub fn build_router(state: AppState) -> Router {
             post(lobby::leave_table).route_layer(
                 from_extractor_with_state::<RequireAuth, AppState>(state.clone()),
             ),
+        )
+        .route(
+            "/api/lobby/tables/:id/watch-ticket",
+            post(websocket::create_watch_ticket)
+                .route_layer(from_extractor_with_state::<RequireAuth, AppState>(
+                    state.clone(),
+                ))
+                .route_layer(from_extractor_with_state::<EnforceRateLimit, AppState>(
+                    state.clone(),
+                )),
         )
         .route(
             "/api/lobby/tables/:id/ws-ticket",

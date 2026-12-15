@@ -51,6 +51,11 @@ pub enum PlayerCommand {
     GetTableInfo {
         respond_to: mpsc::Sender<serde_json::Value>,
     },
+    /// Estado atual da mesa (o mesmo `table_state` do broadcast), para quem
+    /// acabou de chegar só para assistir. Não muda nada na mesa.
+    GetState {
+        respond_to: mpsc::Sender<serde_json::Value>,
+    },
     /// Mantém o assento; não joga a próxima mão. Sem timer de cash-out.
     SetSitting {
         player_id: String,
@@ -443,6 +448,9 @@ impl TableActor {
             PlayerCommand::GetTableInfo { respond_to } => {
                 let info = self.get_table_info_json();
                 let _ = respond_to.send(info).await;
+            }
+            PlayerCommand::GetState { respond_to } => {
+                let _ = respond_to.send(self.state_payload()).await;
             }
             PlayerCommand::SetSitting { player_id, sitting } => {
                 self.handle_set_sitting(player_id, sitting);
@@ -1432,6 +1440,11 @@ impl TableActor {
     }
 
     pub(crate) fn broadcast_state(&self) {
+        let _ = self.tx_broadcast.send(self.state_payload());
+    }
+
+    /// O `table_state` sem filtro; cada socket filtra o seu (`filter_table_state`).
+    pub(crate) fn state_payload(&self) -> serde_json::Value {
         let mut players_json = Vec::new();
         let mut community_cards = Vec::new();
         let mut stage = "waiting".to_string();
@@ -1533,7 +1546,7 @@ impl TableActor {
             "fair": self.fair.state_json(self.game_loop.as_ref())
         });
 
-        let _ = self.tx_broadcast.send(state_payload);
+        state_payload
     }
 
     /// Salva um snapshot do estado atual da mesa no Redis (TTL de 1 hora)

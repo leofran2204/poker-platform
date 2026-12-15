@@ -1439,10 +1439,14 @@
     height: 15px;
     border-radius: 9999px;
     transform: translate(-50%, -50%);
-    border: 2px solid rgba(255, 255, 255, 0.28);
-    background: rgba(10, 16, 13, 0.85);
+    /* Lugar vazio claro e tracejado, como na mesa grande (03/12/2026). A bolinha escura
+       de antes parecia um buraco no feltro (proprietário, 15/12/2026). */
+    border: 1.5px dashed rgba(247, 241, 227, 0.8);
+    background: rgba(247, 241, 227, 0.2);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
   }
   .zt-mini-seat.on {
+    border-style: solid;
     border-color: #f3e6bf;
     background: #e6cf8f;
   }
