@@ -182,7 +182,7 @@ export function Layout() {
         <div className="zt-nav-inner">
           <div className="flex min-w-0 items-center gap-3">
             <NavLink to={authed ? "/curso" : "/"} className="zt-brand shrink-0">
-              <BrandMark />
+              <BrandMark size={64} className="zt-brand-mark" />
               Zero Tilt
             </NavLink>
             <OnlinePresenceNav />

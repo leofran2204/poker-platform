@@ -110,7 +110,8 @@ fn teaser_script_matches_the_engine_hand() {
         .iter()
         .map(|m| m[1].as_str().unwrap().to_string())
         .collect();
-    assert_eq!(metrics, ["R$ 301,50", "− R$ 1,50", "R$ 300,00", "R$ 75,00"]);
+    // Os vídeos mostram fichas, sem «R$» (decisão do dono, 10/12/2026).
+    assert_eq!(metrics, ["301,50", "− 1,50", "300,00", "75,00"]);
     let payout = scene(&script, "d06");
     assert_eq!(payout["visual"]["pot"], 30000);
     let awards: Vec<(i64, u64)> = payout["visual"]["events"]
@@ -319,5 +320,81 @@ fn pineapple_turn_all_in_returns_35_percent_of_the_net_pot() {
         .iter()
         .map(|m| m[1].as_str().unwrap().to_string())
         .collect();
-    assert_eq!(metrics, ["R$ 60,00", "− R$ 3,00", "R$ 57,00", "R$ 19,95"]);
+    // Os vídeos mostram fichas, sem «R$» (decisão do dono, 10/12/2026).
+    assert_eq!(metrics, ["60,00", "− 3,00", "57,00", "19,95"]);
+}
+
+/// v6 (14/12/2026): a mesma mão com troca e descarte em rodadas completas antes das apostas.
+/// A ordem das ações muda, as cartas não: o Loss Deflator devolve os mesmos 35% a Ana.
+#[test]
+fn pineapple_v6_turn_all_in_returns_the_same_35_percent() {
+    use poker_engine::types::PineappleRule;
+    let config = TableConfig::new(50, 500, 500)
+        .with_small_blind(50)
+        .with_poker_variant(PokerVariant::PineappleDraw)
+        .with_pineapple_rule(PineappleRule::V6)
+        .with_rake_cap_schedule(RakeCapSchedule {
+            heads_up: 150,
+            three_to_four: 300,
+            five_plus: 500,
+        });
+    let mut game = GameLoop::new(
+        config,
+        "rules-loss-deflator-v6".into(),
+        "PM · Brazilian Pineapple 0,50".into(),
+        GameType::Cash,
+    );
+    for (id, stack) in [
+        ("Ana", 3000),
+        ("Beto", 3000),
+        ("Caio", 7500),
+        ("Duda", 7500),
+    ] {
+        game.add_player(id.into(), stack);
+    }
+    game.set_dealer(3);
+    game.start_hand_with_deck(deck(&[
+        "Ks", "Qc", "8s", "Ac", "Kd", "Jc", "6h", "4s", "7c", "4d", "3c", "2d", "Jd", "Kh", "9s",
+        "2c", "3h", "Js", "5d", "Qs", "Td",
+    ]))
+    .unwrap();
+    for (id, mv) in [
+        ("Caio", PlayerMove::Fold),
+        ("Duda", PlayerMove::Fold),
+        ("Ana", PlayerMove::Raise(150)),
+        ("Beto", PlayerMove::Raise(350)),
+        ("Ana", PlayerMove::Call),
+        // Flop: rodada de troca (Ana mantém, Beto troca o quatro), depois as apostas.
+        ("Ana", PlayerMove::Keep),
+        ("Beto", PlayerMove::Swap(2)),
+        ("Ana", PlayerMove::Bet(700)),
+        ("Beto", PlayerMove::Call),
+        // Turn: rodada de troca, rodada de descarte aberto e só então Ana vai all-in.
+        ("Ana", PlayerMove::Keep),
+        ("Beto", PlayerMove::Keep),
+        ("Ana", PlayerMove::Discard(Some(2))),
+        ("Beto", PlayerMove::Discard(Some(2))),
+        ("Ana", PlayerMove::AllIn),
+        ("Beto", PlayerMove::Call),
+    ] {
+        game.player_action(id, mv.clone())
+            .unwrap_or_else(|e| panic!("{id} {mv:?}: {e:?}"));
+    }
+    assert!(game.state.is_finished);
+    let result = game.resolve_hand().unwrap();
+    let deflator = result
+        .loss_deflator
+        .clone()
+        .expect("Ana recebe o Loss Deflator");
+    assert_eq!(result.pots.iter().map(|p| p.amount).sum::<u64>(), 6000);
+    assert_eq!(result.rake, 300);
+    assert!(
+        (deflator.loser_equity - 40.0 / 44.0).abs() < 1e-9,
+        "equity {}",
+        deflator.loser_equity
+    );
+    assert_eq!(deflator.tier, LossDeflatorTier::ThirtyFivePercent);
+    assert_eq!(deflator.cashback, 1995);
+    assert_eq!(result.payouts["Beto"], 3705);
+    assert_eq!(result.payouts["Ana"], 1995);
 }

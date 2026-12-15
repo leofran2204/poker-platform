@@ -1,0 +1,92 @@
+/* Mão do Brazilian Pineapple em 3D na home (PineappleHand3D). */
+.ph3d { width: 100%; }
+.ph3d-frame {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  min-height: 240px;
+  overflow: hidden;
+  border: 1px solid #22483a;
+  border-radius: 14px;
+  background: radial-gradient(ellipse at 50% 40%, #1c4a39 0%, #10291f 70%, #0b1f17 100%);
+  box-shadow: 0 1px 2px #0000000f, 0 12px 32px #0f2a2014;
+}
+.ph3d-canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
+.ph3d-canvas:active { cursor: grabbing; }
+/* Placas e «Pote total» em HTML, presos a pontos da mesa pela cena (14/12/2026). O desenho da placa
+   vem da mesa real (.zt-seat-plate em index.css); aqui só o tamanho e o posicionamento. */
+.ph3d-pin { position: absolute; top: 0; left: 0; pointer-events: none; will-change: transform; }
+.ph3d-frame:not(.is-ready) .ph3d-pin { visibility: hidden; }
+.ph3d-seat { --zt-av-size: 46px; }
+.ph3d-seat .zt-seat-info { min-width: 88px; }
+.ph3d-seat .zt-seat-plate { transition: opacity 0.4s, filter 0.4s; }
+.ph3d-pot {
+  padding: 3px 12px; border-radius: 999px; border: 1px solid #ecd99a59;
+  background: #081a13d9; color: #f3ecdc; font-size: 13px; white-space: nowrap; transition: opacity 0.4s;
+}
+.ph3d-pot strong { color: #ecd99a; font-variant-numeric: tabular-nums; }
+.ph3d-pot.is-gone { opacity: 0; }
+/* Apostas e ações (14/12/2026): o valor aparece quando as fichas chegam na frente do jogador; a última
+   ação encosta na borda de baixo da placa, sem mudar a altura dela; a legenda diz o valor de cada cor. */
+.ph3d-bet {
+  padding: 1px 8px; border-radius: 999px; background: #081a13e6; border: 1px solid #ecd99a59;
+  color: #ecd99a; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap;
+  transition: opacity 0.25s 0.45s;
+}
+.ph3d-bet.is-gone { opacity: 0; transition-delay: 0s; }
+.ph3d-seat .zt-seat-plate { position: relative; }
+.ph3d-act {
+  position: absolute; z-index: 3; left: 50%; bottom: 0; transform: translate(-50%, 55%);
+  animation: ph3d-act-in 0.25s ease-out;
+}
+@keyframes ph3d-act-in { from { opacity: 0; transform: translate(-50%, 85%); } }
+.ph3d-legend {
+  position: absolute; left: 12px; bottom: 10px; display: flex; gap: 8px; padding: 4px 9px; border-radius: 999px;
+  background: #081a13d9; color: #f3ecdc; font-size: 11px; font-variant-numeric: tabular-nums;
+}
+.ph3d-legend span { display: inline-flex; align-items: center; gap: 4px; }
+.ph3d-legend i {
+  width: 12px; height: 12px; border-radius: 50%; border: 2px dashed #f6f1e4;
+}
+@media (prefers-reduced-motion: reduce) { .ph3d-act { animation: none; } }
+.ph3d-loading {
+  position: absolute; inset: 0; display: grid; place-items: center; margin: 0;
+  color: #d9e6df; font-size: 14px;
+}
+.ph3d-street {
+  position: absolute; top: 12px; left: 12px; padding: 4px 10px; border-radius: 999px;
+  background: #081a13d9; color: #e8c877; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+}
+/* Barra da vez (14/12/2026): os botões são os da mesa 2D antiga (.hp-live-btn, em live-hand.css),
+   numa faixa escura grudada embaixo da mesa; a altura é fixa para a página não pular. */
+.ph3d-actions {
+  display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px;
+  min-height: 48px; margin-top: 8px; padding: 7px 10px; border-radius: 12px;
+  background: #0b1d16; border: 1px solid #22483a;
+}
+.ph3d-actions-who { margin-right: auto; color: #e8c877; font-size: 13px; font-weight: 800; letter-spacing: 0.03em; }
+.ph3d-bar { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.ph3d-caption { margin: 0; min-height: 3.2em; color: var(--lt-ink, #13261e); font-size: 15px; line-height: 1.6; }
+.ph3d-controls { display: flex; flex: none; align-items: center; gap: 6px; }
+.ph3d-controls button {
+  display: grid; place-items: center; width: 40px; height: 40px; border: 1.5px solid var(--lt-accent, #0d6b4b);
+  border-radius: 50%; color: var(--lt-accent, #0d6b4b); font-size: 18px; line-height: 1; background: transparent;
+}
+.ph3d-controls button:hover:not(:disabled) { background: var(--lt-accent, #0d6b4b); color: #fff; }
+.ph3d-controls button:disabled { opacity: 0.35; cursor: default; }
+.ph3d-controls button:focus-visible { outline: 2px solid var(--lt-accent, #0d6b4b); outline-offset: 2px; }
+.ph3d-count { min-width: 34px; color: var(--lt-muted, #5b6b63); font-size: 13px; font-variant-numeric: tabular-nums; text-align: right; }
+@media (max-width: 639px) {
+  .ph3d-frame { aspect-ratio: 7 / 6; }
+  .ph3d-seat { --zt-av-size: 32px; }
+  .ph3d-seat .zt-seat-info { min-width: 58px; }
+  .ph3d-pot { padding: 1px 8px; font-size: 10.5px; }
+  .ph3d-bet { padding: 0 6px; font-size: 10px; }
+  .ph3d-act { font-size: 9.5px; padding: 0 6px; }
+  .ph3d-legend { top: 38px; bottom: auto; left: 6px; gap: 5px; padding: 2px 6px; font-size: 9.5px; }
+  .ph3d-legend i { width: 9px; height: 9px; border-width: 1.5px; }
+  .ph3d-actions { gap: 4px; min-height: 42px; padding: 5px 6px; }
+  .ph3d-actions-who { font-size: 11px; }
+  .ph3d-actions .hp-live-btn { min-width: 0; padding: 5px 8px; font-size: 11.5px; }
+  .ph3d-bar { flex-direction: column; }
+  .ph3d-controls { align-self: flex-end; }
+}

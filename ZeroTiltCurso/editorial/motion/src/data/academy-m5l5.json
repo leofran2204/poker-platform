@@ -4,7 +4,7 @@
  "voice": "pt-BR-MacerioMultilingualNeural",
  "rate": "-3%",
  "fps": 30,
- "bettingRuleVersion": "pineapple_draw_v5",
+ "bettingRuleVersion": "pineapple_draw_v6",
  "lesson": "m5l5",
  "scenes": [
   {
@@ -25,7 +25,7 @@
    "id": "m5l5-02",
    "chapter": "Formação da mão",
    "title": "Uma carta da mão já basta",
-   "voice": "Com duas cartas na mão, você forma a melhor mão de cinco como no Texas Hold’em: pode usar as duas, uma só ou nenhuma. Aqui, no turn, as quatro cartas da mesa são de copas, e Ana tem o Ás de copas: o flush mais alto possível. Não há o que melhorar, então ela mantém as três e descarta um sete. Uma carta da mão já basta para o flush.",
+   "voice": "Com duas cartas na mão, você forma a melhor mão de cinco como no Texas Hold’em: pode usar as duas, uma só ou nenhuma. Aqui, no turn, as quatro cartas da mesa são de copas, e Ana tem o Ás de copas: o flush mais alto possível. Não há o que melhorar: na rodada de troca, ela mantém as três, como os outros. Na rodada de descarte, ela larga um sete. Uma carta da mão já basta para o flush.",
    "visual": {
     "mode": "hand",
     "dealer": 3,
@@ -83,10 +83,28 @@
       "player": 0
      },
      {
+      "type": "keep",
+      "player": 1
+     },
+     {
+      "type": "keep",
+      "player": 2
+     },
+     {
       "type": "discard",
-      "cue": "descarta um sete",
+      "cue": "ela larga um sete",
       "player": 0,
       "position": 1
+     },
+     {
+      "type": "discard",
+      "player": 1,
+      "position": 2
+     },
+     {
+      "type": "discard",
+      "player": 2,
+      "position": 2
      },
      {
       "type": "highlight",
@@ -104,8 +122,8 @@
       "text": "Flush de copas com o Ás"
      }
     ],
-    "rule": "pineapple_draw_v5",
-    "banner": "Turn · descarte"
+    "rule": "pineapple_draw_v6",
+    "banner": "Turn · troca e descarte"
    }
   },
   {
@@ -198,7 +216,7 @@
       "label": "Divide o pote"
      }
     ],
-    "rule": "pineapple_draw_v5",
+    "rule": "pineapple_draw_v6",
     "banner": "Showdown"
    },
    "padAfter": 1.4

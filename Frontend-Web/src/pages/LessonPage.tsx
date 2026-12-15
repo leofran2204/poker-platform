@@ -4,10 +4,11 @@ import { fetchCourseMaterial, fetchCourseProgress, saveCourseProgress, type Cour
 import { CourseQuiz, CourseReview } from "@/components/CourseQuiz";
 import { CourseSources } from "@/components/CourseSources";
 import { CourseSurpriseCheck } from "@/components/CourseSurpriseCheck";
+import { CourseVideoGate } from "@/components/CourseVideoGate";
 import { CourseVideoPlayer } from "@/components/CourseVideoPlayer";
 import { LessonNotebook } from "@/components/LessonNotebook";
 import { TipRichText } from "@/components/TipRichText";
-import { allLessons, findLesson, isLessonUnlocked, isMembersOnlyVideo, lessonFormat, lessonPrerequisites, moduleOfLesson, PASS_SCORE } from "@/lib/course";
+import { allLessons, findLesson, isLessonUnlocked, isMembersOnlyLesson, isMembersOnlyVideo, lessonFormat, lessonPrerequisites, moduleOfLesson, PASS_SCORE } from "@/lib/course";
 import { isAuthenticated } from "@/lib/auth";
 import { TRAINING } from "@/lib/academy";
 import { clock, MAX_COUNTED_RATE, useLessonWatch } from "@/lib/useLessonWatch";
@@ -164,11 +165,11 @@ export function LessonPage() {
             </Link>
           )}
         </div>
-      ) : !authed && isMembersOnlyVideo(lesson) ? (
+      ) : !authed && isMembersOnlyLesson(lesson) ? (
         <div className="zt-panel space-y-3 border border-gold-soft/30 p-5 text-center">
           <p className="text-sm font-semibold text-cream">Aula para alunos com conta</p>
           <p className="text-xs text-felt-300">
-            Sem conta, dá para assistir aos vídeos de apresentação. Crie sua conta grátis para ver as aulas em vídeo,
+            Sem conta, dá para ler os episódios de história. Crie sua conta grátis para ver as aulas em vídeo,
             ler o material, fazer o quiz e acompanhar o progresso.
           </p>
           <div className="flex flex-wrap justify-center gap-2">
@@ -185,7 +186,10 @@ export function LessonPage() {
             </p>
           )}
 
-          {/* Player de Vídeo da Aula */}
+          {/* Player de Vídeo da Aula (visitante vê o convite: todo vídeo da Academy pede conta) */}
+          {!authed && isMembersOnlyVideo(lesson) ? (
+            <CourseVideoGate posterUrl={lesson.video?.posterUrl} title={lesson.title} />
+          ) : (
           <CourseVideoPlayer
             key={`video-${lesson.id}`}
             video={lesson.video}
@@ -211,6 +215,7 @@ export function LessonPage() {
               </p>
             )}
           </CourseVideoPlayer>
+          )}
 
           {/* Conteúdo Textual Estruturado */}
           <div className="zt-panel space-y-3 p-4">

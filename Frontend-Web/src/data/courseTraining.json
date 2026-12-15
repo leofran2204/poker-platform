@@ -156,7 +156,7 @@
       "board": [],
       "topic": "selection",
       "objective": "Acompanhar a mão: três privadas, duas trocas possíveis e o descarte do turn.",
-      "hint": "Você começa com três privadas. No flop e no turn, na sua vez, pode trocar uma antes de apostar. No turn, depois da troca, descarta uma, aberta para a mesa, e segue com duas. Na sua vez no flop e no turn, você troca uma carta ou mantém as três; no turn, depois da troca, descarta uma, aberta para a mesa; só então aposta. O river é como no Hold’em, sem troca nem descarte. Dá para desistir sem trocar. Quem está all-in não troca. Aumento limitado ao pote antes do call; sem ante, só small e big blind.",
+      "hint": "Você começa com três privadas. No flop e no turn, a troca é uma rodada antes das apostas. No turn, depois da rodada de troca, todos descartam uma, aberta para a mesa, e seguem com duas. No flop e no turn, primeiro todos trocam uma carta ou mantêm as três, um por vez; no turn, depois da troca, todos descartam uma, aberta para a mesa, um por vez; só então abrem as apostas. O river é como no Hold’em, sem troca nem descarte. Nas rodadas de troca e de descarte não há desistência. Quem está all-in não troca. Aumento limitado ao pote antes do call; sem ante, só small e big blind.",
       "profiles": [
         "caller",
         "passive"
@@ -183,7 +183,7 @@
       ],
       "topic": "selection",
       "objective": "Decidir a troca no flop, que vem antes da sua aposta, e depois apostar.",
-      "hint": "As e Ah formam trinca com o Ad da mesa. O rei fica fora da melhor mão e é o candidato natural à troca. Na sua vez no flop e no turn, você troca uma carta ou mantém as três; no turn, depois da troca, descarta uma, aberta para a mesa; só então aposta. O river é como no Hold’em, sem troca nem descarte. Dá para desistir sem trocar. Quem está all-in não troca. Aumento limitado ao pote antes do call; sem ante, só small e big blind.",
+      "hint": "As e Ah formam trinca com o Ad da mesa. O rei fica fora da melhor mão e é o candidato natural à troca. No flop e no turn, primeiro todos trocam uma carta ou mantêm as três, um por vez; no turn, depois da troca, todos descartam uma, aberta para a mesa, um por vez; só então abrem as apostas. O river é como no Hold’em, sem troca nem descarte. Nas rodadas de troca e de descarte não há desistência. Quem está all-in não troca. Aumento limitado ao pote antes do call; sem ante, só small e big blind.",
       "profiles": [
         "caller"
       ],
@@ -209,7 +209,7 @@
       ],
       "topic": "combinations",
       "objective": "Contar as duplas que podem ficar depois do descarte do turn e achar a carta que sobra.",
-      "hint": "Com três privadas há três duplas possíveis para o showdown. K e J fecham a sequência com Á, Q e T da mesa; o Ás da mão sobra. Na sua vez no flop e no turn, você troca uma carta ou mantém as três; no turn, depois da troca, descarta uma, aberta para a mesa; só então aposta. O river é como no Hold’em, sem troca nem descarte. Dá para desistir sem trocar. Quem está all-in não troca. Aumento limitado ao pote antes do call; sem ante, só small e big blind.",
+      "hint": "Com três privadas há três duplas possíveis para o showdown. K e J fecham a sequência com Á, Q e T da mesa; o Ás da mão sobra. No flop e no turn, primeiro todos trocam uma carta ou mantêm as três, um por vez; no turn, depois da troca, todos descartam uma, aberta para a mesa, um por vez; só então abrem as apostas. O river é como no Hold’em, sem troca nem descarte. Nas rodadas de troca e de descarte não há desistência. Quem está all-in não troca. Aumento limitado ao pote antes do call; sem ante, só small e big blind.",
       "profiles": [
         "pressure"
       ],
@@ -236,7 +236,7 @@
       ],
       "topic": "selection",
       "objective": "Trocar e descartar no turn e formar flush com uma só carta da mão.",
-      "hint": "Há quatro copas na mesa. O Ás de copas sozinho já forma o flush: guarde-o. Um dos setes sobra: troque-o (ele sairia de qualquer jeito) ou mantenha, e depois descarte a carta que não melhora a mão. Na sua vez no flop e no turn, você troca uma carta ou mantém as três; no turn, depois da troca, descarta uma, aberta para a mesa; só então aposta. O river é como no Hold’em, sem troca nem descarte. Dá para desistir sem trocar. Quem está all-in não troca. Aumento limitado ao pote antes do call; sem ante, só small e big blind.",
+      "hint": "Há quatro copas na mesa. O Ás de copas sozinho já forma o flush: guarde-o. Um dos setes sobra: troque-o (ele sairia de qualquer jeito) ou mantenha, e depois descarte a carta que não melhora a mão. No flop e no turn, primeiro todos trocam uma carta ou mantêm as três, um por vez; no turn, depois da troca, todos descartam uma, aberta para a mesa, um por vez; só então abrem as apostas. O river é como no Hold’em, sem troca nem descarte. Nas rodadas de troca e de descarte não há desistência. Quem está all-in não troca. Aumento limitado ao pote antes do call; sem ante, só small e big blind.",
       "profiles": [
         "caller"
       ],
@@ -258,7 +258,7 @@
       "board": [],
       "topic": "selection",
       "objective": "Verificar que quem está all-in não troca e fica com as duas melhores cartas.",
-      "hint": "Quem está all-in não troca mais. Se ninguém mais pode apostar, não há troca nem escolha de descarte: a mesa é completada e, no turn, o sistema descarta por cada jogador, que fica com as duas melhores cartas. Na sua vez no flop e no turn, você troca uma carta ou mantém as três; no turn, depois da troca, descarta uma, aberta para a mesa; só então aposta. O river é como no Hold’em, sem troca nem descarte. Dá para desistir sem trocar. Quem está all-in não troca. Aumento limitado ao pote antes do call; sem ante, só small e big blind.",
+      "hint": "Quem está all-in não troca mais. Se ninguém mais pode apostar, não há troca nem escolha de descarte: a mesa é completada e, no turn, o sistema descarta por cada jogador, que fica com as duas melhores cartas. No flop e no turn, primeiro todos trocam uma carta ou mantêm as três, um por vez; no turn, depois da troca, todos descartam uma, aberta para a mesa, um por vez; só então abrem as apostas. O river é como no Hold’em, sem troca nem descarte. Nas rodadas de troca e de descarte não há desistência. Quem está all-in não troca. Aumento limitado ao pote antes do call; sem ante, só small e big blind.",
       "profiles": [
         "pressure"
       ],

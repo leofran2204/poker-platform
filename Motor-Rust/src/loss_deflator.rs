@@ -724,7 +724,8 @@ impl SnapshotEquityCache {
         variant: PokerVariant,
         rule: PineappleRule,
     ) -> Option<f64> {
-        if variant != PokerVariant::PineappleDraw || rule != PineappleRule::V5 {
+        // v5 e v6: o descarte é no turn, antes do river (na v6, em rodada própria).
+        if variant != PokerVariant::PineappleDraw || rule.discard_phase() != GamePhase::Turn {
             return self.equity(hero_cards, villain_hands, board_cards, variant);
         }
         let board = card_keys(board_cards);

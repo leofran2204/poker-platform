@@ -6,12 +6,13 @@ import "./live-hand.css";
 
 // Mesa viva da home: a mão-modelo dos vídeos do Brazilian Pineapple se jogando
 // sozinha, com a mesma mesa e as mesmas animações do jogo. Os valores e as cartas
-// são os dos vídeos (conferidos no motor em pineapple_draw_film_examples): sem ante, troca na vez de cada jogador no flop e no turn; no
-// turn, descarte depois da troca, com a carta descartada aberta por 2 s para todos;
-// river como no Hold'em (regra pineapple_draw_v5, decisão do dono em 08/12/2026; a
-// mão chega ao mesmo showdown da v4). Embaixo da mesa, os botões da vez, com o escolhido apertado,
-// como nos vídeos, e a barra de tempo (15 s + 5 s de tempo extra) sob a placa de
-// quem está na vez (decisões do dono em 21/11/2026).
+// são os dos vídeos (conferidos no motor em pineapple_draw_film_examples), em fichas, sem dinheiro.
+// Regra pineapple_draw_v6 (decisão do dono em 14/12/2026): sem ante; no flop, a rodada de troca
+// (cada um troca ou mantém, um por vez) vem antes das apostas; no turn, a rodada de troca, depois
+// a rodada de descarte, com a carta descartada aberta por 2 s para todos, e só então as apostas;
+// river como no Hold'em. A mão chega ao mesmo showdown da v5. Embaixo da mesa, os botões da vez,
+// com o escolhido apertado, como nos vídeos, e a barra de tempo (15 s + 5 s de tempo extra) sob a
+// placa de quem está na vez (decisões do dono em 21/11/2026).
 
 type Tone = "fold" | "call" | "raise" | "draw";
 type Bar = { who: string; options: [string, Tone][]; pressed?: string };
@@ -40,6 +41,7 @@ type Step = {
 const FOLD: [string, Tone] = ["Fold", "fold"];
 const KEEP: [string, Tone] = ["Manter", "draw"];
 const SWAP: [string, Tone] = ["Trocar", "draw"];
+const DISCARD: [string, Tone] = ["Descartar", "draw"];
 const CHECK: [string, Tone] = ["Check", "call"];
 const call = (amount: string): [string, Tone] => [`Call ${amount}`, "call"];
 const raise = (label = "Raise"): [string, Tone] => [label, "raise"];
@@ -48,21 +50,23 @@ const bet = (label = "Aposta"): [string, Tone] => [label, "raise"];
 const FLOP = ["As", "Qd", "6h"];
 const TURN = [...FLOP, "Kh"];
 const RIVER = [...TURN, "6s"];
+const ALL_DISCARDS: [string, string, string] = ["2c", "3c", "4s"];
 const STEPS: Step[] = [
-  { caption: "Três cartas para cada jogador. Só os blinds, sem ante. Caio fala primeiro: 15 s para agir, mais 5 s de tempo extra.", stage: "preflop", board: [], pot: 150, bets: [50, 100, 0, 0], stacks: [9950, 9900, 10000, 10000], hero: ["Ah", "Kd", "7c"], active: 2, bar: { who: "Caio", options: [FOLD, call("R$ 1"), raise()] } },
-  { caption: "Caio aumenta para R$ 2,50, o máximo pelo limite do pote. Duda paga.", stage: "preflop", board: [], pot: 650, bets: [50, 100, 250, 250], stacks: [9950, 9900, 9750, 9750], hero: ["Ah", "Kd", "7c"], active: 0, bar: { who: "Duda", options: [FOLD, call("R$ 2,50"), raise()], pressed: "Call R$ 2,50" } },
-  { caption: "Ana dá reraise até R$ 9, e todos pagam.", stage: "preflop", board: [], pot: 3600, bets: [900, 900, 900, 900], stacks: [9100, 9100, 9100, 9100], hero: ["Ah", "Kd", "7c"], bar: { who: "Ana", options: [FOLD, call("R$ 2"), raise("Raise R$ 9")], pressed: "Raise R$ 9" } },
-  { caption: "Flop. Na sua vez, Ana decide a troca antes de apostar.", stage: "flop", board: FLOP, pot: 3600, bets: [0, 0, 0, 0], stacks: [9100, 9100, 9100, 9100], hero: ["Ah", "Kd", "7c"], drawing: true, active: 0, bar: { who: "Ana", options: [KEEP, SWAP] } },
-  { caption: "Ana troca o sete, recebe outro Ás e aposta R$ 12.", stage: "flop", board: FLOP, pot: 4800, bets: [1200, 0, 0, 0], stacks: [7900, 9100, 9100, 9100], hero: ["Ah", "Kd", "Ac"], drew: [1, null, null, null], drawing: true, active: 1, bar: { who: "Ana", options: [CHECK, bet("Aposta R$ 12")], pressed: "Aposta R$ 12" } },
-  { caption: "Beto e Caio trocam uma e pagam. Duda desiste sem trocar.", stage: "flop", board: FLOP, pot: 7200, bets: [1200, 1200, 1200, 0], stacks: [7900, 7900, 7900, 9100], hero: ["Ah", "Kd", "Ac"], folded: [3], drew: [1, 1, 1, null], bar: { who: "Duda", options: [FOLD, KEEP, SWAP], pressed: "Fold" } },
-  { caption: "Turn. Ana ia descartar o rei, então troca o rei antes: a carta nova não custa nada.", stage: "turn", board: TURN, pot: 7200, bets: [0, 0, 0, 0], stacks: [7900, 7900, 7900, 9100], hero: ["Ah", "2c", "Ac"], folded: [3], drew: [1, null, null, null], discarding: true, active: 0, bar: { who: "Ana", options: [KEEP, SWAP], pressed: "Trocar" } },
-  { caption: "Veio um dois. Ana descarta o dois, aberto para todos, fica com dois Ases e passa.", stage: "turn", board: TURN, pot: 7200, bets: [0, 0, 0, 0], stacks: [7900, 7900, 7900, 9100], hero: ["Ah", "Ac"], folded: [3], drew: [1, null, null, null], discards: ["2c", null, null], drawing: true, active: 1, bar: { who: "Ana", options: [CHECK, bet()], pressed: "Check" } },
-  { caption: "Beto mantém, descarta o três e passa. Caio troca a dama, descarta o quatro e aposta R$ 30.", stage: "turn", board: TURN, pot: 10200, bets: [0, 0, 3000, 0], stacks: [7900, 7900, 4900, 9100], hero: ["Ah", "Ac"], folded: [3], drew: [1, 0, 1, null], discards: ["2c", "3c", "4s"], active: 0, bar: { who: "Caio", options: [CHECK, bet("Aposta R$ 30")], pressed: "Aposta R$ 30" } },
-  { caption: "Ana já descartou: agora só paga. Beto desiste.", stage: "turn", board: TURN, pot: 13200, bets: [3000, 0, 3000, 0], stacks: [4900, 7900, 4900, 9100], hero: ["Ah", "Ac"], folded: [1, 3], drew: [1, 0, 1, null], discards: ["2c", "3c", "4s"], bar: { who: "Ana", options: [FOLD, call("R$ 30"), raise()], pressed: "Call R$ 30" } },
-  { caption: "River, sem troca nem descarte, como no Hold'em. Ana aposta R$ 35.", stage: "river", board: RIVER, pot: 16700, bets: [3500, 0, 0, 0], stacks: [1400, 7900, 4900, 9100], hero: ["Ah", "Ac"], folded: [1, 3], discards: ["2c", "3c", "4s"], active: 2, bar: { who: "Ana", options: [CHECK, bet("Aposta R$ 35")], pressed: "Aposta R$ 35" } },
-  { caption: "Caio paga com a sequência que fechou no turn.", stage: "river", board: RIVER, pot: 20200, bets: [3500, 0, 3500, 0], stacks: [1400, 7900, 1400, 9100], hero: ["Ah", "Ac"], folded: [1, 3], discards: ["2c", "3c", "4s"], bar: { who: "Caio", options: [FOLD, call("R$ 35"), raise()], pressed: "Call R$ 35" } },
-  { caption: "Showdown: full house de Ases com seis vence a sequência. O pote vai para Ana.", stage: "showdown", board: RIVER, pot: 20200, bets: [0, 0, 0, 0], stacks: [1400, 7900, 1400, 9100], hero: ["Ah", "Ac"], folded: [1, 3], discards: ["2c", "3c", "4s"], showdown: true },
-  { caption: "Showdown: full house de Ases com seis vence a sequência. O pote vai para Ana.", stage: "showdown", board: RIVER, pot: 0, bets: [0, 0, 0, 0], stacks: [21600, 7900, 1400, 9100], hero: ["Ah", "Ac"], folded: [1, 3], discards: ["2c", "3c", "4s"], showdown: true },
+  { caption: "Três cartas para cada jogador. Só os blinds, sem ante. Caio fala primeiro: 15 s para agir, mais 5 s de tempo extra.", stage: "preflop", board: [], pot: 150, bets: [50, 100, 0, 0], stacks: [9950, 9900, 10000, 10000], hero: ["Ah", "Kd", "7c"], active: 2, bar: { who: "Caio", options: [FOLD, call("1,00"), raise()] } },
+  { caption: "Caio aumenta para 2,50, o máximo pelo limite do pote. Duda paga.", stage: "preflop", board: [], pot: 650, bets: [50, 100, 250, 250], stacks: [9950, 9900, 9750, 9750], hero: ["Ah", "Kd", "7c"], active: 0, bar: { who: "Duda", options: [FOLD, call("2,50"), raise()], pressed: "Call 2,50" } },
+  { caption: "Ana dá reraise até 9,00, e todos pagam.", stage: "preflop", board: [], pot: 3600, bets: [900, 900, 900, 900], stacks: [9100, 9100, 9100, 9100], hero: ["Ah", "Kd", "7c"], bar: { who: "Ana", options: [FOLD, call("2,00"), raise("Raise 9,00")], pressed: "Raise 9,00" } },
+  { caption: "Flop. Primeiro, a rodada de troca: um por vez, cada um troca uma carta ou mantém as três.", stage: "flop", board: FLOP, pot: 3600, bets: [0, 0, 0, 0], stacks: [9100, 9100, 9100, 9100], hero: ["Ah", "Kd", "7c"], drawing: true, active: 0, bar: { who: "Ana", options: [KEEP, SWAP] } },
+  { caption: "Ana troca o sete e recebe outro Ás. Beto e Caio trocam uma; Duda mantém.", stage: "flop", board: FLOP, pot: 3600, bets: [0, 0, 0, 0], stacks: [9100, 9100, 9100, 9100], hero: ["Ah", "Kd", "Ac"], drew: [1, 1, 1, null], drawing: true, active: 3, bar: { who: "Duda", options: [KEEP, SWAP], pressed: "Manter" } },
+  { caption: "Todos decidiram: agora as apostas. Ana aposta 12,00.", stage: "flop", board: FLOP, pot: 4800, bets: [1200, 0, 0, 0], stacks: [7900, 9100, 9100, 9100], hero: ["Ah", "Kd", "Ac"], drew: [1, 1, 1, 0], active: 1, bar: { who: "Ana", options: [CHECK, bet("Aposta 12,00")], pressed: "Aposta 12,00" } },
+  { caption: "Beto e Caio pagam. Duda desiste: só se desiste na rodada de apostas.", stage: "flop", board: FLOP, pot: 7200, bets: [1200, 1200, 1200, 0], stacks: [7900, 7900, 7900, 9100], hero: ["Ah", "Kd", "Ac"], folded: [3], drew: [1, 1, 1, 0], bar: { who: "Duda", options: [FOLD, call("12,00"), raise()], pressed: "Fold" } },
+  { caption: "Turn. Rodada de troca: Ana ia descartar o rei, então troca o rei antes. Beto mantém; Caio troca a dama.", stage: "turn", board: TURN, pot: 7200, bets: [0, 0, 0, 0], stacks: [7900, 7900, 7900, 9100], hero: ["Ah", "2c", "Ac"], folded: [3], drew: [1, 0, null, null], drawing: true, active: 2, bar: { who: "Caio", options: [KEEP, SWAP], pressed: "Trocar" } },
+  { caption: "Rodada de descarte aberto, um por vez: Ana descarta o dois, Beto o três e Caio o quatro. Todos veem.", stage: "turn", board: TURN, pot: 7200, bets: [0, 0, 0, 0], stacks: [7900, 7900, 7900, 9100], hero: ["Ah", "Ac"], folded: [3], drew: [1, 0, 1, null], discards: ALL_DISCARDS, discarding: true, active: 2, bar: { who: "Caio", options: [DISCARD], pressed: "Descartar" } },
+  { caption: "Só então as apostas: Ana e Beto dão check, e Caio aposta 30,00.", stage: "turn", board: TURN, pot: 10200, bets: [0, 0, 3000, 0], stacks: [7900, 7900, 4900, 9100], hero: ["Ah", "Ac"], folded: [3], drew: [1, 0, 1, null], discards: ALL_DISCARDS, active: 0, bar: { who: "Caio", options: [CHECK, bet("Aposta 30,00")], pressed: "Aposta 30,00" } },
+  { caption: "Ana paga. Beto desiste.", stage: "turn", board: TURN, pot: 13200, bets: [3000, 0, 3000, 0], stacks: [4900, 7900, 4900, 9100], hero: ["Ah", "Ac"], folded: [1, 3], drew: [1, 0, 1, null], discards: ALL_DISCARDS, bar: { who: "Ana", options: [FOLD, call("30,00"), raise()], pressed: "Call 30,00" } },
+  { caption: "River, sem troca nem descarte, como no Hold'em. Ana aposta 35,00.", stage: "river", board: RIVER, pot: 16700, bets: [3500, 0, 0, 0], stacks: [1400, 7900, 4900, 9100], hero: ["Ah", "Ac"], folded: [1, 3], discards: ALL_DISCARDS, active: 2, bar: { who: "Ana", options: [CHECK, bet("Aposta 35,00")], pressed: "Aposta 35,00" } },
+  { caption: "Caio paga com a sequência que fechou no turn.", stage: "river", board: RIVER, pot: 20200, bets: [3500, 0, 3500, 0], stacks: [1400, 7900, 1400, 9100], hero: ["Ah", "Ac"], folded: [1, 3], discards: ALL_DISCARDS, bar: { who: "Caio", options: [FOLD, call("35,00"), raise()], pressed: "Call 35,00" } },
+  { caption: "Showdown: full house de Ases com seis vence a sequência. O pote vai para Ana.", stage: "showdown", board: RIVER, pot: 20200, bets: [0, 0, 0, 0], stacks: [1400, 7900, 1400, 9100], hero: ["Ah", "Ac"], folded: [1, 3], discards: ALL_DISCARDS, showdown: true },
+  { caption: "Showdown: full house de Ases com seis vence a sequência. O pote vai para Ana.", stage: "showdown", board: RIVER, pot: 0, bets: [0, 0, 0, 0], stacks: [21600, 7900, 1400, 9100], hero: ["Ah", "Ac"], folded: [1, 3], discards: ALL_DISCARDS, showdown: true },
 ];
 const NAMES = ["Ana", "Beto", "Caio", "Duda"];
 /** Lugares na mesa de seis: embaixo, alto à esquerda, topo e alto à direita. */
@@ -120,7 +124,7 @@ export function LiveHandShowcase() {
         localPlayerId="p0"
         availableActions={[]}
         onAction={() => {}}
-        bettingStructure="pineapple_draw_v5"
+        bettingStructure="pineapple_draw_v6"
         drawing={step.drawing}
         discarding={step.discarding}
         raiseAmount={0}

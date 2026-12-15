@@ -4,13 +4,13 @@
  "voice": "pt-BR-MacerioMultilingualNeural",
  "rate": "-3%",
  "fps": 30,
- "bettingRuleVersion": "pineapple_draw_v5",
+ "bettingRuleVersion": "pineapple_draw_v6",
  "scenes": [
   {
    "id": "t01",
    "chapter": "Brazilian Pineapple",
    "title": "Brazilian Pineapple",
-   "voice": "Três cartas na mão, duas chances de trocar e um descarte. Este é o Brazilian Pineapple, o pôquer criado no Brasil, na Zero Tilt.",
+   "voice": "Três cartas na mão, duas chances de trocar e um descarte. Este é o Brazilian Pineapple, o pôquer criado no Brasil.",
    "visual": {
     "mode": "intro",
     "kicker": "Zero Tilt Poker · modalidade criada no Brasil",
@@ -23,8 +23,8 @@
   {
    "id": "t02",
    "chapter": "Brazilian Pineapple",
-   "title": "Na sua vez, troca e aposta",
-   "voice": "No flop, na sua vez, você troca uma carta ou mantém as três, e só então aposta. Ana troca o sete e recebe um Ás: agora tem trinca de Ases. E aposta doze fichas.",
+   "title": "Primeiro a troca, depois as apostas",
+   "voice": "No flop, primeiro vem a rodada de troca: um por vez, cada um troca uma carta ou mantém. Ana troca o sete e recebe um Ás: agora tem trinca de Ases. Beto e Caio trocam, e Duda mantém. Só depois, Ana aposta doze fichas.",
    "visual": {
     "mode": "hand",
     "dealer": 3,
@@ -87,21 +87,39 @@
       "receive": "Ac"
      },
      {
+      "type": "swap",
+      "cue": "Beto e Caio trocam",
+      "player": 1,
+      "position": 2,
+      "receive": "3c"
+     },
+     {
+      "type": "swap",
+      "player": 2,
+      "position": 2,
+      "receive": "Th"
+     },
+     {
+      "type": "keep",
+      "cue": "Duda mantém",
+      "player": 3
+     },
+     {
       "type": "bet",
-      "cue": "aposta doze fichas",
+      "cue": "Ana aposta doze fichas",
       "player": 0,
       "to": 1200
      }
     ],
-    "rule": "pineapple_draw_v5",
-    "banner": "Flop · troca e aposta"
+    "rule": "pineapple_draw_v6",
+    "banner": "Flop · troca, depois apostas"
    }
   },
   {
    "id": "t03",
    "chapter": "Brazilian Pineapple",
-   "title": "No turn, troca, descarte e aposta",
-   "voice": "No turn, a vez tem três passos: troca, descarte e aposta. Ana troca o rei, descarta a carta nova, que todos veem aberta, e passa. Beto mantém, descarta e passa. Caio troca uma carta, descarta outra e aposta trinta fichas. Ana paga, e Beto desiste.",
+   "title": "No turn, troca, descarte e só então apostas",
+   "voice": "No turn, de novo a troca: Ana troca o rei, Beto mantém e Caio troca uma carta. Depois, a rodada de descarte, um por vez, com a carta aberta para todos. Nas apostas, Ana e Beto passam, Caio aposta trinta fichas, Ana paga, e Beto desiste.",
    "visual": {
     "mode": "hand",
     "dealer": 3,
@@ -167,30 +185,8 @@
       "receive": "2c"
      },
      {
-      "type": "discard",
-      "cue": "descarta a carta nova",
-      "player": 0,
-      "position": 1
-     },
-     {
-      "type": "check",
-      "cue": "aberta, e passa",
-      "player": 0
-     },
-     {
       "type": "keep",
       "cue": "Beto mantém",
-      "player": 1
-     },
-     {
-      "type": "discard",
-      "cue": "mantém, descarta",
-      "player": 1,
-      "position": 2
-     },
-     {
-      "type": "check",
-      "cue": "descarta e passa",
       "player": 1
      },
      {
@@ -202,13 +198,34 @@
      },
      {
       "type": "discard",
-      "cue": "descarta outra",
+      "cue": "a rodada de descarte",
+      "player": 0,
+      "position": 1
+     },
+     {
+      "type": "discard",
+      "cue": "um por vez",
+      "player": 1,
+      "position": 2
+     },
+     {
+      "type": "discard",
+      "cue": "aberta para todos",
       "player": 2,
       "position": 0
      },
      {
+      "type": "check",
+      "cue": "Ana e Beto passam",
+      "player": 0
+     },
+     {
+      "type": "check",
+      "player": 1
+     },
+     {
       "type": "bet",
-      "cue": "aposta trinta fichas",
+      "cue": "Caio aposta trinta",
       "player": 2,
       "to": 3000
      },
@@ -228,15 +245,15 @@
       "delay": 0.6
      }
     ],
-    "rule": "pineapple_draw_v5",
-    "banner": "Turn · troca, descarte e aposta"
+    "rule": "pineapple_draw_v6",
+    "banner": "Turn · troca, descarte, apostas"
    }
   },
   {
    "id": "t04",
    "chapter": "Brazilian Pineapple",
    "title": "River e showdown",
-   "voice": "O river é jogado como no Hold’em, sem troca nem descarte. Ana aposta trinta e cinco fichas, e Caio paga. No showdown, valem as duas cartas que ficaram na mão. Caio tem sequência, mas Ana tem full house de Ases, e o pote de duzentas e duas fichas é dela.",
+   "voice": "O river é jogado como no Hold’em, sem troca nem descarte. Ana aposta trinta e cinco fichas, e Caio paga. No showdown, valem as duas cartas da mão. Caio tem sequência, mas Ana tem full house de Ases, e o pote de duzentas e duas fichas é dela.",
    "visual": {
     "mode": "hand",
     "dealer": 3,
@@ -337,7 +354,7 @@
       "player": 0
      }
     ],
-    "rule": "pineapple_draw_v5",
+    "rule": "pineapple_draw_v6",
     "banner": "Showdown"
    },
    "padAfter": 1.0
@@ -346,7 +363,7 @@
    "id": "t99",
    "chapter": "Brazilian Pineapple",
    "title": "Comece pelo treino",
-   "voice": "Aprenda as regras na Zero Tilt Academy e pratique com Play Money. Poker envolve risco. Só para maiores de dezoito anos.",
+   "voice": "Aprenda na Zero Tilt Academy e pratique com Play Money. Poker envolve risco. Só para maiores de dezoito anos.",
    "visual": {
     "mode": "outro",
     "lines": [

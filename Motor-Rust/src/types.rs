@@ -118,6 +118,12 @@ impl PokerVariant {
 /// - `V5` (`pineapple_draw_v5`, decisão do dono em 08/12/2026): troca no flop e
 ///   no turn; no turn, depois da troca, descarte aberto de uma carta; o river é
 ///   jogado como no Hold'em, sem troca nem descarte.
+/// - `V6` (`pineapple_draw_v6`, decisão do dono em 14/12/2026): as mesmas trocas
+///   e o mesmo descarte da v5, mas em rodadas completas antes das apostas. No
+///   flop, cada um na sua vez troca ou mantém; depois, as apostas. No turn, cada
+///   um na sua vez troca ou mantém; depois, cada um na sua vez descarta uma carta
+///   aberta; só então as apostas. River como no Hold'em. Nas rodadas de cartas
+///   não há aposta a pagar, então não há desistência.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum PineappleRule {
@@ -126,6 +132,8 @@ pub enum PineappleRule {
     V4,
     #[serde(rename = "pineapple_draw_v5")]
     V5,
+    #[serde(rename = "pineapple_draw_v6")]
+    V6,
 }
 
 impl PineappleRule {
@@ -133,20 +141,25 @@ impl PineappleRule {
         match self {
             Self::V4 => "pineapple_draw_v4",
             Self::V5 => "pineapple_draw_v5",
+            Self::V6 => "pineapple_draw_v6",
         }
     }
 
-    /// `pineapple_draw_v5` liga a v5; qualquer outro valor (inclusive vazio) é a v4.
+    /// `pineapple_draw_v5` liga a v5 e `pineapple_draw_v6` a v6; qualquer outro valor
+    /// (inclusive vazio) é a v4.
     pub fn parse(raw: &str) -> Self {
         match raw.trim().to_ascii_lowercase().as_str() {
             "pineapple_draw_v5" | "v5" => Self::V5,
+            "pineapple_draw_v6" | "v6" => Self::V6,
             _ => Self::V4,
         }
     }
 
     /// Regra vigente para mesas e torneios novos.
     /// Decisão do dono em 08/12/2026: a v5 vale em tudo (cash e torneios, Play Money e Jogo Real).
-    pub const CURRENT: Self = Self::V5;
+    /// Decisão do dono em 14/12/2026: a v6 (troca e descarte em rodadas completas) passa a ser a
+    /// vigente; mesas com `rule_version` gravado na v5 seguem na v5 até a migration que as mudar.
+    pub const CURRENT: Self = Self::V6;
 
     /// Regra de uma mesa a partir de `tables.rule_version` (migration 079).
     /// Vazio é a regra vigente (`CURRENT`); um valor gravado, como `pineapple_draw_v4`, fixa aquela versão.
@@ -161,7 +174,7 @@ impl PineappleRule {
     pub fn discard_phase(self) -> GamePhase {
         match self {
             Self::V4 => GamePhase::River,
-            Self::V5 => GamePhase::Turn,
+            Self::V5 | Self::V6 => GamePhase::Turn,
         }
     }
 
@@ -169,8 +182,14 @@ impl PineappleRule {
     pub fn draws_on(self, phase: GamePhase) -> bool {
         match self {
             Self::V4 => matches!(phase, GamePhase::Flop | GamePhase::Turn | GamePhase::River),
-            Self::V5 => matches!(phase, GamePhase::Flop | GamePhase::Turn),
+            Self::V5 | Self::V6 => matches!(phase, GamePhase::Flop | GamePhase::Turn),
         }
+    }
+
+    /// v6: troca e descarte em rodadas completas, um jogador por vez, antes das
+    /// apostas da street. Na v4 e na v5 o mesmo jogador troca, descarta e aposta.
+    pub fn draw_rounds(self) -> bool {
+        matches!(self, Self::V6)
     }
 }
 

@@ -6,7 +6,7 @@ import { formatLessonDuration } from "@/lib/courseDuration";
  * Topo da home (decisão do dono em 08/12/2026): o Loss Deflator é a primeira coisa que o visitante vê.
  * O teaser mostra uma mão de Texas Hold'em conferida no motor
  * (`Motor-Rust/tests/loss_deflator_film_example.rs`): Ana perde o all-in com 81% de chance,
- * e 25% do pote líquido, R$ 75,00, voltam para ela.
+ * e 25% do pote líquido, 75,00 fichas, voltam para ela.
  */
 const film = films["loss-deflator-teaser"];
 const src = (path: string) => `/videos/${film.filename}.${path}?r=${film.mediaRevision}`;

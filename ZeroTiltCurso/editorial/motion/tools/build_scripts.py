@@ -1,9 +1,10 @@
 """Gera os roteiros do Brazilian Pineapple (src/data/*.json) a partir de uma mão-modelo.
 
 A mão-modelo completa está no vídeo "Regras na prática" (e em trechos no teaser): quatro
-jogadores, blinds R$ 0,50/R$ 1, sem ante. No flop, no turn e no river, cada jogador troca
-ou mantém na sua vez; no river, depois da troca, descarta (a carta descartada fica aberta por
-2 s para todos, regra pineapple_draw_v4); só então age. Relógio: 15 s + 5 s de tempo extra por jogada. Cada cena "hand" recebe
+jogadores, blinds de meia ficha e uma ficha, sem ante. Regra pineapple_draw_v6 (14/12/2026): no flop,
+a rodada de troca (cada um troca ou mantém, um por vez) vem antes das apostas; no turn, a rodada
+de troca, depois a rodada de descarte (a carta descartada fica aberta por 2 s para todos) e só então
+as apostas; o river é como no Hold’em. Relógio: 15 s + 5 s de tempo extra por jogada. Cada cena "hand" recebe
 o estado da mesa naquele ponto (stacks, apostas, pote, cartas) calculado aqui, para
 que os valores na tela nunca saiam da conta. O motor confere tudo em
 Motor-Rust/tests/pineapple_draw_film_examples.rs.
@@ -26,6 +27,9 @@ RULE = "pineapple_draw_v4"
 # v5 (decisão do dono em 08/12/2026): troca no flop e no turn, descarte aberto no turn, river como no
 # Hold’em. Desde a migration 079 vale em tudo; teaser, Regras na prática e as aulas m5l3–m5l5 usam a v5.
 RULE_V5 = "pineapple_draw_v5"
+# v6 (decisão do dono em 14/12/2026): rodada de troca no flop e no turn, rodada de descarte aberto no turn,
+# sempre antes das apostas da street; river como no Hold’em. Teaser, Regras na prática e as aulas m5l3–m5l5 usam a v6.
+RULE_V6 = "pineapple_draw_v6"
 
 NAMES = ["Ana · você", "Beto", "Caio", "Duda"]
 START_CARDS = [["Ah", "Kd", "7c"], ["9s", "9d", "4h"], ["Qh", "Jh", "5s"], ["Tc", "8c", "2d"]]
@@ -209,14 +213,96 @@ def v5_streets(h, prefix, c):
     ]
 
 
+def v6_streets(h, prefix, c):
+    """Do flop ao river na v6: rodada de troca, rodada de descarte no turn e só então as apostas.
+    Mesmas cartas, mesmos valores e mesmo showdown da v5; Duda mantém na troca e desiste nas apostas."""
+    return [
+        h.scene(f"{prefix}flop", c["flop"], "Flop: primeiro a rodada de troca",
+                "O flop abre três cartas comunitárias: Ás, dama e seis. "
+                "Daqui em diante, quem fala primeiro é o jogador mais à esquerda do botão que ainda está na mão: aqui, Ana. "
+                "No Brazilian Pineapple, o flop começa pela rodada de troca. Um por vez, cada jogador troca uma carta ou mantém as três. "
+                "Ainda não há aposta, e ninguém desiste nesta rodada: os botões são só Manter e Trocar. "
+                "Ana troca o sete. A carta trocada sai do jogo, e outra vem do baralho: um Ás. Agora Ana tem trinca de Ases. "
+                "Beto também troca uma carta, e Caio troca outra. Duda mantém as três. "
+                "Todos veem quantas cartas cada um trocou, mas não quais.",
+                [ev("board", "abre três cartas", cards=["As", "Qd", "6h"]),
+                 ev("swap", "Ana troca o sete", player=0, position=2, receive="Ac"),
+                 ev("swap", "Beto também troca", player=1, position=2, receive="3c"),
+                 ev("swap", "Caio troca outra", player=2, position=2, receive="Th"),
+                 ev("keep", "Duda mantém as três", player=3)],
+                banner="Flop · rodada de troca"),
+        h.scene(f"{prefix}flopcall", c["flopcall"], "Flop: depois, as apostas",
+                "Com todos decididos, abre a rodada de apostas, de novo a partir de Ana. "
+                "Ela aposta doze fichas. Pelo limite do pote, poderia apostar até trinta e seis. "
+                "Beto paga as doze, e Caio também paga. "
+                "Duda não acertou nada e desiste: a desistência só existe na rodada de apostas. "
+                "As apostas vão para o pote, que chega a setenta e duas fichas.",
+                [ev("bet", "Ela aposta doze", player=0, to=1200, max=3600),
+                 ev("call", "Beto paga as doze", player=1, to=1200),
+                 ev("call", "Caio também paga", player=2, to=1200),
+                 ev("fold", "nada e desiste", player=3),
+                 ev("collect", "As apostas vão para o pote")],
+                banner="Flop · apostas"),
+        h.scene(f"{prefix}turn", c["turn"], "Turn: rodada de troca",
+                "O turn abre a quarta carta, o rei de copas. No turn, primeiro vem de novo a rodada de troca, "
+                "depois a rodada de descarte e só então as apostas. "
+                "Ana troca o rei. Ela ia descartar o rei de qualquer jeito, então trocar antes não custa nada: "
+                "se a carta nova não ajudar, é ela que vai embora. Vem um dois de paus, que não ajuda. "
+                "Beto mantém as três. Caio segue a lógica de Ana: troca a dama, que também ia descartar, "
+                "e recebe um quatro de espadas.",
+                [ev("board", "a quarta carta", cards=["Kh"]),
+                 ev("swap", "Ana troca o rei", player=0, position=1, receive="2c"),
+                 ev("keep", "Beto mantém as três", player=1),
+                 ev("swap", "troca a dama", player=2, position=0, receive="4s")],
+                banner="Turn · rodada de troca"),
+        h.scene(f"{prefix}turndiscard", c["turn"], "Turn: rodada de descarte",
+                "Agora, a rodada de descarte, também um por vez, a partir de Ana. "
+                "O descarte é obrigatório para quem segue na mão: cada um fica com duas cartas. "
+                "A carta descartada fica aberta por dois segundos, para todos verem. A carta trocada, não: essa ninguém vê. "
+                "Ana descarta o dois e fica com os dois Ases. Beto descarta o três de paus e fica com o par de noves. "
+                "Caio descarta o quatro e fica com valete e dez, que já fecham a sequência. "
+                "Quem descarta depois já viu os descartes de quem veio antes.",
+                [ev("discard", "Ana descarta o dois", player=0, position=1),
+                 ev("discard", "Beto descarta o três", player=1, position=2),
+                 ev("discard", "Caio descarta o quatro", player=2, position=0)],
+                banner="Turn · rodada de descarte"),
+        h.scene(f"{prefix}turnbet", c["turn"], "Turn: só então as apostas",
+                "Com todos com duas cartas, abre a rodada de apostas. "
+                "Com trinca, Ana prefere dar check, ou seja, passar a vez sem apostar, para deixar os outros apostarem. "
+                "O check só é possível quando ninguém apostou ainda na rodada. Beto também passa a vez. "
+                "Caio aposta trinta fichas. Com uma aposta na mesa, a vez volta para Ana, e ela paga as trinta. "
+                "Beto desiste. O pote chega a cento e trinta e duas fichas.",
+                [ev("check", "prefere dar check", player=0),
+                 ev("check", "Beto também passa", player=1),
+                 ev("bet", "Caio aposta trinta", player=2, to=3000),
+                 ev("call", "ela paga as trinta", player=0, to=3000),
+                 ev("fold", "Beto desiste", player=1),
+                 ev("collect", "O pote chega")],
+                banner="Turn · apostas"),
+        h.scene(f"{prefix}river", c["river"], "River: como no Hold’em",
+                "O river abre a quinta carta, o seis de espadas. No river não há troca nem descarte: "
+                "a rodada é jogada como no Texas Hold’em. Ana aposta trinta e cinco fichas. "
+                "Ela poderia apostar até quarenta e nove, tudo o que ainda tem.",
+                [ev("board", "quinta carta", cards=["6s"]),
+                 ev("bet", "Ana aposta trinta e cinco", player=0, to=3500, max=4900)],
+                banner="River · só apostas"),
+        h.scene(f"{prefix}last", c["last"], "Caio paga",
+                "Agora é a vez de Caio, com trinta e cinco a pagar. Com a sequência, ele paga. "
+                "O pote chega a duzentas e duas fichas.",
+                [ev("call", "ele paga", player=2, to=3500, delay=0.3),
+                 ev("collect", "O pote chega")],
+                banner="River · só apostas"),
+    ]
+
+
 def model_hand(prefix, chapters, short=False, rule=RULE):
     """Devolve as cenas da mão completa. `chapters` nomeia cada etapa."""
     h = Hand(rule=rule)
     c = chapters
     scenes = [
         h.scene(f"{prefix}deal", c["deal"], "Três cartas para cada jogador",
-                "Agora, uma mão completa, passo a passo. Neste exemplo, a mesa tem quatro jogadores, "
-                "mas o Brazilian Pineapple aceita até seis. Duda está no botão, que marca a posição do dealer. "
+                "Agora, uma mão completa, passo a passo. Neste exemplo, a mesa tem quatro jogadores. "
+                "Duda está no botão, que marca a posição do dealer. "
                 "Cada jogador recebe três cartas fechadas, que só ele vê. "
                 "Ana, a primeira à esquerda do botão, paga o small blind de meia ficha. "
                 "Beto, o seguinte, paga o big blind de uma ficha. Não há ante: são só essas duas apostas obrigatórias.",
@@ -226,11 +312,9 @@ def model_hand(prefix, chapters, short=False, rule=RULE):
                 banner="Pré-flop"),
         h.scene(f"{prefix}pre", c["pre"], "Primeira rodada de apostas",
                 "Começa a primeira rodada de apostas, ainda sem troca. Quem fala primeiro é Caio, o jogador à esquerda do big blind. "
-                "Repare na barra verde sob a placa dele: é o relógio. Cada jogada tem quinze segundos e, se eles acabarem, "
-                "ainda há cinco segundos de tempo extra. No canto da tela ficam os botões da vez: como há uma aposta a pagar, "
+                "No canto da tela ficam os botões da vez: como há uma aposta a pagar, "
                 "as opções de Caio são Fold, Call ou Raise. "
-                "Para continuar na mão, ele precisa pelo menos pagar uma ficha, o valor do big blind. "
-                "Caio faz mais: dá raise, ou seja, aumenta a aposta. O máximo é o valor a pagar mais o pote antes do pagamento: "
+                "Caio dá raise, ou seja, aumenta a aposta. O máximo é o valor a pagar mais o pote antes do pagamento: "
                 "uma ficha mais uma e meia, ou seja, duas fichas e meia. Caio vai ao máximo. "
                 "Duda paga as duas fichas e meia. "
                 "Agora Ana, que está no small blind, dá reraise, que é aumentar de novo depois de um aumento. "
@@ -248,6 +332,11 @@ def model_hand(prefix, chapters, short=False, rule=RULE):
                  ev("call", "Duda também paga", player=3, to=900),
                  ev("collect", "as fichas vão para o pote")],
                 banner="Pré-flop · apostas"),
+    ]
+    if rule == RULE_V6:
+        scenes += v6_streets(h, prefix, c)
+    else:
+        scenes += [
         h.scene(f"{prefix}flop", c["flop"], "Flop: na sua vez, troca e depois aposta",
                 "O flop abre três cartas comunitárias: Ás, dama e seis. "
                 "Daqui em diante, quem fala primeiro é o jogador mais à esquerda do botão que ainda está na mão: aqui, Ana. "
@@ -273,10 +362,10 @@ def model_hand(prefix, chapters, short=False, rule=RULE):
                  ev("fold", "desiste sem trocar", player=3),
                  ev("collect", "As apostas vão para o pote")],
                 banner="Flop · troca e aposta"),
-    ]
+        ]
     if rule == RULE_V5:
         scenes += v5_streets(h, prefix, c)
-    else:
+    elif rule != RULE_V6:
         scenes += [
         h.scene(f"{prefix}turn", c["turn"], "Turn: manter também é uma escolha",
                 "O turn abre a quarta carta, o rei de copas. Nova rodada, de novo a partir de Ana, "
@@ -349,44 +438,47 @@ def teaser():
     chapter = "Brazilian Pineapple"
     scenes = [intro("t01", chapter, "Brazilian Pineapple",
                     "Três cartas na mão, duas chances de trocar e um descarte. "
-                    "Este é o Brazilian Pineapple, o pôquer criado no Brasil, na Zero Tilt.",
+                    "Este é o Brazilian Pineapple, o pôquer criado no Brasil.",
                     "Zero Tilt Poker · modalidade criada no Brasil", [SLOGAN_V5],
                     "Exclusivo ZT · primeiro no Play Money")]
-    h = custom(START_CARDS, [], 3600, stacks=(9100, 9100, 9100, 9100), rule=RULE_V5)
-    scenes.append(h.scene("t02", chapter, "Na sua vez, troca e aposta",
-                          "No flop, na sua vez, você troca uma carta ou mantém as três, e só então aposta. "
-                          "Ana troca o sete e recebe um Ás: agora tem trinca de Ases. E aposta doze fichas.",
+    h = custom(START_CARDS, [], 3600, stacks=(9100, 9100, 9100, 9100), rule=RULE_V6)
+    scenes.append(h.scene("t02", chapter, "Primeiro a troca, depois as apostas",
+                          "No flop, primeiro vem a rodada de troca: um por vez, cada um troca uma carta ou mantém. "
+                          "Ana troca o sete e recebe um Ás: agora tem trinca de Ases. Beto e Caio trocam, e Duda mantém. "
+                          "Só depois, Ana aposta doze fichas.",
                           [ev("board", "No flop", cards=["As", "Qd", "6h"]),
                            ev("swap", "Ana troca o sete", player=0, position=2, receive="Ac"),
-                           ev("bet", "aposta doze fichas", player=0, to=1200)],
-                          banner="Flop · troca e aposta"))
+                           ev("swap", "Beto e Caio trocam", player=1, position=2, receive="3c"),
+                           ev("swap", player=2, position=2, receive="Th"),
+                           ev("keep", "Duda mantém", player=3),
+                           ev("bet", "Ana aposta doze fichas", player=0, to=1200)],
+                          banner="Flop · troca, depois apostas"))
     turn_cards = [["Ah", "Kd", "Ac"], ["9s", "9d", "3c"], ["Qh", "Jh", "Th"], ["Tc", "8c", "2d"]]
-    h = custom(turn_cards, ["As", "Qd", "6h"], 7200, stacks=(7900, 7900, 7900, 9100), folded=(3,), rule=RULE_V5)
-    scenes.append(h.scene("t03", chapter, "No turn, troca, descarte e aposta",
-                          "No turn, a vez tem três passos: troca, descarte e aposta. "
-                          "Ana troca o rei, descarta a carta nova, que todos veem aberta, e passa. "
-                          "Beto mantém, descarta e passa. "
-                          "Caio troca uma carta, descarta outra e aposta trinta fichas. Ana paga, e Beto desiste.",
+    h = custom(turn_cards, ["As", "Qd", "6h"], 7200, stacks=(7900, 7900, 7900, 9100), folded=(3,), rule=RULE_V6)
+    scenes.append(h.scene("t03", chapter, "No turn, troca, descarte e só então apostas",
+                          "No turn, de novo a troca: Ana troca o rei, Beto mantém e Caio troca uma carta. "
+                          "Depois, a rodada de descarte, um por vez, com a carta aberta para todos. "
+                          "Nas apostas, Ana e Beto passam, Caio aposta trinta fichas, Ana paga, e Beto desiste.",
                           [ev("board", "No turn", cards=["Kh"]),
                            ev("swap", "Ana troca o rei", player=0, position=1, receive="2c"),
-                           ev("discard", "descarta a carta nova", player=0, position=1),
-                           ev("check", "aberta, e passa", player=0),
                            ev("keep", "Beto mantém", player=1),
-                           ev("discard", "mantém, descarta", player=1, position=2),
-                           ev("check", "descarta e passa", player=1),
                            ev("swap", "Caio troca uma carta", player=2, position=0, receive="4s"),
-                           ev("discard", "descarta outra", player=2, position=0),
-                           ev("bet", "aposta trinta fichas", player=2, to=3000),
+                           ev("discard", "a rodada de descarte", player=0, position=1),
+                           ev("discard", "um por vez", player=1, position=2),
+                           ev("discard", "aberta para todos", player=2, position=0),
+                           ev("check", "Ana e Beto passam", player=0),
+                           ev("check", player=1),
+                           ev("bet", "Caio aposta trinta", player=2, to=3000),
                            ev("call", "Ana paga", player=0, to=3000),
                            ev("fold", "Beto desiste", player=1),
                            ev("collect", delay=0.6)],
-                          banner="Turn · troca, descarte e aposta"))
+                          banner="Turn · troca, descarte, apostas"))
     river_cards = [["Ah", "Ac"], ["9s", "9d"], ["Jh", "Th"], ["Tc", "8c", "2d"]]
-    h = custom(river_cards, ["As", "Qd", "6h", "Kh"], 13200, stacks=(4900, 7900, 4900, 9100), folded=(1, 3), rule=RULE_V5)
+    h = custom(river_cards, ["As", "Qd", "6h", "Kh"], 13200, stacks=(4900, 7900, 4900, 9100), folded=(1, 3), rule=RULE_V6)
     scenes.append(h.scene("t04", chapter, "River e showdown",
                           "O river é jogado como no Hold’em, sem troca nem descarte. "
                           "Ana aposta trinta e cinco fichas, e Caio paga. "
-                          "No showdown, valem as duas cartas que ficaram na mão. "
+                          "No showdown, valem as duas cartas da mão. "
                           "Caio tem sequência, mas Ana tem full house de Ases, e o pote de duzentas e duas fichas é dela.",
                           [ev("board", "O river é jogado", cards=["6s"]),
                            ev("bet", "Ana aposta trinta e cinco", player=0, to=3500),
@@ -397,10 +489,10 @@ def teaser():
                            ev("award", "o pote de duzentas", player=0)],
                           banner="Showdown", pad=1.0))
     scenes.append(outro("t99", chapter,
-                        "Aprenda as regras na Zero Tilt Academy e pratique com Play Money. Poker envolve risco. "
+                        "Aprenda na Zero Tilt Academy e pratique com Play Money. Poker envolve risco. "
                         "Só para maiores de dezoito anos.",
                         ["Regras na prática na Academy", "Pratique com Play Money", "18+ • Jogue com responsabilidade"]))
-    write("pineapple-draw-trailer", "Brazilian Pineapple — teaser", scenes, rule=RULE_V5)
+    write("pineapple-draw-trailer", "Brazilian Pineapple — teaser", scenes, rule=RULE_V6)
 
 
 def custom(cards, board, pot, stacks=(9700, 9700, 9700, 9900), folded=(), dealer=3, rule=RULE):
@@ -416,6 +508,21 @@ FLUSH_BOARD = ["Kh", "9h", "6h", "3h", "Jc"]
 
 
 def flush_scene(scene_id, chapter, rule=RULE):
+    if rule == RULE_V6:
+        h = custom(FLUSH_CARDS, FLUSH_BOARD[:4], 1400, folded=(3,), rule=rule)
+        return h.scene(scene_id, chapter, "Uma carta da mão já basta",
+                       "Com duas cartas na mão, você forma a melhor mão de cinco como no Texas Hold’em: pode usar as duas, "
+                       "uma só ou nenhuma. Aqui, no turn, as quatro cartas da mesa são de copas, e Ana tem o Ás de copas: "
+                       "o flush mais alto possível. Não há o que melhorar: na rodada de troca, ela mantém as três, como os outros. "
+                       "Na rodada de descarte, ela larga um sete. Uma carta da mão já basta para o flush.",
+                       [ev("keep", "ela mantém as três", player=0),
+                        ev("keep", player=1),
+                        ev("keep", player=2),
+                        ev("discard", "ela larga um sete", player=0, position=1),
+                        ev("discard", player=1, position=2),
+                        ev("discard", player=2, position=2),
+                        ev("highlight", "Uma carta da mão", player=0, hole=[0], boardPick=[0, 1, 2, 3], text="Flush de copas com o Ás")],
+                       banner="Turn · troca e descarte")
     v5 = rule == RULE_V5
     # Na v5 o descarte é no turn: a mesa tem só as quatro copas.
     h = custom(FLUSH_CARDS, FLUSH_BOARD[:4] if v5 else FLUSH_BOARD, 1400, folded=(3,), rule=rule)
@@ -462,6 +569,22 @@ ORDER_VOICE_V5 = ("A ordem da mão é sempre a mesma. Três cartas e a primeira 
                   "O river é jogado como no Texas Hold’em: sem troca e sem descarte, só apostas. "
                   "Por fim, as cartas são mostradas no showdown.")
 ORDER_CUES_V5 = ["Três cartas", "No flop", "No turn", "O river é jogado", "Por fim"]
+ORDER_LINES_V6 = ["Três cartas · apostas, sem troca", "Flop · rodada de troca, depois apostas",
+                  "Turn · troca, descarte aberto, apostas", "River · só apostas, como no Hold’em", "Showdown"]
+ORDER_VOICE_V6 = ("A ordem da mão é sempre a mesma. Três cartas e a primeira rodada de apostas, ainda sem troca. "
+                  "No flop, primeiro vem a rodada de troca: um por vez, cada jogador troca uma carta ou mantém as três. "
+                  "Depois, a rodada de apostas. "
+                  "No turn, a rodada de troca, depois a rodada de descarte, também um por vez e com a carta aberta para todos, "
+                  "e só então as apostas. "
+                  "O river é jogado como no Texas Hold’em: sem troca e sem descarte, só apostas. "
+                  "Por fim, as cartas são mostradas no showdown.")
+# Recapitulação curta: a ordem completa já foi dita em r03 (o filme de regras cabe em 12 min).
+RECAP_VOICE_V6 = ("Recapitulando. Três cartas e apostas, sem troca. "
+                  "No flop, a rodada de troca e depois as apostas. "
+                  "No turn, troca, descarte aberto e apostas. "
+                  "O river é jogado como no Texas Hold’em, só com apostas. "
+                  "Por fim, as cartas são mostradas no showdown.")
+ORDER_CUES_V6 = ORDER_CUES_V5
 
 
 # ──────────────────────────────── Filme de regras ────────────────────────────────
@@ -475,7 +598,7 @@ def rules():
                     "Esta é a regra de todas as mesas da Zero Tilt, no cash e nos torneios.",
                     "Zero Tilt Academy · regras na prática", [SLOGAN_V5],
                     "Valores ilustrativos · comece com Play Money")]
-    h = Hand(dealt=True, rule=RULE_V5)
+    h = Hand(dealt=True, rule=RULE_V6)
     scenes.append(h.scene("r02", "O jogo", "A mesa e as cinco cartas comunitárias",
                           "Esta é a mesa do Brazilian Pineapple, com até seis jogadores. No centro ficam cinco cartas comunitárias, "
                           "que valem para todos: as três do flop, a do turn e a do river. Cada jogador recebe três cartas só suas "
@@ -484,41 +607,36 @@ def rules():
                            ev("board", "a do turn", cards=["Kh"]),
                            ev("board", "a do river", cards=["6s"])],
                           banner="As cinco comunitárias"))
-    scenes.append(lines("r03", "O jogo", "A ordem da mão", ORDER_VOICE_V5, ORDER_LINES_V5, ORDER_CUES_V5))
-    scenes += model_hand("r-", {"deal": "Pré-flop", "pre": "Pré-flop", "flop": "Flop: troca e aposta na vez", "flopcall": "Flop: troca e aposta na vez",
-                                "turn": "Turn: troca, descarte e aposta", "river": "River: como no Hold’em", "last": "River: como no Hold’em",
-                                "show": "Showdown"}, rule=RULE_V5)
+    scenes.append(lines("r03", "O jogo", "A ordem da mão", ORDER_VOICE_V6, ORDER_LINES_V6, ORDER_CUES_V6))
+    scenes += model_hand("r-", {"deal": "Pré-flop", "pre": "Pré-flop", "flop": "Flop: troca, depois apostas", "flopcall": "Flop: troca, depois apostas",
+                                "turn": "Turn: troca, descarte, apostas", "river": "River: como no Hold’em", "last": "River: como no Hold’em",
+                                "show": "Showdown"}, rule=RULE_V6)
     scenes.append(
-        lines("r20", "A troca em detalhe", "Trocar ou manter, na sua vez",
-              "Resumindo a troca. Ela acontece na sua vez, no flop e no turn: primeiro você troca uma carta "
-              "ou mantém as três, e depois age. No turn, entre a troca e a aposta, vem o descarte, e a carta descartada aparece aberta para todos. "
-              "No river, não há troca. "
-              "A troca vale só na primeira vez que você age na rodada; se a vez voltar por causa de um aumento, "
-              "você só decide a aposta. Quem vai desistir pode desistir sem trocar. "
-              "Todos veem quantas cartas cada jogador trocou; ninguém vê quais.",
-              ["Flop e turn: troca ou mantém, depois age", "Turn: descarte aberto · river sem troca",
-               "Só na primeira vez de cada rodada", "Dá para desistir sem trocar", "Troca: todos veem quantas, ninguém vê quais"],
-              ["acontece na sua vez", "No turn, entre", "A troca vale só", "pode desistir sem trocar", "Todos veem"]))
+        lines("r20", "A troca em detalhe", "Rodadas de troca e de descarte",
+              "Duas regras valem nas rodadas de troca e de descarte. "
+              "Ninguém desiste nelas: a desistência só existe nas apostas. "
+              "E todos veem quantas cartas cada jogador trocou; ninguém vê quais.",
+              ["Sem desistência nas rodadas de cartas", "Troca: todos veem quantas, ninguém vê quais"],
+              ["Ninguém desiste", "todos veem"]))
     clock_cards = [["Kc", "Qd", "5h"], ["9h", "9c", "2s"], ["Ad", "7d", "4c"], ["Th", "6s", "6c"]]
-    h = custom(clock_cards, ["Jc", "8d", "3s"], 400, stacks=(9900, 9900, 9900, 9900), rule=RULE_V5)
+    h = custom(clock_cards, ["Jc", "8d", "3s"], 400, stacks=(9900, 9900, 9900, 9900), rule=RULE_V6)
     scenes.append(h.scene("r21", "Tempo para agir", "O relógio da vez",
                           "Agora, o relógio. Cada jogada tem quinze segundos, marcados pela barra sob a placa. "
                           "Quando eles acabam, a barra fica vermelha, aparece o aviso de tempo extra e toca um som curto: "
-                          "são mais cinco segundos. O relógio recomeça a cada jogada, e a troca e a aposta usam o mesmo tempo. "
-                          "Quando chega a sua vez, também toca um som, e o título da aba do navegador pisca com o aviso. "
-                          "Ana mantém e passa a vez. Agora é a vez de Beto, e ele demora. "
+                          "são mais cinco segundos. O relógio recomeça a cada passo: a troca, o descarte e a aposta têm, cada um, o seu tempo. "
+                          "Na rodada de troca, Ana mantém. Agora é a vez de Beto, e ele demora. "
                           "O tempo normal acaba, depois o tempo extra, e o sistema age por ele: "
-                          "sem aposta a pagar, mantém as cartas e dá check. Com aposta a pagar, seria fold, mesmo antes da troca. "
-                          "No turn, o sistema também faz o descarte: guarda as duas cartas com a melhor média contra todas as cartas "
-                          "que ainda podem vir no river, e a descartada aparece aberta.",
+                          "mantém as três cartas, e a vez passa adiante. "
+                          "Nas rodadas de troca e de descarte, o tempo esgotado nunca é desistência. "
+                          "No turn, o sistema faz o descarte: guarda as duas cartas com a melhor média contra todas as cartas "
+                          "que ainda podem vir no river, e a descartada aparece aberta. "
+                          "Nas apostas, o tempo esgotado dá check ou, com aposta a pagar, fold.",
                           [ev("keep", "Ana mantém", player=0),
-                           ev("check", "e passa a vez", player=0),
                            ev("turn", "ele demora", player=1, elapsed=8, timeout=True),
-                           ev("keep", "o sistema age por ele", player=1, label="Tempo esgotado"),
-                           ev("check", "mantém as cartas e dá check", player=1, label="Check automático")],
+                           ev("keep", "o sistema age por ele", player=1, label="Tempo esgotado")],
                           banner="Flop · tempo esgotado", note="15 s por jogada + 5 s de tempo extra"))
     scenes += [
-        flush_scene("r22", "Formação da mão", rule=RULE_V5),
+        flush_scene("r22", "Formação da mão", rule=RULE_V6),
         lines("r23", "Formação da mão", "Ranking clássico",
               "O ranking é o clássico. Sequência vence trinca. Já o full house fica acima de qualquer flush, mesmo do mais alto. E Ás, dois, três, quatro e cinco formam a sequência mais baixa.",
               ["Sequência vence trinca", "Full house vence flush", "A-2-3-4-5 é a sequência baixa"],
@@ -530,19 +648,22 @@ def rules():
               ["Small blind e big blind", "Sem ante", "Aumento máximo: o pote antes do call"],
               ["o small blind", "ninguém paga ante", "aumento máximo"]),
     ]
-    h = custom(START_CARDS, ["As", "Qd", "6h"], 400, stacks=(9900, 9900, 9900, 9900), rule=RULE_V5)
+    h = custom(START_CARDS, ["As", "Qd", "6h"], 400, stacks=(9900, 9900, 9900, 9900), rule=RULE_V6)
     scenes.append(h.scene("r25", "Apostas", "O limite do pote, na prática",
-                          "Veja o limite na prática. O pote tem quatro fichas, então Ana pode apostar até quatro fichas. "
-                          "Ana mantém as cartas e aposta quatro. Agora o pote tem oito, e pagar custa quatro. "
+                          "Veja o limite na prática. Na rodada de troca, todos mantêm as cartas, e então vêm as apostas. "
+                          "O pote tem quatro fichas, então Ana pode apostar até quatro fichas, e aposta quatro. "
+                          "Agora o pote tem oito, e pagar custa quatro. "
                           "Beto pode aumentar para até doze fichas: quatro para pagar mais as oito do pote. "
-                          "Beto mantém as cartas e aumenta. Caio desiste. Duda desiste. Ana paga.",
-                          [ev("keep", "Ana mantém as cartas", player=0),
+                          "Beto aumenta. Caio desiste. Duda desiste. Ana paga.",
+                          [ev("keep", "todos mantêm as cartas", player=0),
+                           ev("keep", player=1),
+                           ev("keep", player=2),
+                           ev("keep", player=3),
                            ev("bet", "e aposta quatro", player=0, to=400, label="Aposta máxima"),
-                           ev("keep", "Beto mantém as cartas", player=1),
-                           ev("raise", "cartas e aumenta", player=1, to=1200, label="Raise máximo"),
+                           ev("raise", "Beto aumenta", player=1, to=1200, label="Raise máximo"),
                            ev("fold", "Caio desiste", player=2),
                            ev("fold", "Duda desiste", player=3),
-                           ev("call", "Ana paga", player=0, to=1500),
+                           ev("call", "Ana paga", player=0, to=1200),
                            ev("collect", delay=0.9)],
                           banner="Flop · apostas"))
     scenes += [
@@ -565,18 +686,20 @@ def rules():
     # Mão de exemplo conferida no motor (Motor-Rust/tests/loss_deflator_film_example.rs): mesa de R$ 0,50,
     # rake de 5% com teto de R$ 3,00; Ana e Beto chegam ao turn com R$ 19,50 cada e um pote de R$ 21,00.
     h = custom([["Ks", "Kd", "7c"], ["Qc", "Jc", "3h"], ["8s", "6h", "3c"], ["Ac", "4s", "2d"]], ["Kh", "9s", "2c"], 2100,
-               stacks=(1950, 1950, 7500, 7500), folded=(2, 3), rule=RULE_V5)
+               stacks=(1950, 1950, 7500, 7500), folded=(2, 3), rule=RULE_V6)
     scenes.append(h.scene("r27b", "Loss Deflator", "Um exemplo com números",
-                          "Veja um exemplo. No turn, Ana tem trinca de reis. Ela mantém, descarta o sete e vai all-in com dezenove fichas e meia. "
-                          "Beto mantém, descarta o três e paga com dama e valete. Cartas abertas: Beto precisa de um dez, "
+                          "Veja um exemplo. No turn, Ana tem trinca de reis. Na rodada de troca, Ana e Beto mantêm as três cartas. "
+                          "No descarte, Ana larga o sete, e Beto, o três. "
+                          "Nas apostas, Ana vai all-in com dezenove fichas e meia, e Beto paga com dama e valete. "
+                          "Cartas abertas: Beto precisa de um dez, "
                           "e Ana tem noventa e um por cento de chance. No river, vem justamente o dez. Beto faz sequência e vence a mão.",
                           [ev("board", "No turn", cards=["5d"]),
-                           ev("keep", "Ela mantém", player=0),
-                           ev("discard", "descarta o sete", player=0, position=2),
+                           ev("keep", "Ana e Beto mantêm", player=0),
+                           ev("keep", player=1),
+                           ev("discard", "Ana larga o sete", player=0, position=2),
+                           ev("discard", "e Beto, o três", player=1, position=2),
                            ev("allin", "vai all-in", player=0, to=1950),
-                           ev("keep", "Beto mantém", player=1),
-                           ev("discard", "descarta o três", player=1, position=2),
-                           ev("call", "e paga", player=1, to=1950),
+                           ev("call", "e Beto paga", player=1, to=1950),
                            ev("collect", delay=0.6),
                            ev("reveal", "Cartas abertas", players=[1]),
                            ev("banner", "noventa e um por cento", text="All-in · Ana tem 91% de chance"),
@@ -595,13 +718,13 @@ def rules():
                     "cues": ["Do pote de sessenta", "o rake de três", "cinquenta e sete", "dezenove vírgula"],
                     "note": "Ana tinha 91% de chance: faixa de 86% a 99,9% · Beto leva 37,05"}},
         lines("r28", "Recapitule e pratique", "O jogo em cinco passos",
-              ORDER_VOICE_V5.replace("A ordem da mão é sempre a mesma.", "Recapitulando."), ORDER_LINES_V5, ORDER_CUES_V5),
+              RECAP_VOICE_V6, ORDER_LINES_V6, ORDER_CUES_V6),
         outro("r99", "Recapitule e pratique",
               "Agora, pratique com Play Money e estude as três aulas do Brazilian Pineapple na Zero Tilt Academy. Poker envolve risco. "
               "Só para maiores de dezoito anos.",
               ["Três aulas na Academy", "Pratique com Play Money", "18+ • Jogue com responsabilidade"]),
     ]
-    write("pineapple-draw-rules", "Brazilian Pineapple — Regras na prática", scenes, rule=RULE_V5)
+    write("pineapple-draw-rules", "Brazilian Pineapple — Regras na prática", scenes, rule=RULE_V6)
 
 
 # ──────────────────────────────────── Aulas ────────────────────────────────────
@@ -615,7 +738,7 @@ def lesson_m5l3():
                     "o que trocar, quando manter, o que descartar e o que a troca dos outros revela. "
                     "As regras completas estão no vídeo Regras na prática.",
                     kicker, ["Objetivo: decidir a troca e o descarte com critério"], "Fichas sem valor · este curso não promete lucro"),
-              lines("m5l3-02", "A ordem da mão", "A ordem da mão", ORDER_VOICE_V5, ORDER_LINES_V5, ORDER_CUES_V5),
+              lines("m5l3-02", "A ordem da mão", "A ordem da mão", ORDER_VOICE_V6, ORDER_LINES_V6, ORDER_CUES_V6),
               lines("m5l3-03", chapter_swap, "A pergunta de cada vez",
                     "Antes de trocar, faça sempre a mesma pergunta: quais duas cartas eu levaria ao showdown agora? "
                     "Só duas chegam ao fim, então a terceira é a candidata natural à troca. "
@@ -626,64 +749,78 @@ def lesson_m5l3():
 
     # Troca: a terceira carta não entra em nenhum plano.
     h = custom([["As", "Qs", "4d"], ["Kh", "Jc", "9d"], ["Tc", "Td", "5c"], ["7h", "6h", "2c"]], ["Qh", "8s", "3s"], 400,
-               stacks=(9900, 9900, 9900, 9900), rule=RULE_V5)
+               stacks=(9900, 9900, 9900, 9900), rule=RULE_V6)
     scenes.append(h.scene("m5l3-04", chapter_swap, "Troque a carta que fica fora",
                           "No flop, Ana tem Ás e dama de espadas e o quatro de ouros. Na mesa, dama de copas, oito e três de espadas. "
                           "A dupla que ela levaria ao showdown é clara: Ás e dama de espadas, com par de damas e quatro espadas para o flush. "
-                          "O quatro de ouros não entra em nenhum plano. Ana troca o quatro e recebe um sete de paus, que não ajuda. "
-                          "Ela não perdeu nada: a dupla boa continua na mão. Depois da troca, Ana aposta três fichas.",
+                          "O quatro de ouros não entra em nenhum plano. Na rodada de troca, Ana troca o quatro e recebe um sete de paus, "
+                          "que não ajuda. Ela não perdeu nada: a dupla boa continua na mão. "
+                          "Beto, Caio e Duda mantêm as três. Só então vêm as apostas, e Ana aposta três fichas.",
                           [ev("highlight", "A dupla que ela levaria", player=0, hole=[0, 1], boardPick=[0, 1, 2], text="Par de damas e quatro espadas"),
                            ev("swap", "Ana troca o quatro", player=0, position=2, receive="7c"),
+                           ev("keep", "Beto, Caio e Duda mantêm", player=1),
+                           ev("keep", player=2),
+                           ev("keep", player=3),
                            ev("bet", "Ana aposta três fichas", player=0, to=300)],
-                          banner="Flop · troca e aposta"))
+                          banner="Flop · troca, depois apostas"))
 
     # Manter: as três cartas trabalham, cada dupla é um plano.
     h = custom([["Ah", "Kh", "Kc"], ["Qd", "Js", "9c"], ["8d", "8c", "4s"], ["Ts", "5d", "3c"]], ["Kd", "7h", "2h"], 400,
-               stacks=(9900, 9900, 9900, 9900), rule=RULE_V5)
+               stacks=(9900, 9900, 9900, 9900), rule=RULE_V6)
     scenes.append(h.scene("m5l3-05", chapter_swap, "Quando manter: as três trabalham",
                           "Agora, Ana tem Ás e rei de copas e o rei de paus. Na mesa, rei de ouros, sete e dois de copas. "
                           "Os dois reis da mão formam trinca. E o Ás e o rei de copas, com as duas copas da mesa, "
                           "buscam o flush mais alto. São dois planos, e cada um usa uma dupla diferente: "
-                          "trocar qualquer carta mataria um deles. Ana mantém as três e aposta quatro fichas. "
+                          "trocar qualquer carta mataria um deles. Na rodada de troca, Ana mantém as três, e os outros também. "
+                          "Nas apostas, ela aposta quatro fichas. "
                           "No turn, o descarte escolhe o plano que segue até o showdown. E todos veem que ela não trocou nenhuma.",
                           [ev("keep", "Ana mantém as três", player=0),
-                           ev("bet", "aposta quatro fichas", player=0, to=400)],
+                           ev("keep", "e os outros também", player=1),
+                           ev("keep", player=2),
+                           ev("keep", player=3),
+                           ev("bet", "ela aposta quatro fichas", player=0, to=400)],
                           banner="Flop · manter também é escolha"))
 
     # Turn: trocar a carta que você ia descartar não custa cartas.
     h = custom([["Ac", "Kd", "5h"], ["Qh", "Jh", "9c"], ["Td", "7s", "4h"], ["9h", "6c", "2c"]], ["As", "Kc", "8d"], 1600,
-               stacks=(9300, 9300, 9900, 9900), folded=(2, 3), rule=RULE_V5)
+               stacks=(9300, 9300, 9900, 9900), folded=(2, 3), rule=RULE_V6)
     scenes.append(h.scene("m5l3-06", chapter_river, "Troque o que você ia descartar",
                           "No turn, Ana tem Ás de paus, rei de ouros e cinco de copas. Na mesa, Ás, rei, oito e três. "
-                          "Ás e rei formam dois pares, e o cinco vai para o descarte. Mas, no turn, a troca vem antes do descarte, "
+                          "Ás e rei formam dois pares, e o cinco vai para o descarte. Mas a rodada de troca vem antes da rodada de descarte, "
                           "e trocar a carta que você ia descartar não custa nada: se a carta nova não ajudar, é ela que vai embora. "
                           "Ana troca o cinco. Um Ás ou um rei daria trinca: são quatro cartas boas entre as quarenta e cinco que ela não vê, "
-                          "cerca de nove por cento. Vem um seis de ouros, que não ajuda. "
-                          "Ana descarta o seis e fica com os mesmos dois pares de antes. Depois, ela passa a vez. "
+                          "cerca de nove por cento. Vem um seis de ouros, que não ajuda. Beto mantém as três. "
+                          "Na rodada de descarte, Ana descarta o seis e fica com os mesmos dois pares de antes. Beto descarta o nove. "
+                          "Depois, nas apostas, ela passa a vez. "
                           "O único custo é a informação: todos veem que ela trocou uma carta e veem o seis que ela descartou.",
                           [ev("board", "oito e três", cards=["3s"]),
                            ev("swap", "Ana troca o cinco", player=0, position=2, receive="6d"),
+                           ev("keep", "Beto mantém as três", player=1),
                            ev("discard", "Ana descarta o seis", player=0, position=2),
+                           ev("discard", "Beto descarta o nove", player=1, position=2),
                            ev("check", "ela passa a vez", player=0)],
-                          banner="Turn · troca, descarte e aposta"))
+                          banner="Turn · troca, descarte, apostas"))
 
     # Leitura: o que manter ou trocar diz sobre a mão dos outros.
     h = custom([["Ad", "9d", "4c"], ["8h", "8c", "Kd"], ["Ts", "7c", "3h"], ["Kc", "5d", "2h"]], ["9s", "8s", "2d"], 400,
-               stacks=(9900, 9900, 9900, 9900), dealer=0, rule=RULE_V5)
+               stacks=(9900, 9900, 9900, 9900), dealer=0, rule=RULE_V6)
     scenes.append(h.scene("m5l3-07", chapter_read, "Quantas trocou, não quais",
-                          "Agora, Ana está no botão e fala por último. Beto mantém as três e aposta quatro fichas. "
-                          "Caio troca uma e paga. Duda desiste sem trocar. Ana vê quantas cartas cada um trocou, mas não quais. "
+                          "Agora, Ana está no botão e fala por último. Na rodada de troca, Beto mantém as três, Caio troca uma, "
+                          "e Duda também mantém. Ana vê quantas cartas cada um trocou, mas não quais. "
                           "Quem mantém no flop costuma gostar das três cartas: uma mão feita, ou dois planos ao mesmo tempo, "
                           "como Ana no exemplo dos reis. Quem troca uma ainda tem uma carta sobrando e talvez procure melhorar. "
                           "É uma pista, não uma prova: manter também pode ser blefe. "
-                          "Ana tem par de noves com Ás. Contra quem manteve e apostou, ela não aumenta: troca o quatro e só paga.",
+                          "Ana tem par de noves com Ás e troca o quatro. "
+                          "Nas apostas, Beto aposta quatro fichas, Caio paga e Duda desiste. "
+                          "Contra quem manteve e apostou, Ana não aumenta: só paga.",
                           [ev("keep", "Beto mantém as três", player=1),
-                           ev("bet", "aposta quatro fichas", player=1, to=400),
                            ev("swap", "Caio troca uma", player=2, position=2, receive="Qd"),
-                           ev("call", player=2, to=400, delay=0.5),
+                           ev("keep", "Duda também mantém", player=3),
+                           ev("swap", "e troca o quatro", player=0, position=2, receive="Jc"),
+                           ev("bet", "Beto aposta quatro fichas", player=1, to=400),
+                           ev("call", "Caio paga", player=2, to=400),
                            ev("fold", "Duda desiste", player=3),
-                           ev("swap", "troca o quatro", player=0, position=2, receive="Jc"),
-                           ev("call", "e só paga", player=0, to=400)],
+                           ev("call", "só paga", player=0, to=400)],
                           banner="Flop · leitura da troca"))
     scenes.append(lines("m5l3-08", chapter_read, "O que a quantidade conta",
                         "Resumindo a leitura. Manter as três costuma indicar uma mão feita ou dois planos, mas pode ser blefe. "
@@ -709,7 +846,7 @@ def lesson_m5l3():
                         ["Qs", "Qd", "5c"], ["Qh", "Td", "8s", "3c"])
     scenes += [lines("m5l3-30", "Laboratório", "Leve a aula para a mesa", LAB_VOICE, LAB_LINES),
                outro("m5l3-99", "Fechamento", OUT_VOICE, OUT_LINES)]
-    write("academy-m5l3", "Aula m5l3 — Três cartas, duas trocas e um descarte", scenes, lesson="m5l3", rule=RULE_V5)
+    write("academy-m5l3", "Aula m5l3 — Três cartas, duas trocas e um descarte", scenes, lesson="m5l3", rule=RULE_V6)
 
 
 def lesson_m5l4():
@@ -718,7 +855,7 @@ def lesson_m5l4():
                     "Esta é a Zero Tilt Academy. Na aula dois do Brazilian Pineapple, vamos estudar combinações, trocas e probabilidade. "
                     "O objetivo é contar as suas opções sem duplicar e calcular uma chance exata, com as hipóteses declaradas.",
                     kicker, ["Objetivo: contar opções e calcular uma chance exata"], "Fichas sem valor · este curso não promete lucro")]
-    h = custom([["Ad", "Kd", "Js"], ["9c", "8c", "4d"], ["7h", "7s", "3c"], ["6d", "5d", "2h"]], ["Ah", "Qc", "2s", "Tc"], 1400, folded=(3,), rule=RULE_V5)
+    h = custom([["Ad", "Kd", "Js"], ["9c", "8c", "4d"], ["7h", "7s", "3c"], ["6d", "5d", "2h"]], ["Ah", "Qc", "2s", "Tc"], 1400, folded=(3,), rule=RULE_V6)
     scenes.append(h.scene("m5l4-02", "Três duplas possíveis", "Três cartas, três duplas",
                           "Com três cartas na mão, existem três duplas possíveis para levar ao showdown. Aqui, no turn, antes do descarte, Ana tem Ás, rei e valete. "
                           "O rei e o valete fecham a sequência com o Ás, a dama e o dez da mesa. O Ás da mão é a carta que sobra: é ela que vai para o descarte.",
@@ -755,7 +892,7 @@ def lesson_m5l4():
                         "6 cartas conhecidas, 2 Ases já vistos · restam 46 cartas e 2 Ases", ["Ad", "Kd", "7c"], ["Ah", "Qc", "2s"])
     scenes += [lines("m5l4-30", "Laboratório", "Leve a aula para a mesa", LAB_VOICE, LAB_LINES),
                outro("m5l4-99", "Fechamento", OUT_VOICE, OUT_LINES)]
-    write("academy-m5l4", "Aula m5l4 — Combinações, trocas e probabilidade", scenes, lesson="m5l4", rule=RULE_V5)
+    write("academy-m5l4", "Aula m5l4 — Combinações, trocas e probabilidade", scenes, lesson="m5l4", rule=RULE_V6)
 
 
 def lesson_m5l5():
@@ -764,9 +901,9 @@ def lesson_m5l5():
                     "Esta é a Zero Tilt Academy. Na aula três do Brazilian Pineapple, vamos estudar o showdown, os empates e a leitura de equity. "
                     "O objetivo é formar a melhor mão com duas cartas, dividir potes corretamente e não confundir ranking com equity.",
                     kicker, ["Objetivo: formar a mão, dividir potes e ler equity"], "Fichas sem valor · este curso não promete lucro"),
-              flush_scene("m5l5-02", "Formação da mão", rule=RULE_V5)]
+              flush_scene("m5l5-02", "Formação da mão", rule=RULE_V6)]
     h = custom([["9c", "9d"], ["Kc", "Qs", "4d"], ["8s", "8d"], ["7c", "5c", "3d"]], ["Ah", "Kh", "Qh", "Jh", "Th"], 2000,
-               stacks=(9000, 9700, 9000, 9900), folded=(1, 3), rule=RULE_V5)
+               stacks=(9000, 9700, 9000, 9900), folded=(1, 3), rule=RULE_V6)
     scenes.append(h.scene("m5l5-03", "Formação da mão", "Quando a mesa é a melhor mão",
                           "A mesa também pode ser a melhor mão. Aqui o royal flush está inteiro nas cartas comunitárias. "
                           "Ana e Caio chegam ao showdown, e nenhum dos dois tem nada melhor. O pote é dividido: dez fichas para cada um.",
@@ -796,7 +933,7 @@ def lesson_m5l5():
                         "Quatro copas na mesa + Ás de copas = flush · descarte um dos setes", ["Ah", "7s", "7d"], ["Kh", "9h", "6h", "3h"])
     scenes += [lines("m5l5-30", "Laboratório", "Leve a aula para a mesa", LAB_VOICE, LAB_LINES),
                outro("m5l5-99", "Fechamento", OUT_VOICE, OUT_LINES)]
-    write("academy-m5l5", "Aula m5l5 — Showdown, empates e leitura de equity", scenes, lesson="m5l5", rule=RULE_V5)
+    write("academy-m5l5", "Aula m5l5 — Showdown, empates e leitura de equity", scenes, lesson="m5l5", rule=RULE_V6)
 
 
 # ─────────────── Teaser do Loss Deflator (home, Texas Hold'em) ───────────────

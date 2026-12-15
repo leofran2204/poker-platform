@@ -4,7 +4,7 @@
  "voice": "pt-BR-MacerioMultilingualNeural",
  "rate": "-3%",
  "fps": 30,
- "bettingRuleVersion": "pineapple_draw_v5",
+ "bettingRuleVersion": "pineapple_draw_v6",
  "lesson": "m5l4",
  "scenes": [
   {
@@ -93,7 +93,7 @@
       "text": "Sequência até o Ás: rei e valete da mão"
      }
     ],
-    "rule": "pineapple_draw_v5",
+    "rule": "pineapple_draw_v6",
     "banner": "Turn"
    }
   },

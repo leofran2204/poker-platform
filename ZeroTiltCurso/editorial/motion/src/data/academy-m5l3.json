@@ -4,7 +4,7 @@
  "voice": "pt-BR-MacerioMultilingualNeural",
  "rate": "-3%",
  "fps": 30,
- "bettingRuleVersion": "pineapple_draw_v5",
+ "bettingRuleVersion": "pineapple_draw_v6",
  "lesson": "m5l3",
  "scenes": [
   {
@@ -25,13 +25,13 @@
    "id": "m5l3-02",
    "chapter": "A ordem da mão",
    "title": "A ordem da mão",
-   "voice": "A ordem da mão é sempre a mesma. Três cartas e a primeira rodada de apostas, ainda sem troca. No flop, cada jogador, na sua vez, troca ou mantém e depois aposta. No turn, cada um, na sua vez, troca ou mantém, descarta uma carta e só então aposta. O river é jogado como no Texas Hold’em: sem troca e sem descarte, só apostas. Por fim, as cartas são mostradas no showdown.",
+   "voice": "A ordem da mão é sempre a mesma. Três cartas e a primeira rodada de apostas, ainda sem troca. No flop, primeiro vem a rodada de troca: um por vez, cada jogador troca uma carta ou mantém as três. Depois, a rodada de apostas. No turn, a rodada de troca, depois a rodada de descarte, também um por vez e com a carta aberta para todos, e só então as apostas. O river é jogado como no Texas Hold’em: sem troca e sem descarte, só apostas. Por fim, as cartas são mostradas no showdown.",
    "visual": {
     "mode": "steps",
     "lines": [
      "Três cartas · apostas, sem troca",
-     "Flop · na sua vez, troca e aposta",
-     "Turn · na sua vez, troca, descarte e aposta",
+     "Flop · rodada de troca, depois apostas",
+     "Turn · troca, descarte aberto, apostas",
      "River · só apostas, como no Hold’em",
      "Showdown"
     ],
@@ -67,7 +67,7 @@
    "id": "m5l3-04",
    "chapter": "O que trocar",
    "title": "Troque a carta que fica fora",
-   "voice": "No flop, Ana tem Ás e dama de espadas e o quatro de ouros. Na mesa, dama de copas, oito e três de espadas. A dupla que ela levaria ao showdown é clara: Ás e dama de espadas, com par de damas e quatro espadas para o flush. O quatro de ouros não entra em nenhum plano. Ana troca o quatro e recebe um sete de paus, que não ajuda. Ela não perdeu nada: a dupla boa continua na mão. Depois da troca, Ana aposta três fichas.",
+   "voice": "No flop, Ana tem Ás e dama de espadas e o quatro de ouros. Na mesa, dama de copas, oito e três de espadas. A dupla que ela levaria ao showdown é clara: Ás e dama de espadas, com par de damas e quatro espadas para o flush. O quatro de ouros não entra em nenhum plano. Na rodada de troca, Ana troca o quatro e recebe um sete de paus, que não ajuda. Ela não perdeu nada: a dupla boa continua na mão. Beto, Caio e Duda mantêm as três. Só então vêm as apostas, e Ana aposta três fichas.",
    "visual": {
     "mode": "hand",
     "dealer": 3,
@@ -140,21 +140,34 @@
       "receive": "7c"
      },
      {
+      "type": "keep",
+      "cue": "Beto, Caio e Duda mantêm",
+      "player": 1
+     },
+     {
+      "type": "keep",
+      "player": 2
+     },
+     {
+      "type": "keep",
+      "player": 3
+     },
+     {
       "type": "bet",
       "cue": "Ana aposta três fichas",
       "player": 0,
       "to": 300
      }
     ],
-    "rule": "pineapple_draw_v5",
-    "banner": "Flop · troca e aposta"
+    "rule": "pineapple_draw_v6",
+    "banner": "Flop · troca, depois apostas"
    }
   },
   {
    "id": "m5l3-05",
    "chapter": "O que trocar",
    "title": "Quando manter: as três trabalham",
-   "voice": "Agora, Ana tem Ás e rei de copas e o rei de paus. Na mesa, rei de ouros, sete e dois de copas. Os dois reis da mão formam trinca. E o Ás e o rei de copas, com as duas copas da mesa, buscam o flush mais alto. São dois planos, e cada um usa uma dupla diferente: trocar qualquer carta mataria um deles. Ana mantém as três e aposta quatro fichas. No turn, o descarte escolhe o plano que segue até o showdown. E todos veem que ela não trocou nenhuma.",
+   "voice": "Agora, Ana tem Ás e rei de copas e o rei de paus. Na mesa, rei de ouros, sete e dois de copas. Os dois reis da mão formam trinca. E o Ás e o rei de copas, com as duas copas da mesa, buscam o flush mais alto. São dois planos, e cada um usa uma dupla diferente: trocar qualquer carta mataria um deles. Na rodada de troca, Ana mantém as três, e os outros também. Nas apostas, ela aposta quatro fichas. No turn, o descarte escolhe o plano que segue até o showdown. E todos veem que ela não trocou nenhuma.",
    "visual": {
     "mode": "hand",
     "dealer": 3,
@@ -210,13 +223,26 @@
       "player": 0
      },
      {
+      "type": "keep",
+      "cue": "e os outros também",
+      "player": 1
+     },
+     {
+      "type": "keep",
+      "player": 2
+     },
+     {
+      "type": "keep",
+      "player": 3
+     },
+     {
       "type": "bet",
-      "cue": "aposta quatro fichas",
+      "cue": "ela aposta quatro fichas",
       "player": 0,
       "to": 400
      }
     ],
-    "rule": "pineapple_draw_v5",
+    "rule": "pineapple_draw_v6",
     "banner": "Flop · manter também é escolha"
    }
   },
@@ -224,7 +250,7 @@
    "id": "m5l3-06",
    "chapter": "O que descartar",
    "title": "Troque o que você ia descartar",
-   "voice": "No turn, Ana tem Ás de paus, rei de ouros e cinco de copas. Na mesa, Ás, rei, oito e três. Ás e rei formam dois pares, e o cinco vai para o descarte. Mas, no turn, a troca vem antes do descarte, e trocar a carta que você ia descartar não custa nada: se a carta nova não ajudar, é ela que vai embora. Ana troca o cinco. Um Ás ou um rei daria trinca: são quatro cartas boas entre as quarenta e cinco que ela não vê, cerca de nove por cento. Vem um seis de ouros, que não ajuda. Ana descarta o seis e fica com os mesmos dois pares de antes. Depois, ela passa a vez. O único custo é a informação: todos veem que ela trocou uma carta e veem o seis que ela descartou.",
+   "voice": "No turn, Ana tem Ás de paus, rei de ouros e cinco de copas. Na mesa, Ás, rei, oito e três. Ás e rei formam dois pares, e o cinco vai para o descarte. Mas a rodada de troca vem antes da rodada de descarte, e trocar a carta que você ia descartar não custa nada: se a carta nova não ajudar, é ela que vai embora. Ana troca o cinco. Um Ás ou um rei daria trinca: são quatro cartas boas entre as quarenta e cinco que ela não vê, cerca de nove por cento. Vem um seis de ouros, que não ajuda. Beto mantém as três. Na rodada de descarte, Ana descarta o seis e fica com os mesmos dois pares de antes. Beto descarta o nove. Depois, nas apostas, ela passa a vez. O único custo é a informação: todos veem que ela trocou uma carta e veem o seis que ela descartou.",
    "visual": {
     "mode": "hand",
     "dealer": 3,
@@ -291,9 +317,20 @@
       "receive": "6d"
      },
      {
+      "type": "keep",
+      "cue": "Beto mantém as três",
+      "player": 1
+     },
+     {
       "type": "discard",
       "cue": "Ana descarta o seis",
       "player": 0,
+      "position": 2
+     },
+     {
+      "type": "discard",
+      "cue": "Beto descarta o nove",
+      "player": 1,
       "position": 2
      },
      {
@@ -302,15 +339,15 @@
       "player": 0
      }
     ],
-    "rule": "pineapple_draw_v5",
-    "banner": "Turn · troca, descarte e aposta"
+    "rule": "pineapple_draw_v6",
+    "banner": "Turn · troca, descarte, apostas"
    }
   },
   {
    "id": "m5l3-07",
    "chapter": "O que a troca revela",
    "title": "Quantas trocou, não quais",
-   "voice": "Agora, Ana está no botão e fala por último. Beto mantém as três e aposta quatro fichas. Caio troca uma e paga. Duda desiste sem trocar. Ana vê quantas cartas cada um trocou, mas não quais. Quem mantém no flop costuma gostar das três cartas: uma mão feita, ou dois planos ao mesmo tempo, como Ana no exemplo dos reis. Quem troca uma ainda tem uma carta sobrando e talvez procure melhorar. É uma pista, não uma prova: manter também pode ser blefe. Ana tem par de noves com Ás. Contra quem manteve e apostou, ela não aumenta: troca o quatro e só paga.",
+   "voice": "Agora, Ana está no botão e fala por último. Na rodada de troca, Beto mantém as três, Caio troca uma, e Duda também mantém. Ana vê quantas cartas cada um trocou, mas não quais. Quem mantém no flop costuma gostar das três cartas: uma mão feita, ou dois planos ao mesmo tempo, como Ana no exemplo dos reis. Quem troca uma ainda tem uma carta sobrando e talvez procure melhorar. É uma pista, não uma prova: manter também pode ser blefe. Ana tem par de noves com Ás e troca o quatro. Nas apostas, Beto aposta quatro fichas, Caio paga e Duda desiste. Contra quem manteve e apostou, Ana não aumenta: só paga.",
    "visual": {
     "mode": "hand",
     "dealer": 0,
@@ -366,12 +403,6 @@
       "player": 1
      },
      {
-      "type": "bet",
-      "cue": "aposta quatro fichas",
-      "player": 1,
-      "to": 400
-     },
-     {
       "type": "swap",
       "cue": "Caio troca uma",
       "player": 2,
@@ -379,10 +410,28 @@
       "receive": "Qd"
      },
      {
+      "type": "keep",
+      "cue": "Duda também mantém",
+      "player": 3
+     },
+     {
+      "type": "swap",
+      "cue": "e troca o quatro",
+      "player": 0,
+      "position": 2,
+      "receive": "Jc"
+     },
+     {
+      "type": "bet",
+      "cue": "Beto aposta quatro fichas",
+      "player": 1,
+      "to": 400
+     },
+     {
       "type": "call",
+      "cue": "Caio paga",
       "player": 2,
-      "to": 400,
-      "delay": 0.5
+      "to": 400
      },
      {
       "type": "fold",
@@ -390,20 +439,13 @@
       "player": 3
      },
      {
-      "type": "swap",
-      "cue": "troca o quatro",
-      "player": 0,
-      "position": 2,
-      "receive": "Jc"
-     },
-     {
       "type": "call",
-      "cue": "e só paga",
+      "cue": "só paga",
       "player": 0,
       "to": 400
      }
     ],
-    "rule": "pineapple_draw_v5",
+    "rule": "pineapple_draw_v6",
     "banner": "Flop · leitura da troca"
    }
   },

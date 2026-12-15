@@ -38,10 +38,6 @@
 .hp-lead + .hp-description { margin-top: 10px; }
 .hp-description + .hp-description { margin-top: 12px; }
 .hp-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 20px 28px; margin-top: 32px; }
-.hp-film-button { display: flex; align-items: center; gap: 12px; color: var(--lt-ink); font-size: 16px; font-weight: 700; text-align: left; }
-.hp-film-button small { display: block; margin-top: 2px; color: var(--lt-muted); font-size: 14px; font-weight: 500; }
-.hp-play { display: grid; place-items: center; width: 44px; height: 44px; padding-left: 3px; border: 1.5px solid var(--lt-accent); border-radius: 50%; color: var(--lt-accent); font-size: 14px; transition: background .15s, color .15s; }
-.hp-film-button:hover .hp-play { background: var(--lt-accent); color: #fff; }
 .hp-note { margin-top: 24px !important; color: var(--lt-muted); font-size: 14px; }
 .hp-live-cover { min-width: 0; }
 .hp-live-cover .hp-live { border-color: #22483a; background: var(--lt-felt-deep); box-shadow: 0 1px 2px #0000000f, 0 12px 32px #0f2a2014; }

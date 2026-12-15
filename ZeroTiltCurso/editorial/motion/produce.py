@@ -44,6 +44,9 @@ LEAD, TAIL = 0.45, 0.65  # iguais a src/lib/timeline.ts
 MOTION_RENDER_VERSION = 2
 WEB_CRF = 26
 WEB_AUDIO = "128k"
+# O GitHub recusa arquivo acima de 100 MB: a versão web sobe o CRF até caber neste teto.
+WEB_MAX_BYTES = 95_000_000
+WEB_CRF_MAX = WEB_CRF + 4
 
 sys.path.insert(0, str(EDITORIAL))
 import render  # noqa: E402  (glossário, impressões digitais e checagem compartilhados)
@@ -134,14 +137,22 @@ def master(source: Path, target: Path, audio_filter: str) -> None:
 
 
 def web(source: Path, target: Path, audio_filter: str) -> None:
-    """Versão do site: 1080p H.264 ajustado para gráfico chapado, GOP de 2 s para os capítulos."""
-    subprocess.run(
-        ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(source),
-         "-c:v", "libx264", "-preset", "slow", "-tune", "animation", "-crf", str(WEB_CRF),
-         "-profile:v", "high", "-pix_fmt", "yuv420p", "-g", "60", "-keyint_min", "60",
-         "-af", audio_filter, "-ar", "48000", "-c:a", "aac", "-b:a", WEB_AUDIO, "-movflags", "+faststart", str(target)],
-        check=True,
-    )
+    """Versão do site: 1080p H.264 ajustado para gráfico chapado, GOP de 2 s para os capítulos.
+
+    Se passar de WEB_MAX_BYTES, refaz com o CRF um ponto acima, até WEB_CRF_MAX."""
+    for crf in range(WEB_CRF, WEB_CRF_MAX + 1):
+        subprocess.run(
+            ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(source),
+             "-c:v", "libx264", "-preset", "slow", "-tune", "animation", "-crf", str(crf),
+             "-profile:v", "high", "-pix_fmt", "yuv420p", "-g", "60", "-keyint_min", "60",
+             "-af", audio_filter, "-ar", "48000", "-c:a", "aac", "-b:a", WEB_AUDIO, "-movflags", "+faststart", str(target)],
+            check=True,
+        )
+        if target.stat().st_size <= WEB_MAX_BYTES:
+            if crf != WEB_CRF:
+                print(f"Versão web com CRF {crf} para caber em {WEB_MAX_BYTES} bytes")
+            return
+    raise SystemExit(f"{target.name}: {target.stat().st_size} bytes mesmo com CRF {WEB_CRF_MAX}")
 
 
 def duration_of(path: Path) -> float:

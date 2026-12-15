@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
-import { allLessons, COURSE, type EditorialQuizQuestion, findLesson, isLessonUnlocked, isMembersOnlyVideo, lessonFormat, lessonPrerequisites, MEMBERS_ONLY_VIDEO } from "./course";
+import { allLessons, COURSE, type EditorialQuizQuestion, findLesson, isLessonUnlocked, isMembersOnlyLesson, isMembersOnlyVideo, lessonFormat, lessonPrerequisites, MEMBERS_ONLY_LESSON, MEMBERS_ONLY_VIDEO } from "./course";
 import { ANSWER_KEY_FIELDS, MEMBERS_ONLY_LESSON_FIELDS, MEMBERS_ONLY_VIDEO_FIELDS, publicCourseContent } from "./coursePublicContent";
 import sources from "@/data/courseSources.json";
 import training from "@/data/courseTraining.json";
@@ -132,13 +132,20 @@ describe("integridade da Academy", () => {
     }
   });
 
-  it("visitante assiste só aos vídeos de apresentação; o Caddy aplica a mesma regra", () => {
-    const open = lessons.filter(l => !isMembersOnlyVideo(l)).map(l => l.id).sort();
-    expect(open).toEqual(["m0l1", "m0l2", "m0l3"]);
-    for (const lesson of lessons.filter(isMembersOnlyVideo)) {
+  it("todo vídeo da Academy pede conta; o texto dos episódios de história segue aberto; o Caddy aplica a mesma regra", () => {
+    expect(lessons.filter(l => l.video?.url && !isMembersOnlyVideo(l)).map(l => l.id)).toEqual([]);
+    expect(lessons.filter(l => !isMembersOnlyLesson(l)).map(l => l.id).sort()).toEqual(["m0l1", "m0l2", "m0l3"]);
+    for (const lesson of lessons) {
       expect(lesson.video?.captionsUrl ?? lesson.video!.url!.replace(/\.mp4$/, ".vtt"), lesson.id).toMatch(MEMBERS_ONLY_VIDEO);
     }
-    const matcher = String.raw`^/videos/zt-academy-[^/]+\.(mp4|vtt)$`;
+    for (const [id, film] of Object.entries(films)) {
+      const url = `/videos/${film.filename}.mp4`;
+      // O teaser do Loss Deflator é da home e segue aberto; os filmes do Brazilian Pineapple são da Academy.
+      if (id === "loss-deflator-teaser") expect(url).not.toMatch(MEMBERS_ONLY_VIDEO);
+      else expect(url, id).toMatch(MEMBERS_ONLY_VIDEO);
+    }
+    expect(MEMBERS_ONLY_LESSON.source.replaceAll("\\/", "/")).toBe(String.raw`^/videos/zt-academy-[^/]+\.(mp4|vtt)$`);
+    const matcher = String.raw`^/videos/zt-(academy|intro|pineapple)-[^/]+\.(mp4|vtt)$`;
     expect(MEMBERS_ONLY_VIDEO.source.replaceAll("\\/", "/")).toBe(matcher);
     for (const name of ["Caddyfile", "Caddyfile.local-smoke", "Caddyfile.tls-internal", "Caddyfile.tunnel", "Caddyfile.tunnel-http-only"]) {
       const caddy = readFileSync(new URL(`../../../Infraestrutura-Docker/${name}`, import.meta.url), "utf8");
@@ -156,7 +163,7 @@ describe("integridade da Academy", () => {
       .toEqual(lessons.map(l => l.quiz.map(q => [q.id, q.prompt, q.options])));
     for (const [i, lesson] of lessons.entries()) {
       const out = publishedLessons[i] as unknown as Record<string, unknown> & { video?: Record<string, unknown> };
-      const closed = isMembersOnlyVideo(lesson);
+      const closed = isMembersOnlyLesson(lesson);
       for (const field of MEMBERS_ONLY_LESSON_FIELDS) {
         expect(out[field], `${lesson.id}.${field}`).toEqual(closed ? undefined : (lesson as unknown as Record<string, unknown>)[field]);
       }
@@ -184,7 +191,7 @@ describe("integridade da Academy", () => {
         expect(manifest.renderer, lesson.id).toBe("remotion");
         expect(manifest.lessonId, lesson.id).toBe(lesson.id);
         expect(manifest.scriptHash, lesson.id).toMatch(/^[a-f0-9]{64}$/);
-        const rule = PINEAPPLE_MOTION_LESSONS.includes(lesson.id) ? "pineapple_draw_v5" : undefined;
+        const rule = PINEAPPLE_MOTION_LESSONS.includes(lesson.id) ? "pineapple_draw_v6" : undefined;
         expect(lesson.video?.bettingRuleVersion, lesson.id).toBe(rule);
         expect(manifest.bettingRuleVersion, lesson.id).toBe(rule);
         expect(lesson.video?.url, lesson.id).toBe(`/videos/zt-academy-${lesson.id}-v4.mp4`);
@@ -220,7 +227,7 @@ describe("integridade da Academy", () => {
   it("filmes da home (Brazilian Pineapple e Loss Deflator) batem com manifesto, transcrição e mídia", () => {
     expect(Object.keys(films).sort()).toEqual(["loss-deflator-teaser", "pineapple-draw-rules", "pineapple-draw-trailer"]);
     // O teaser do Loss Deflator é uma mão de Texas Hold'em (no_limit_v1), conferida no motor.
-    const rule = (id: string) => id === "loss-deflator-teaser" ? "no_limit_v1" : "pineapple_draw_v5";
+    const rule = (id: string) => id === "loss-deflator-teaser" ? "no_limit_v1" : "pineapple_draw_v6";
     const subject = (id: string) => id === "loss-deflator-teaser" ? "Loss Deflator" : "Brazilian Pineapple";
     for (const [id, film] of Object.entries(films)) {
       const manifest = JSON.parse(readFileSync(editorial(`${id}-manifest.json`), "utf8"));
