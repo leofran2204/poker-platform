@@ -1026,3 +1026,23 @@ Conferido depois, na home de produção:
 - `/api/health` responde HTTP 200.
 
 Para voltar: rodar o mesmo script com `c9fbe799db0b92f2375fad743dc689649b25587e`; não há migration a desfazer.
+
+## Publicação: atalhos de bots e menu «Antifraude» — 15/12/2026
+
+Publicado `6dc2faa09c96c5813d31dac53d2c6d11694cfe3f` (merges do #104 e do #105) às **20:40:19 UTC de 15/12 (17:40 em São Paulo)**, por ordem do proprietário («pode fazer commit, push e deploy» e «pode fazer o deploy»).
+O `vps-release-attested.sh` foi rodado por esta sessão via SSH.
+O Rust CI e o Container Supply Chain ficaram verdes no `f5cb39d0` e no `6dc2faa0`.
+Saída: `DEPLOY_OK`, 1 «Migrations applied», 0 linhas ERROR no boot e `.env` preservado.
+Migrations: 80, sem migration nova.
+Mudança, só no painel de admin:
+- atalhos «Mesa 1-1-1-1» e «Mesa 2-2-2-2» nos formulários de bots do cash e do torneio (`src/lib/botMix.ts`, com teste);
+- o menu escreve «Antifraude»; o endereço `/admin/antifraud` não muda.
+Conferido depois: o site serve os 2 atalhos no `AdminBotsPage` e «Antifraude» no menu; `/api/health` responde HTTP 200.
+
+Antes da publicação, o caso das 2 abas num torneio foi conferido em produção (pendente desde `c9fbe799`):
+- Freeroll de Hold'em com a conta de teste e 4 bots; fechar 1 de 2 abas manteve a conta sentada aos 3 s e aos 60 s, e ela jogou 5 vezes pela outra aba;
+- prova contrária: fechar a última aba tirou a conta da mesa em 4 s, visto por um espectador.
+O freeroll seguia rodando e travava a janela ociosa; por ordem do proprietário, foi cancelado por SQL na VPS (`status = 'cancelled'`, com `TOURNAMENT_STATUS` em `audit_logs`).
+Ele não volta sozinho ao lobby: reabrir pelo painel ou recriar.
+
+Para voltar: rodar o mesmo script com `7f7b2b3aa6e94e3683390b8db1e9a051d4903019`; não há migration a desfazer.
