@@ -989,3 +989,23 @@ Conferido depois:
 Não conferido: o aviso na tela de uma mesa com vários bots, e o mesmo caso das 2 abas no torneio (fica de fora desta mudança).
 
 Para voltar: rodar o mesmo script com `b8bcdec7841aa92d23add2c98bcb90bc71d5e45c`; não há migration a desfazer.
+
+## Publicação: torneio também mantém o jogador ativo com a mesa em 2 abas — 15/12/2026
+
+Publicado `c9fbe799db0b92f2375fad743dc689649b25587e` (merge do #100) às **07:47:34 UTC de 15/12 (04:47 em São Paulo)**, por ordem do proprietário («pode fazer commit, push e deploy»).
+O `vps-release-attested.sh` foi rodado por esta sessão via SSH; antes, o disco da VPS estava em 63% e havia 0 jogadores nas mesas.
+O Rust CI e o Container Supply Chain ficaram verdes no próprio `c9fbe799`; o CI da PR passou inteiro.
+Saída: `DEPLOY_OK`, 1 «Migrations applied», 0 linhas ERROR no boot e `.env` preservado.
+Migrations: 80, sem migration nova.
+Mudança:
+- comando novo `PlayerCommand::SocketOpened`, mandado pelo WS depois do `Sit`; o `Sit` sozinho não conta aba, porque o torneio senta jogador sem socket;
+- tipo `OpenSockets`, usado pelo `TableActor` e pelo `TournamentActor`: só a queda do último socket vale como desconexão;
+- no torneio, fechar 1 de 2 abas não deixa mais o jogador ausente.
+Conferido depois, com a conta de teste `teste_selos` no Treino grátis:
+- 2 sockets abertos e 1 fechado: a rota de perfis seguiu com 200 (sentada) 60 s depois; a saída devolveu as 2.500 fichas;
+- 1 socket aberto e fechado: cash-out pela graça 48 s depois (`CASHED_OUT`, 2.500 fichas de volta à carteira);
+- `/api/health` responde HTTP 200.
+
+Não conferido: o caso das 2 abas numa mesa de torneio de produção (não havia torneio rodando).
+
+Para voltar: rodar o mesmo script com `7dd2c9e7f3557be089fbe411a1678b45483230c9`; não há migration a desfazer.
