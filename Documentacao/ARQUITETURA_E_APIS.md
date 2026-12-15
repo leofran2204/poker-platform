@@ -250,6 +250,7 @@ Contador de usuários **logados** com heartbeat recente — distinto dos assento
 | `GET/POST /api/kyc` | JWT | status e submissão KYC sem CPF em claro |
 | `GET/POST /api/support/tickets` | JWT | histórico e abertura de chamado |
 | `GET /api/admin/kyc`, `PATCH /api/admin/kyc/:id` | admin | fila e decisão KYC manual |
+| `GET /api/admin/kyc-duplicate-attempts` | admin | tentativas recusadas com CPF de outra conta (90 dias) |
 | `GET /api/admin/support/tickets`, `PATCH /api/admin/support/tickets/:id` | admin | fila, resposta e resolução |
 
 - A migration `058_player_protection_controls.sql` é a fonte do schema destes recursos.

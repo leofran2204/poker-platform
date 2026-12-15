@@ -62,3 +62,14 @@ export function providerStatusLabel(status: string): string {
   if (code.endsWith("_REVIEW_REQUIRED")) return "Em revisão";
   return PROVIDER[code] ?? "Em processamento";
 }
+
+const KYC: Record<string, string> = {
+  not_submitted: "KYC não enviado",
+  pending: "KYC pendente",
+  verified: "KYC aprovado",
+  rejected: "KYC rejeitado",
+};
+
+export function kycStatusLabel(status: string): string {
+  return KYC[status] ?? "KYC desconhecido";
+}

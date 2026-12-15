@@ -1,12 +1,20 @@
 import { describe, expect, it } from "vitest";
 import {
   depositRequestStatusLabel,
+  kycStatusLabel,
   providerStatusLabel,
   supportStatusLabel,
   walletTxStatusLabel,
 } from "./requestStatus";
 
 describe("situação dos pedidos em português", () => {
+  it("análise de KYC", () => {
+    expect(kycStatusLabel("pending")).toBe("KYC pendente");
+    expect(kycStatusLabel("verified")).toBe("KYC aprovado");
+    expect(kycStatusLabel("rejected")).toBe("KYC rejeitado");
+    expect(kycStatusLabel("outro")).toBe("KYC desconhecido");
+  });
+
   it("chamados de suporte", () => {
     expect(supportStatusLabel("open")).toBe("Aberto");
     expect(supportStatusLabel("in_progress")).toBe("Em atendimento");

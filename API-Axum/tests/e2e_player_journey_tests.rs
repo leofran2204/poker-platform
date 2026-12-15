@@ -234,3 +234,125 @@ async fn test_e2e_full_player_journey_deposit_lobby_splitpot_withdraw() {
     assert_eq!(res.status(), StatusCode::ACCEPTED);
     cleanup_e2e_user(&state, &user_id).await;
 }
+
+/// CPF com dígitos verificadores válidos, para passar pela validação do cadastro.
+fn valid_cpf_from(seed: u128) -> String {
+    let mut nums: Vec<u32> = format!("{:09}", seed % 1_000_000_000)
+        .bytes()
+        .map(|byte| u32::from(byte - b'0'))
+        .collect();
+    for len in [9_usize, 10] {
+        let sum: u32 = nums[..len]
+            .iter()
+            .enumerate()
+            .map(|(index, digit)| digit * (len as u32 + 1 - index as u32))
+            .sum();
+        nums.push(if sum % 11 < 2 { 0 } else { 11 - sum % 11 });
+    }
+    nums.iter()
+        .map(|digit| char::from_digit(*digit, 10).unwrap())
+        .collect()
+}
+
+async fn register_and_login(
+    app: &axum::Router,
+    state: &AppState,
+    prefix: &str,
+) -> (String, String) {
+    let uid = uuid::Uuid::new_v4().simple().to_string();
+    let username = format!("{prefix}_{}", &uid[..12]);
+    let email = format!("{username}@example.com");
+    let payload = serde_json::json!({
+        "username": username.clone(),
+        "email": email.clone(),
+        "password": "Password123!"
+    });
+    let req = Request::builder()
+        .method("POST")
+        .uri("/api/auth/register")
+        .header(header::CONTENT_TYPE, "application/json")
+        .body(Body::from(serde_json::to_vec(&payload).unwrap()))
+        .unwrap();
+    let res = app.clone().oneshot(req).await.unwrap();
+    assert_eq!(res.status(), StatusCode::OK);
+    let user_id: String = sqlx::query_scalar("SELECT id::text FROM users WHERE username = $1")
+        .bind(&username)
+        .fetch_one(&state.db)
+        .await
+        .expect("registered user must be persisted");
+    let payload = serde_json::json!({ "email": email, "password": "Password123!" });
+    let req = Request::builder()
+        .method("POST")
+        .uri("/api/auth/login")
+        .header(header::CONTENT_TYPE, "application/json")
+        .body(Body::from(serde_json::to_vec(&payload).unwrap()))
+        .unwrap();
+    let res = app.clone().oneshot(req).await.unwrap();
+    assert_eq!(res.status(), StatusCode::OK);
+    let body_bytes = res.into_body().collect().await.unwrap().to_bytes();
+    let login_json: serde_json::Value = serde_json::from_slice(&body_bytes).unwrap();
+    let token = login_json["token"].as_str().unwrap().to_string();
+    (user_id, token)
+}
+
+#[tokio::test]
+#[ignore]
+async fn test_e2e_kyc_duplicate_cpf_attempt_is_recorded_for_admin() {
+    let state = make_test_state();
+    let app = build_router(state.clone());
+    let (owner_id, _) = register_and_login(&app, &state, "kda").await;
+    let (user_id, token) = register_and_login(&app, &state, "kdb").await;
+
+    // A conta dona já tem o CPF aprovado.
+    let cpf = valid_cpf_from(uuid::Uuid::new_v4().as_u128());
+    sqlx::query(
+        "UPDATE users SET kyc_status = 'verified', kyc_tax_id_hash = $2, kyc_tax_id_last4 = $3 \
+         WHERE id = $1::uuid",
+    )
+    .bind(&owner_id)
+    .bind(poker_api::kyc::tax_id_hash(&cpf))
+    .bind(&cpf[7..])
+    .execute(&state.db)
+    .await
+    .unwrap();
+
+    // A outra conta tenta o mesmo CPF duas vezes e é recusada nas duas.
+    let payload = serde_json::json!({
+        "legal_name": "Jogador Teste Repetido",
+        "tax_id": cpf.clone(),
+        "date_of_birth": "1990-05-20"
+    });
+    for _ in 0..2 {
+        let req = Request::builder()
+            .method("POST")
+            .uri("/api/kyc")
+            .header(header::CONTENT_TYPE, "application/json")
+            .header(header::AUTHORIZATION, format!("Bearer {token}"))
+            .body(Body::from(serde_json::to_vec(&payload).unwrap()))
+            .unwrap();
+        let res = app.clone().oneshot(req).await.unwrap();
+        assert_eq!(res.status(), StatusCode::CONFLICT);
+    }
+
+    // O admin vê as duas tentativas agrupadas, com a conta dona do CPF.
+    let attempts = poker_api::kyc::fetch_duplicate_tax_id_attempts(&state.db)
+        .await
+        .unwrap();
+    let row = attempts
+        .iter()
+        .find(|attempt| attempt.user_id == user_id)
+        .expect("duplicate CPF attempt must be listed for admin");
+    assert_eq!(row.owner_user_id, owner_id);
+    assert_eq!(row.attempts, 2);
+    assert_eq!(row.tax_id_last4.as_deref(), Some(&cpf[7..]));
+    assert_eq!(row.owner_kyc_status.as_deref(), Some("verified"));
+
+    sqlx::query("DELETE FROM audit_logs WHERE user_id = $1 OR user_id = $2")
+        .bind(&owner_id)
+        .bind(&user_id)
+        .execute(&state.db)
+        .await
+        .unwrap();
+    cleanup_e2e_user(&state, &user_id).await;
+    cleanup_e2e_user(&state, &owner_id).await;
+}

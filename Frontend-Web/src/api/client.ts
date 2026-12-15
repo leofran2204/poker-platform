@@ -7,6 +7,7 @@ import {
 } from "@/lib/sessionEvents";
 import type {
   AdminPresenceResponse,
+  AdminKycDuplicateAttempt,
   AdminKycItem,
   AdminLiabilitiesResponse,
   AdminStatsResponse,
@@ -317,6 +318,10 @@ export async function createSupportTicket(body: {
 
 export async function listAdminKyc(status = "pending"): Promise<AdminKycItem[]> {
   return request(`/api/admin/kyc?status=${encodeURIComponent(status)}`);
+}
+
+export async function listAdminKycDuplicateAttempts(): Promise<AdminKycDuplicateAttempt[]> {
+  return request("/api/admin/kyc-duplicate-attempts");
 }
 
 export async function reviewAdminKyc(

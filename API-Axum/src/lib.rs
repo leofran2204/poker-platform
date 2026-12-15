@@ -235,6 +235,13 @@ pub fn build_router(state: AppState) -> Router {
             )),
         )
         .route(
+            "/api/admin/kyc-duplicate-attempts",
+            get(kyc::list_kyc_duplicate_attempts)
+                .route_layer(from_extractor_with_state::<RequireAuth, AppState>(
+                    state.clone(),
+                )),
+        )
+        .route(
             "/api/admin/kyc/:id",
             patch(kyc::review_kyc).route_layer(from_extractor_with_state::<RequireAuth, AppState>(
                 state.clone(),
