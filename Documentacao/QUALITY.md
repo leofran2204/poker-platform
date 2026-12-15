@@ -946,3 +946,25 @@ Conferido depois:
 Não conferido: um e-mail de verificação real recebido depois da publicação.
 
 Para voltar: rodar o mesmo script com `e51485d70beafd6adddb5c9c4419b4c35fddabeb`; não há migration a desfazer.
+
+## Publicação: botão «Assistir» e lugar vazio claro no lobby — 15/12/2026
+
+Publicado `b8bcdec7841aa92d23add2c98bcb90bc71d5e45c` (merge do #96) às **06:32:35 UTC de 15/12 (03:32 em São Paulo)**, por ordem do proprietário («pode commitar, push e deploy»).
+O `vps-release-attested.sh` foi rodado por esta sessão via SSH, primeiro com `--verify-only` (`VERIFY_OK`); antes, o disco da VPS estava em 58% e havia 0 assentos ativos.
+O Rust CI e o Container Supply Chain ficaram verdes no próprio `b8bcdec7`; o CI da PR passou inteiro.
+Saída: `DEPLOY_OK`, 1 «Migrations applied», 0 linhas ERROR no boot e `.env` preservado.
+Migrations: 80, sem migration nova.
+Mudança:
+- `POST /api/lobby/tables/:id/watch-ticket`: assistir a uma mesa em andamento sem sentar, só com login, no Treino grátis e no Jogo Real;
+- socket de espectador só de leitura, pelo filtro dos adversários, com teto de 30 por mesa e contador para todos da mesa;
+- botão «Assistir» no lobby e modo `/table/:id?assistir=1` no site;
+- mesinhas do lobby com o lugar vazio claro e tracejado, como na mesa grande.
+Conferido depois:
+- o site, `/api/health` e `/health` respondem HTTP 200;
+- `watch-ticket` sem login responde 401 (a rota existe);
+- o JS servido tem `watch-ticket` e `assistir=1`, e o CSS servido tem o `.zt-mini-seat` tracejado;
+- disco da VPS em 61% depois da publicação.
+
+Não conferido: o botão numa mesa de produção com jogadores (havia 0 assentos ativos na hora).
+
+Para voltar: rodar o mesmo script com `bc50404f906455d4ddbf6747444c0b8e8eed4eb6`; não há migration a desfazer.
