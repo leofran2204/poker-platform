@@ -462,7 +462,7 @@ async fn handle_game_socket(
     .ok()
     .flatten()
     .unwrap_or(false);
-    // Versão da regra do Brazilian Pineapple da mesa (migrations 078 e 079): vazia é a regra vigente, a v5.
+    // Versão da regra do Brazilian Pineapple da mesa (migrations 078, 079 e 080): vazia é a regra vigente (`PineappleRule::CURRENT`, a v6 desde 14/12).
     let pineapple_rule = poker_engine::types::PineappleRule::for_table(
         sqlx::query_scalar::<_, Option<String>>(
             "SELECT rule_version FROM tables WHERE id=$1::uuid",
@@ -1514,6 +1514,140 @@ mod tests {
             .map(|a| a.action)
             .collect();
         assert_eq!(river, vec![Action::Keep, Action::Discard, Action::Check]);
+    }
+
+    /// v6: troca e descarte em rodadas completas antes das apostas. Cada passo
+    /// é uma vez nova, com relógio próprio; o tempo esgotado mantém ou descarta,
+    /// nunca desiste.
+    #[tokio::test]
+    async fn pineapple_v6_card_rounds_pass_the_turn_and_time_out_without_folding() {
+        use crate::game_actor::{automatic_timeout_action, TableActor, TablePlayer};
+        use poker_engine::{
+            game_loop::{GameLoop, PlayerMove},
+            hand_history::{Action, GameType},
+            types::{GamePhase, PineappleRule, PokerVariant, TableConfig},
+        };
+        use tokio::sync::{broadcast, mpsc};
+        let config = TableConfig::new(100, 0, 0)
+            .with_poker_variant(PokerVariant::PineappleDraw)
+            .with_pineapple_rule(PineappleRule::V6);
+        let mut g = GameLoop::new(config.clone(), "v6".into(), "v6".into(), GameType::Cash);
+        g.add_player("me".into(), 10000);
+        g.add_player("other".into(), 10000);
+        g.set_dealer(0);
+        g.start_hand().unwrap();
+        g.player_action("me", PlayerMove::Call).unwrap();
+        g.player_action("other", PlayerMove::Check).unwrap();
+        let (_, rx) = mpsc::channel(10);
+        let (tx, mut messages) = broadcast::channel(10);
+        let mut cash = TableActor::new("table".into(), "v6".into(), rx, tx).with_config(config);
+        cash.players = g
+            .state
+            .players
+            .iter()
+            .map(|p| TablePlayer {
+                id: p.id.clone(),
+                name: p.id.clone(),
+                chips: p.stack,
+                seat: p.seat_index,
+                is_sitting: true,
+                disconnected_since: None,
+                left_hand: false,
+            })
+            .collect();
+        cash.game_loop = Some(g);
+
+        // Flop: rodada de troca sem «Desistir»; desistência é recusada.
+        cash.broadcast_state();
+        let view = filter_table_state(messages.try_recv().unwrap(), "other");
+        assert_eq!(view["drawing"], true);
+        assert_eq!(view["available_actions"], json!(["keep", "swap"]));
+        cash.handle_action("other".into(), "fold".into(), 0).await;
+        let gl = cash.game_loop.as_ref().unwrap();
+        assert!(!gl.state.players[1].has_folded);
+        assert_eq!(gl.state.active_player().unwrap().id, "other");
+
+        // A troca passa a vez a `me`, com relógio novo.
+        let turn_start = Some(tokio::time::Instant::now());
+        cash.last_turn_start = turn_start;
+        cash.handle_action("other".into(), "swap".into(), 2).await;
+        let gl = cash.game_loop.as_ref().unwrap();
+        assert!(gl.state.drawing);
+        assert_eq!(gl.state.active_player().unwrap().id, "me");
+        assert_ne!(
+            cash.last_turn_start, turn_start,
+            "cada troca é uma vez nova"
+        );
+
+        // Tempo esgotado de `me`: só mantém; depois abre a aposta com `other`.
+        assert_eq!(automatic_timeout_action(cash.game_loop.as_ref()), "keep");
+        cash.handle_automatic_action("me".into()).await;
+        let gl = cash.game_loop.as_ref().unwrap();
+        assert!(!gl.state.drawing);
+        assert_eq!(gl.state.phase, GamePhase::Flop);
+        assert_eq!(gl.state.active_player().unwrap().id, "other");
+        while messages.try_recv().is_ok() {}
+        cash.broadcast_state();
+        let view = filter_table_state(messages.try_recv().unwrap(), "other");
+        assert_eq!(view["available_actions"], json!(["fold", "check", "bet"]));
+        cash.handle_action("other".into(), "bet".into(), 100).await;
+        cash.handle_action("me".into(), "call".into(), 0).await;
+
+        // Turn: rodada de troca, depois rodada de descarte aberto, um por vez.
+        let gl = cash.game_loop.as_ref().unwrap();
+        assert_eq!(gl.state.phase, GamePhase::Turn);
+        assert!(gl.state.drawing);
+        cash.handle_action("other".into(), "keep".into(), 0).await;
+        cash.handle_automatic_action("me".into()).await;
+        let gl = cash.game_loop.as_ref().unwrap();
+        assert!(gl.state.discarding);
+        assert_eq!(gl.state.active_player().unwrap().id, "other");
+        assert_eq!(automatic_timeout_action(Some(gl)), "auto_discard");
+        while messages.try_recv().is_ok() {}
+        cash.broadcast_state();
+        let view = filter_table_state(messages.try_recv().unwrap(), "other");
+        assert_eq!(view["available_actions"], json!(["discard"]));
+        let other_three = gl.state.players[1].hole_cards.clone();
+        cash.handle_action("other".into(), "discard".into(), 0)
+            .await;
+
+        // `me` já vê o descarte aberto de `other` antes de descartar.
+        while messages.try_recv().is_ok() {}
+        cash.broadcast_state();
+        let view = filter_table_state(messages.try_recv().unwrap(), "me");
+        assert_eq!(view["discarding"], true);
+        let other = view["players"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|p| p["id"] == "other")
+            .unwrap();
+        assert_eq!(
+            other["river_discard"],
+            crate::game_actor::card_to_string(&other_three[0])
+        );
+        cash.handle_automatic_action("me".into()).await;
+        let gl = cash.game_loop.as_ref().unwrap();
+        assert!(!gl.state.discarding);
+        assert_eq!(gl.state.players[0].hole_cards.len(), 2);
+        assert_eq!(gl.state.active_player().unwrap().id, "other");
+        let turn: Vec<(String, Action)> = gl
+            .get_history()
+            .unwrap()
+            .actions
+            .iter()
+            .filter(|a| a.phase == GamePhase::Turn)
+            .map(|a| (a.player_id.clone(), a.action))
+            .collect();
+        assert_eq!(
+            turn,
+            [
+                ("other".to_string(), Action::Keep),
+                ("me".to_string(), Action::Keep),
+                ("other".to_string(), Action::Discard),
+                ("me".to_string(), Action::Discard),
+            ]
+        );
     }
 
     #[test]

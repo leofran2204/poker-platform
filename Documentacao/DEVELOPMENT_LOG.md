@@ -2044,3 +2044,92 @@ Pedido do proprietário: travar na hora as duas contas do par suspeito de cashba
   Site: TypeScript, ESLint, Vitest 215 de 215 e build do Vite.
   Campanha massiva 47 de 47 e simulação de falso positivo em [FULL_VALIDATION](FULL_VALIDATION.md).
   Na simulação, 72 mil mãos honestas deram 2 de 240 pares travados, e o conluio foi pego em 8 de 8 até a mão 20.
+
+## 2026-12-13 — Vídeos da Academy só com conta e mão do Brazilian Pineapple em 3D na home
+
+Pedido do proprietário: todo vídeo da Academy só para quem tem cadastro, e na home uma mão animada do Brazilian Pineapple, com three.js.
+
+- **Vídeos.** A regra `@course_media` dos 5 Caddyfiles passou a `^/videos/zt-(academy|intro|pineapple)-[^/]+\.(mp4|vtt)$`.
+  Antes, os 3 episódios de história e os 2 filmes do Brazilian Pineapple abriam sem login.
+  O teaser do Loss Deflator (`zt-loss-deflator-*`) é da home e segue aberto.
+  `courseAudit.test.ts` confere que todo vídeo da Academy casa com a regra do Caddy e que o teaser da home não casa.
+- **Site.** `MEMBERS_ONLY_VIDEO` (vídeo) e `MEMBERS_ONLY_LESSON` (texto) agora são regras separadas.
+  O texto dos episódios m0l1–m0l3 segue aberto; no lugar do vídeo, o visitante vê `CourseVideoGate` com o convite ao cadastro.
+  O cartão do filme na trilha do Brazilian Pineapple leva ao cadastro quando não há sessão.
+- **Home.** O botão do teaser do Brazilian Pineapple saiu; a mesa 2D deu lugar a `PineappleHand3D`.
+  A mão é a do teaser (`pineapple-draw-trailer.json`, conferida em `pineapple_draw_film_examples.rs`), em 9 passos, sem valores em dinheiro.
+  O three.js 0.187 vai num pacote à parte (~137 KB gzip), carregado só perto da tela; a cena só desenha quando algo se move.
+  Sem WebGL, volta a mesa 2D; com «menos movimento», a mão não avança sozinha.
+- **Mesa no padrão da mesa real (14/12).** O dono achou as comunitárias deitadas demais e as cartas longe dos nomes.
+  Cada jogador ganhou a placa da mesa real (avatar, nome e fichas, classes `.zt-seat-plate`) em HTML, presa à borda da mesa 3D.
+  As cartas dos adversários ficam pequenas atrás do avatar, as da Ana em leque e as comunitárias em pé, com «Pote total» acima.
+  A câmera se afasta até a mesa e as placas caberem na moldura (4:3 no computador, 7:6 no celular).
+  As fichas são as do teaser, sem dinheiro.
+- **Ajustes pedidos pelo dono (14/12).** A carta em destaque sobe no próprio plano e não passa mais à frente da vizinha no leque.
+  O «Pote total» se apoia 6 px acima das comunitárias, e a placa de Caio subiu para não encostar nele.
+  O descarte vai aberto para o lado da placa, do tamanho das comunitárias, e uns 2 s depois vai fechado para o monte, como manda a regra de 21/11.
+  O logo do topo do site passou de 32 px para 64 px no computador e 52 px no celular, para o 0° do escudo ser lido.
+  Descarte e mão aberta dos adversários crescem com a distância (a perspectiva os deixava menores) e aparecem do tamanho das comunitárias.
+  Os de Caio, do outro lado da mesa, vão à direita da placa; no showdown, a mão aberta de quem perde escurece só um pouco.
+  Um descarte aberto por vez: a troca e o descarte de Caio só começam depois que o de Beto foi para o monte.
+  Enquanto Beto age, a placa dele fica em destaque e as fichas de Caio e o pote ainda não mudaram.
+  O descarte de Caio ficava fora da mesa, acima da borda, e o quatro saía do baralho direto para o descarte.
+  Agora fica no feltro, ao lado da placa, como os outros; e o quatro chega fechado à mão dele antes de abrir.
+  Carta em destaque (decisão da vez e mão vencedora) sem o dourado por cima, que lavava as cores: a própria carta acende, com moldura dourada atrás e 6% maior.
+- **Apostas que andam e barra da vez (14/12).** O dono não conseguia ver quem apostava: as fichas das placas mudavam caladas.
+  O roteiro ganhou as ações de cada passo (`actions`), uma por vez, conferidas com as fichas do teaser.
+  As fichas saem da placa, param na frente do jogador com o valor, vão para o pote no fim da rodada e, no showdown, para a Ana.
+  Fichas de torneio no padrão das grandes plataformas, com o valor na face: preta 100, roxa 500, amarela 1.000 e laranja 5.000; legenda no canto.
+  A última ação de cada um aparece na borda da placa (Paga 900, Troca 1, Mantém, Descarta, Check, Aposta, Desiste, Ganha).
+  Embaixo da mesa voltou a barra da vez, que a mesa 2D tinha: «Vez de Beto» com os botões possíveis e, uns 0,65 s depois, o escolhido aceso.
+- **Testes.** `pineappleHand3dScript.test.ts` confere o roteiro com a mão do motor no início do flop, do turn e do river.
+  Também confere as fichas de cada placa com o teaser, que nenhuma ficha some e a ordem dos descartes.
+  E que as ações levam às fichas de cada passo, que as fichas somam cada aposta e que o botão aceso é a ação do roteiro.
+- **Ordem do turn: simulação (14/12).** O proprietário perguntou se o descarte aberto informa mais antes ou depois da troca.
+  Novo teste `pineapple_turn_order_comparison` (feature `massive-tests`), em `pineapple_draw_simulation.rs`.
+  São 20 mil mãos com 6 jogadores até o showdown, as mesmas mãos e a mesma mesa nas duas ordens.
+  A troca segue a heurística pública dos bots, e o descarte, a regra do motor.
+  - Força da vencedora quase igual: sequência ou melhor em 62,6% (v5) e 62,9% (descarte antes).
+  - Na v5, 38,4% dos descartes abertos são a carta que acabou de chegar; descartando antes, 0%.
+  - Trocam no turn: 64,2% (v5) e 54,0%.
+  - Quem mantém ganha 22,3% contra 13,5% de quem troca na v5; descartando antes, 24,1% contra 10,3%.
+  - Nenhuma regra mudou; a decisão é do proprietário.
+- **v6 do Brazilian Pineapple, fase 1: motor (14/12).** O proprietário decidiu a regra: rodadas de cartas completas antes das apostas.
+  - Flop: cada um na sua vez troca ou mantém; depois, as apostas.
+  - Turn: rodada de troca, depois rodada de descarte aberto, um por vez; depois, as apostas. River como no Hold'em.
+  - `PineappleRule::V6` (`pineapple_draw_v6`) ao lado da v4 e da v5; `CURRENT` segue na v5 até a fase 2 (API, bots e mesas).
+  - Nas rodadas de cartas não há desistência nem aposta; all-in não troca e o motor descarta por ele, como na v5.
+  - O equity do Loss Deflator da v6 é o mesmo da v5 (descarte no turn, antes do river).
+  - Testes novos: rodadas completas na ordem da mesa, sem desistência nas rodadas de cartas e all-in fora delas.
+  - Simulação de 20 mil mãos na v6: cartas e fichas fecham em todas; vencedora com sequência ou melhor em 63,7%.
+  - `loss_deflator_film_example.rs` ainda esperava «R$» nos roteiros dos vídeos, que mostram só fichas desde 10/12: 2 testes corrigidos.
+- **v6 do Brazilian Pineapple, fase 2: jogo (14/12).** A v6 passa a ser a regra vigente (`PineappleRule::CURRENT`).
+  - Mesa sem `rule_version` e torneios nascem na v6; as mesas gravadas na v5 (migration 079) seguem na v5 até a migration que as mudar.
+  - API: o tempo esgotado na rodada de troca mantém e na de descarte descarta sozinho, nunca desiste; cada passo é uma vez nova, com relógio próprio.
+  - Bots e calibração já seguem a vez que o motor dá; nada mudou na decisão deles.
+  - Mesa real e mesa de estudo: na v6, sem «Desistir» nas rodadas de cartas e com os textos «Rodada de troca» e «Rodada de descarte aberto».
+  - Testes novos: v6 na API (vez que passa, relógio novo, tempo esgotado sem desistência, descarte aberto visível), mesa real no Vitest e o Loss Deflator da mão do vídeo na v6 (os mesmos 35%).
+  - Teste local com bots numa mesa PM marcada na v6: o histórico gravado segue a ordem da v6 no flop e no turn.
+- **v6 do Brazilian Pineapple, fase 3: textos (14/12).** Regras e aulas passam a ensinar as rodadas de troca e de descarte antes das apostas.
+  - `BUSINESS_RULES.md`: seção «Rodadas de cartas — `pineapple_draw_v6`», tempo esgotado sem desistência nas rodadas de cartas e `betting_rule_version` da v6.
+  - Aulas m5l3 e m5l4, quiz da m5l3 e dicas dos 5 cenários da mesa de estudo; card e destaque da home; `DEMO_AMIGOS.md`, `ARQUITETURA_E_APIS.md` e `CURSO_ESTRATEGIA_POKER.md`.
+  - As transcrições e os vídeos das aulas ficam para a fase 4.
+  - `courseAudit.test.ts` acusa que o texto de m5l3, m5l4 e m5l5 já não casa com o vídeo publicado: o teste volta a passar quando os vídeos forem refeitos na fase 4.
+- **v6 do Brazilian Pineapple, fase 4: mão 3D, mesa da home e vídeos (14/12).** Tudo o que mostra a mão passa a jogar na ordem da v6.
+  - Mão 3D da home: rodada de troca e apostas no flop; troca, descarte aberto um por vez e apostas no turn; sem «Desistir» nas rodadas de cartas.
+  - Mesa de exemplo do login e do cadastro (`LiveHandShowcase`): mesma ordem, na v6, e valores em fichas («12,00»), sem «R$».
+  - Demonstração do pote paralelo com Loss Deflator na home (`SidePotDeflatorDemo`): valores em fichas, sem «R$» (pedido do dono).
+  - Os 5 roteiros (`build_scripts.py`): teaser, Regras na prática e aulas m5l3 a m5l5 na v6, com narração nova na voz Macerio (8.472 caracteres na Azure).
+  - Mão-modelo: Duda mantém na rodada de troca e desiste nas apostas; mesmas cartas, mesmas fichas e mesmo showdown.
+  - Cena do limite do pote: o call de Ana mostrava 15,00 em vez de 12,00; corrigido.
+  - Mesa dos vídeos (`HandTable.tsx`): na v6 cada rodada de cartas é uma vez própria, sem aposta e sem Fold.
+  - `pineapple_draw_film_examples.rs` joga a mão-modelo na ordem da v6 e confere que ninguém desiste nas rodadas de cartas.
+  - `render.py --check` e `courseAudit.test.ts` esperam `pineapple_draw_v6` nos vídeos do Brazilian Pineapple.
+  - `produce.py`: se a versão web passar de 95 MB, refaz com o CRF um ponto acima (até +4), porque o GitHub recusa arquivo acima de 100 MB.
+    Regras na prática na v6 deu 104 MB com o CRF 26.
+  - Regras na prática passou de 768,9 s para 711,8 s, a pedido do dono, para caber no limite de 12 min do `courseAudit.test.ts`.
+    Cortes só de repetição: a ordem da mão no resumo da troca (r20) e na recapitulação (r28), o relógio no pré-flop (r21 explica) e o aviso da aba do navegador.
+  - O teaser passou de 82,7 s para 78,1 s, abaixo do limite de 80 s do mesmo teste, com frases mais curtas nas 5 cenas.
+- **v6 do Brazilian Pineapple em todas as mesas: migration 080 (14/12).** `080_pineapple_draw_v6_everywhere.sql` grava a v6 em todas as mesas `pineapple_draw`, inclusive as que a 079 deixou na v5.
+  - Antes de criar: `origin/master` e VPS com máximo 079.
+  - Banco local com as 79 migrations: rodada duas vezes, 2 mesas na v6 e 1 registro `CATALOG_PINEAPPLE_DRAW_V6_080` em `audit_logs`.

@@ -89,6 +89,25 @@ describe("contrato de apostas do Brazilian Pineapple na mesa", () => {
     expect(discard).not.toContain("descarte do river");
   });
 
+  it("na v6, troca e descarte são rodadas completas, sem «Desistir», antes das apostas", () => {
+    const players = [
+      { ...base.players[0], cards: ["As", "Ks", "Ah"], bet: 0 },
+      { id: "op", name: "Oponente", chips: 9800, bet: 0, cards: [], is_active: false, is_dealer: false, seat: 1, draw_count: 1 },
+    ];
+    const flop = { stage: "flop", players, callAmount: 0, bettingStructure: "pineapple_draw_v6", communityCards: ["Ad", "Qc", "2s"] };
+    const swap = render({ ...flop, drawing: true, availableActions: ["keep", "swap"] });
+    expect(swap).toContain("Rodada de troca: troque uma carta ou mantenha as três. As apostas abrem quando todos decidirem.");
+    expect(swap).toContain("Manter as três");
+    expect(swap).not.toContain("Desistir");
+    const turn = { ...flop, stage: "turn", communityCards: ["Ad", "Qc", "2s", "7h"] };
+    expect(render({ ...turn, drawing: true, availableActions: ["keep", "swap"] })).toContain("Rodada de troca do turn");
+    const discard = render({ ...turn, discarding: true, availableActions: ["discard"] });
+    expect(discard).toContain("Rodada de descarte aberto: escolha a carta que sai");
+    expect(discard).not.toContain("Desistir");
+    const waiting = [{ ...players[0], is_active: false }, { ...players[1], is_active: true }];
+    expect(render({ ...turn, players: waiting, discarding: true, availableActions: [] })).toContain("Rodada de descarte aberto: vez de Oponente.");
+  });
+
   it("mostra o relógio no anel do avatar de quem está na vez", () => {
     const players = [
       { ...base.players[0], is_active: false },

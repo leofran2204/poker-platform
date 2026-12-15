@@ -116,7 +116,9 @@ export function PokerTable({
   const money = formatAmount ?? formatTableAmount;
   const pineapple = bettingStructure?.startsWith("pineapple_draw") ?? false;
   // v5 (08/12/2026): descarte aberto no turn e river sem troca; v4: descarte no river.
-  const discardStreet = bettingStructure === "pineapple_draw_v5" ? "turn" : "river";
+  // v6 (14/12/2026): troca e descarte em rodadas completas, um por vez, antes das apostas.
+  const cardRounds = bettingStructure === "pineapple_draw_v6";
+  const discardStreet = cardRounds || bettingStructure === "pineapple_draw_v5" ? "turn" : "river";
   const wager = raiseAmount;
   const streetBase = pineapple ? (players.find(p => p.id === localPlayerId)?.bet ?? 0) + callAmount : 0;
   const potTotal = pots.reduce((s, p) => s + p.amount, 0);
@@ -1006,18 +1008,26 @@ export function PokerTable({
         />
       )}
 
-      {!showcase && pineapple &&<p className="text-center text-xs text-felt-200 mt-3">{discardStreet === "turn"
+      {!showcase && pineapple &&<p className="text-center text-xs text-felt-200 mt-3">{cardRounds
+        ? "Sem ante · Flop: primeiro todos trocam uma carta ou mantêm as três, um por vez; depois as apostas · Turn: todos trocam ou mantêm, depois todos descartam uma, aberta, e só então as apostas · River como no Hold'em, sem troca · Todas as rodadas: aumento limitado ao pote antes do call"
+        : discardStreet === "turn"
         ? "Sem ante · Na sua vez no flop e no turn, troque uma carta ou mantenha as três · No turn, depois da troca, descarte uma · Só então aposte · River como no Hold'em, sem troca · Dá para desistir sem trocar · Todas as rodadas: aumento limitado ao pote antes do call"
         : "Sem ante · Na sua vez no flop, no turn e no river, troque uma carta ou mantenha as três · No river, depois da troca, descarte uma · Só então aposte · Dá para desistir sem trocar · Todas as rodadas: aumento limitado ao pote antes do call"}</p>}
-      {!showcase && drawing && !canDraw && <p className="text-center text-xs font-semibold text-gold-soft" role="status">{players.find((p) => p.is_active)?.name ?? "O jogador da vez"} decide a troca antes de apostar.</p>}
-      {!showcase && discarding && !canDiscard && <p className="text-center text-xs font-semibold text-gold-soft" role="status">{players.find((p) => p.is_active)?.name ?? "O jogador da vez"} descarta uma carta antes de apostar.</p>}
+      {!showcase && drawing && !canDraw && <p className="text-center text-xs font-semibold text-gold-soft" role="status">{cardRounds ? `Rodada de troca: vez de ${players.find((p) => p.is_active)?.name ?? "o jogador da vez"}.` : `${players.find((p) => p.is_active)?.name ?? "O jogador da vez"} decide a troca antes de apostar.`}</p>}
+      {!showcase && discarding && !canDiscard && <p className="text-center text-xs font-semibold text-gold-soft" role="status">{cardRounds ? `Rodada de descarte aberto: vez de ${players.find((p) => p.is_active)?.name ?? "o jogador da vez"}.` : `${players.find((p) => p.is_active)?.name ?? "O jogador da vez"} descarta uma carta antes de apostar.`}</p>}
       {!showcase && ante > 0 && <p className="text-center text-xs text-felt-200">Ante do BB {money(ante)} · pago {money(antePaid)} por {players.find(p => p.id === antePlayerId)?.name ?? "big blind"}</p>}
       <div className={showcase ? "hidden" : "zt-action-bar"}>
         {canDraw || canDiscard ? (
           <div className="flex flex-wrap items-end gap-3" aria-label={canDiscard ? `Descarte do ${discardStreet}` : "Troca antes da aposta"}>
             <div>
               <p className="text-xs font-semibold text-felt-200">
-                {canDiscard
+                {cardRounds
+                  ? canDiscard
+                    ? "Rodada de descarte aberto: escolha a carta que sai, aberta para a mesa. As apostas abrem quando todos descartarem."
+                    : stage === discardStreet
+                      ? "Rodada de troca do turn: troque uma carta ou mantenha as três. Depois vem a rodada de descarte aberto e só então as apostas."
+                      : "Rodada de troca: troque uma carta ou mantenha as três. As apostas abrem quando todos decidirem."
+                  : canDiscard
                   ? `Agora o descarte do ${discardStreet}: escolha a carta que sai; depois você aposta com duas.`
                   : stage === discardStreet
                     ? `Sua vez no ${discardStreet}: troque uma carta ou mantenha as três; depois você descarta uma e aposta.`

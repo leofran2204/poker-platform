@@ -2,9 +2,8 @@ import { lazy, Suspense, useState } from "react";
 import { Navigate, Link } from "react-router";
 import { motion } from "motion/react";
 import { isAuthenticated } from "@/lib/auth";
-import { PineappleDrawFilm } from "@/components/PineappleDrawFilm";
 import { PlayingCard } from "@/components/PlayingCard";
-import { LiveHandShowcase } from "@/components/home/LiveHandShowcase";
+import { PineappleHand3D } from "@/components/home/PineappleHand3D";
 import { LossDeflatorHero } from "@/components/home/LossDeflatorHero";
 import "./home-premium.css";
 import { NgrMark, NgrNote } from "@/components/NgrNote";
@@ -20,7 +19,7 @@ const reveal = {
   transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] },
 };
 const VARIANTS = [
-  ["pineapple","Brazilian Pineapple","Exclusivo ZT Poker","♥","Três cartas na mão. No flop e no turn, na sua vez, mantenha ou troque uma antes de apostar. No turn, depois da troca, descarte uma, aberta para a mesa. O river é como no Hold’em.","3 cartas · 2 trocas · 1 descarte"],
+  ["pineapple","Brazilian Pineapple","Exclusivo ZT Poker","♥","Três cartas na mão. No flop e no turn, todos mantêm ou trocam uma antes das apostas. No turn, depois da troca, todos descartam uma, aberta para a mesa. O river é como no Hold’em.","3 cartas · 2 trocas · 1 descarte"],
   ["shortdeck","Short Deck","Outra dinâmica","♦","Do 6 ao Ás. Aqui, flush supera full house e trinca supera sequência.","36 cartas"],
   ["omaha","No Limit Omaha","Mais combinações","♣","Quatro cartas na mão. Use exatamente duas delas e três comunitárias.","2 + 3 no showdown"],
   ["holdem","Texas Hold’em","O clássico","♠","Duas cartas na mão, cinco na mesa. Forme a melhor combinação de cinco.","52 cartas"],
@@ -54,9 +53,9 @@ function VisitorHome() {
   return <div className="hp">
     <LossDeflatorHero />
     <section className="hp-hero" aria-labelledby="home-title">
-      <div className="hp-hero-inner"><div className="hp-hero-copy"><p className="hp-badge"><span className="hp-badge-tag">Exclusivo</span> Nova modalidade brasileira</p><h2 id="home-title" className="hp-hero-title">Brazilian Pineapple</h2><p className="hp-lead">Três cartas. Duas trocas. Um descarte.</p><p className="hp-description">No flop e no turn, na sua vez, você decide antes de apostar: manter ou trocar uma carta. No turn, depois da troca, descarta uma, aberta para todos. O river é jogado com duas, como no Hold’em.</p>
-        <div className="hp-actions"><Link to="/curso#trilha-pineapple" className="hp-button">Aprenda as regras</Link><PineappleDrawFilm /></div><p className="hp-note">Regra nova em todas as mesas, do Play Money ao Jogo Real · 18+</p></div>
-        <figure className="hp-live-cover"><LiveHandShowcase /><figcaption><strong>Uma mão inteira, do começo ao fim.</strong> Valores ilustrativos. Quem está all-in não troca. O resto da regra está na Academy.</figcaption></figure>
+      <div className="hp-hero-inner"><div className="hp-hero-copy"><p className="hp-badge"><span className="hp-badge-tag">Exclusivo</span> Nova modalidade brasileira</p><h2 id="home-title" className="hp-hero-title">Brazilian Pineapple</h2><p className="hp-lead">Três cartas. Duas trocas. Um descarte.</p><p className="hp-description">No flop e no turn, antes das apostas, cada um decide na sua vez: manter ou trocar uma carta. No turn, depois da troca, todos descartam uma, aberta para todos. O river é jogado com duas, como no Hold’em.</p>
+        <div className="hp-actions"><Link to="/curso#trilha-pineapple" className="hp-button">Aprenda as regras</Link></div><p className="hp-note">Regra nova em todas as mesas, do Play Money ao Jogo Real · 18+</p></div>
+        <figure className="hp-live-cover"><PineappleHand3D /><figcaption><strong>Uma mão inteira, do começo ao fim, em 3D.</strong> Arraste para girar a mesa ou avance passo a passo. Quem está all-in não troca. O resto da regra está na Academy.</figcaption></figure>
       </div>
     </section>
     <ol className="hp-path" aria-label="Como começar">{[["Descubra o jogo","História, regras e possibilidades."],["Entenda a decisão","Aulas, exemplos e perguntas."],["Pratique no seu ritmo","Mesas de Play Money gratuitas."]].map(([title,body],i)=><li key={title}><span aria-hidden="true">{i+1}</span><p><strong>{title}</strong>{body}</p></li>)}</ol>

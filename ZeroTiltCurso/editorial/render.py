@@ -966,7 +966,7 @@ def check_motion(manifest, video, key):
     assert manifest['narrationHash']==video['narrationHash']==motion_narration_fingerprint(script), key
     assert manifest['pronunciationVersion']==video['pronunciationVersion']==MOTION_PRONUNCIATION_VERSION, key
     rule = script.get('bettingRuleVersion')
-    assert manifest.get('bettingRuleVersion')==video.get('bettingRuleVersion')==rule in (None, 'pineapple_draw_v4', 'pineapple_draw_v5', 'no_limit_v1'), key
+    assert manifest.get('bettingRuleVersion')==video.get('bettingRuleVersion')==rule in (None, 'pineapple_draw_v4', 'pineapple_draw_v5', 'pineapple_draw_v6', 'no_limit_v1'), key
     assert video['transcript']=='\n\n'.join(s['voice'] for s in script['scenes']), key
     return script
 
@@ -987,7 +987,7 @@ def check_publications(decode=False, ready_only=False, only=None):
                 manifest=json.loads((HERE/f"academy-{lesson['id']}-manifest.json").read_text(encoding='utf-8'))
                 script=check_motion(manifest, video, lesson['id'])
                 if lesson['id'] in PINEAPPLE_MOTION_LESSONS:
-                    assert script['bettingRuleVersion']=='pineapple_draw_v5', lesson['id']  # aulas na v5 desde 09/12/2026
+                    assert script['bettingRuleVersion']=='pineapple_draw_v6', lesson['id']  # aulas na v6 desde 14/12/2026
                 assert script['lesson']==manifest['lessonId']==lesson['id'], lesson['id']
                 assert video['contentHash']==manifest['contentHash']==lesson_fingerprint(lesson,training), f"{lesson['id']}: texto da aula mudou depois do vídeo"
             elif module['id']!='m0':

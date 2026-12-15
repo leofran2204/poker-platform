@@ -1,5 +1,5 @@
 import courseData from "@/data/courseContent.json";
-import { MEMBERS_ONLY_VIDEO } from "./coursePublicContent";
+import { MEMBERS_ONLY_LESSON, MEMBERS_ONLY_VIDEO } from "./coursePublicContent";
 
 export interface CourseQuizQuestionBase {
   id: string;
@@ -126,11 +126,16 @@ export function lessonPrerequisites(lessonId: string): string[] {
   return lessons[idx].prerequisites ?? (idx > 0 ? [lessons[idx - 1].id] : []);
 }
 
-export { MEMBERS_ONLY_VIDEO } from "./coursePublicContent";
+export { MEMBERS_ONLY_LESSON, MEMBERS_ONLY_VIDEO } from "./coursePublicContent";
 
-/** Aula só para alunos (vídeo, legenda e texto); as de apresentação são abertas. */
+/** Vídeo e legenda só para quem entrou na conta (toda a Academy desde 13/12/2026). */
 export function isMembersOnlyVideo(lesson: CourseLesson): boolean {
   return MEMBERS_ONLY_VIDEO.test(lesson.video?.url ?? "");
+}
+
+/** Aula inteira só para alunos (vídeo, legenda e texto); os episódios de história têm o texto aberto. */
+export function isMembersOnlyLesson(lesson: CourseLesson): boolean {
+  return MEMBERS_ONLY_LESSON.test(lesson.video?.url ?? "");
 }
 
 export function lessonFormat(lesson: CourseLesson): string {

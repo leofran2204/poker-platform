@@ -648,9 +648,9 @@ export type ServerMessage =
       stage: string;
       pots: PotWsData[];
       betting_structure?: string | null;
-      /** Brazilian Pineapple: o jogador da vez troca ou mantém (flop, turn e river) antes de apostar. */
+      /** Brazilian Pineapple: o jogador da vez troca ou mantém antes de apostar (v6: rodada de troca de todos antes das apostas). */
       drawing?: boolean;
-      /** Brazilian Pineapple: descarte obrigatório do river em andamento (antes das apostas). */
+      /** Brazilian Pineapple: descarte obrigatório em andamento, antes das apostas (no turn desde a v5; v6: rodada de descarte de todos). */
       discarding?: boolean;
       ante?: number;
       ante_paid?: number;

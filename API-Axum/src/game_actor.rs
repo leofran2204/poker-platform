@@ -1653,7 +1653,9 @@ pub(crate) async fn insert_turn_timeout(
 /// modalidades: com aposta a pagar, desiste; sem aposta, dá check. No
 /// Brazilian Pineapple, com aposta a pagar, desiste já no passo de troca; sem
 /// aposta, mantém as cartas, no river descarta deixando as duas melhores (o
-/// motor escolhe) e em seguida dá check.
+/// motor escolhe) e em seguida dá check. Na v6, troca e descarte são rodadas à
+/// parte, sem desistência: o tempo esgotado mantém as cartas ou descarta e a
+/// vez passa ao próximo.
 pub(crate) fn automatic_timeout_action(
     game_loop: Option<&poker_engine::game_loop::GameLoop>,
 ) -> &'static str {
@@ -1663,6 +1665,13 @@ pub(crate) fn automatic_timeout_action(
     let Some(active) = gl.state.active_player() else {
         return "fold";
     };
+    if gl.config.pineapple_rule.draw_rounds() && (gl.state.drawing || gl.state.discarding) {
+        return if gl.state.drawing {
+            "keep"
+        } else {
+            "auto_discard"
+        };
+    }
     if gl.state.current_bet_to_match > active.current_bet {
         "fold"
     } else if gl.state.drawing {

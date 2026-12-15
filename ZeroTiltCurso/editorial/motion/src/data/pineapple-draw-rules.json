@@ -4,7 +4,7 @@
  "voice": "pt-BR-MacerioMultilingualNeural",
  "rate": "-3%",
  "fps": 30,
- "bettingRuleVersion": "pineapple_draw_v5",
+ "bettingRuleVersion": "pineapple_draw_v6",
  "scenes": [
   {
    "id": "r01",
@@ -94,7 +94,7 @@
       ]
      }
     ],
-    "rule": "pineapple_draw_v5",
+    "rule": "pineapple_draw_v6",
     "banner": "As cinco comunitárias"
    }
   },
@@ -102,13 +102,13 @@
    "id": "r03",
    "chapter": "O jogo",
    "title": "A ordem da mão",
-   "voice": "A ordem da mão é sempre a mesma. Três cartas e a primeira rodada de apostas, ainda sem troca. No flop, cada jogador, na sua vez, troca ou mantém e depois aposta. No turn, cada um, na sua vez, troca ou mantém, descarta uma carta e só então aposta. O river é jogado como no Texas Hold’em: sem troca e sem descarte, só apostas. Por fim, as cartas são mostradas no showdown.",
+   "voice": "A ordem da mão é sempre a mesma. Três cartas e a primeira rodada de apostas, ainda sem troca. No flop, primeiro vem a rodada de troca: um por vez, cada jogador troca uma carta ou mantém as três. Depois, a rodada de apostas. No turn, a rodada de troca, depois a rodada de descarte, também um por vez e com a carta aberta para todos, e só então as apostas. O river é jogado como no Texas Hold’em: sem troca e sem descarte, só apostas. Por fim, as cartas são mostradas no showdown.",
    "visual": {
     "mode": "steps",
     "lines": [
      "Três cartas · apostas, sem troca",
-     "Flop · na sua vez, troca e aposta",
-     "Turn · na sua vez, troca, descarte e aposta",
+     "Flop · rodada de troca, depois apostas",
+     "Turn · troca, descarte aberto, apostas",
      "River · só apostas, como no Hold’em",
      "Showdown"
     ],
@@ -125,7 +125,7 @@
    "id": "r-deal",
    "chapter": "Pré-flop",
    "title": "Três cartas para cada jogador",
-   "voice": "Agora, uma mão completa, passo a passo. Neste exemplo, a mesa tem quatro jogadores, mas o Brazilian Pineapple aceita até seis. Duda está no botão, que marca a posição do dealer. Cada jogador recebe três cartas fechadas, que só ele vê. Ana, a primeira à esquerda do botão, paga o small blind de meia ficha. Beto, o seguinte, paga o big blind de uma ficha. Não há ante: são só essas duas apostas obrigatórias.",
+   "voice": "Agora, uma mão completa, passo a passo. Neste exemplo, a mesa tem quatro jogadores. Duda está no botão, que marca a posição do dealer. Cada jogador recebe três cartas fechadas, que só ele vê. Ana, a primeira à esquerda do botão, paga o small blind de meia ficha. Beto, o seguinte, paga o big blind de uma ficha. Não há ante: são só essas duas apostas obrigatórias.",
    "visual": {
     "mode": "hand",
     "dealer": 3,
@@ -190,7 +190,7 @@
       "label": "Big blind"
      }
     ],
-    "rule": "pineapple_draw_v5",
+    "rule": "pineapple_draw_v6",
     "banner": "Pré-flop"
    }
   },
@@ -198,7 +198,7 @@
    "id": "r-pre",
    "chapter": "Pré-flop",
    "title": "Primeira rodada de apostas",
-   "voice": "Começa a primeira rodada de apostas, ainda sem troca. Quem fala primeiro é Caio, o jogador à esquerda do big blind. Repare na barra verde sob a placa dele: é o relógio. Cada jogada tem quinze segundos e, se eles acabarem, ainda há cinco segundos de tempo extra. No canto da tela ficam os botões da vez: como há uma aposta a pagar, as opções de Caio são Fold, Call ou Raise. Para continuar na mão, ele precisa pelo menos pagar uma ficha, o valor do big blind. Caio faz mais: dá raise, ou seja, aumenta a aposta. O máximo é o valor a pagar mais o pote antes do pagamento: uma ficha mais uma e meia, ou seja, duas fichas e meia. Caio vai ao máximo. Duda paga as duas fichas e meia. Agora Ana, que está no small blind, dá reraise, que é aumentar de novo depois de um aumento. Pela mesma conta, duas fichas a pagar mais seis e meia de pote, ela pode ir até nove fichas, e vai. Como já tinha meia ficha na mesa, ela completa com oito e meia. Para seguir na mão, cada um precisa igualar as nove fichas. Beto paga mais oito, porque o big blind de uma ficha já conta. Caio paga mais seis e meia. Duda também paga mais seis e meia. Todos igualaram a aposta, então a rodada termina e as fichas vão para o pote: trinta e seis fichas.",
+   "voice": "Começa a primeira rodada de apostas, ainda sem troca. Quem fala primeiro é Caio, o jogador à esquerda do big blind. No canto da tela ficam os botões da vez: como há uma aposta a pagar, as opções de Caio são Fold, Call ou Raise. Caio dá raise, ou seja, aumenta a aposta. O máximo é o valor a pagar mais o pote antes do pagamento: uma ficha mais uma e meia, ou seja, duas fichas e meia. Caio vai ao máximo. Duda paga as duas fichas e meia. Agora Ana, que está no small blind, dá reraise, que é aumentar de novo depois de um aumento. Pela mesma conta, duas fichas a pagar mais seis e meia de pote, ela pode ir até nove fichas, e vai. Como já tinha meia ficha na mesa, ela completa com oito e meia. Para seguir na mão, cada um precisa igualar as nove fichas. Beto paga mais oito, porque o big blind de uma ficha já conta. Caio paga mais seis e meia. Duda também paga mais seis e meia. Todos igualaram a aposta, então a rodada termina e as fichas vão para o pote: trinta e seis fichas.",
    "visual": {
     "mode": "hand",
     "dealer": 3,
@@ -291,15 +291,15 @@
       "cue": "as fichas vão para o pote"
      }
     ],
-    "rule": "pineapple_draw_v5",
+    "rule": "pineapple_draw_v6",
     "banner": "Pré-flop · apostas"
    }
   },
   {
    "id": "r-flop",
-   "chapter": "Flop: troca e aposta na vez",
-   "title": "Flop: na sua vez, troca e depois aposta",
-   "voice": "O flop abre três cartas comunitárias: Ás, dama e seis. Daqui em diante, quem fala primeiro é o jogador mais à esquerda do botão que ainda está na mão: aqui, Ana. No Brazilian Pineapple, a troca acontece na vez de cada jogador. Primeiro, ele decide se troca uma carta ou mantém as três; só depois aposta, paga, passa ou desiste. Por isso, os botões de Ana começam por Trocar e Manter; depois da troca, aparecem Check e Aposta. Ana troca o sete. A carta trocada sai do jogo, e outra vem do baralho: um Ás. Agora Ana tem trinca de Ases. Com a troca feita, ela aposta doze fichas. Pelo limite do pote, poderia apostar até trinta e seis.",
+   "chapter": "Flop: troca, depois apostas",
+   "title": "Flop: primeiro a rodada de troca",
+   "voice": "O flop abre três cartas comunitárias: Ás, dama e seis. Daqui em diante, quem fala primeiro é o jogador mais à esquerda do botão que ainda está na mão: aqui, Ana. No Brazilian Pineapple, o flop começa pela rodada de troca. Um por vez, cada jogador troca uma carta ou mantém as três. Ainda não há aposta, e ninguém desiste nesta rodada: os botões são só Manter e Trocar. Ana troca o sete. A carta trocada sai do jogo, e outra vem do baralho: um Ás. Agora Ana tem trinca de Ases. Beto também troca uma carta, e Caio troca outra. Duda mantém as três. Todos veem quantas cartas cada um trocou, mas não quais.",
    "visual": {
     "mode": "hand",
     "dealer": 3,
@@ -362,22 +362,34 @@
       "receive": "Ac"
      },
      {
-      "type": "bet",
-      "cue": "ela aposta doze",
-      "player": 0,
-      "to": 1200,
-      "max": 3600
+      "type": "swap",
+      "cue": "Beto também troca",
+      "player": 1,
+      "position": 2,
+      "receive": "3c"
+     },
+     {
+      "type": "swap",
+      "cue": "Caio troca outra",
+      "player": 2,
+      "position": 2,
+      "receive": "Th"
+     },
+     {
+      "type": "keep",
+      "cue": "Duda mantém as três",
+      "player": 3
      }
     ],
-    "rule": "pineapple_draw_v5",
-    "banner": "Flop · troca e aposta"
+    "rule": "pineapple_draw_v6",
+    "banner": "Flop · rodada de troca"
    }
   },
   {
    "id": "r-flopcall",
-   "chapter": "Flop: troca e aposta na vez",
-   "title": "Cada um troca na sua vez",
-   "voice": "Agora é a vez de Beto, com doze fichas a pagar. Ele também troca uma carta e depois paga as doze. Caio troca uma e paga. Duda não acertou nada e desiste sem trocar: quem vai desistir não precisa decidir a troca. Todos veem quantas cartas cada um trocou, mas não quais. As apostas vão para o pote, que chega a setenta e duas fichas.",
+   "chapter": "Flop: troca, depois apostas",
+   "title": "Flop: depois, as apostas",
+   "voice": "Com todos decididos, abre a rodada de apostas, de novo a partir de Ana. Ela aposta doze fichas. Pelo limite do pote, poderia apostar até trinta e seis. Beto paga as doze, e Caio também paga. Duda não acertou nada e desiste: a desistência só existe na rodada de apostas. As apostas vão para o pote, que chega a setenta e duas fichas.",
    "visual": {
     "mode": "hand",
     "dealer": 3,
@@ -385,8 +397,7 @@
     "players": [
      {
       "name": "Ana · você",
-      "stack": 7900,
-      "bet": 1200,
+      "stack": 9100,
       "cards": [
        "Ah",
        "Kd",
@@ -400,8 +411,9 @@
       "cards": [
        "9s",
        "9d",
-       "4h"
-      ]
+       "3c"
+      ],
+      "drawn": "Trocou 1"
      },
      {
       "name": "Caio",
@@ -409,8 +421,9 @@
       "cards": [
        "Qh",
        "Jh",
-       "5s"
-      ]
+       "Th"
+      ],
+      "drawn": "Trocou 1"
      },
      {
       "name": "Duda",
@@ -419,7 +432,8 @@
        "Tc",
        "8c",
        "2d"
-      ]
+      ],
+      "drawn": "Manteve"
      }
     ],
     "board": [
@@ -430,35 +444,27 @@
     "pot": 3600,
     "events": [
      {
-      "type": "swap",
-      "cue": "Ele também troca",
-      "player": 1,
-      "position": 2,
-      "receive": "3c"
+      "type": "bet",
+      "cue": "Ela aposta doze",
+      "player": 0,
+      "to": 1200,
+      "max": 3600
      },
      {
       "type": "call",
-      "cue": "depois paga as doze",
+      "cue": "Beto paga as doze",
       "player": 1,
       "to": 1200
      },
      {
-      "type": "swap",
-      "cue": "Caio troca uma",
-      "player": 2,
-      "position": 2,
-      "receive": "Th"
-     },
-     {
       "type": "call",
-      "cue": "uma e paga",
+      "cue": "Caio também paga",
       "player": 2,
-      "to": 1200,
-      "delay": 0.4
+      "to": 1200
      },
      {
       "type": "fold",
-      "cue": "desiste sem trocar",
+      "cue": "nada e desiste",
       "player": 3
      },
      {
@@ -466,15 +472,15 @@
       "cue": "As apostas vão para o pote"
      }
     ],
-    "rule": "pineapple_draw_v5",
-    "banner": "Flop · troca e aposta"
+    "rule": "pineapple_draw_v6",
+    "banner": "Flop · apostas"
    }
   },
   {
    "id": "r-turn",
-   "chapter": "Turn: troca, descarte e aposta",
-   "title": "Turn: troca, descarte e aposta",
-   "voice": "O turn abre a quarta carta, o rei de copas. No turn, a vez de cada jogador tem três passos: primeiro troca uma carta ou mantém as três, depois descarta uma e fica com duas, e só então age. Ana troca o rei. Ela ia descartar o rei de qualquer jeito, então trocar antes não custa nada: se a carta nova não ajudar, é ela que vai embora. Vem um dois de paus, que não ajuda. Ana descarta o dois e fica com os dois Ases. O descarte é obrigatório para quem segue na mão, e a carta descartada fica aberta por dois segundos, para todos verem. A carta trocada, não: essa ninguém vê. Com trinca, Ana prefere dar check, para deixar os outros apostarem.",
+   "chapter": "Turn: troca, descarte, apostas",
+   "title": "Turn: rodada de troca",
+   "voice": "O turn abre a quarta carta, o rei de copas. No turn, primeiro vem de novo a rodada de troca, depois a rodada de descarte e só então as apostas. Ana troca o rei. Ela ia descartar o rei de qualquer jeito, então trocar antes não custa nada: se a carta nova não ajudar, é ela que vai embora. Vem um dois de paus, que não ajuda. Beto mantém as três. Caio segue a lógica de Ana: troca a dama, que também ia descartar, e recebe um quatro de espadas.",
    "visual": {
     "mode": "hand",
     "dealer": 3,
@@ -518,7 +524,8 @@
        "8c",
        "2d"
       ],
-      "folded": true
+      "folded": true,
+      "drawn": "Manteve"
      }
     ],
     "board": [
@@ -543,26 +550,27 @@
       "receive": "2c"
      },
      {
-      "type": "discard",
-      "cue": "Ana descarta o dois",
-      "player": 0,
-      "position": 1
+      "type": "keep",
+      "cue": "Beto mantém as três",
+      "player": 1
      },
      {
-      "type": "check",
-      "cue": "prefere dar check",
-      "player": 0
+      "type": "swap",
+      "cue": "troca a dama",
+      "player": 2,
+      "position": 0,
+      "receive": "4s"
      }
     ],
-    "rule": "pineapple_draw_v5",
-    "banner": "Turn · troca, descarte e aposta"
+    "rule": "pineapple_draw_v6",
+    "banner": "Turn · rodada de troca"
    }
   },
   {
-   "id": "r-turnbet",
-   "chapter": "Turn: troca, descarte e aposta",
-   "title": "Cada um troca e descarta na sua vez",
-   "voice": "Beto mantém as três cartas, descarta o três de paus, fica com o par de noves e também dá check. Caio segue a lógica de Ana: troca a dama, que também ia descartar, e recebe um quatro de espadas. Descarta o quatro, que todos veem aberto, e fica com valete e dez, que já fecham a sequência. Então aposta trinta fichas. A vez volta para Ana. Ela já trocou e descartou nesta rodada, então só escolhe a aposta: paga as trinta. Beto desiste. O pote chega a cento e trinta e duas fichas.",
+   "id": "r-turndiscard",
+   "chapter": "Turn: troca, descarte, apostas",
+   "title": "Turn: rodada de descarte",
+   "voice": "Agora, a rodada de descarte, também um por vez, a partir de Ana. O descarte é obrigatório para quem segue na mão: cada um fica com duas cartas. A carta descartada fica aberta por dois segundos, para todos verem. A carta trocada, não: essa ninguém vê. Ana descarta o dois e fica com os dois Ases. Beto descarta o três de paus e fica com o par de noves. Caio descarta o quatro e fica com valete e dez, que já fecham a sequência. Quem descarta depois já viu os descartes de quem veio antes.",
    "visual": {
     "mode": "hand",
     "dealer": 3,
@@ -573,9 +581,10 @@
       "stack": 7900,
       "cards": [
        "Ah",
+       "2c",
        "Ac"
       ],
-      "drawn": "Descartou"
+      "drawn": "Trocou 1"
      },
      {
       "name": "Beto",
@@ -584,16 +593,18 @@
        "9s",
        "9d",
        "3c"
-      ]
+      ],
+      "drawn": "Manteve"
      },
      {
       "name": "Caio",
       "stack": 7900,
       "cards": [
-       "Qh",
+       "4s",
        "Jh",
        "Th"
-      ]
+      ],
+      "drawn": "Trocou 1"
      },
      {
       "name": "Duda",
@@ -615,43 +626,103 @@
     "pot": 7200,
     "events": [
      {
-      "type": "keep",
-      "cue": "Beto mantém as três",
-      "player": 1
+      "type": "discard",
+      "cue": "Ana descarta o dois",
+      "player": 0,
+      "position": 1
      },
      {
       "type": "discard",
-      "cue": "descarta o três de paus",
+      "cue": "Beto descarta o três",
       "player": 1,
       "position": 2
      },
      {
+      "type": "discard",
+      "cue": "Caio descarta o quatro",
+      "player": 2,
+      "position": 0
+     }
+    ],
+    "rule": "pineapple_draw_v6",
+    "banner": "Turn · rodada de descarte"
+   }
+  },
+  {
+   "id": "r-turnbet",
+   "chapter": "Turn: troca, descarte, apostas",
+   "title": "Turn: só então as apostas",
+   "voice": "Com todos com duas cartas, abre a rodada de apostas. Com trinca, Ana prefere dar check, ou seja, passar a vez sem apostar, para deixar os outros apostarem. O check só é possível quando ninguém apostou ainda na rodada. Beto também passa a vez. Caio aposta trinta fichas. Com uma aposta na mesa, a vez volta para Ana, e ela paga as trinta. Beto desiste. O pote chega a cento e trinta e duas fichas.",
+   "visual": {
+    "mode": "hand",
+    "dealer": 3,
+    "hero": 0,
+    "players": [
+     {
+      "name": "Ana · você",
+      "stack": 7900,
+      "cards": [
+       "Ah",
+       "Ac"
+      ],
+      "drawn": "Descartou"
+     },
+     {
+      "name": "Beto",
+      "stack": 7900,
+      "cards": [
+       "9s",
+       "9d"
+      ],
+      "drawn": "Descartou"
+     },
+     {
+      "name": "Caio",
+      "stack": 7900,
+      "cards": [
+       "Jh",
+       "Th"
+      ],
+      "drawn": "Descartou"
+     },
+     {
+      "name": "Duda",
+      "stack": 9100,
+      "cards": [
+       "Tc",
+       "8c",
+       "2d"
+      ],
+      "folded": true
+     }
+    ],
+    "board": [
+     "As",
+     "Qd",
+     "6h",
+     "Kh"
+    ],
+    "pot": 7200,
+    "events": [
+     {
       "type": "check",
-      "cue": "Também dá check",
+      "cue": "prefere dar check",
+      "player": 0
+     },
+     {
+      "type": "check",
+      "cue": "Beto também passa",
       "player": 1
      },
      {
-      "type": "swap",
-      "cue": "troca a dama",
-      "player": 2,
-      "position": 0,
-      "receive": "4s"
-     },
-     {
-      "type": "discard",
-      "cue": "Descarta o quatro",
-      "player": 2,
-      "position": 0
-     },
-     {
       "type": "bet",
-      "cue": "Então aposta trinta",
+      "cue": "Caio aposta trinta",
       "player": 2,
       "to": 3000
      },
      {
       "type": "call",
-      "cue": "paga as trinta",
+      "cue": "ela paga as trinta",
       "player": 0,
       "to": 3000
      },
@@ -665,8 +736,8 @@
       "cue": "O pote chega"
      }
     ],
-    "rule": "pineapple_draw_v5",
-    "banner": "Turn · troca, descarte e aposta"
+    "rule": "pineapple_draw_v6",
+    "banner": "Turn · apostas"
    }
   },
   {
@@ -741,7 +812,7 @@
       "max": 4900
      }
     ],
-    "rule": "pineapple_draw_v5",
+    "rule": "pineapple_draw_v6",
     "banner": "River · só apostas"
    }
   },
@@ -813,7 +884,7 @@
       "cue": "O pote chega"
      }
     ],
-    "rule": "pineapple_draw_v5",
+    "rule": "pineapple_draw_v6",
     "banner": "River · só apostas"
    }
   },
@@ -900,7 +971,7 @@
       "player": 0
      }
     ],
-    "rule": "pineapple_draw_v5",
+    "rule": "pineapple_draw_v6",
     "banner": "Showdown"
    },
    "padAfter": 1.6
@@ -908,23 +979,17 @@
   {
    "id": "r20",
    "chapter": "A troca em detalhe",
-   "title": "Trocar ou manter, na sua vez",
-   "voice": "Resumindo a troca. Ela acontece na sua vez, no flop e no turn: primeiro você troca uma carta ou mantém as três, e depois age. No turn, entre a troca e a aposta, vem o descarte, e a carta descartada aparece aberta para todos. No river, não há troca. A troca vale só na primeira vez que você age na rodada; se a vez voltar por causa de um aumento, você só decide a aposta. Quem vai desistir pode desistir sem trocar. Todos veem quantas cartas cada jogador trocou; ninguém vê quais.",
+   "title": "Rodadas de troca e de descarte",
+   "voice": "Duas regras valem nas rodadas de troca e de descarte. Ninguém desiste nelas: a desistência só existe nas apostas. E todos veem quantas cartas cada jogador trocou; ninguém vê quais.",
    "visual": {
     "mode": "steps",
     "lines": [
-     "Flop e turn: troca ou mantém, depois age",
-     "Turn: descarte aberto · river sem troca",
-     "Só na primeira vez de cada rodada",
-     "Dá para desistir sem trocar",
+     "Sem desistência nas rodadas de cartas",
      "Troca: todos veem quantas, ninguém vê quais"
     ],
     "cues": [
-     "acontece na sua vez",
-     "No turn, entre",
-     "A troca vale só",
-     "pode desistir sem trocar",
-     "Todos veem"
+     "Ninguém desiste",
+     "todos veem"
     ]
    }
   },
@@ -932,7 +997,7 @@
    "id": "r21",
    "chapter": "Tempo para agir",
    "title": "O relógio da vez",
-   "voice": "Agora, o relógio. Cada jogada tem quinze segundos, marcados pela barra sob a placa. Quando eles acabam, a barra fica vermelha, aparece o aviso de tempo extra e toca um som curto: são mais cinco segundos. O relógio recomeça a cada jogada, e a troca e a aposta usam o mesmo tempo. Quando chega a sua vez, também toca um som, e o título da aba do navegador pisca com o aviso. Ana mantém e passa a vez. Agora é a vez de Beto, e ele demora. O tempo normal acaba, depois o tempo extra, e o sistema age por ele: sem aposta a pagar, mantém as cartas e dá check. Com aposta a pagar, seria fold, mesmo antes da troca. No turn, o sistema também faz o descarte: guarda as duas cartas com a melhor média contra todas as cartas que ainda podem vir no river, e a descartada aparece aberta.",
+   "voice": "Agora, o relógio. Cada jogada tem quinze segundos, marcados pela barra sob a placa. Quando eles acabam, a barra fica vermelha, aparece o aviso de tempo extra e toca um som curto: são mais cinco segundos. O relógio recomeça a cada passo: a troca, o descarte e a aposta têm, cada um, o seu tempo. Na rodada de troca, Ana mantém. Agora é a vez de Beto, e ele demora. O tempo normal acaba, depois o tempo extra, e o sistema age por ele: mantém as três cartas, e a vez passa adiante. Nas rodadas de troca e de descarte, o tempo esgotado nunca é desistência. No turn, o sistema faz o descarte: guarda as duas cartas com a melhor média contra todas as cartas que ainda podem vir no river, e a descartada aparece aberta. Nas apostas, o tempo esgotado dá check ou, com aposta a pagar, fold.",
    "visual": {
     "mode": "hand",
     "dealer": 3,
@@ -988,11 +1053,6 @@
       "player": 0
      },
      {
-      "type": "check",
-      "cue": "e passa a vez",
-      "player": 0
-     },
-     {
       "type": "turn",
       "cue": "ele demora",
       "player": 1,
@@ -1004,15 +1064,9 @@
       "cue": "o sistema age por ele",
       "player": 1,
       "label": "Tempo esgotado"
-     },
-     {
-      "type": "check",
-      "cue": "mantém as cartas e dá check",
-      "player": 1,
-      "label": "Check automático"
      }
     ],
-    "rule": "pineapple_draw_v5",
+    "rule": "pineapple_draw_v6",
     "banner": "Flop · tempo esgotado",
     "note": "15 s por jogada + 5 s de tempo extra"
    }
@@ -1021,7 +1075,7 @@
    "id": "r22",
    "chapter": "Formação da mão",
    "title": "Uma carta da mão já basta",
-   "voice": "Com duas cartas na mão, você forma a melhor mão de cinco como no Texas Hold’em: pode usar as duas, uma só ou nenhuma. Aqui, no turn, as quatro cartas da mesa são de copas, e Ana tem o Ás de copas: o flush mais alto possível. Não há o que melhorar, então ela mantém as três e descarta um sete. Uma carta da mão já basta para o flush.",
+   "voice": "Com duas cartas na mão, você forma a melhor mão de cinco como no Texas Hold’em: pode usar as duas, uma só ou nenhuma. Aqui, no turn, as quatro cartas da mesa são de copas, e Ana tem o Ás de copas: o flush mais alto possível. Não há o que melhorar: na rodada de troca, ela mantém as três, como os outros. Na rodada de descarte, ela larga um sete. Uma carta da mão já basta para o flush.",
    "visual": {
     "mode": "hand",
     "dealer": 3,
@@ -1079,10 +1133,28 @@
       "player": 0
      },
      {
+      "type": "keep",
+      "player": 1
+     },
+     {
+      "type": "keep",
+      "player": 2
+     },
+     {
       "type": "discard",
-      "cue": "descarta um sete",
+      "cue": "ela larga um sete",
       "player": 0,
       "position": 1
+     },
+     {
+      "type": "discard",
+      "player": 1,
+      "position": 2
+     },
+     {
+      "type": "discard",
+      "player": 2,
+      "position": 2
      },
      {
       "type": "highlight",
@@ -1100,8 +1172,8 @@
       "text": "Flush de copas com o Ás"
      }
     ],
-    "rule": "pineapple_draw_v5",
-    "banner": "Turn · descarte"
+    "rule": "pineapple_draw_v6",
+    "banner": "Turn · troca e descarte"
    }
   },
   {
@@ -1146,7 +1218,7 @@
    "id": "r25",
    "chapter": "Apostas",
    "title": "O limite do pote, na prática",
-   "voice": "Veja o limite na prática. O pote tem quatro fichas, então Ana pode apostar até quatro fichas. Ana mantém as cartas e aposta quatro. Agora o pote tem oito, e pagar custa quatro. Beto pode aumentar para até doze fichas: quatro para pagar mais as oito do pote. Beto mantém as cartas e aumenta. Caio desiste. Duda desiste. Ana paga.",
+   "voice": "Veja o limite na prática. Na rodada de troca, todos mantêm as cartas, e então vêm as apostas. O pote tem quatro fichas, então Ana pode apostar até quatro fichas, e aposta quatro. Agora o pote tem oito, e pagar custa quatro. Beto pode aumentar para até doze fichas: quatro para pagar mais as oito do pote. Beto aumenta. Caio desiste. Duda desiste. Ana paga.",
    "visual": {
     "mode": "hand",
     "dealer": 3,
@@ -1198,8 +1270,20 @@
     "events": [
      {
       "type": "keep",
-      "cue": "Ana mantém as cartas",
+      "cue": "todos mantêm as cartas",
       "player": 0
+     },
+     {
+      "type": "keep",
+      "player": 1
+     },
+     {
+      "type": "keep",
+      "player": 2
+     },
+     {
+      "type": "keep",
+      "player": 3
      },
      {
       "type": "bet",
@@ -1209,13 +1293,8 @@
       "label": "Aposta máxima"
      },
      {
-      "type": "keep",
-      "cue": "Beto mantém as cartas",
-      "player": 1
-     },
-     {
       "type": "raise",
-      "cue": "cartas e aumenta",
+      "cue": "Beto aumenta",
       "player": 1,
       "to": 1200,
       "label": "Raise máximo"
@@ -1234,14 +1313,14 @@
       "type": "call",
       "cue": "Ana paga",
       "player": 0,
-      "to": 1500
+      "to": 1200
      },
      {
       "type": "collect",
       "delay": 0.9
      }
     ],
-    "rule": "pineapple_draw_v5",
+    "rule": "pineapple_draw_v6",
     "banner": "Flop · apostas"
    }
   },
@@ -1290,7 +1369,7 @@
    "id": "r27b",
    "chapter": "Loss Deflator",
    "title": "Um exemplo com números",
-   "voice": "Veja um exemplo. No turn, Ana tem trinca de reis. Ela mantém, descarta o sete e vai all-in com dezenove fichas e meia. Beto mantém, descarta o três e paga com dama e valete. Cartas abertas: Beto precisa de um dez, e Ana tem noventa e um por cento de chance. No river, vem justamente o dez. Beto faz sequência e vence a mão.",
+   "voice": "Veja um exemplo. No turn, Ana tem trinca de reis. Na rodada de troca, Ana e Beto mantêm as três cartas. No descarte, Ana larga o sete, e Beto, o três. Nas apostas, Ana vai all-in com dezenove fichas e meia, e Beto paga com dama e valete. Cartas abertas: Beto precisa de um dez, e Ana tem noventa e um por cento de chance. No river, vem justamente o dez. Beto faz sequência e vence a mão.",
    "visual": {
     "mode": "hand",
     "dealer": 3,
@@ -1351,13 +1430,23 @@
      },
      {
       "type": "keep",
-      "cue": "Ela mantém",
+      "cue": "Ana e Beto mantêm",
       "player": 0
      },
      {
+      "type": "keep",
+      "player": 1
+     },
+     {
       "type": "discard",
-      "cue": "descarta o sete",
+      "cue": "Ana larga o sete",
       "player": 0,
+      "position": 2
+     },
+     {
+      "type": "discard",
+      "cue": "e Beto, o três",
+      "player": 1,
       "position": 2
      },
      {
@@ -1367,19 +1456,8 @@
       "to": 1950
      },
      {
-      "type": "keep",
-      "cue": "Beto mantém",
-      "player": 1
-     },
-     {
-      "type": "discard",
-      "cue": "descarta o três",
-      "player": 1,
-      "position": 2
-     },
-     {
       "type": "call",
-      "cue": "e paga",
+      "cue": "e Beto paga",
       "player": 1,
       "to": 1950
      },
@@ -1422,7 +1500,7 @@
       "text": "Sequência até o rei"
      }
     ],
-    "rule": "pineapple_draw_v5",
+    "rule": "pineapple_draw_v6",
     "banner": "Turn · all-in"
    },
    "padAfter": 0.6
@@ -1465,13 +1543,13 @@
    "id": "r28",
    "chapter": "Recapitule e pratique",
    "title": "O jogo em cinco passos",
-   "voice": "Recapitulando. Três cartas e a primeira rodada de apostas, ainda sem troca. No flop, cada jogador, na sua vez, troca ou mantém e depois aposta. No turn, cada um, na sua vez, troca ou mantém, descarta uma carta e só então aposta. O river é jogado como no Texas Hold’em: sem troca e sem descarte, só apostas. Por fim, as cartas são mostradas no showdown.",
+   "voice": "Recapitulando. Três cartas e apostas, sem troca. No flop, a rodada de troca e depois as apostas. No turn, troca, descarte aberto e apostas. O river é jogado como no Texas Hold’em, só com apostas. Por fim, as cartas são mostradas no showdown.",
    "visual": {
     "mode": "steps",
     "lines": [
      "Três cartas · apostas, sem troca",
-     "Flop · na sua vez, troca e aposta",
-     "Turn · na sua vez, troca, descarte e aposta",
+     "Flop · rodada de troca, depois apostas",
+     "Turn · troca, descarte aberto, apostas",
      "River · só apostas, como no Hold’em",
      "Showdown"
     ],

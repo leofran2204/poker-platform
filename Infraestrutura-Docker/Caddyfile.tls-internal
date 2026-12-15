@@ -68,10 +68,10 @@ http://{$DOMAIN_NAME:localhost} {
 		reverse_proxy poker_api:3000
 	}
 
-	# Vídeos e legendas das aulas só com sessão; visitante assiste só aos de
-	# apresentação (episódios de história e filmes do Brazilian Pineapple).
+	# Vídeos e legendas da Academy só com sessão: aulas, episódios de história e
+	# filmes do Brazilian Pineapple (13/12/2026). O teaser do Loss Deflator segue aberto.
 	# A regra do site é a mesma: Frontend-Web/src/lib/course.ts (MEMBERS_ONLY_VIDEO).
-	@course_media path_regexp course_media ^/videos/zt-academy-[^/]+\.(mp4|vtt)$
+	@course_media path_regexp course_media ^/videos/zt-(academy|intro|pineapple)-[^/]+\.(mp4|vtt)$
 	handle @course_media {
 		forward_auth poker_api:3000 {
 			uri /api/auth/check

@@ -4,7 +4,7 @@ import { formatTableAmount } from "@/lib/money";
 const STEPS = [
   {
     title: "1 · Três jogadores, dois potes",
-    detail: "A entra all-in com menos fichas. B e C continuam apostando. Depois do rake, o pote principal tem R$ 300 e o side pot, disputado só por B e C, tem R$ 200.",
+    detail: "A entra all-in com menos fichas. B e C continuam apostando. Depois do rake, o pote principal tem 300 fichas e o side pot, disputado só por B e C, tem 200.",
   },
   {
     title: "2 · C vence no showdown",
@@ -12,11 +12,11 @@ const STEPS = [
   },
   {
     title: "3 · Um teto no pote principal",
-    detail: "25% de R$ 300 são R$ 75. Esse é o benefício total desse pote: A e B dividem R$ 37,50 cada. Não são R$ 75 para cada perdedor.",
+    detail: "25% de 300 fichas são 75. Esse é o benefício total desse pote: A e B dividem 37,50 fichas cada. Não são 75 para cada perdedor.",
   },
   {
     title: "4 · Side pot e conta final",
-    detail: "No side pot, só B recebe 25% de R$ 200: R$ 50. Ao final A recebe R$ 37,50, B recebe R$ 87,50 e C fica com R$ 375. A soma é R$ 500.",
+    detail: "No side pot, só B recebe 25% de 200 fichas: 50. Ao final A recebe 37,50 fichas, B recebe 87,50 e C fica com 375. A soma é 500 fichas.",
   },
 ] as const;
 
@@ -87,18 +87,18 @@ export function SidePotDeflatorDemo() {
           <div className={`rounded-sm border p-3 text-center ${mainShared ? "border-emerald-500/60 bg-emerald-950/30" : "border-felt-600 bg-felt-950/60"}`}>
             <p className="text-[11px] uppercase tracking-wider text-felt-300">Pote principal · A, B e C</p>
             <strong className="font-mono text-base text-cream">{formatTableAmount(30000)}</strong>
-            {mainShared && <p className="mt-1 text-[11px] text-emerald-200">25% = R$ 75 · A R$ 37,50 + B R$ 37,50</p>}
+            {mainShared && <p className="mt-1 text-[11px] text-emerald-200">25% = 75 fichas · A 37,50 + B 37,50</p>}
           </div>
           <div className={`rounded-sm border p-3 text-center ${settled ? "border-emerald-500/60 bg-emerald-950/30" : "border-felt-600 bg-felt-950/60"}`}>
             <p className="text-[11px] uppercase tracking-wider text-felt-300">Side pot · só B e C</p>
             <strong className="font-mono text-base text-cream">{formatTableAmount(20000)}</strong>
-            {settled && <p className="mt-1 text-[11px] text-emerald-200">25% = R$ 50 · só B recebe</p>}
+            {settled && <p className="mt-1 text-[11px] text-emerald-200">25% = 50 fichas · só B recebe</p>}
           </div>
         </div>
 
         {settled && (
           <p className="rounded-sm border border-gold/40 bg-gold/10 p-2 text-center text-xs font-semibold text-cream">
-            R$ 37,50 + R$ 87,50 + R$ 375 = R$ 500 · nenhuma ficha criada
+            37,50 + 87,50 + 375 = 500 fichas · nenhuma ficha criada
           </p>
         )}
 

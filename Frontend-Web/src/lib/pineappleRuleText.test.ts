@@ -38,7 +38,7 @@ describe("texto da regra do Brazilian Pineapple no site", () => {
     expect(stale).toEqual([]);
     expect(read("pages/HomePage.tsx")).toContain("3 cartas · 2 trocas · 1 descarte");
     expect(read("pages/HomePage.tsx")).toContain("Três cartas. Duas trocas. Um descarte.");
-    expect(read("components/home/LiveHandShowcase.tsx")).toContain('bettingStructure="pineapple_draw_v5"');
+    expect(read("components/home/LiveHandShowcase.tsx")).toContain('bettingStructure="pineapple_draw_v6"');
   });
 
   it("a mesa do jogo explica a regra da própria mesa", () => {
@@ -47,12 +47,14 @@ describe("texto da regra do Brazilian Pineapple no site", () => {
     expect(table).toContain("Na sua vez no flop, no turn e no river, troque uma carta ou mantenha as três · No river, depois da troca, descarte uma");
   });
 
-  it("aulas e mesa de estudo da Academy ensinam a v5", () => {
+  // Mesa de estudo na v6 desde 14/12/2026; as aulas passam para a v6 na fase 3.
+  it("aulas e mesa de estudo da Academy não ensinam a v4; a mesa de estudo ensina a v6", () => {
     const lessons = allLessons(COURSE);
     expect(lessons.flatMap((lesson) => v4Rule(JSON.stringify(lesson)).map((s) => `${lesson.id}: ${s.trim().slice(0, 200)}`))).toEqual([]);
     expect(v4Rule(read("data/courseTraining.json"))).toEqual([]);
     expect(v4Rule(read("pages/TrainingPage.tsx"))).toEqual([]);
-    expect(read("pages/TrainingPage.tsx")).toContain("Na sua vez no flop e no turn");
-    expect(read("pages/TrainingPage.tsx")).toContain("Agora o descarte do turn");
+    expect(read("pages/TrainingPage.tsx")).toContain("No flop, primeiro todos trocam uma carta ou mantêm as três, um por vez");
+    expect(read("pages/TrainingPage.tsx")).toContain("Rodada de descarte aberto");
+    expect(read("pages/TrainingPage.tsx")).not.toContain("Dá para desistir sem trocar");
   });
 });

@@ -136,7 +136,7 @@ pub(super) fn simulate(
     let config = TableConfig::new(BIG_BLIND, 0, 0)
         .with_small_blind(BIG_BLIND / 2)
         .with_poker_variant(variant)
-        // Calibra os bots na regra vigente do Brazilian Pineapple (v5 desde 08/12/2026).
+        // Calibra os bots na regra vigente do Brazilian Pineapple (v6 desde 14/12/2026).
         .with_pineapple_rule(poker_engine::types::PineappleRule::CURRENT);
     // Baralho embaralhado pela semente: a mesma semente repete as mesmas mãos.
     let deck = if variant.uses_short_deck() {

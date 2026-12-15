@@ -90,7 +90,8 @@ export type HandVisual = {
   events?: HandEvent[];
   /** "holdem" (Texas, Short Deck e Omaha): sem etapa de troca nem descarte. Padrão: "pineapple". */
   variant?: "pineapple" | "holdem";
-  /** Regra do Brazilian Pineapple; `pineapple_draw_v5`: troca no flop e no turn, descarte no turn. */
+  /** Regra do Brazilian Pineapple; `pineapple_draw_v5`: troca no flop e no turn, descarte no turn;
+   *  `pineapple_draw_v6`: troca e descarte em rodadas completas, antes das apostas. */
   rule?: string;
   /** "bb": valores em centésimos de big blind (100 = 1 BB), exibidos como "3,5 BB". Padrão: fichas, como a mesa mostra. */
   unit?: "fichas" | "bb";
@@ -205,7 +206,9 @@ export const HandScene: React.FC<SceneProps> = (props) => {
   const money = visual.unit === "bb" ? bbs : chips;
   const holdem = visual.variant === "holdem";
   // v4: troca até o river e descarte no river; v5 (08/12/2026): troca até o turn e descarte no turn.
-  const discardBoard = visual.rule === "pineapple_draw_v5" ? 4 : 5;
+  // v6 (14/12/2026): rodada de troca e rodada de descarte, um por vez, e só então as apostas.
+  const cardRounds = visual.rule === "pineapple_draw_v6";
+  const discardBoard = visual.rule === "pineapple_draw_v5" || cardRounds ? 4 : 5;
 
   // Quadro de cada evento: a frase da narração; sem frase, logo depois do anterior.
   const events: Timed[] = [];
@@ -257,7 +260,10 @@ export const HandScene: React.FC<SceneProps> = (props) => {
             start,
             steps: [],
             // Se a vez volta por causa de um aumento, só há aposta.
-            stages: draws ? (boardCount === discardBoard ? ["draw", "discard", "bet"] : ["draw", "bet"]) : ["bet"],
+            // v6: cada rodada de cartas é uma vez própria, sem aposta e sem Fold.
+            stages: cardRounds
+              ? (event.type === "keep" || event.type === "swap" ? ["draw"] : event.type === "discard" ? ["discard"] : ["bet"])
+              : draws ? (boardCount === discardBoard ? ["draw", "discard", "bet"] : ["draw", "bet"]) : ["bet"],
             toCall: Math.min(facing, left[who]),
             maxBet: Math.max(...roundBets),
             elapsed: mine?.elapsed ?? 0,
@@ -275,7 +281,7 @@ export const HandScene: React.FC<SceneProps> = (props) => {
           left[who] -= Math.max(0, (event.to ?? roundBets[who]) - roundBets[who]);
           roundBets[who] = event.to ?? roundBets[who];
         }
-        if (BETTING.has(event.type)) close();
+        if (BETTING.has(event.type) || (cardRounds && (event.type === "keep" || event.type === "swap" || event.type === "discard"))) close();
         boundary = event.at + 6;
       } else if (event.type === "post" && who >= 0) {
         left[who] -= Math.max(0, (event.to ?? 0) - roundBets[who]);

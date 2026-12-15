@@ -39,7 +39,16 @@ Interface do jogador e painel B2B em **TypeScript + React + Vite + Tailwind CSS*
 
 ## Home
 
-- Visitante: o Brazilian Pineapple é o destaque (cartas desenhadas em código, “Aprenda as regras” leva a `/curso#trilha-pineapple` e o botão “Assistir ao teaser”). `PineappleDrawFilm.tsx` abre o teaser e, na segunda aba, “Regras na prática”, com legendas e capítulos; na Academy o mesmo componente é o primeiro cartão da trilha do Brazilian Pineapple (Regras na prática → aulas 1, 2 e 3) e abre só esse vídeo. O id técnico `pineapple-draw-trailer` (arquivo `zt-pineapple-draw-trailer-v1`) guarda o teaser desde 21/11/2026; o trailer antigo foi retirado. Dados em `src/data/pineappleDrawFilms.json`, gerado por `ZeroTiltCurso/editorial/motion/produce.py --publish` (não editar à mão). O filme do Brazilian Pineapple e o institucional anterior foram retirados em 09/11/2026.
+- Visitante: o Brazilian Pineapple é o destaque (“Aprenda as regras” leva a `/curso#trilha-pineapple`).
+  - Desde 13/12/2026, a mesa ao lado é `PineappleHand3D.tsx`: a mão do teaser em three.js, conferida no motor (roteiro em `pineappleHand3dScript.ts`).
+  - Desde 14/12/2026, as placas são as da mesa real (`.zt-seat-plate`, em HTML sobre a cena), com avatar, nome e fichas.
+  - Também desde 14/12/2026: fichas de torneio com o valor na face, apostas que andam até o pote e a barra da vez com o botão escolhido aceso.
+  - O three.js fica num pacote à parte (`pineappleHand3dScene.ts`, ~137 KB gzip) e só carrega quando a mesa chega perto da tela.
+  - Sem WebGL, a home mostra a mesa em 2D (`LiveHandShowcase`); com «menos movimento», a mão não avança sozinha.
+- `PineappleDrawFilm.tsx` é só da Academy: primeiro cartão da trilha do Brazilian Pineapple, com “Regras na prática” e, na segunda aba, o teaser.
+  Sem conta, o cartão leva ao cadastro.
+  O id técnico `pineapple-draw-trailer` (arquivo `zt-pineapple-draw-trailer-v1`) guarda o teaser desde 21/11/2026.
+  Dados em `src/data/pineappleDrawFilms.json`, gerado por `ZeroTiltCurso/editorial/motion/produce.py --publish` (não editar à mão).
 - Logado em `/` redireciona para `/curso`
 - Notícias e Dica do Pró **não** ficam na home: `/noticias`, `/dicas`, rodapé e atalhos no Curso
 - Header logado: Curso · Lobby · Carteira (+ Mais). Visitante: Academy · Entrar · Criar conta
@@ -49,7 +58,7 @@ Interface do jogador e painel B2B em **TypeScript + React + Vite + Tailwind CSS*
 - Grade: 28 aulas e 68 questões em `src/data/courseContent.json`; pré-requisitos explícitos, modalidades após fundamentos, história opcional com a difusão do Omaha. IDs/progresso anteriores preservados.
 - Player: MP4, poster, VTT em português (desligado por padrão; o aluno liga no botão de legendas do player), capítulos com indicação do atual e transcrição real. Carrega sob demanda, sem autoplay; saltos funcionam antes de carregar os metadados. O modal fecha por botão/Escape, desmonta o vídeo e devolve o foco. Estado do player e quiz reinicia ao mudar de aula.
 - Pronúncia: perfil `pt-BR-poker-v1` no renderizador editorial (`render.py`), com grafias aproximadas dos termos ingleses; nos vídeos em Remotion, perfil `pt-BR-poker-v2-lang-en`, em que a voz lê os termos em inglês (escolha do proprietário em 11/11/2026). `narrationHash` versiona as URLs de mídia; texto, legenda e transcrição conservam a grafia original. O hash do conteúdo da aula continua separado da identidade da voz.
-- Vinte e oito aulas têm vídeo publicado, todas no renderizador em Remotion (`renderer: "remotion"`); a apresentação m0l1–m0l3 usa arquivos `zt-intro-*`, abertos ao visitante (os `zt-academy-*` pedem login). A pasta pública contém 90 arquivos (MP4/VTT/WebP das 28 aulas, do teaser e de "Regras na prática"), e a auditoria rejeita mídia sem referência.
+- Vinte e oito aulas têm vídeo publicado, todas no renderizador em Remotion (`renderer: "remotion"`); a apresentação m0l1–m0l3 usa arquivos `zt-intro-*`. Desde 13/12/2026 todo vídeo da Academy pede login (`zt-academy-*`, `zt-intro-*` e `zt-pineapple-*`, regra `MEMBERS_ONLY_VIDEO` e `@course_media` no Caddy); o texto dos episódios m0l1–m0l3 segue aberto (`MEMBERS_ONLY_LESSON`), e o teaser do Loss Deflator da home segue aberto. A pasta pública contém 90 arquivos (MP4/VTT/WebP das 28 aulas, do teaser e de "Regras na prática"), e a auditoria rejeita mídia sem referência.
 - O quiz de aula é corrigido pela API (`courseContent.json` chega ao site sem gabarito); abre com 90% do vídeo contado pelo servidor e as perguntas surpresa acertadas, e a nova tentativa espera 15 min (`useLessonWatch`, `CourseQuiz`, `CourseSurpriseCheck`). Visitante assiste só aos vídeos de apresentação; nas aulas de aluno (`MEMBERS_ONLY_VIDEO`) vê só título e convite para entrar. O Caddy só entrega vídeo e legenda com sessão, e o texto vem de `/api/course/material` (`publicCourseContent` tira do pacote). A mesa de estudo avalia regras e contas no servidor, sem certificar estratégia ótima.
 - Caderno da aula (`LessonNotebook`, desde 01/12/2026): fica abaixo do material, porque os vídeos terminam com «registre sua justificativa no caderno».
   Com conta, salva sozinho neste navegador, por conta e por aula; sem conta, só exporta em `.txt`.

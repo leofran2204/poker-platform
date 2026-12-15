@@ -37,139 +37,145 @@ copas:
 00:00:30.692 --> 00:00:32.491
 o flush mais alto possível.
 
-00:00:32.689 --> 00:00:37.053
-Não há o que melhorar, então ela
-mantém as três e descarta um sete.
+00:00:32.689 --> 00:00:33.986
+Não há o que melhorar:
 
-00:00:37.251 --> 00:00:40.030
+00:00:34.158 --> 00:00:38.123
+na rodada de troca, ela mantém
+as três, como os outros.
+
+00:00:38.321 --> 00:00:41.718
+Na rodada de descarte, ela larga um sete.
+
+00:00:41.916 --> 00:00:44.695
 Uma carta da mão já basta para o flush.
 
-00:00:41.383 --> 00:00:44.007
+00:00:46.050 --> 00:00:48.674
 A mesa também pode ser a melhor mão.
 
-00:00:44.205 --> 00:00:47.860
+00:00:48.872 --> 00:00:52.527
 Aqui o royal flush está inteiro
 nas cartas comunitárias.
 
-00:00:48.058 --> 00:00:52.371
+00:00:52.725 --> 00:00:57.038
 Ana e Caio chegam ao showdown, e
 nenhum dos dois tem nada melhor.
 
-00:00:52.569 --> 00:00:53.981
+00:00:57.236 --> 00:00:58.648
 O pote é dividido:
 
-00:00:54.154 --> 00:00:55.927
+00:00:58.821 --> 00:01:00.594
 dez fichas para cada um.
 
-00:00:58.017 --> 00:01:00.950
+00:01:02.683 --> 00:01:05.616
 Ranking e equity são coisas diferentes.
 
-00:01:01.148 --> 00:01:04.146
+00:01:05.814 --> 00:01:08.812
 O ranking classifica a
 mão que você tem agora.
 
-00:01:04.344 --> 00:01:09.133
+00:01:09.010 --> 00:01:13.799
 A equity é a sua parcela esperada do
 pote, contando as frações de empate.
 
-00:01:09.331 --> 00:01:13.661
+00:01:13.997 --> 00:01:18.327
 Antes do descarte do turn, ela também
 depende das trocas que ainda vão
 
-00:01:13.661 --> 00:01:14.494
+00:01:18.327 --> 00:01:19.160
 acontecer.
 
-00:01:15.850 --> 00:01:19.466
+00:01:20.517 --> 00:01:24.133
 No all-in, o Loss Deflator
 usa uma regra fixa.
 
-00:01:19.664 --> 00:01:22.881
+00:01:24.331 --> 00:01:27.548
 Valem as cartas que cada
 jogador tinha naquele instante:
 
-00:01:23.066 --> 00:01:26.180
+00:01:27.733 --> 00:01:30.847
 três antes do descarte
 do turn, duas depois.
 
-00:01:26.378 --> 00:01:29.845
+00:01:31.045 --> 00:01:34.512
 Quem ainda tem três fica com as duas
 que o descarte automático do turn
 
-00:01:29.845 --> 00:01:32.121
+00:01:34.512 --> 00:01:36.788
 escolhe, sem conhecer o river.
 
-00:01:32.319 --> 00:01:34.802
+00:01:36.986 --> 00:01:39.469
 Trocas futuras não entram na conta.
 
-00:01:36.150 --> 00:01:37.408
+00:01:40.817 --> 00:01:42.075
 Exercício.
 
-00:01:37.606 --> 00:01:41.016
+00:01:42.273 --> 00:01:45.683
 No turn, você tem Ás
 de copas e dois setes.
 
-00:01:41.214 --> 00:01:45.346
+00:01:45.881 --> 00:01:50.013
 Na mesa, rei, nove, seis e três de copas.
 
-00:01:45.544 --> 00:01:47.550
+00:01:50.211 --> 00:01:52.217
 Qual carta você descarta?
 
-00:01:47.748 --> 00:01:48.207
+00:01:52.415 --> 00:01:52.874
 A:
 
-00:01:48.470 --> 00:01:49.792
+00:01:53.137 --> 00:01:54.459
 o Ás de copas.
 
-00:01:49.990 --> 00:01:50.553
+00:01:54.657 --> 00:01:55.220
 B:
 
-00:01:50.879 --> 00:01:52.163
+00:01:55.546 --> 00:01:56.830
 um dos setes.
 
-00:01:52.361 --> 00:01:54.354
+00:01:57.028 --> 00:01:59.021
 Pause o vídeo e responda.
 
-00:01:58.050 --> 00:01:59.025
+00:02:02.717 --> 00:02:03.692
 Resposta:
 
-00:01:59.274 --> 00:02:01.112
+00:02:03.941 --> 00:02:05.779
 B, um dos setes.
 
-00:02:01.310 --> 00:02:05.803
+00:02:05.977 --> 00:02:10.470
 O Ás de copas, com as quatro
 copas da mesa, forma o flush.
 
-00:02:06.001 --> 00:02:08.097
+00:02:10.668 --> 00:02:12.764
 Uma carta da mão já basta.
 
-00:02:08.295 --> 00:02:10.816
+00:02:12.962 --> 00:02:15.483
 O par de setes não melhora essa mão.
 
-00:02:12.150 --> 00:02:15.457
+00:02:16.817 --> 00:02:20.124
 Agora leve a aula para a
 mesa de treino da Academy.
 
-00:02:15.655 --> 00:02:20.101
+00:02:20.322 --> 00:02:24.768
 Comece pelo treino guiado e depois
 repita no modo desafio, respondendo
 
-00:02:20.101 --> 00:02:22.029
+00:02:24.768 --> 00:02:26.696
 à pergunta antes de cada ação.
 
-00:02:22.227 --> 00:02:26.359
+00:02:26.894 --> 00:02:31.026
 Use o replay para comparar uma
 alternativa na mesma distribuição.
 
-00:02:27.683 --> 00:02:30.165
+00:02:32.350 --> 00:02:34.832
 Registre sua justificativa no caderno:
 
-00:02:30.363 --> 00:02:34.010
+00:02:35.030 --> 00:02:38.677
 acertar a leitura e respeitar as
 hipóteses importa mais do que ganhar a
 
-00:02:34.010 --> 00:02:34.508
+00:02:38.677 --> 00:02:39.175
 mão.
 
-00:02:34.706 --> 00:02:39.070
+00:02:39.373 --> 00:02:43.737
 O treino usa fichas sem valor,
 e este curso não promete lucro.

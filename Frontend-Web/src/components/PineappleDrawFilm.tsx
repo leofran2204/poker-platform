@@ -1,10 +1,16 @@
 import { useId, useRef, useState } from "react";
+import { Link } from "react-router";
 import films from "@/data/pineappleDrawFilms.json";
+import { isAuthenticated } from "@/lib/auth";
 import type { CourseVideoInfo } from "@/lib/course";
 import { formatLessonDuration } from "@/lib/courseDuration";
 import { CourseVideoPlayer } from "./CourseVideoPlayer";
 
-/** Filmes do Brazilian Pineapple; o teaser do Loss Deflator fica no topo da home (LossDeflatorHero). */
+/**
+ * Filmes do Brazilian Pineapple, só na Academy e só para quem tem conta (13/12/2026).
+ * Na home, a mão animada em 3D (`PineappleHand3D`) ocupa o lugar deles; o teaser do
+ * Loss Deflator fica no topo da home (LossDeflatorHero).
+ */
 type FilmId = "pineapple-draw-trailer" | "pineapple-draw-rules";
 
 /**
@@ -24,9 +30,8 @@ const FILMS: Record<FilmId, { label: string; heading: string; video: CourseVideo
     video: media(films["pineapple-draw-rules"]),
   },
 };
-/** Home: teaser e, na segunda aba, Regras na prática. Academy: só Regras na prática (antes das aulas 1, 2 e 3). */
-const HOME_ORDER: FilmId[] = ["pineapple-draw-trailer", "pineapple-draw-rules"];
-const ACADEMY_ORDER: FilmId[] = ["pineapple-draw-rules"];
+/** Academy: Regras na prática (antes das aulas 1, 2 e 3) e, na segunda aba, o teaser. */
+const ORDER: FilmId[] = ["pineapple-draw-rules", "pineapple-draw-trailer"];
 
 function media(film: (typeof films)[FilmId]): CourseVideoInfo {
   return {
@@ -53,16 +58,16 @@ function clock(seconds: number): string {
 }
 
 const rules = FILMS["pineapple-draw-rules"].video;
-const teaser = FILMS["pineapple-draw-trailer"].video;
 
-/** Home: abre no teaser. Academy: cartão de Regras na prática, primeiro item da trilha. */
-export function PineappleDrawFilm({ academy = false }: { academy?: boolean }) {
+/** Cartão de Regras na prática, primeiro item da trilha; sem conta, leva ao cadastro. */
+export function PineappleDrawFilm() {
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const titleId = useId();
   const [current, setCurrent] = useState<FilmId | null>(null);
   const film = current ? FILMS[current] : null;
-  const order = academy ? ACADEMY_ORDER : HOME_ORDER;
+  const order = ORDER;
+  const authed = isAuthenticated();
 
   function show() {
     setCurrent(order[0]);
@@ -70,22 +75,14 @@ export function PineappleDrawFilm({ academy = false }: { academy?: boolean }) {
   }
 
   return <>
-    {academy ? (
-      <button ref={trigger} type="button" onClick={show} aria-haspopup="dialog"
-        className="group grid w-full overflow-hidden rounded-lg border border-gold-soft/40 bg-felt-900 text-left focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-gold-soft sm:grid-cols-2">
-        <img src={`${rules.posterUrl}?r=${rules.mediaRevision}`} width="1280" height="720" alt="" className="h-full w-full object-cover" />
-        <span className="flex flex-col justify-center gap-2 p-5">
-          <span className="text-xs font-bold uppercase tracking-wider text-gold-soft">Comece aqui · Regras na prática</span>
-          <span className="text-lg font-bold text-cream">Três cartas. Duas trocas. Um descarte.</span>
-          <span className="text-sm leading-relaxed text-felt-200">Uma mão inteira, comentada ação por ação, ensina cada regra: a troca na sua vez, o descarte do turn, o relógio, o limite do pote, all-in e Loss Deflator. Depois, siga para as aulas 1, 2 e 3.</span>
-          <span className="text-xs text-gold-soft">▶ Assistir · {formatLessonDuration(rules.durationSeconds!)} · português com legendas e capítulos</span>
-        </span>
+    {authed ? (
+      <button ref={trigger} type="button" onClick={show} aria-haspopup="dialog" className="group grid w-full overflow-hidden rounded-lg border border-gold-soft/40 bg-felt-900 text-left focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-gold-soft sm:grid-cols-2">
+        <FilmCardBody action={`▶ Assistir · ${formatLessonDuration(rules.durationSeconds!)} · português com legendas e capítulos`} />
       </button>
     ) : (
-      <button ref={trigger} type="button" onClick={show} aria-haspopup="dialog" className="hp-film-button">
-        <span className="hp-play" aria-hidden="true">▶</span>
-        <span>Assistir ao teaser<small>{formatLessonDuration(teaser.durationSeconds!)} · regras na prática em {formatLessonDuration(rules.durationSeconds!)}</small></span>
-      </button>
+      <Link to="/register" className="group grid w-full overflow-hidden rounded-lg border border-gold-soft/40 bg-felt-900 text-left focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-gold-soft sm:grid-cols-2">
+        <FilmCardBody action="Crie sua conta grátis para assistir · os vídeos da Academy são para quem tem conta" />
+      </Link>
     )}
     <dialog ref={dialog} aria-labelledby={titleId}
       className="m-auto max-h-[94dvh] w-[min(1050px,96vw)] overflow-y-auto rounded-lg border border-gold-soft/50 bg-felt-950 p-0 text-cream backdrop:bg-black/90"
@@ -108,5 +105,17 @@ export function PineappleDrawFilm({ academy = false }: { academy?: boolean }) {
       </div>
       {film && <CourseVideoPlayer key={current} video={film.video} lessonTitle={film.heading} />}
     </dialog>
+  </>;
+}
+
+function FilmCardBody({ action }: { action: string }) {
+  return <>
+    <img src={`${rules.posterUrl}?r=${rules.mediaRevision}`} width="1280" height="720" alt="" className="h-full w-full object-cover" />
+    <span className="flex flex-col justify-center gap-2 p-5">
+      <span className="text-xs font-bold uppercase tracking-wider text-gold-soft">Comece aqui · Regras na prática</span>
+      <span className="text-lg font-bold text-cream">Três cartas. Duas trocas. Um descarte.</span>
+      <span className="text-sm leading-relaxed text-felt-200">Uma mão inteira, comentada ação por ação, ensina cada regra: a troca na sua vez, o descarte do turn, o relógio, o limite do pote, all-in e Loss Deflator. Depois, siga para as aulas 1, 2 e 3.</span>
+      <span className="text-xs text-gold-soft">{action}</span>
+    </span>
   </>;
 }

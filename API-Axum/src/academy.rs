@@ -459,10 +459,21 @@ fn question(game: &GameLoop, s: &Scenario) -> (StudyQuestion, String, String) {
     if (limits.drawing || limits.discarding) && p.hole_cards.len() == 3 && board.len() >= 3 {
         let options: Vec<String> = p.hole_cards.iter().map(card_code).collect();
         let expected = spare_cards(s.variant, &p.hole_cards, board).join(" ou ");
-        let (prompt, explanation) = if limits.discarding {
+        let rounds = game.config.pineapple_rule.draw_rounds();
+        let (prompt, explanation) = if limits.discarding && rounds {
+            (
+                "Qual privada você descarta para ficar com a melhor mão?",
+                "No turn, depois que todos trocam ou mantêm, cada jogador descarta uma, aberta para a mesa, um por vez, e só então abrem as apostas. Você vê os descartes de quem veio antes. Fica com duas privadas e, no showdown, forma a melhor mão de cinco com elas e as cinco comunitárias, como no Hold’em. Descarte a carta que não melhora a mão.",
+            )
+        } else if limits.discarding {
             (
                 "Qual privada você descarta para ficar com a melhor mão?",
                 "No turn, depois da troca, o descarte é obrigatório e aberto para a mesa: você fica com duas privadas e, no showdown, forma a melhor mão de cinco com elas e as cinco comunitárias, como no Hold’em. Pode usar as duas, uma só ou nenhuma. Descarte a carta que não melhora a mão.",
+            )
+        } else if board.len() == 4 && rounds {
+            (
+                "Qual privada fica fora da sua melhor mão agora?",
+                "No turn, primeiro todos trocam ou mantêm, um por vez; depois todos descartam uma, aberta para a mesa. A carta que fica fora da melhor mão sairia de qualquer jeito, então trocá-la só pode somar. A quantidade trocada é vista por todos.",
             )
         } else if board.len() == 4 {
             (
@@ -1065,8 +1076,9 @@ mod tests {
         for s in &catalog().scenarios {
             for action in ["fold", "all_in"] {
                 // Brazilian Pineapple: a primeira decisão é a troca (flop e turn);
-                // no turn, depois dela, o descarte. Desistir sem trocar
-                // vale; aposta não. Depois de manter (e descartar), testa nas apostas.
+                // no turn, depois dela, o descarte. Na v4 e na v5, desistir sem
+                // trocar vale; na v6 (rodadas de cartas), não. Aposta nunca.
+                // Depois de manter (e descartar), testa nas apostas.
                 let mut prefix = vec![];
                 let opening = replay(request(&s.id, 7, vec![])).unwrap().legal;
                 let mut river_discard = false;
@@ -1081,7 +1093,7 @@ mod tests {
                         amount: 0,
                         answer: String::new(),
                     }];
-                    if action == "fold" {
+                    if action == "fold" && !PineappleRule::CURRENT.draw_rounds() {
                         let folded = replay(request(&s.id, 7, direct)).unwrap();
                         assert!(folded.state.finished, "{}", s.id);
                         assert_eq!(folded.state.players[0].cards.len(), 3, "{}", s.id);

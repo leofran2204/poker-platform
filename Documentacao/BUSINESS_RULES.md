@@ -35,7 +35,7 @@ Plataforma de poker online inspirada no Full Tilt Poker (skin moderna, lobby den
 | `holdem` (Texas Hold’em) | 52 | 2 | até 9 |
 | `short_deck` (Texas Hold’em Short Deck) | 36 (6–A) | 2 | até 8 |
 | `omaha` (Omaha 4) | 52 | **4** (usa exatamente 2 hole + 3 board) | até 6 |
-| `pineapple_draw` (Brazilian Pineapple) | 52 | **3**; v5 (todas as mesas desde 08/12/2026): troca no flop e no turn, descarte aberto no turn, river como no Hold’em; v4 só em mesa com a versão gravada; showdown com 2; sem ante | até 6 |
+| `pineapple_draw` (Brazilian Pineapple) | 52 | **3**; v6 (regra vigente desde 14/12/2026): rodada de troca no flop e no turn, rodada de descarte aberto no turn, só então as apostas; river como no Hold’em; v5 e v4 só em mesa com a versão gravada; showdown com 2; sem ante | até 6 |
 
 **Carteiras:** Play Money (cash + MTT, reset diário) e Jogo Real (isolado). `money_mode` da mesa/torneio deve coincidir com o modo do cliente (`play` \| `real`).
 
@@ -82,7 +82,9 @@ Plataforma de poker online inspirada no Full Tilt Poker (skin moderna, lobby den
 - **Nome e identificador:** o jogador vê **Brazilian Pineapple** (decisão do proprietário em 11/11/2026: o nome marca uma modalidade criada no Brasil). No código, no banco e nos históricos o identificador é `pineapple_draw`. O identificador `brazilian_pineapple` pertence ao formato antigo (2 privadas + 1 a cada street, sem descarte), que saiu do catálogo e permanece só no histórico.
 - Substitui o formato antigo (decisão do proprietário em 09/11/2026). A migration 062 tira mesas e torneios do formato antigo do catálogo e abre o Brazilian Pineapple atual só no Play Money. A migration 070 abre o Jogo Real com os mesmos valores (mesa 0,50/0,50 com buy-in de R$ 75 e torneio de R$ 10 com garantido de R$ 100), com 1 rebuy por jogador no torneio, como os outros torneios reais (decisão do proprietário em 25/11/2026: publicar só depois da validação no Play Money com pessoas). Mãos, settlements e torneios antigos ficam preservados no histórico, identificados por `betting_rule_version`.
 - Baralho tradicional de **52** cartas (ranks 2–A); até **6 jogadores**.
-- **Regra vigente:** a v5, descrita em «Descarte no turn» abaixo. A ordem a seguir é a da v4, que vale só em mesa com `pineapple_draw_v4` gravado e nas mãos antigas do histórico.
+- **Regra vigente:** a v6, descrita em «Rodadas de cartas» abaixo.
+  A v5 («Descarte no turn») vale nas mesas com `pineapple_draw_v5` gravado.
+  A ordem a seguir é a da v4, que vale só em mesa com `pineapple_draw_v4` gravado e nas mãos antigas do histórico.
 - **Ordem da mão na v4 (decisões do proprietário em 20 e 21/11/2026, que substituem a de 11/11):**
   1. Cada jogador recebe **3** cartas privadas. Rodada de apostas. Não há troca no pré-flop.
   2. **Flop** (3 comunitárias). Rodada de apostas com **troca na vez do jogador**.
@@ -101,15 +103,41 @@ Plataforma de poker online inspirada no Full Tilt Poker (skin moderna, lobby den
 - Implementação: `PokerVariant::PineappleDraw`, `evaluate_hand_pineapple_draw`, `pineapple_draw_best_discard`; troca e descarte em `game_loop.rs` (`refresh_draw_step`, `player_draw`, `open_draw_street`, `player_discard`, `settle_pending_discards`). API: ações `keep`, `swap`, `discard` (posição 0 a 2 em `card` ou `amount`) e `auto_discard`; o estado da mesa publica `drawing` (o jogador da vez ainda não trocou na street), `discarding` (no river, já trocou e ainda tem três cartas) e, por jogador, `river_discard` (`PlayerState::river_discard`, a carta descartada no river, pública). `draw_count` conta só as trocas da street (0 ou 1); o descarte não entra. A heurística pública de troca de bots, laboratório e simulações (`pineapple_draw::suggested_swap`) não participa da liquidação.
 - Referência de simulação (11/11/2026; 20 mil mãos por modalidade, 6 jogadores até o showdown, política passiva): a mão vencedora é sequência ou melhor em 73,0% das mãos no Brazilian Pineapple, 78,7% no Omaha 4 e 40,1% no Hold’em; trocas e descarte acrescentam até 18 decisões por mão. Teste `pineapple_draw_simulation` (feature `massive-tests`).
 
-#### Descarte no turn — `pineapple_draw_v5` (todas as mesas, decisões de 08/12/2026)
+#### Rodadas de cartas — `pineapple_draw_v6` (regra vigente, decisão de 14/12/2026)
+
+O proprietário decidiu a ordem em 14/12/2026: «É assim q deve ser essa modalidade.»
+Troca e descarte viram rodadas completas, um jogador por vez, antes das apostas da street.
+Sem valor em `tables.rule_version`, vale a v6 (`PineappleRule::CURRENT` e `PineappleRule::for_table`).
+Os torneios, a mesa de estudo e a calibração dos bots usam `PineappleRule::CURRENT`.
+A mesa aberta por um bot lê `rule_version` como a mesa aberta por um jogador.
+A migration 080 grava a v6 em todas as mesas de Brazilian Pineapple, inclusive as que a migration 079 tinha deixado na v5.
+A mesa de estudo da Academy e as aulas m5l3 a m5l5 ensinam a v6.
+
+- **Flop:** rodada de troca, na ordem das apostas: cada jogador troca uma carta ou mantém as três.
+  Depois que todos decidem, abre a rodada de apostas.
+- **Turn:** rodada de troca, na mesma ordem; depois, rodada de descarte aberto, um por vez.
+  Quem descarta depois já vê os descartes de quem veio antes.
+  Depois que todos descartam, abre a rodada de apostas.
+- **River:** jogado como no Hold’em, sem troca e sem descarte.
+- **Sem desistência nas rodadas de cartas:** só se desiste na rodada de apostas.
+- **All-in não troca:** fica fora das rodadas de cartas, e o motor descarta por ele quando o turn abre.
+- **Tempo:** cada passo (troca, descarte e aposta) é uma vez nova, com relógio próprio de 15 + 5 s (10.2).
+  Tempo esgotado ou desconexão na troca: mantém as cartas; no descarte: descarte automático.
+  Nos dois casos a vez passa ao próximo, sem desistência.
+- **Descarte aberto, descarte automático (`pineapple_draw_turn_discard`), baralho (38 cartas no pior caso) e slogan:** como na v5.
+- **Loss Deflator:** o mesmo equity da v5 (descarte no turn, antes do river; seção 11).
+- Apostas, limites e histórico (`keep`, `swap`, `discard`) como na v4 e na v5.
+  No histórico, todas as trocas da street vêm antes de todos os descartes, e estes antes das apostas.
+- Referência de simulação (14/12/2026; 20 mil mãos, `pineapple_draw_simulation`): a vencedora é sequência ou melhor em 63,7% das mãos e flush ou melhor em 47,9%; cartas e fichas fecham em todas.
+- Implementação: `PineappleRule::draw_rounds` em `types.rs`; `next_in_draw_round` em `game_loop.rs`; na API, `automatic_timeout_action` não desiste nas rodadas de cartas.
+- Novas mãos registram `betting_rule_version=pineapple_draw_v6`.
+
+#### Descarte no turn — `pineapple_draw_v5` (mesas com a versão gravada; regra vigente de 08 a 14/12/2026)
 
 A v5 começou no Play Money (migration 078).
 No mesmo dia, o proprietário decidiu levá-la a tudo (migration 079): cash e torneios, Play Money e Jogo Real.
-A mesa de estudo da Academy, as aulas m5l3 a m5l5 e os vídeos também ensinam a v5.
 Cada mesa pode fixar a regra em `tables.rule_version`.
-Sem valor, vale a regra vigente, a v5 (`PineappleRule::CURRENT` e `PineappleRule::for_table`).
-Os torneios, a mesa de estudo e a calibração dos bots usam `PineappleRule::CURRENT`.
-A mesa aberta por um bot lê `rule_version` como a mesa aberta por um jogador.
+Desde 14/12/2026 a regra vigente é a v6; a v5 vale nas mesas com `pineapple_draw_v5` gravado.
 
 - **Turn:** na primeira vez que age, o jogador **troca ou mantém**, depois **descarta** uma carta aberta para a mesa e só então age.
   Também pode desistir sem trocar nem descartar.
@@ -140,7 +168,7 @@ Exemplo, três jogadores: blinds **R$ 0,50/R$ 1**, sem ante, pote inicial **R$ 1
 
 Exemplo independente pós-flop: pote R$ 10, aposta R$ 5, `P=15`, `C=5`, `B=0`: máximo **para R$ 20**. Dois, três ou quatro participantes contribuindo R$ 20 na rodada formam **R$ 50, R$ 70 e R$ 90**. Após o aumento para R$ 20, `P=35`, `C=20`, `B=0`: próximo máximo **para R$ 55**.
 
-Novas mãos registram `betting_rule_version=pineapple_draw_v5` nas mesas da v5 (08/12/2026, descarte no turn) e `pineapple_draw_v4` nas demais (desde 21/11/2026, descarte do river aberto para a mesa; `pineapple_draw_v3`, também de 21/11/2026, marca as mãos com troca no river e descarte fechado; `pineapple_draw_v2`, de 20/11/2026, marca as mãos sem troca no river; `pineapple_draw_v1`, as com ante de 1 BB e rodada de troca depois das apostas). As apostas e os limites são os mesmos nas cinco. Mãos do formato antigo do Brazilian Pineapple mantêm `brazilian_pineapple_pot_before_call_v2`, `brazilian_pineapple_hybrid_v1` ou ausência de versão para a regra original; históricos, assinaturas e settlements são preservados e nunca reliquidados. Publicação conjunta de motor, API, frontend, Academy e migration 062 exige CI aprovado, backup validado e nenhum torneio do formato antigo em andamento (a migration aborta nesse caso). Mesas ocupadas são fechadas e as fichas dos assentos voltam à carteira no início da API; inscrições do Jogo Real em torneio do formato antigo não iniciado são canceladas sem reembolso, por decisão do proprietário (09/11/2026), e ficam registradas em `audit_logs`; o torneio Play Money passa ao Brazilian Pineapple atual com os inscritos. Evidência de publicação pertence a `QUALITY.md` e `DEVELOPMENT_LOG.md`.
+Novas mãos registram `betting_rule_version=pineapple_draw_v6` nas mesas da v6 (14/12/2026, rodadas de cartas), `pineapple_draw_v5` nas mesas da v5 (08/12/2026, descarte no turn) e `pineapple_draw_v4` nas demais (desde 21/11/2026, descarte do river aberto para a mesa; `pineapple_draw_v3`, também de 21/11/2026, marca as mãos com troca no river e descarte fechado; `pineapple_draw_v2`, de 20/11/2026, marca as mãos sem troca no river; `pineapple_draw_v1`, as com ante de 1 BB e rodada de troca depois das apostas). As apostas e os limites são os mesmos nas cinco. Mãos do formato antigo do Brazilian Pineapple mantêm `brazilian_pineapple_pot_before_call_v2`, `brazilian_pineapple_hybrid_v1` ou ausência de versão para a regra original; históricos, assinaturas e settlements são preservados e nunca reliquidados. Publicação conjunta de motor, API, frontend, Academy e migration 062 exige CI aprovado, backup validado e nenhum torneio do formato antigo em andamento (a migration aborta nesse caso). Mesas ocupadas são fechadas e as fichas dos assentos voltam à carteira no início da API; inscrições do Jogo Real em torneio do formato antigo não iniciado são canceladas sem reembolso, por decisão do proprietário (09/11/2026), e ficam registradas em `audit_logs`; o torneio Play Money passa ao Brazilian Pineapple atual com os inscritos. Evidência de publicação pertence a `QUALITY.md` e `DEVELOPMENT_LOG.md`.
 
 ### 2.6 🂡 Texas Hold’em Short Deck — `short_deck` (8-max cash + torneio)
 - Baralho de **36** cartas (ranks 6–A; sem 2–5)
@@ -170,7 +198,7 @@ Novas mãos registram `betting_rule_version=pineapple_draw_v5` nas mesas da v5 (
 ### 3.2 ⏱️ Velocidades e Timeouts — Normal, Turbo e Hyper
 - O tempo por ação é o mesmo em todas as mesas e velocidades: **15 segundos + 5 de tempo extra** por jogada (10.2, desde 21/11/2026). A velocidade (`normal`, `turbo`, `slow` no torneio) muda a estrutura de blinds, não o relógio.
 
-**Tempo esgotado:** check sem aposta a pagar, fold com aposta, em todas as modalidades (no Brazilian Pineapple, mantém as cartas antes do check; 10.2).
+**Tempo esgotado:** check sem aposta a pagar, fold com aposta, em todas as modalidades (no Brazilian Pineapple, mantém as cartas antes do check; na v6, nas rodadas de troca e de descarte, mantém ou descarta, sem desistência; 10.2).
 
 ### 3.3 💵 Buy-in — Entrada e Cash-out
 - Jogador deve ter saldo suficiente para o buy-in
@@ -359,8 +387,8 @@ Os bots completam mesas no Treino grátis (Play Money) e no Jogo Real, sem nenhu
 
 ### 10.2 ⏰ Timeout e tempo extra
 - **Relógio (decisão do proprietário em 21/11/2026):** cada jogada tem **15 segundos** de tempo normal e, acabados eles, **5 segundos de tempo extra**. O relógio reinicia a cada ação e o tempo extra **renova a cada jogada**: não acumula, não é descontado de uma jogada para a outra e não depende de quantas mãos o jogador recebeu. Substitui os 30 s com reserva de 30 s (+5 s a cada 10 mãos, teto de 60 s) publicados em 19/11/2026.
-- Vale para **todos os jogos**, em cash e torneio, em Play Money e Jogo Real, e para apostas, troca e descarte (no Brazilian Pineapple, a troca, o descarte e a aposta formam uma vez só: os 15 + 5 s correm da troca até a aposta). Quem está desconectado não ganha o tempo extra: o turno dele acaba nos 15 s.
-- Acabados o tempo normal e o tempo extra, o servidor age pelo jogador, igual em **todas as modalidades**, em cash e torneio (desde 24/11/2026; antes, fora do Pineapple, era sempre fold): **com aposta a pagar, fold; sem aposta, check**. É o padrão das salas, e quem cai da conexão não perde a mão de graça. No Brazilian Pineapple: com aposta a pagar, fold (também antes da troca); sem aposta, mantém as cartas (no river, mantém e faz o descarte automático, que fica aberto como os demais) e dá check. **Saída voluntária da mesa cash** (sair da mesa ou sentar out no meio da mão): fold na vez do jogador, em qualquer modalidade. No torneio, quem está sentado out recebe a ação automática (check sem aposta, fold com aposta) já na sua vez, sem esperar o relógio. A acompanhar no Play Money: quantas mãos acabam por tempo esgotado, sobretudo no river do Pineapple.
+- Vale para **todos os jogos**, em cash e torneio, em Play Money e Jogo Real, e para apostas, troca e descarte (no Brazilian Pineapple v4 e v5, a troca, o descarte e a aposta formam uma vez só: os 15 + 5 s correm da troca até a aposta; na v6, cada rodada de troca, de descarte e de apostas é uma vez nova, com relógio próprio). Quem está desconectado não ganha o tempo extra: o turno dele acaba nos 15 s.
+- Acabados o tempo normal e o tempo extra, o servidor age pelo jogador, igual em **todas as modalidades**, em cash e torneio (desde 24/11/2026; antes, fora do Pineapple, era sempre fold): **com aposta a pagar, fold; sem aposta, check**. É o padrão das salas, e quem cai da conexão não perde a mão de graça. No Brazilian Pineapple: com aposta a pagar, fold (também antes da troca); sem aposta, mantém as cartas (no river, mantém e faz o descarte automático, que fica aberto como os demais) e dá check. Na v6, nas rodadas de troca e de descarte, não há desistência: o tempo esgotado mantém as cartas ou faz o descarte automático, e a vez passa ao próximo. **Saída voluntária da mesa cash** (sair da mesa ou sentar out no meio da mão): fold na vez do jogador, em qualquer modalidade. No torneio, quem está sentado out recebe a ação automática (check sem aposta, fold com aposta) já na sua vez, sem esperar o relógio. A acompanhar no Play Money: quantas mãos acabam por tempo esgotado, sobretudo no river do Pineapple.
 - **Avisos na mesa do site:** som e vibração quando chega a vez; título da aba piscando "Sua vez!" enquanto for a vez do jogador; barra de tempo sob a placa de quem está na vez e, no tempo extra, barra vermelha com "TEMPO EXTRA" e a contagem dos 5 s, mais um som curto (`public/sounds/alert.wav`). O som segue o botão de som da mesa.
 - Estado da mesa: `time_bank` = segundos restantes do tempo normal; `time_bank_reserve` = segundos de tempo extra que o jogador da vez ainda tem (5 até o tempo normal acabar). Implementação: `API-Axum/src/time_bank.rs` (`TURN`, `EXTRA`).
 
@@ -389,7 +417,7 @@ O cashback é determinado pela **equity do perdedor no instante em que o all-in 
 | Texas Hold’em | 2 privadas por jogador | Ranking clássico; enumeração quando cabe, senão Monte Carlo determinístico de até 500.000 boards sem repetição |
 | Texas Hold’em Short Deck | 2 privadas, baralho de 36 | Ranking Short Deck; enumeração exata (até 201.376 boards heads-up pré-flop) |
 | Omaha 4 | 4 privadas | Exatamente 2 privadas + 3 comunitárias; exata até 250.000 desfechos (ex.: flop e turn), senão Monte Carlo determinístico de 120.000 amostras (pré-flop) |
-| Brazilian Pineapple | As privadas que cada jogador tinha no pagamento: 3 antes do descarte, 2 depois (quem está all-in não troca mais) | v4: melhor mão de 5 com no máximo 2 privadas; de 3 privadas contam as 2 melhores em cada desfecho (o descarte ótimo). Completa só o board. Trocas futuras de quem ainda pode apostar não entram no cálculo (regra pública e determinística). Exata até 250.000 desfechos (flop e turn heads-up), senão Monte Carlo de 120.000 amostras (pré-flop). v5: quem tem 3 privadas descarta no turn pela regra do descarte automático, sem ver o river; descartes abertos feitos antes da foto contam como cartas não vistas, como as trocas; exata no flop e no turn; pré-flop por Monte Carlo de 40.000 turns, com todos os rivers de cada um |
+| Brazilian Pineapple | As privadas que cada jogador tinha no pagamento: 3 antes do descarte, 2 depois (quem está all-in não troca mais) | v4: melhor mão de 5 com no máximo 2 privadas; de 3 privadas contam as 2 melhores em cada desfecho (o descarte ótimo). Completa só o board. Trocas futuras de quem ainda pode apostar não entram no cálculo (regra pública e determinística). Exata até 250.000 desfechos (flop e turn heads-up), senão Monte Carlo de 120.000 amostras (pré-flop). v5 e v6: quem tem 3 privadas descarta no turn pela regra do descarte automático, sem ver o river; descartes abertos feitos antes da foto contam como cartas não vistas, como as trocas; exata no flop e no turn; pré-flop por Monte Carlo de 40.000 turns, com todos os rivers de cada um |
 
 No Monte Carlo, a semente vem das cartas conhecidas: a mesma mão sempre gera a mesma equity, o que permite auditar a liquidação. No Omaha 4 e no Brazilian Pineapple, a semente usa as cartas conhecidas em ordem fixa, e perdedores cujo all-in foi pago no mesmo instante (mesmo board e mesmas mãos vivas) dividem uma única passada pelos desfechos, que dá a equity de cada um com o mesmo valor do cálculo individual. Com 120.000 amostras independentes, a margem de três desvios no pior caso é de cerca de 0,43 ponto percentual; perto dos limites de faixa (56%, 66%, 76% e 86%), o tier depende dessa estimativa. A pontuação rápida de 5 cartas usada no Omaha/Brazilian Pineapple foi conferida contra o avaliador oficial nas 2.598.960 mãos possíveis (`classic_five_card_score_matches_evaluator_exhaustively`). Equity inclui frações de empate; não é apenas frequência de vitória isolada.
 

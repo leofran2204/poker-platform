@@ -2,8 +2,8 @@
 //! m5l3–m5l5) conferidos contra o motor: cartas sem repetição, apostas, trocas e
 //! descartes na ordem e nos limites do jogo, stacks e pote de cada cena, mãos
 //! destacadas e vencedores.
-//! Cada roteiro diz a própria regra em `bettingRuleVersion`: desde 08/12/2026 (migration 079)
-//! todos usam a v5, com o descarte aberto no turn.
+//! Cada roteiro diz a própria regra em `bettingRuleVersion`: desde 14/12/2026 todos usam a v6,
+//! com a rodada de troca (flop e turn) e a rodada de descarte aberto (turn) antes das apostas.
 use poker_engine::deck::{
     compare_hands, create_deck, evaluate_hand, evaluate_hand_pineapple_draw,
     pineapple_draw_best_discard, pineapple_draw_turn_discard, Card, Rank, Suit,
@@ -199,8 +199,8 @@ fn every_hand_scene_uses_each_card_once() {
 }
 
 /// A mão-modelo (vídeo Regras na prática) inteira no motor: mesma ordem de ações,
-/// mesmos valores, sem ante, troca na vez de cada jogador antes da ação dele e,
-/// na rua do descarte (river na v4, turn na v5), descarte depois da troca.
+/// mesmos valores, sem ante e descarte depois da troca, na rua do descarte (river na v4, turn na v5 e na v6).
+/// Na v4 e na v5 o mesmo jogador troca e age; na v6 todos trocam (e, no turn, descartam) antes das apostas.
 #[test]
 fn model_hand_is_legal_in_the_engine_from_deal_to_showdown() {
     let mut found = 0;
@@ -255,10 +255,12 @@ fn model_hand_is_legal_in_the_engine_from_deal_to_showdown() {
                             "{id}: troca só na primeira vez do jogador na street, antes da ação"
                         );
                         play(&mut game, &event, &id);
-                        assert!(
-                            !game.state.drawing,
-                            "{id}: depois da troca, o mesmo jogador age"
-                        );
+                        if !rule.draw_rounds() {
+                            assert!(
+                                !game.state.drawing,
+                                "{id}: depois da troca, o mesmo jogador age"
+                            );
+                        }
                     }
                     "discard" => {
                         assert!(
@@ -282,11 +284,12 @@ fn model_hand_is_legal_in_the_engine_from_deal_to_showdown() {
                                 "{id}: limite do pote narrado"
                             );
                         }
-                        // Desistir sem trocar é permitido; apostar, pagar ou passar, não.
+                        // Na v4 e na v5, desistir sem trocar é permitido; apostar, pagar ou passar, não.
+                        // Na v6 não há desistência nas rodadas de troca e de descarte.
                         let wager = matches!(
                             event["type"].as_str().unwrap(),
                             "bet" | "raise" | "call" | "check"
-                        );
+                        ) || (rule.draw_rounds() && event["type"] == "fold");
                         if wager && game.state.phase != GamePhase::Preflop {
                             assert!(
                                 !game.state.drawing && !game.state.discarding,
@@ -321,7 +324,8 @@ fn model_hand_is_legal_in_the_engine_from_deal_to_showdown() {
 fn highlighted_hands_winners_and_discards_match_the_evaluator() {
     let mut highlights = 0;
     for script in scripts() {
-        let v5 = rule_of(&script) == PineappleRule::V5;
+        // v5 e v6: descarte no turn.
+        let v5 = rule_of(&script) != PineappleRule::V4;
         for scene in hand_scenes(&script) {
             let id = scene["id"].as_str().unwrap();
             let v = &scene["visual"];
@@ -356,7 +360,7 @@ fn highlighted_hands_winners_and_discards_match_the_evaluator() {
                         let player = index(&event["player"]);
                         let position = index(&event["position"]);
                         if v5 {
-                            // v5: descarte no turn, a mesma carta que o descarte automático escolhe.
+                            // v5 e v6: descarte no turn, a mesma carta que o descarte automático escolhe.
                             assert_eq!(board.len(), 4, "{id}: descarte no turn");
                             assert_eq!(
                                 pineapple_draw_turn_discard(&holes[player], &board),
@@ -488,19 +492,19 @@ fn pot_limit_scene_matches_engine_limits() {
         play(&mut game, &event, "limite do pote");
     }
     // Apostas fechadas no flop com dois jogadores: o turn abre com a troca na vez
-    // de Ana, com R$ 28 no pote.
+    // de Ana, com 28 fichas no pote.
     assert_eq!(game.state.phase, GamePhase::Turn);
     assert!(game.state.drawing);
     assert_eq!(game.state.total_pot(), 2800);
 }
 
-/// Desde 08/12/2026 (migration 079) a v5 vale em tudo: mesa sem versão gravada nasce na v5,
-/// e uma versão gravada, como a v4, continua valendo para aquela mesa.
+/// Desde 14/12/2026 a v6 é a regra vigente: mesa sem versão gravada nasce na v6,
+/// e uma versão gravada, como a v5 da migration 079 ou a v4, continua valendo para aquela mesa.
 #[test]
 fn table_without_rule_version_uses_the_current_rule() {
-    assert_eq!(PineappleRule::CURRENT, PineappleRule::V5);
-    assert_eq!(PineappleRule::for_table(None), PineappleRule::V5);
-    assert_eq!(PineappleRule::for_table(Some("  ")), PineappleRule::V5);
+    assert_eq!(PineappleRule::CURRENT, PineappleRule::V6);
+    assert_eq!(PineappleRule::for_table(None), PineappleRule::V6);
+    assert_eq!(PineappleRule::for_table(Some("  ")), PineappleRule::V6);
     assert_eq!(
         PineappleRule::for_table(Some("pineapple_draw_v5")),
         PineappleRule::V5

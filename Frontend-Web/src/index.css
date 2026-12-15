@@ -199,11 +199,16 @@
   }
 
   .zt-nav-inner {
-    @apply mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3;
+    @apply mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2;
   }
 
   .zt-brand {
-    @apply flex items-center gap-2 text-lg font-bold tracking-wide text-gold-bright;
+    @apply flex items-center gap-2.5 text-lg font-bold tracking-wide text-gold-bright sm:text-xl;
+  }
+
+  /* Logo do topo (14/12/2026): 52 px no celular e 64 px no computador, para o 0° do escudo ser lido. */
+  .zt-brand-mark {
+    @apply h-[52px] w-[52px] shrink-0 object-contain sm:h-16 sm:w-16;
   }
 
   .zt-nav-link {
