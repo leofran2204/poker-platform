@@ -25,8 +25,9 @@
 }
 .ph3d-pot strong { color: #ecd99a; font-variant-numeric: tabular-nums; }
 .ph3d-pot.is-gone { opacity: 0; }
-/* Apostas e ações (14/12/2026): o valor aparece quando as fichas chegam na frente do jogador; a última
-   ação encosta na borda de baixo da placa, sem mudar a altura dela; a legenda diz o valor de cada cor. */
+/* Apostas e ações (14/12/2026): o valor aparece quando as fichas chegam na frente do jogador.
+   A última ação fica logo abaixo da placa, como na mesa real, sem cobrir nome nem fichas (15/12/2026).
+   Sem legenda das cores: o pote já mostra quanto vale cada ficha (pedido do dono em 15/12/2026). */
 .ph3d-bet {
   padding: 1px 8px; border-radius: 999px; background: #081a13e6; border: 1px solid #ecd99a59;
   color: #ecd99a; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap;
@@ -35,18 +36,17 @@
 .ph3d-bet.is-gone { opacity: 0; transition-delay: 0s; }
 .ph3d-seat .zt-seat-plate { position: relative; }
 .ph3d-act {
-  position: absolute; z-index: 3; left: 50%; bottom: 0; transform: translate(-50%, 55%);
+  position: absolute; z-index: 3; left: 50%; top: calc(100% - 3px); transform: translateX(-50%);
   animation: ph3d-act-in 0.25s ease-out;
 }
-@keyframes ph3d-act-in { from { opacity: 0; transform: translate(-50%, 85%); } }
-.ph3d-legend {
-  position: absolute; left: 12px; bottom: 10px; display: flex; gap: 8px; padding: 4px 9px; border-radius: 999px;
-  background: #081a13d9; color: #f3ecdc; font-size: 11px; font-variant-numeric: tabular-nums;
+@keyframes ph3d-act-in { from { opacity: 0; transform: translate(-50%, 30%); } }
+/* Rótulo que cairia em cima do «Pote total» (Caio, logo acima do pote): à esquerda do avatar, porque à direita
+   aparece a carta que ele descarta. */
+.ph3d-seat.label-side .ph3d-act {
+  top: calc(var(--zt-av-size) / 2); left: auto; right: calc(50% + var(--zt-av-size) / 2 + 6px);
+  transform: translateY(-50%); animation-name: ph3d-act-side-in;
 }
-.ph3d-legend span { display: inline-flex; align-items: center; gap: 4px; }
-.ph3d-legend i {
-  width: 12px; height: 12px; border-radius: 50%; border: 2px dashed #f6f1e4;
-}
+@keyframes ph3d-act-side-in { from { opacity: 0; transform: translate(6px, -50%); } }
 @media (prefers-reduced-motion: reduce) { .ph3d-act { animation: none; } }
 .ph3d-loading {
   position: absolute; inset: 0; display: grid; place-items: center; margin: 0;
@@ -82,8 +82,6 @@
   .ph3d-pot { padding: 1px 8px; font-size: 10.5px; }
   .ph3d-bet { padding: 0 6px; font-size: 10px; }
   .ph3d-act { font-size: 9.5px; padding: 0 6px; }
-  .ph3d-legend { top: 38px; bottom: auto; left: 6px; gap: 5px; padding: 2px 6px; font-size: 9.5px; }
-  .ph3d-legend i { width: 9px; height: 9px; border-width: 1.5px; }
   .ph3d-actions { gap: 4px; min-height: 42px; padding: 5px 6px; }
   .ph3d-actions-who { font-size: 11px; }
   .ph3d-actions .hp-live-btn { min-width: 0; padding: 5px 8px; font-size: 11.5px; }

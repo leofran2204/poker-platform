@@ -76,6 +76,9 @@ const FRAME_POINTS = [
   new THREE.Vector3(0, 0.55, -5.05),
 ];
 const PIN_IDS = Object.keys(PIN_AT) as PinId[];
+const isSeat = (id: PinId): id is Seat => (SEATS as readonly string[]).includes(id);
+/** Altura reservada embaixo de cada placa para o rótulo da última ação («Troca 1», «Descarta»). */
+const ACTION_LABEL_SPACE = 20;
 
 interface Pose {
   pos: THREE.Vector3;
@@ -642,10 +645,10 @@ export function createHandScene(
       add(at.x, at.y);
     }
     // Só as placas: o «Pote total» e os valores das apostas ficam dentro da mesa. Embaixo da placa,
-    // 10 px para o rótulo da ação, que encosta na borda dela.
-    for (const r of pinRects(W, H)) if ((SEATS as readonly string[]).includes(r.id)) {
+    // o espaço do rótulo da ação, que fica logo abaixo dela.
+    for (const r of pinRects(W, H)) if (isSeat(r.id)) {
       add(r.l, r.t);
-      add(r.l + r.w, r.t + r.h + 10);
+      add(r.l + r.w, r.t + r.h + ACTION_LABEL_SPACE);
     }
     return box;
   };
@@ -653,12 +656,20 @@ export function createHandScene(
     const W = canvas.clientWidth;
     const H = canvas.clientHeight;
     if (!W || !H) return;
-    for (const { id, el, w, h, l, t } of pinRects(W, H)) {
+    const placed = pinRects(W, H).map(({ id, el, w, h, l, t }) => {
       // Embaixo da placa sobra espaço para o rótulo da ação.
-      const below = (SEATS as readonly string[]).includes(id) ? 12 : 0;
+      const below = isSeat(id) ? ACTION_LABEL_SPACE : 0;
       const left = Math.max(4, Math.min(W - w - 4, l));
       const top = Math.max(4, Math.min(H - h - 4 - below, t));
       el.style.transform = `translate3d(${Math.round(left)}px, ${Math.round(top)}px, 0)`;
+      return { id, el, l: left, r: left + w, t: top, b: top + h };
+    });
+    // Se o rótulo embaixo da placa cair em cima do «Pote total» (Caio, o lugar logo acima do pote), ele vai para o lado do avatar.
+    const pot = placed.find(p => p.id === "pot");
+    for (const p of placed) {
+      if (!isSeat(p.id)) continue;
+      const hitsPot = !!pot && p.l < pot.r && p.r > pot.l && p.b < pot.b && p.b + ACTION_LABEL_SPACE > pot.t;
+      p.el.classList.toggle("label-side", hitsPot);
     }
   };
   const applyPose = (obj: CardObj, p: Pose, lift: number) => {
