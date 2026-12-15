@@ -80,3 +80,17 @@ export function deckTypeLabel(game: GameDescriptor): string {
     ? "Short Deck"
     : "Tradicional";
 }
+
+/** Aviso da mesa com bot da casa, no singular ou no plural (no Play Money a mesa pode ter vários). */
+export function houseBotNotice(count: number): { title: string; body: string } {
+  if (count === 1) {
+    return {
+      title: "🤖 Esta mesa tem 1 bot da casa.",
+      body: "Ele vê só as próprias cartas e as mesmas estatísticas que você, e as cartas dele abrem no fim de cada mão.",
+    };
+  }
+  return {
+    title: `🤖 Esta mesa tem ${count} bots da casa.`,
+    body: "Cada um vê só as próprias cartas e as mesmas estatísticas que você, e as cartas deles abrem no fim de cada mão.",
+  };
+}

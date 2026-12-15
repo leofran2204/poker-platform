@@ -24,6 +24,7 @@ import {
 } from "@/lib/handJournal";
 import { FairTracker, type FairResult } from "@/lib/fairDeck";
 import { isAuthenticated } from "@/lib/auth";
+import { houseBotNotice } from "@/lib/gameLabels";
 import { formatTableAmount } from "@/lib/money";
 import { TURN_SECONDS } from "@/lib/turnClock";
 
@@ -83,6 +84,7 @@ export function TablePage() {
     .map((p) => p.id)
     .sort()
     .join(",");
+  const botCount = players.filter((p) => p.is_bot).length;
   useEffect(() => {
     if (!id || !seatedKey) return;
     let alive = true;
@@ -618,10 +620,9 @@ export function TablePage() {
         </div>
       )}
 
-      {!botNoticeClosed && players.some((p) => p.is_bot) && (
+      {!botNoticeClosed && botCount > 0 && (
         <div className="rounded-sm border-2 border-gold/60 bg-felt-850 px-4 py-3 text-sm text-cream" role="status">
-          <strong>🤖 Esta mesa tem 1 bot da casa.</strong> Ele vê só as próprias cartas e as mesmas estatísticas que você, e as
-          cartas dele abrem no fim de cada mão.{" "}
+          <strong>{houseBotNotice(botCount).title}</strong> {houseBotNotice(botCount).body}{" "}
           <a href="/bots" target="_blank" rel="noopener" className="font-semibold underline">
             Como funcionam os bots
           </a>

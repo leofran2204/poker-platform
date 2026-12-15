@@ -394,6 +394,7 @@ Os bots completam mesas no Treino grátis (Play Money) e no Jogo Real, sem nenhu
 
 ### 10.3 🔌 Desconexão — Cash-out após graça
 - WebSocket cai: o jogador senta out; na vez dele, o turno acaba nos 15 s (sem tempo extra) e vale a ação automática da 10.2 (check sem aposta, fold com aposta); o assento fica reservado **45 s** para reconectar (F5).
+- Mesa cash aberta em várias abas: fechar uma aba não muda nada; a graça só começa quando fecha o último socket do jogador (desde 15/12/2026).
 - Passada a graça, e só **entre mãos**, o actor devolve o escrow à carteira (`SEAT_CASHED_OUT`) e libera a cadeira. Leave HTTP explícito cash-out imediato (ainda bloqueado no meio da mão).
 - Boot da API: assentos `ACTIVE` sem `table_hand_recovery_guards` são reconciliados (órfãos após crash/kill de cliente).
 - O lobby lista mesas `OPEN` mesmo lotadas (`Cheia`); não some o catálogo porque a mesa está 9/9.

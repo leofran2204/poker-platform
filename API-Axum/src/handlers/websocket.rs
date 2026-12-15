@@ -774,6 +774,12 @@ async fn handle_game_socket(
         .is_err()
     {
         warn!("Failed to send welcome message for user {}", username);
+        // O Sit já contou este socket na mesa: avisa a queda para a conta fechar.
+        ws_sender_task.abort();
+        let _ = handle
+            .tx_cmd
+            .send(PlayerCommand::Disconnect { player_id: user_id })
+            .await;
         return;
     }
 

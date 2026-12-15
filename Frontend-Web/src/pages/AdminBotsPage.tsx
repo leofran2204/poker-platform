@@ -49,6 +49,8 @@ export function AdminBotsPage() {
   const [error, setError] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  /** Erro do formulário «Ligar bots», mostrado ao lado do botão (achado de 15/12/2026). */
+  const [startError, setStartError] = useState<string | null>(null);
   /** Carteira de Jogo Real de cada bot (proprietário, 07/12/2026). */
   const [wallets, setWallets] = useState<BotWalletView[]>([]);
   const [amounts, setAmounts] = useState<Record<string, string>>({});
@@ -149,6 +151,11 @@ export function AdminBotsPage() {
       const input = form.querySelector(`input[name="mix_${k}"]`) as HTMLInputElement | null;
       if (input) input.value = String(v);
     }
+    // O atalho já diz quantos bots: «Quantos» acompanha a soma do mix.
+    const total = Object.values(values).reduce((s, v) => s + v, 0);
+    const count = form.querySelector('input[name="count"]') as HTMLInputElement | null;
+    if (count && total > 0) count.value = String(total);
+    setStartError(null);
   }
 
   async function onStart(e: FormEvent<HTMLFormElement>) {
@@ -157,22 +164,26 @@ export function AdminBotsPage() {
     const tableId = String(fd.get("table") || "");
     const count = Number(fd.get("count") || 6);
     const strategy = String(fd.get("strategy") || "lag_v2");
-    if (!tableId) return;
+    if (!tableId) {
+      setStartError("Escolha a mesa.");
+      return;
+    }
     let groups: { personality: string; count: number }[] | undefined;
     try {
       groups = readMix(fd, count);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Mix inválido");
+      setStartError(err instanceof Error ? err.message : "Mix inválido");
       return;
     }
     setBusy(true);
     setError(null);
+    setStartError(null);
     try {
       const r = await startBots(tableId, count, strategy, groups);
       setMsg(`${r.bots.length} bots ligados em ${r.table_name}`);
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Erro ao ligar");
+      setStartError(err instanceof Error ? err.message : "Erro ao ligar");
     } finally {
       setBusy(false);
     }
@@ -397,6 +408,11 @@ export function AdminBotsPage() {
         <button type="submit" className="zt-btn-primary" disabled={busy}>
           Ligar bots
         </button>
+        {startError ? (
+          <p className="text-sm text-red-300" role="alert">
+            {startError}
+          </p>
+        ) : null}
       </form>
 
       {(status?.tables ?? []).map((t) => (
