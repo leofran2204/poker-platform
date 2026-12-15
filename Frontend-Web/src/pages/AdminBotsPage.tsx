@@ -16,6 +16,8 @@ import type { BotLedgerEntry, BotTableStatus, BotTournamentDeploy, BotWalletView
 import type { TableResponse, TournamentInfoResponse } from "@/api/types";
 import { formatBrlFromCents, formatTableAmount, parseBrlToCents } from "@/lib/money";
 import { formatProfitLoss } from "@/components/PlayerProfilePanel";
+import { BOT_MIX_PRESETS, BOT_STYLES, EMPTY_MIX, mixTotal } from "@/lib/botMix";
+import type { BotMix } from "@/lib/botMix";
 
 /** Motivo do extrato em português. */
 const LEDGER_REASON: Record<string, string> = {
@@ -30,17 +32,6 @@ const LEDGER_REASON: Record<string, string> = {
   tournament_unregister_refund: "Devolução de inscrição",
 };
 
-/** Estilos de bot e o selo que cada um ganha no perfil público. */
-const BOT_STYLES = [
-  { id: "nit", label: "Nit" },
-  { id: "tag", label: "Apertado-agr." },
-  { id: "lag", label: "Solto-agr." },
-  { id: "station", label: "Pagador" },
-  { id: "maniac", label: "Maníaco" },
-  { id: "loose_passive", label: "Solto-passivo" },
-  { id: "shark", label: "Tubarão" },
-] as const;
-const EMPTY_MIX = Object.fromEntries(BOT_STYLES.map((style) => [style.id, 0]));
 
 export function AdminBotsPage() {
   const [tables, setTables] = useState<TableResponse[]>([]);
@@ -145,18 +136,41 @@ export function AdminBotsPage() {
     return parts.filter((g) => g.count > 0);
   }
 
-  function fillMix(form: HTMLFormElement | null, values: Record<string, number>) {
+  function fillMix(form: HTMLFormElement | null, values: BotMix) {
     if (!form) return;
     for (const [k, v] of Object.entries(values)) {
       const input = form.querySelector(`input[name="mix_${k}"]`) as HTMLInputElement | null;
       if (input) input.value = String(v);
     }
     // O atalho já diz quantos bots: «Quantos» acompanha a soma do mix.
-    const total = Object.values(values).reduce((s, v) => s + v, 0);
+    const total = mixTotal(values);
     const count = form.querySelector('input[name="count"]') as HTMLInputElement | null;
     if (count && total > 0) count.value = String(total);
     setStartError(null);
   }
+
+  /** Atalhos do mix, iguais no formulário do cash e no do torneio. */
+  const mixShortcuts = (
+    <>
+      {BOT_MIX_PRESETS.map(({ label, mix }) => (
+        <button
+          key={label}
+          type="button"
+          className="zt-btn-secondary px-2! py-0.5! text-[10px]!"
+          onClick={(e) => fillMix(e.currentTarget.closest("form"), mix)}
+        >
+          {label}
+        </button>
+      ))}
+      <button
+        type="button"
+        className="zt-btn-secondary px-2! py-0.5! text-[10px]!"
+        onClick={(e) => fillMix(e.currentTarget.closest("form"), EMPTY_MIX)}
+      >
+        Limpar
+      </button>
+    </>
+  );
 
   async function onStart(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -388,22 +402,7 @@ export function AdminBotsPage() {
               <input name={`mix_${id}`} type="number" min={0} max={9} defaultValue={0} className="zt-input w-14" />
             </label>
           ))}
-          <button
-            type="button"
-            className="zt-btn-secondary px-2! py-0.5! text-[10px]!"
-            onClick={(e) =>
-              fillMix(e.currentTarget.closest("form"), { ...EMPTY_MIX, nit: 2, tag: 2, lag: 2, station: 2 })
-            }
-          >
-            Mesa 2-2-2-2
-          </button>
-          <button
-            type="button"
-            className="zt-btn-secondary px-2! py-0.5! text-[10px]!"
-            onClick={(e) => fillMix(e.currentTarget.closest("form"), EMPTY_MIX)}
-          >
-            Limpar
-          </button>
+          {mixShortcuts}
         </div>
         <button type="submit" className="zt-btn-primary" disabled={busy}>
           Ligar bots
@@ -480,6 +479,7 @@ export function AdminBotsPage() {
               <input name={`mix_${id}`} type="number" min={0} max={72} defaultValue={0} className="zt-input w-14" />
             </label>
           ))}
+          {mixShortcuts}
         </div>
         <button type="submit" className="zt-btn-primary" disabled={busy}>
           Inscrever bots
