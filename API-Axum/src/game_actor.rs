@@ -112,6 +112,9 @@ pub struct TableActor {
     pub last_winners: Vec<String>,
     /// Lacre, sementes dos jogadores e revelação de cada mão.
     pub fair: crate::fair_deal::FairTable,
+    /// Sockets de jogador abertos por usuário (a mesa aberta em várias abas).
+    /// Só a queda do último abre a graça do cash-out (achado de 15/12/2026).
+    pub open_sockets: std::collections::HashMap<String, usize>,
 }
 
 struct HandHistoryRecord {
@@ -331,6 +334,7 @@ impl TableActor {
             audit_secret: None,
             last_winners: Vec::new(),
             fair: crate::fair_deal::FairTable::new(),
+            open_sockets: std::collections::HashMap::new(),
         }
     }
 
@@ -417,6 +421,8 @@ impl TableActor {
                 chips,
                 respond_to,
             } => {
+                // Cada socket de jogador manda um Sit ao abrir e um Disconnect ao fechar.
+                *self.open_sockets.entry(player_id.clone()).or_insert(0) += 1;
                 let assigned_seat = self.handle_sit(player_id, username, seat, chips);
                 let _ = respond_to.send(assigned_seat);
                 self.save_snapshot().await;
@@ -426,7 +432,7 @@ impl TableActor {
                 self.save_snapshot().await;
             }
             PlayerCommand::Disconnect { player_id } => {
-                self.handle_disconnect(player_id);
+                self.handle_socket_closed(player_id);
                 self.save_snapshot().await;
             }
             PlayerCommand::CashOut {
@@ -690,6 +696,28 @@ impl TableActor {
         }
 
         self.broadcast_state();
+    }
+
+    /// Um socket do jogador fechou. Se outra aba dele segue aberta, o assento
+    /// fica como está; só a queda do último socket abre a graça do cash-out.
+    fn handle_socket_closed(&mut self, player_id: String) {
+        let still_open = match self.open_sockets.get_mut(&player_id) {
+            Some(count) if *count > 1 => {
+                *count -= 1;
+                Some(*count)
+            }
+            _ => {
+                self.open_sockets.remove(&player_id);
+                None
+            }
+        };
+        match still_open {
+            Some(count) => info!(
+                "Player {} closed one socket at table {}; {} still open, seat kept",
+                player_id, self.table_id, count
+            ),
+            None => self.handle_disconnect(player_id),
+        }
     }
 
     fn handle_disconnect(&mut self, player_id: String) {
@@ -1751,9 +1779,9 @@ pub(crate) fn card_to_string(card: &poker_engine::deck::Card) -> String {
 mod tests {
     use super::{
         automatic_timeout_action, insert_turn_timeout, settlement_signature_valid, sign_settlement,
-        turn_timeout_record, validate_chip_conservation, TableActor, TablePlayer,
+        turn_timeout_record, validate_chip_conservation, PlayerCommand, TableActor, TablePlayer,
     };
-    use tokio::sync::{broadcast, mpsc};
+    use tokio::sync::{broadcast, mpsc, oneshot};
 
     fn player(id: &str, seat: usize) -> TablePlayer {
         TablePlayer {
@@ -2190,6 +2218,60 @@ mod tests {
         assert!(again.disconnected_since.is_none());
         actor.tick().await;
         assert_eq!(actor.players.iter().filter(|p| p.id == "a").count(), 1);
+    }
+
+    /// Mesa aberta em 2 abas: fechar uma não tira o assento; fechar a última, sim.
+    #[tokio::test]
+    async fn closing_one_of_two_tabs_keeps_the_seat() {
+        let (_tx_cmd, rx_cmd) = mpsc::channel(1);
+        let (tx_broadcast, _) = broadcast::channel(16);
+        let mut actor = TableActor::new(
+            "table".to_string(),
+            "Test".to_string(),
+            rx_cmd,
+            tx_broadcast,
+        )
+        .with_disconnect_cash_out_after(tokio::time::Duration::from_millis(1));
+        actor.players = vec![player("b", 1)];
+        // «b» sentado out: nenhuma mão começa e a graça vale entre mãos.
+        actor.players[0].is_sitting = false;
+        for _ in 0..2 {
+            let (tx, _rx) = oneshot::channel();
+            actor
+                .handle_command(PlayerCommand::Sit {
+                    player_id: "a".to_string(),
+                    username: "a".to_string(),
+                    seat: Some(0),
+                    chips: 10_000,
+                    respond_to: tx,
+                })
+                .await;
+        }
+
+        actor
+            .handle_command(PlayerCommand::Disconnect {
+                player_id: "a".to_string(),
+            })
+            .await;
+        let a = actor.players.iter().find(|p| p.id == "a").unwrap();
+        assert!(a.is_sitting, "a outra aba segue aberta");
+        assert!(a.disconnected_since.is_none());
+        tokio::time::sleep(tokio::time::Duration::from_millis(5)).await;
+        actor.tick().await;
+        assert!(actor.players.iter().any(|p| p.id == "a"));
+
+        actor
+            .handle_command(PlayerCommand::Disconnect {
+                player_id: "a".to_string(),
+            })
+            .await;
+        tokio::time::sleep(tokio::time::Duration::from_millis(5)).await;
+        actor.tick().await;
+        assert!(
+            !actor.players.iter().any(|p| p.id == "a"),
+            "a queda da última aba abre a graça e tira o assento"
+        );
+        assert!(!actor.open_sockets.contains_key("a"));
     }
 
     #[tokio::test]

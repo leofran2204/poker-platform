@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { gameNameLabel, handNamePt, tournamentStatusLabel } from "./gameLabels";
+import { gameNameLabel, handNamePt, houseBotNotice, tournamentStatusLabel } from "./gameLabels";
 import { isAdminRole } from "./me";
 
 describe("gameNameLabel", () => {
@@ -44,5 +44,17 @@ describe("isAdminRole", () => {
     expect(isAdminRole("admin")).toBe(true);
     expect(isAdminRole("player")).toBe(false);
     expect(isAdminRole(null)).toBe(false);
+  });
+});
+
+describe("houseBotNotice", () => {
+  it("fala de 1 bot no singular", () => {
+    expect(houseBotNotice(1).title).toBe("🤖 Esta mesa tem 1 bot da casa.");
+    expect(houseBotNotice(1).body).toMatch(/^Ele vê/);
+  });
+
+  it("conta os bots no plural (mesa de Play Money com 8 bots)", () => {
+    expect(houseBotNotice(8).title).toBe("🤖 Esta mesa tem 8 bots da casa.");
+    expect(houseBotNotice(8).body).toMatch(/cartas deles/);
   });
 });
