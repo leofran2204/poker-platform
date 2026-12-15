@@ -900,3 +900,26 @@ Conferido depois: o site, `/api/health` e `/health` respondem HTTP 200; `escudo.
 Não conferido: uma mão jogada com login depois da publicação.
 
 Para voltar: rodar o mesmo script com `d71bf7d395478f1c3fb0aefed18c55288f4e84cb`; não há migration a desfazer.
+
+## Publicação: Brazilian Pineapple v6 em tudo, mão 3D e vídeos só para alunos — 14/12/2026
+
+Publicado `e51485d70beafd6adddb5c9c4419b4c35fddabeb` (merge do #92) às **01:56:08 UTC de 15/12 (22:56 de 14/12 em São Paulo)**, por ordem do proprietário («depois pode fazer commit, push e deploy»; «corta uns 50 segundos depois pode publicar»).
+O `vps-release-attested.sh` foi rodado por esta sessão via SSH, primeiro com `--verify-only` (`VERIFY_OK`); antes, o disco da VPS estava em 55%.
+O Rust CI e o Container Supply Chain ficaram verdes no próprio `e51485d7`; o CI da PR passou inteiro.
+Saída: `DEPLOY_OK`, 1 «Migrations applied», 0 linhas ERROR no boot e `.env` preservado.
+Migrations: 80 (nova: `080_pineapple_draw_v6_everywhere.sql`).
+Mudança:
+- regra v6 do Brazilian Pineapple no motor, na API, nos bots e nas mesas: rodada de troca antes das apostas no flop; troca, descarte aberto e apostas no turn;
+- teaser (78,1 s), Regras na prática (711,8 s) e aulas m5l3 a m5l5 refeitos na v6;
+- mão 3D na home; mesa de exemplo e pote paralelo em fichas, sem R$;
+- vídeos da Academy só para quem tem conta (`@course_media` nos Caddyfiles).
+Conferido depois:
+- o site, `/api/health` e `/health` respondem HTTP 200;
+- `_sqlx_migrations` com 80 linhas, máximo 80, todas com sucesso;
+- as 2 mesas `pineapple_draw` em `pineapple_draw_v6` e 1 registro `CATALOG_PINEAPPLE_DRAW_V6_080` em `audit_logs`;
+- sem login, `zt-academy-*`, `zt-intro-*` e `zt-pineapple-*` respondem 401; o teaser do Loss Deflator responde 206;
+- as capas novas (`zt-pineapple-draw-rules-v1.webp`, `zt-academy-m5l4-v4.webp`) têm o mesmo tamanho das locais.
+
+Não conferido: uma mão jogada na v6 com login depois da publicação.
+
+Para voltar: rodar o mesmo script com `e5d2a22a06be48a21b91d08a1ba08ac5d35a8b1a` e criar uma migration nova que devolva as mesas à v5; a 080 não se desfaz sozinha.
