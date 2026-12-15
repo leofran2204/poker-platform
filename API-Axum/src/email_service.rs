@@ -107,7 +107,7 @@ Cole esse código na tela de verificação do site e libere o lobby.
 Se você não criou uma conta, ignore esta mensagem.
 
 — A casa Zero Tilt
-  Texas Hold'em · espírito Full Tilt · motor em Rust
+  Texas Hold'em · motor em Rust
 "#,
         username = username,
         code = code
@@ -134,7 +134,7 @@ Se você não criou uma conta, ignore esta mensagem.
         </td></tr>
         <tr><td style="padding:16px 28px;border-top:1px solid #2d5a2d;font-size:11px;color:#7ab87a;">
           Se você não criou esta conta, ignore este e-mail.<br>
-          Zero Tilt · Texas Hold'em · inspirado no clássico Full Tilt
+          Zero Tilt · Texas Hold'em
         </td></tr>
       </table>
     </td></tr>

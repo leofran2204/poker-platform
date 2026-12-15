@@ -26,7 +26,7 @@
 > **Atualizado em 2026-08-04:**  
 > - **Backend crítico (motor, API, antifraude, pagamentos, ledger):** **Rust**  
 > - **Frontend (UI jogador + admin B2B):** **TypeScript + React + Vite + Tailwind CSS** em `Frontend-Web/`  
-> - **Direção visual:** moderno, denso, inspirado no **Full Tilt** clássico (felt, rail dourado, lobby tabular) — sem estética genérica de “site feito por IA”  
+> - **Direção visual:** moderno, denso, de visual clássico (felt, rail dourado, lobby tabular) — sem estética genérica de “site feito por IA”  
 > - O antigo `Frontend-Dioxus/` (WASM) foi **removido** do monorepo; recuperável só pelo histórico git
 
 | Camada | Linguagem | Responsabilidade |
@@ -46,7 +46,7 @@
 
 ### 2.2 🖥️ Por que TypeScript no Frontend (decisão 2026-08)?
 
-- **Velocidade de UI/UX:** design system Full Tilt + Tailwind, iteração de layout sem rebuild WASM.
+- **Velocidade de UI/UX:** design system próprio + Tailwind, iteração de layout sem rebuild WASM.
 - **Ecossistema web maduro:** tooling, designers, componentes e acessibilidade.
 - **Contrato estável com a API:** o frontend **não** reimplementa regras de dinheiro; só consome JSON/WSS.
 - **Deploy mais leve:** build Node/Vite em minutos vs. toolchain `wasm32` + `wasm-bindgen` na VPS.
@@ -209,7 +209,7 @@ Jogador                    Front-end (TypeScript/React)    Backend (Rust)       
 | `Documentacao/` | Documentação do projeto | ✅ Ativo |
 | `Arquitetura-Motor/` | Este documento | ✅ Ativo |
 | `Motor-Rust/` | Motor de jogo Rust; contagem de testes deve ser obtida na execução vigente | ✅ Ativo |
-| `Frontend-Web/` | Front-end TypeScript + React + Vite + Tailwind (Full Tilt skin) | ✅ Ativo (deploy canônico) |
+| `Frontend-Web/` | Front-end TypeScript + React + Vite + Tailwind (skin própria) | ✅ Ativo (deploy canônico) |
 | `API-Axum/` | API HTTPS/WSS (Axum + Tokio) | ✅ Ativo |
 
 ---

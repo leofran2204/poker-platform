@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Zero Tilt Poker — frontend TypeScript (Full Tilt inspired)",
+  "description": "Zero Tilt Poker — frontend TypeScript",
   "scripts": {
     "audit:security": "npm audit --audit-level=high",
     "dev": "vite",

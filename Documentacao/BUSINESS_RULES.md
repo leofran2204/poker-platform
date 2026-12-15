@@ -28,7 +28,7 @@ Cash exige **≥ 2 assentos** na mesma mesa. Registro com verificação de e-mai
 
 ## 1. 🎯 Visão Geral
 
-Plataforma de poker online inspirada no Full Tilt Poker (skin moderna, lobby denso, mesa de feltro). Suporta **Cash Game** e **Tournament** com variantes:
+Plataforma de poker online de visual clássico (skin moderna, lobby denso, mesa de feltro). Suporta **Cash Game** e **Tournament** com variantes:
 
 | Variante (`poker_variant`) | Baralho | Hole cards | Cap típico cash |
 |----------------------------|---------|------------|-----------------|

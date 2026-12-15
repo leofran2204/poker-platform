@@ -632,7 +632,7 @@ Uma tarefa só está **completa** quando TODOS os critérios abaixo são atendid
   - Status: 🟢 Fechado (demo)
 - **S20d** · Polimento total
   - Período: 2026-09-01
-  - Entregue: Barra felt/gold, bloco Zero Tilt sem Full Tilt, H2 fontes e sem A♠ revisado,
+  - Entregue: Barra felt/gold, bloco Zero Tilt sem marca de terceiros, H2 fontes e sem A♠ revisado,
     notícias com foto oficial (sem placeholder-728x90); Vite 324KB
   - Status: 🟢 Fechado (demo)
 - **S20e** · Ultimate Pineapple cash + MTT
@@ -898,7 +898,7 @@ Deploy: [`../Infraestrutura-Docker/DEPLOYMENT_VALIDATION.md`](../Infraestrutura-
   `pages/login.rs` (AuthFlow enum com Login/MfaRequired/Success/Error, validação client-side,
   navegação para lobby), `pages/register.rs` (validação de senha, confirmação, navegação para login),
   `pages/login.rs` com `mfa_required` state.
-  CSS puro (~100 linhas) em `assets/index.html` com visual Full Tilt Poker. `cargo clippy -- -D warnings` ✅ (0 warnings), `cargo test` ✅ (61/61).
+  CSS puro (~100 linhas) em `assets/index.html` com visual clássico de feltro. `cargo clippy -- -D warnings` ✅ (0 warnings), `cargo test` ✅ (61/61).
   - Data: 2026-07-12
 - **3.7** · **Componentes de Lobby** — 5 componentes Dioxus em `Frontend-Dioxus/src/components/`:
   `table_card.rs` (card de mesa com GameType, blinds, ocupação, 7 testes),
@@ -906,7 +906,7 @@ Deploy: [`../Infraestrutura-Docker/DEPLOYMENT_VALIDATION.md`](../Infraestrutura-
   `join_button.rs` (botão Entrar/Cheia/Assistir, 5 testes),
   `player_count.rs` (contador visual X/Y com barra de progresso, 8 testes),
   `lobby_list.rs` (lista combinando TableCard + PlayerCount + JoinButton, 5 testes).
-  CSS puro (~250 linhas) em `assets/index.html` com visual Full Tilt Poker (dark felt #1a3a1a, gold #8b6914).
+  CSS puro (~250 linhas) em `assets/index.html` com visual clássico de feltro (dark felt #1a3a1a, gold #8b6914).
   Tailwind CDN removido. `cargo check` ✅, `cargo clippy --all-targets -- -D warnings` ✅, `cargo test` ✅ (57/57).
   Doctest `utils.rs:34` corrigido (`&Vec<f64>` → `&[Pot]`).
   Motor: 484/484 testes ✅
