@@ -49,6 +49,9 @@ pub struct TournamentActor {
     pub persistence_halted: bool,
     /// Lacre, sementes dos jogadores e revelação de cada mão.
     pub fair: crate::fair_deal::FairTable,
+    /// Sockets de jogador abertos por usuário (a mesa aberta em várias abas).
+    /// Só a queda do último deixa o jogador ausente (15/12/2026).
+    pub open_sockets: crate::game_actor::OpenSockets,
 }
 
 struct BlindSpec {
@@ -177,9 +180,16 @@ impl TournamentActor {
                 // Em torneio não há cash-out: sair = ficar sit-out até blindar.
                 self.handle_set_sitting(player_id, false);
             }
-            PlayerCommand::Disconnect { player_id } => {
-                self.handle_disconnect(player_id);
+            PlayerCommand::SocketOpened { player_id } => {
+                self.open_sockets.opened(player_id);
             }
+            PlayerCommand::Disconnect { player_id } => match self.open_sockets.closed(&player_id) {
+                Some(count) => info!(
+                    "Player {} closed one socket at tournament table {}; {} still open",
+                    player_id, self.table_id, count
+                ),
+                None => self.handle_disconnect(player_id),
+            },
             PlayerCommand::CashOut {
                 player_id: _,
                 respond_to,
@@ -1058,6 +1068,7 @@ pub async fn ensure_tournament_actor(
         active_tables: state.active_tables.clone(),
         persistence_halted: false,
         fair: crate::fair_deal::FairTable::new(),
+        open_sockets: Default::default(),
     };
     let handle = TableActorHandle {
         tx_cmd,
@@ -1108,4 +1119,103 @@ pub async fn ensure_tournament_actor(
         let _ = tokio::time::timeout(std::time::Duration::from_secs(5), rx_resp).await;
     }
     handle
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{PlayerCommand, TournamentActor};
+    use std::collections::HashMap;
+    use std::sync::Arc;
+    use tokio::sync::{broadcast, mpsc, oneshot, RwLock};
+
+    fn actor() -> TournamentActor {
+        let (_tx_cmd, rx) = mpsc::channel(1);
+        let (tx_broadcast, _) = broadcast::channel(16);
+        TournamentActor {
+            table_id: "mesa".into(),
+            tournament_id: "mtt".into(),
+            table_index: 0,
+            name: "MTT mesa 1".into(),
+            players: Vec::new(),
+            game_loop: None,
+            rx,
+            tx_broadcast,
+            next_hand_at: None,
+            dealer_index: 0,
+            dealer_seat: None,
+            antifraud: poker_engine::antifraud::AntiFraudSuite::new(),
+            last_turn_start: None,
+            turn_timeout: tokio::time::Duration::from_secs(15),
+            time_banks: crate::time_bank::TimeBanks::default(),
+            db: sqlx::postgres::PgPoolOptions::new()
+                .connect_lazy("postgres://unused:unused@127.0.0.1:1/unused")
+                .unwrap(),
+            audit_secret: "synthetic".into(),
+            idle_ticks: 0,
+            last_winners: vec![],
+            tournaments: Arc::new(RwLock::new(HashMap::new())),
+            active_tables: Arc::new(RwLock::new(HashMap::new())),
+            persistence_halted: false,
+            fair: crate::fair_deal::FairTable::new(),
+            open_sockets: Default::default(),
+        }
+    }
+
+    async fn sit(actor: &mut TournamentActor, id: &str) {
+        let (tx, _rx) = oneshot::channel();
+        actor
+            .handle_command(PlayerCommand::Sit {
+                player_id: id.into(),
+                username: id.into(),
+                seat: Some(0),
+                chips: 10_000,
+                respond_to: tx,
+            })
+            .await;
+    }
+
+    async fn socket(actor: &mut TournamentActor, id: &str, open: bool) {
+        let cmd = if open {
+            PlayerCommand::SocketOpened {
+                player_id: id.into(),
+            }
+        } else {
+            PlayerCommand::Disconnect {
+                player_id: id.into(),
+            }
+        };
+        actor.handle_command(cmd).await;
+    }
+
+    fn away(actor: &TournamentActor, id: &str) -> bool {
+        let p = actor.players.iter().find(|p| p.id == id).unwrap();
+        !p.is_sitting && p.disconnected_since.is_some()
+    }
+
+    /// Mesa do torneio em 2 abas: fechar uma não deixa o jogador ausente.
+    #[tokio::test]
+    async fn closing_one_of_two_tabs_keeps_the_player_active() {
+        let mut actor = actor();
+        for _ in 0..2 {
+            sit(&mut actor, "a").await;
+            socket(&mut actor, "a", true).await;
+        }
+        socket(&mut actor, "a", false).await;
+        assert!(!away(&actor, "a"), "a outra aba segue aberta");
+        socket(&mut actor, "a", false).await;
+        assert!(away(&actor, "a"), "a queda da última aba deixa ausente");
+        assert_eq!(actor.open_sockets.count("a"), 0);
+    }
+
+    /// Sentado sem socket (início do torneio ou troca de mesa) e depois uma
+    /// aba só: a queda dela deixa o jogador ausente, como antes.
+    #[tokio::test]
+    async fn sit_without_socket_does_not_hold_the_player() {
+        let mut actor = actor();
+        sit(&mut actor, "a").await;
+        sit(&mut actor, "a").await;
+        socket(&mut actor, "a", true).await;
+        socket(&mut actor, "a", false).await;
+        assert!(away(&actor, "a"));
+    }
 }

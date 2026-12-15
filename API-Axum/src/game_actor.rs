@@ -37,6 +37,13 @@ pub enum PlayerCommand {
     Disconnect {
         player_id: String,
     },
+    /// Um socket de jogador abriu na mesa (o WS manda logo depois do `Sit`).
+    /// Cada um fecha com um `Disconnect`; com a mesa em várias abas, só a queda
+    /// da última conta como desconexão. O `Sit` sozinho não conta: o torneio
+    /// também senta jogador sem socket (início e troca de mesa).
+    SocketOpened {
+        player_id: String,
+    },
     /// Cash-out is accepted only between hands. `Some(chips)` means the actor
     /// had the current stack in memory; `None` lets the API use persisted escrow.
     CashOut {
@@ -67,6 +74,37 @@ pub enum PlayerCommand {
         commit: String,
         seed: String,
     },
+}
+
+/// Sockets de jogador abertos por usuário numa mesa (a mesa aberta em várias
+/// abas). Usado pelo `TableActor` e pelo `TournamentActor` (15/12/2026).
+#[derive(Debug, Default)]
+pub struct OpenSockets(std::collections::HashMap<String, usize>);
+
+impl OpenSockets {
+    pub fn opened(&mut self, player_id: String) {
+        *self.0.entry(player_id).or_insert(0) += 1;
+    }
+
+    /// Fecha um socket. `Some(n)`: ainda restam `n` abertos e o jogador segue
+    /// conectado. `None`: era o último (ou o socket não foi contado), então a
+    /// queda vale como desconexão, como antes.
+    pub fn closed(&mut self, player_id: &str) -> Option<usize> {
+        match self.0.get_mut(player_id) {
+            Some(count) if *count > 1 => {
+                *count -= 1;
+                Some(*count)
+            }
+            _ => {
+                self.0.remove(player_id);
+                None
+            }
+        }
+    }
+
+    pub fn count(&self, player_id: &str) -> usize {
+        self.0.get(player_id).copied().unwrap_or(0)
+    }
 }
 
 /// Estado do jogador persistente na mesa.
@@ -112,9 +150,10 @@ pub struct TableActor {
     pub last_winners: Vec<String>,
     /// Lacre, sementes dos jogadores e revelação de cada mão.
     pub fair: crate::fair_deal::FairTable,
-    /// Sockets de jogador abertos por usuário (a mesa aberta em várias abas).
-    /// Só a queda do último abre a graça do cash-out (achado de 15/12/2026).
-    pub open_sockets: std::collections::HashMap<String, usize>,
+    /// Sockets de jogador abertos por usuário (a mesa aberta em várias abas),
+    /// contados pelo `SocketOpened`. Só a queda do último abre a graça do
+    /// cash-out (achado de 15/12/2026).
+    pub open_sockets: OpenSockets,
 }
 
 struct HandHistoryRecord {
@@ -334,7 +373,7 @@ impl TableActor {
             audit_secret: None,
             last_winners: Vec::new(),
             fair: crate::fair_deal::FairTable::new(),
-            open_sockets: std::collections::HashMap::new(),
+            open_sockets: OpenSockets::default(),
         }
     }
 
@@ -421,8 +460,6 @@ impl TableActor {
                 chips,
                 respond_to,
             } => {
-                // Cada socket de jogador manda um Sit ao abrir e um Disconnect ao fechar.
-                *self.open_sockets.entry(player_id.clone()).or_insert(0) += 1;
                 let assigned_seat = self.handle_sit(player_id, username, seat, chips);
                 let _ = respond_to.send(assigned_seat);
                 self.save_snapshot().await;
@@ -430,6 +467,9 @@ impl TableActor {
             PlayerCommand::Leave { player_id } => {
                 self.handle_leave(player_id);
                 self.save_snapshot().await;
+            }
+            PlayerCommand::SocketOpened { player_id } => {
+                self.open_sockets.opened(player_id);
             }
             PlayerCommand::Disconnect { player_id } => {
                 self.handle_socket_closed(player_id);
@@ -701,17 +741,7 @@ impl TableActor {
     /// Um socket do jogador fechou. Se outra aba dele segue aberta, o assento
     /// fica como está; só a queda do último socket abre a graça do cash-out.
     fn handle_socket_closed(&mut self, player_id: String) {
-        let still_open = match self.open_sockets.get_mut(&player_id) {
-            Some(count) if *count > 1 => {
-                *count -= 1;
-                Some(*count)
-            }
-            _ => {
-                self.open_sockets.remove(&player_id);
-                None
-            }
-        };
-        match still_open {
+        match self.open_sockets.closed(&player_id) {
             Some(count) => info!(
                 "Player {} closed one socket at table {}; {} still open, seat kept",
                 player_id, self.table_id, count
@@ -2246,6 +2276,11 @@ mod tests {
                     respond_to: tx,
                 })
                 .await;
+            actor
+                .handle_command(PlayerCommand::SocketOpened {
+                    player_id: "a".to_string(),
+                })
+                .await;
         }
 
         actor
@@ -2271,7 +2306,7 @@ mod tests {
             !actor.players.iter().any(|p| p.id == "a"),
             "a queda da última aba abre a graça e tira o assento"
         );
-        assert!(!actor.open_sockets.contains_key("a"));
+        assert_eq!(actor.open_sockets.count("a"), 0);
     }
 
     #[tokio::test]

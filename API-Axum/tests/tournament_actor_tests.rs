@@ -127,6 +127,7 @@ async fn setup_mtt_table(
         active_tables: state.active_tables.clone(),
         persistence_halted: false,
         fair: poker_api::fair_deal::FairTable::new(),
+        open_sockets: Default::default(),
         idle_ticks: 0,
         last_winners: Vec::new(),
     };

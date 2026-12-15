@@ -722,6 +722,18 @@ async fn handle_game_socket(
             return;
         }
     };
+    // Conta este socket na mesa; o `Disconnect` do fim fecha a conta (mesa em várias abas).
+    if handle
+        .tx_cmd
+        .send(PlayerCommand::SocketOpened {
+            player_id: user_id.clone(),
+        })
+        .await
+        .is_err()
+    {
+        error!("Failed to send SocketOpened command to TableActor");
+        return;
+    }
 
     // 4. Send all outbound frames through one task. This lets heartbeat,
     // command replies, and broadcasts share the socket without bypassing the
@@ -774,7 +786,7 @@ async fn handle_game_socket(
         .is_err()
     {
         warn!("Failed to send welcome message for user {}", username);
-        // O Sit já contou este socket na mesa: avisa a queda para a conta fechar.
+        // O SocketOpened já contou este socket na mesa: avisa a queda para a conta fechar.
         ws_sender_task.abort();
         let _ = handle
             .tx_cmd
@@ -1663,6 +1675,7 @@ mod tests {
                     active_tables: Arc::new(RwLock::new(HashMap::new())),
                     persistence_halted: false,
                     fair: crate::fair_deal::FairTable::new(),
+                    open_sockets: Default::default(),
                 };
                 let before = format!("{:?}", mtt.game_loop.as_ref().unwrap().state);
                 mtt.handle_action("other".into(), "allin".into(), 0).await;
