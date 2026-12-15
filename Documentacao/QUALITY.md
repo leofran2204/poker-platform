@@ -1009,3 +1009,20 @@ Conferido depois, com a conta de teste `teste_selos` no Treino grátis:
 Não conferido: o caso das 2 abas numa mesa de torneio de produção (não havia torneio rodando).
 
 Para voltar: rodar o mesmo script com `7dd2c9e7f3557be089fbe411a1678b45483230c9`; não há migration a desfazer.
+
+## Publicação: mão 3D da home sem índice de fichas e com o rótulo da ação fora da placa — 15/12/2026
+
+Publicado `7f7b2b3aa6e94e3683390b8db1e9a051d4903019` (merge do #102) às **15:49:40 UTC de 15/12 (12:49 em São Paulo)**, por ordem do proprietário («pode fazer commit, push e deploy»).
+O `vps-release-attested.sh` foi rodado por esta sessão via SSH.
+O Rust CI e o Container Supply Chain ficaram verdes no próprio `7f7b2b3a`; o CI da PR passou (20 verificações, 1 pulada).
+Saída: `DEPLOY_OK`, 1 «Migrations applied», 0 linhas ERROR no boot e `.env` preservado.
+Migrations: 80, sem migration nova.
+Mudança, só no site (`PineappleHand3D`):
+- o rótulo da última ação («Troca 1», «Descarta») fica logo abaixo da placa, sem cobrir nome nem fichas;
+- quando cairia em cima do «Pote total» (Caio), vai para a esquerda do avatar, porque à direita aparece a carta descartada;
+- o índice das cores das fichas saiu, porque o pote já mostra o valor.
+Conferido depois, na home de produção:
+- a mão inteira fotografada a cada 1,5 s em 390 px e 1440 px, com checagem na página: nenhum rótulo sobre nome, fichas, pote ou outro rótulo, nenhum fora do quadro, e o índice não aparece;
+- `/api/health` responde HTTP 200.
+
+Para voltar: rodar o mesmo script com `c9fbe799db0b92f2375fad743dc689649b25587e`; não há migration a desfazer.
