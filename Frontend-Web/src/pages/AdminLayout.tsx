@@ -89,7 +89,7 @@ export function AdminLayout() {
           Clubes
         </NavLink>
         <NavLink to="/admin/antifraud" className={subLink}>
-          Antifraud
+          Antifraude
         </NavLink>
         <NavLink to="/admin/audit" className={subLink}>
           Audit
