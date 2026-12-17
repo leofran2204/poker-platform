@@ -5,3 +5,6 @@ import { Config } from "@remotion/cli/config";
 Config.setVideoImageFormat("jpeg");
 Config.setJpegQuality(92);
 Config.setOverwriteOutput(true);
+
+// Mesa 3D (three.js, 15/12/2026): o Chrome do render precisa de WebGL.
+Config.setChromiumOpenGlRenderer("angle");

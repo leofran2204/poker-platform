@@ -4,7 +4,7 @@
   "filename": "zt-academy-m3l2-v4",
   "title": "Aula m3l2 — Pot control e apostas polarizadas",
   "renderer": "remotion",
-  "rendererVersion": 2,
+  "rendererVersion": 3,
   "composition": "AcademyM3L2",
   "script": "src/data/academy-m3l2.json",
   "scriptHash": "e07d6635a89746b032da7fe71e5b870a3fce411c925f93c2249ce9a20c7fad93",
@@ -12,7 +12,7 @@
   "width": 1920,
   "height": 1080,
   "fps": 30,
-  "bytes": 20804465,
+  "bytes": 18477638,
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
@@ -55,11 +55,11 @@
       "title": "Fechamento"
     }
   ],
-  "sha256": "aa4c7995f9e2b6ba853c64497f33976ac2abc498f804ab2d4c20233e25ad994f",
+  "sha256": "5dcdad084c8373c0f6681f1c7711aaacc8ccfdb7fb2116696d64a26f6bf12c72",
   "assetHashes": {
-    "mp4": "aa4c7995f9e2b6ba853c64497f33976ac2abc498f804ab2d4c20233e25ad994f",
+    "mp4": "5dcdad084c8373c0f6681f1c7711aaacc8ccfdb7fb2116696d64a26f6bf12c72",
     "vtt": "3b40fd4be9b9e08033db8966aed9bd890975aec928151d2d5541605c2c63c230",
-    "webp": "b7a733d21557e7807886d01a5edd59bf60bd7f43c7d272173d487046db43b4e1"
+    "webp": "ca70811bebe6c5358d98bd7de7b1691ccf500878c8e7c7daaf469b4f7768b523"
   },
-  "mediaRevision": "ac06be7cecb0eddc49549e916880d3973b1f2591b3aa6bd1485bea376c7cad6e"
+  "mediaRevision": "0ef1eaeb70e22b9c909edd33a94383119c01ea79e82f37b189a8c70c719a8808"
 }

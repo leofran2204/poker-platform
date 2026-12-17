@@ -1,5 +1,6 @@
 import React from "react";
 import { T, UI } from "../theme";
+import { ChipSlot, useTable3D } from "./Stage3D";
 
 const PALETTE: Record<string, [string, string]> = {
   gold: ["#e3b94f", "#8b6914"],
@@ -9,8 +10,25 @@ const PALETTE: Record<string, [string, string]> = {
   green: ["#3fae6e", "#185a35"],
 };
 
-/** Ficha vista de cima, com faixas na borda. */
-export const Chip: React.FC<{ color?: keyof typeof PALETTE; size?: number }> = ({ color = "red", size = 60 }) => {
+/** Ficha vista de cima, com faixas na borda; na mesa 3D, uma ficha de verdade sobre o feltro. */
+export const Chip: React.FC<{ color?: keyof typeof PALETTE; size?: number }> = ({ color = "red", size = 60 }) =>
+  useTable3D() ? <ChipSlot size={size} height={size} count={1} color={color} /> : <FlatChip color={color} size={size} />;
+
+/** As fichas da pilha (o rótulo fica com a `ChipStack`). */
+const StackChips: React.FC<{ count: number; color: keyof typeof PALETTE; size: number; amount?: number }> = ({ count, color, size, amount }) =>
+  useTable3D() ? (
+    <ChipSlot size={size} height={size + (count - 1) * size * 0.12} amount={amount} count={count} color={color} />
+  ) : (
+    <>
+      {Array.from({ length: count }).map((_, i) => (
+        <div key={i} style={{ position: "absolute", left: 0, bottom: i * size * 0.12 }}>
+          <FlatChip color={color} size={size} />
+        </div>
+      ))}
+    </>
+  );
+
+const FlatChip: React.FC<{ color: keyof typeof PALETTE; size: number }> = ({ color, size }) => {
   const [main, dark] = PALETTE[color];
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" style={{ display: "block", overflow: "visible" }}>
@@ -23,20 +41,17 @@ export const Chip: React.FC<{ color?: keyof typeof PALETTE; size?: number }> = (
   );
 };
 
-/** Pilha de fichas com rótulo de valor opcional. */
+/** Pilha de fichas com rótulo de valor opcional. Na mesa 3D, `amount` monta a pilha por cor, como na home. */
 export const ChipStack: React.FC<{
   count?: number;
   color?: keyof typeof PALETTE;
   size?: number;
   label?: string;
   labelOpacity?: number;
-}> = ({ count = 3, color = "red", size = 60, label, labelOpacity = 1 }) => (
+  amount?: number;
+}> = ({ count = 3, color = "red", size = 60, label, labelOpacity = 1, amount }) => (
   <div style={{ position: "relative", width: size, height: size + (count - 1) * size * 0.12 }}>
-    {Array.from({ length: count }).map((_, i) => (
-      <div key={i} style={{ position: "absolute", left: 0, bottom: i * size * 0.12 }}>
-        <Chip color={color} size={size} />
-      </div>
-    ))}
+    <StackChips count={count} color={color} size={size} amount={amount} />
     {label && (
       <div
         style={{

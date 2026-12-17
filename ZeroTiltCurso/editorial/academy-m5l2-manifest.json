@@ -4,7 +4,7 @@
   "filename": "zt-academy-m5l2-v4",
   "title": "Aula m5l2 — Omaha de quatro cartas",
   "renderer": "remotion",
-  "rendererVersion": 2,
+  "rendererVersion": 3,
   "composition": "AcademyM5L2",
   "script": "src/data/academy-m5l2.json",
   "scriptHash": "6e10b2021f1bbf0dffe048e23fb4bc7aff0019c9c0062026d68399a21df65478",
@@ -12,7 +12,7 @@
   "width": 1920,
   "height": 1080,
   "fps": 30,
-  "bytes": 14926650,
+  "bytes": 14178694,
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
@@ -55,11 +55,11 @@
       "title": "Fechamento"
     }
   ],
-  "sha256": "1fcdcf80e930208707c3385da5b0f26872016a21355c68effccd810a6e62a438",
+  "sha256": "9ed2211c6d6556d3ad61de279fa6685c56901dfd35fb6636fc9abcc58b7db6a7",
   "assetHashes": {
-    "mp4": "1fcdcf80e930208707c3385da5b0f26872016a21355c68effccd810a6e62a438",
+    "mp4": "9ed2211c6d6556d3ad61de279fa6685c56901dfd35fb6636fc9abcc58b7db6a7",
     "vtt": "53a8581806ba269094e4a33abd882818d5c895a706e1f0bdccfcd4cb27434454",
-    "webp": "04675dc61c5fc15e2f34eb119d4c65e62fb33ac1d48e16bcd810f68c07cac89f"
+    "webp": "e7e2ec59d99e818766af45a05930fac4795398ad722042b0b492c84e2b16c1ca"
   },
-  "mediaRevision": "747455060ba06ca6f8b5d2777c4c367218f37641fdea5ceb114136aea71193fd"
+  "mediaRevision": "05fcbed4e37d7f7ea869c55b1597f12792d9e4a53ce82c0d3fc781d4419fc5cc"
 }

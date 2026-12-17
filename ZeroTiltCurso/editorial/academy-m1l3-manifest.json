@@ -4,7 +4,7 @@
   "filename": "zt-academy-m1l3-v4",
   "title": "Aula m1l3 — 3-bet por valor e 3-bet light com bloqueadores",
   "renderer": "remotion",
-  "rendererVersion": 2,
+  "rendererVersion": 3,
   "composition": "AcademyM1L3",
   "script": "src/data/academy-m1l3.json",
   "scriptHash": "c47c314001aab4bf5bf1929c29b6b638df6337526bf902106c43cb4e83ca1402",
@@ -12,7 +12,7 @@
   "width": 1920,
   "height": 1080,
   "fps": 30,
-  "bytes": 15578115,
+  "bytes": 14572752,
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
@@ -59,11 +59,11 @@
       "title": "Fechamento"
     }
   ],
-  "sha256": "967c073fa746b346bcd2e33cc6d4e0453cb6726713cf88c205fbf3d7ddd057d4",
+  "sha256": "5c723e4f2738950e5a6d7c16d43a7b7d7ff888c625ae053c62e55153fe3ba7ce",
   "assetHashes": {
-    "mp4": "967c073fa746b346bcd2e33cc6d4e0453cb6726713cf88c205fbf3d7ddd057d4",
+    "mp4": "5c723e4f2738950e5a6d7c16d43a7b7d7ff888c625ae053c62e55153fe3ba7ce",
     "vtt": "ac15dcb1bc6e22a2b1ec3dc740b8506b90b6b7c9d3b538600ce90cf6944788d0",
-    "webp": "c53f50c4f27bcef3e92d17181bbf071ea3a502ffcbedcf0e7f39d049c82dde10"
+    "webp": "16b27ff099ae58cf4e06e02b9c81cd83a3c8acfef46d2779e3e1058f0680c053"
   },
-  "mediaRevision": "92fdf42c117f54249a761f00a7862f501fb58b05d481c8209e5c5190bb626a78"
+  "mediaRevision": "47cacfccc16005231d48d4722967104c53e568d1108a5062b52b92b6a0db001c"
 }

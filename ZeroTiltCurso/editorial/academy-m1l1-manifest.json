@@ -4,7 +4,7 @@
   "filename": "zt-academy-m1l1-v4",
   "title": "Aula m1l1 — Ranges de abertura por posição",
   "renderer": "remotion",
-  "rendererVersion": 2,
+  "rendererVersion": 3,
   "composition": "AcademyM1L1",
   "script": "src/data/academy-m1l1.json",
   "scriptHash": "053a3b62321ace88875e7b0c0935cc6a62a6abd18456489dc41c900b2668e9da",
@@ -12,7 +12,7 @@
   "width": 1920,
   "height": 1080,
   "fps": 30,
-  "bytes": 24955262,
+  "bytes": 22701340,
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
@@ -63,11 +63,11 @@
       "title": "Fechamento"
     }
   ],
-  "sha256": "f626c9805064ff254fd67af0c9f122aed8307d6c98e92e8e9fef7affe66a2fb6",
+  "sha256": "c9bbecfb21499d859c3cbd7057903e4255fe67790d35c620670dac3616737102",
   "assetHashes": {
-    "mp4": "f626c9805064ff254fd67af0c9f122aed8307d6c98e92e8e9fef7affe66a2fb6",
+    "mp4": "c9bbecfb21499d859c3cbd7057903e4255fe67790d35c620670dac3616737102",
     "vtt": "ac18e0dccfee3afccc59d938c21ea9a4e3bf37f02621a66bf257cd241abc7730",
-    "webp": "e136daa561af67a2f3fa1792688d1fed4c46e96204f6a56609d63272140091e9"
+    "webp": "0360d7924fba65d158882409f53a3ce084c34bd936b9c81afc17b968b1a327cb"
   },
-  "mediaRevision": "0bde06e0e518081cbb557c537c16313dab436de0ca18829e48efdb7370401408"
+  "mediaRevision": "e65afbfa6c8f5650d7edf7b7ca6b6dae3f785ae70d11db4792453db440f37366"
 }

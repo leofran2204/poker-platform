@@ -4,7 +4,7 @@
   "filename": "zt-academy-m0l6-v4",
   "title": "Aula m0l6 — Primeiros passos aqui",
   "renderer": "remotion",
-  "rendererVersion": 2,
+  "rendererVersion": 3,
   "composition": "AcademyM0L6",
   "script": "src/data/academy-m0l6.json",
   "scriptHash": "fcb8f0587e3d9122a6a84ba6eeadd9b7a7700975460a38de8653831a606eea0b",
@@ -12,7 +12,7 @@
   "width": 1920,
   "height": 1080,
   "fps": 30,
-  "bytes": 15518890,
+  "bytes": 14394813,
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
@@ -59,11 +59,11 @@
       "title": "Fechamento"
     }
   ],
-  "sha256": "e18ffa2505c5f6d6eb118eabccc13f5b3a1988a1188ef2bf5c18a9738beb03e2",
+  "sha256": "99e7751fa4da3becb346d6bb5c335396b3ba1bfafe46630d4c2ec18d0c2d6ad5",
   "assetHashes": {
-    "mp4": "e18ffa2505c5f6d6eb118eabccc13f5b3a1988a1188ef2bf5c18a9738beb03e2",
+    "mp4": "99e7751fa4da3becb346d6bb5c335396b3ba1bfafe46630d4c2ec18d0c2d6ad5",
     "vtt": "1274cc20ea12241f599e308d1ef699c97f643a4e235b56e6555742d4e5e51b53",
-    "webp": "76f565adef6e04128676da4959630b449f47b06a15bd7a643ec644979671a1ed"
+    "webp": "e93d84e324a5cfbc8d38fad29f70f7f42f7177c23a406ccd1bb5daab792395b1"
   },
-  "mediaRevision": "7f5747145fb639fb919817e7dd785fba8ac36c7c1e7f64575c390e2bc0bb64a3"
+  "mediaRevision": "dd1630f0577dd122a2b16f1612560c430b1781067835658271b995b62fbf1986"
 }

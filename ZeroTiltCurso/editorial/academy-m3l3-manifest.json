@@ -4,7 +4,7 @@
   "filename": "zt-academy-m3l3-v4",
   "title": "Aula m3l3 — Projetos, outs e pot odds no turn",
   "renderer": "remotion",
-  "rendererVersion": 2,
+  "rendererVersion": 3,
   "composition": "AcademyM3L3",
   "script": "src/data/academy-m3l3.json",
   "scriptHash": "a02afdb89ab780f4c904a37d1f4eddf659716c2a85599ca2ebe68f5e4565de27",
@@ -12,7 +12,7 @@
   "width": 1920,
   "height": 1080,
   "fps": 30,
-  "bytes": 17324390,
+  "bytes": 16801462,
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
@@ -59,11 +59,11 @@
       "title": "Fechamento"
     }
   ],
-  "sha256": "1c84d1291ab6a8c45500b342ec4c642be522e04ea6464fc0474ca7e9c15a5f69",
+  "sha256": "556722f84a0d37c8791f8c3cf1e06fa1ce4d095be655f083288409a8c5fe5b86",
   "assetHashes": {
-    "mp4": "1c84d1291ab6a8c45500b342ec4c642be522e04ea6464fc0474ca7e9c15a5f69",
+    "mp4": "556722f84a0d37c8791f8c3cf1e06fa1ce4d095be655f083288409a8c5fe5b86",
     "vtt": "30c5e24532490a62a455c936c92869b30e266273db11a439ee04423f272ca454",
-    "webp": "4e04bef4f2ac1725967a4f43ff141cc7ca59defb08939eb316e875b265850c06"
+    "webp": "2e2646a66175ce947d7abc18bce25a3f116d8aa5a340a0f98334e78f20b45af6"
   },
-  "mediaRevision": "776a6f138d3f603841b085d132de496e22cc5fb2b86292726ed25c574379c30d"
+  "mediaRevision": "24c22a9edb4d2c0c64daa92b31cb009ee2017eb16a0b619bff18c201828362df"
 }

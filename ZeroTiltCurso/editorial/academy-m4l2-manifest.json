@@ -4,7 +4,7 @@
   "filename": "zt-academy-m4l2-v4",
   "title": "Aula m4l2 — Bluff-catchers e blockers",
   "renderer": "remotion",
-  "rendererVersion": 2,
+  "rendererVersion": 3,
   "composition": "AcademyM4L2",
   "script": "src/data/academy-m4l2.json",
   "scriptHash": "436f666fab0c4ae9610d7a10cadbdb6aca92c509f31c06358048f3e502790785",
@@ -12,7 +12,7 @@
   "width": 1920,
   "height": 1080,
   "fps": 30,
-  "bytes": 16389434,
+  "bytes": 15931477,
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
@@ -51,11 +51,11 @@
       "title": "Fechamento"
     }
   ],
-  "sha256": "b94c8456415db8e4d8cac4aa44c3b5130d76713ca7444da3e383d21a6bfc44d2",
+  "sha256": "fa0e027fe6c7d6e7bfde7139aaa8b2e890030819cddc96b94101014cd4a50a6a",
   "assetHashes": {
-    "mp4": "b94c8456415db8e4d8cac4aa44c3b5130d76713ca7444da3e383d21a6bfc44d2",
+    "mp4": "fa0e027fe6c7d6e7bfde7139aaa8b2e890030819cddc96b94101014cd4a50a6a",
     "vtt": "97e43206222285c552e99cb3f04db911f75d5ce8926365422922f74ececd5352",
-    "webp": "dd974958ba607d293d1ef2c8f70892cff596d2b7d0300f4dd2cab92d00b2a1c0"
+    "webp": "b2186b5a004e8deed7b644660f2f1625bfb3c2ecc6be97a1b1d8abe136f3e58b"
   },
-  "mediaRevision": "a4471cbb6b8ee8be0039c33f619b57f366b3cb8a0f7e460d72ffc65c0721fc0f"
+  "mediaRevision": "b07eea60ded8aaf961838d4be44b422311e698cf3dd217d9b07b7ac5fb688bf0"
 }

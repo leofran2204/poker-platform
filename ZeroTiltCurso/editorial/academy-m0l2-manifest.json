@@ -4,7 +4,7 @@
   "filename": "zt-intro-m0l2-v4",
   "title": "Aula m0l2 — Do Mississippi ao mundo",
   "renderer": "remotion",
-  "rendererVersion": 2,
+  "rendererVersion": 3,
   "composition": "AcademyM0L2",
   "script": "src/data/academy-m0l2.json",
   "scriptHash": "6c929cf0d3f00caa9366d1b31dec4bc7b12607c60e406f54fbc13b97ca8c5e3b",
@@ -12,7 +12,7 @@
   "width": 1920,
   "height": 1080,
   "fps": 30,
-  "bytes": 16569673,
+  "bytes": 17355873,
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
@@ -71,11 +71,11 @@
       "title": "Fechamento"
     }
   ],
-  "sha256": "bea2d616536ae41b8cce41d5df86607b3c688e8db744268c460c6f94b9901188",
+  "sha256": "8051323a87ba2f11c5d0a164996e2daeecc7562766ef40c508b2d392e84f3c18",
   "assetHashes": {
-    "mp4": "bea2d616536ae41b8cce41d5df86607b3c688e8db744268c460c6f94b9901188",
+    "mp4": "8051323a87ba2f11c5d0a164996e2daeecc7562766ef40c508b2d392e84f3c18",
     "vtt": "4915b1a25bab9c301bec726b5060bfea0fd571b714fd8e516b9af93a3c0c0cc2",
-    "webp": "65240650135fbd1a4ede47fc3a70aa66fefeb47052295a15801330ef0d083550"
+    "webp": "38910fc6a1aa9e29cb30982c472ccffe6bb5b075f78a5da506fea12e17706a0c"
   },
-  "mediaRevision": "a3d856ef18bf540f6cffb185cdf7bce0dfda07bca0cd1bd097a68c1c532f4e24"
+  "mediaRevision": "baa6bcbfbcb6ec2efccf49b9fba92ea522fa8613e263cd88ed36d908910fd11c"
 }

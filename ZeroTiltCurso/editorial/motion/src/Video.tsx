@@ -1,6 +1,7 @@
 import React from "react";
 import { AbsoluteFill, Audio, interpolate, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
-import { Background, Chrome } from "./components/Frame";
+import { Background, Chrome, CornerMark } from "./components/Frame";
+import { Stage3D } from "./components/Stage3D";
 import { CLAMP } from "./lib/anim";
 import { Cue, makeCue, OVERLAP, plan, PlannedScene, Script, ScriptScene, Timings } from "./lib/timeline";
 
@@ -69,13 +70,10 @@ export const Video: React.FC<{ script: Script; timings: Timings; scenes: SceneMa
         return (
           <Sequence key={scene.id} from={scene.from} durationInFrames={scene.duration + (last ? 0 : OVERLAP)} name={scene.id}>
             <SceneShell scene={scene} first={index === 0} last={last}>
-              <Scene
-                cue={makeCue(scene, fps)}
-                duration={scene.duration}
-                speechEnd={scene.speechEnd}
-                audioAt={scene.audioAt}
-                data={data}
-              />
+              {/* Padrão de 15/12/2026: toda cena com mesa usa a mesa 3D da home; sem mesa, nada muda. */}
+              <Stage3D>
+                <Scene cue={makeCue(scene, fps)} duration={scene.duration} speechEnd={scene.speechEnd} audioAt={scene.audioAt} data={data} />
+              </Stage3D>
             </SceneShell>
             <Sequence from={scene.audioAt} layout="none">
               <Audio src={staticFile(scene.timing.audio)} />
@@ -83,7 +81,7 @@ export const Video: React.FC<{ script: Script; timings: Timings; scenes: SceneMa
           </Sequence>
         );
       })}
-      {chrome && <Chrome chapter={current.chapter} chapterStart={chapterStart} label={label} progress={frame / total} />}
+      {chrome ? <Chrome chapter={current.chapter} chapterStart={chapterStart} label={label} progress={frame / total} /> : <CornerMark />}
     </AbsoluteFill>
   );
 };

@@ -4,7 +4,7 @@
   "filename": "zt-intro-m0l1-v4",
   "title": "Aula m0l1 — De onde vêm as cartas",
   "renderer": "remotion",
-  "rendererVersion": 2,
+  "rendererVersion": 3,
   "composition": "AcademyM0L1",
   "script": "src/data/academy-m0l1.json",
   "scriptHash": "6b68505bd4c4078e9978ebda0f15b374deb21c2142d60afc6a20141adc5b254a",
@@ -12,7 +12,7 @@
   "width": 1920,
   "height": 1080,
   "fps": 30,
-  "bytes": 8100437,
+  "bytes": 8520212,
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
@@ -47,11 +47,11 @@
       "title": "Fechamento"
     }
   ],
-  "sha256": "d934bf4224d41f0556e432d4e40ddae629f649438fde4e0761e752ecbdc4e653",
+  "sha256": "7af7ec39a2d17acf7fccd8932bb33e4de4b98cc808c643998644d16352d0597b",
   "assetHashes": {
-    "mp4": "d934bf4224d41f0556e432d4e40ddae629f649438fde4e0761e752ecbdc4e653",
+    "mp4": "7af7ec39a2d17acf7fccd8932bb33e4de4b98cc808c643998644d16352d0597b",
     "vtt": "cf7d30bf04ca46e6fbe376d152949d4a3ce28714b7891781b7c0b6bdc805ac9a",
-    "webp": "77fcd47262cb17e72a24ed6679245c4b332b2f062fb87c48b2187d5129e6c2fa"
+    "webp": "7e2ee95f3187bfe4d28a55b9911880574c9995465005264eb434aec77c7da5de"
   },
-  "mediaRevision": "093568c5b8107346e0707ec0b8dec6d47d56ea53fad723cb14bab98a65f11620"
+  "mediaRevision": "7d8e979ea6298f0bf927765fc933ce5a07d3978f1e4c851abfc27a78791ba34e"
 }

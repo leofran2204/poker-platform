@@ -4,7 +4,7 @@
   "filename": "zt-academy-m4l1-v4",
   "title": "Aula m4l1 — Thin value bet e blefe puro",
   "renderer": "remotion",
-  "rendererVersion": 2,
+  "rendererVersion": 3,
   "composition": "AcademyM4L1",
   "script": "src/data/academy-m4l1.json",
   "scriptHash": "0a938f535e072f2511a62ee06657260d2d84b164f975ae3121640e31f39e4c3c",
@@ -12,7 +12,7 @@
   "width": 1920,
   "height": 1080,
   "fps": 30,
-  "bytes": 19882033,
+  "bytes": 17807156,
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
@@ -55,11 +55,11 @@
       "title": "Fechamento"
     }
   ],
-  "sha256": "ed673214e80a6d43be2cf112d34dfea1922dbd3b15bff3e766cf3fea2f76479c",
+  "sha256": "0d9410757d4c7d3ea755a7f1de82b8db086f8420a940ddbeeb19901cae0c6863",
   "assetHashes": {
-    "mp4": "ed673214e80a6d43be2cf112d34dfea1922dbd3b15bff3e766cf3fea2f76479c",
+    "mp4": "0d9410757d4c7d3ea755a7f1de82b8db086f8420a940ddbeeb19901cae0c6863",
     "vtt": "e9edf80630706b906ace827bcb28ce40896974c19df6c2b7a968cc413c7c2914",
-    "webp": "f9e2fa4ad1687247487bc62dd935f7fd28ae403ba21fa003e26572d0f1e56192"
+    "webp": "88835c1282e660db7d7f45116030603527217492c9cbe68ac7253dda53a8957d"
   },
-  "mediaRevision": "92f05ee6f24856b5b349b543f79c1614f256af9995f9867fa0b9b08842ad057a"
+  "mediaRevision": "0ae76b7161e767cd3a564018c00ee52db823043f4699ff6dbb43e4f89aaf0273"
 }

@@ -4,7 +4,7 @@
   "filename": "zt-academy-m5l3-v4",
   "title": "Aula m5l3 — Três cartas, duas trocas e um descarte",
   "renderer": "remotion",
-  "rendererVersion": 2,
+  "rendererVersion": 3,
   "composition": "AcademyM5L3",
   "script": "src/data/academy-m5l3.json",
   "scriptHash": "1ff2c92998a8831eb41a746fa1c11b5896a29caa1a7ae298569781fd2858fcd7",
@@ -13,7 +13,7 @@
   "width": 1920,
   "height": 1080,
   "fps": 30,
-  "bytes": 41824117,
+  "bytes": 33735480,
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
@@ -52,11 +52,11 @@
       "title": "Fechamento"
     }
   ],
-  "sha256": "1347bfe47797bbfc38d42774fb67e6821f0c1cda118fa2de96799868848ac45f",
+  "sha256": "8edfdd48dbc5516eb6844b417fd4d1427f41943b774a12a866334d9cb907e97a",
   "assetHashes": {
-    "mp4": "1347bfe47797bbfc38d42774fb67e6821f0c1cda118fa2de96799868848ac45f",
+    "mp4": "8edfdd48dbc5516eb6844b417fd4d1427f41943b774a12a866334d9cb907e97a",
     "vtt": "103b2fbdfc9cc63409a782039cb3ffea8686fc1d3a37563c107a018db53e76d1",
-    "webp": "609fab37cb6af68082be42aadf576780e704453e099b07bcc10e8304b9090f1f"
+    "webp": "00a87c552ce1c4db1dd4df555fbf4087b13d40e10a18509aa73db3b895b4b3ac"
   },
-  "mediaRevision": "4081a30dcc402574fa6f803124416cd6d1bdd39316f3d33beb0397890ad40289"
+  "mediaRevision": "e15c26c55b00ed70bc1693e7202ebba4463ee0f060f22e1d7e1ab65466681500"
 }

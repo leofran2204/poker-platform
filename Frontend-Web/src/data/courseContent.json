@@ -60,10 +60,10 @@
               }
             ],
             "renderer": "remotion",
-            "rendererVersion": 2,
+            "rendererVersion": 3,
             "pronunciationVersion": "pt-BR-poker-v3-multilingual",
             "narrationHash": "7c04dd732f81f341ecf37c5487ca9851eacf2f14d77ae6237989d12d4e83e6da",
-            "mediaRevision": "640d297d985d312c3722dc8fc4f54e094bbcb812b5a10ade68f10d6bded06f1f",
+            "mediaRevision": "b2a98e0b074eca4a22b0bb976e5e280e86f0c3092af1f59b719a50cee3c6d294",
             "contentHash": "997fac47db5474c735005f01472a0deafe0f82ecab7aab2135a19c0cf3ff7d68"
           },
           "handExample": {
@@ -171,10 +171,10 @@
               }
             ],
             "renderer": "remotion",
-            "rendererVersion": 2,
+            "rendererVersion": 3,
             "pronunciationVersion": "pt-BR-poker-v3-multilingual",
             "narrationHash": "479dc6debeaab8684d81e69c4b10737abff1d2425053fb44cc14c874018dafd4",
-            "mediaRevision": "f3b85fd006e86294f81ef4f3a160b3dc387caa284760749640e03581e624ffcf",
+            "mediaRevision": "d80fab1bf0100ef5ee85be1523341f11fddd1bc4402fd1c00a59c0a0c15e772d",
             "contentHash": "80e4bcc3deaf9b2fce6e2772a46f65680f62dbe68ebd81f2bf811bb9a8ca77b7"
           },
           "handExample": {
@@ -343,10 +343,10 @@
               }
             ],
             "renderer": "remotion",
-            "rendererVersion": 2,
+            "rendererVersion": 3,
             "pronunciationVersion": "pt-BR-poker-v3-multilingual",
             "narrationHash": "4049753a3d3f5a5391f3721fdc099e1ee6baeb3753754efed59d4218c763f7e7",
-            "mediaRevision": "7f5747145fb639fb919817e7dd785fba8ac36c7c1e7f64575c390e2bc0bb64a3",
+            "mediaRevision": "dd1630f0577dd122a2b16f1612560c430b1781067835658271b995b62fbf1986",
             "contentHash": "d7a0c0a20f425f79bb0f3a4d05e36f81131a7dc4d557c45bed0dd71e23e77d30"
           }
         },
@@ -404,10 +404,10 @@
               }
             ],
             "renderer": "remotion",
-            "rendererVersion": 2,
+            "rendererVersion": 3,
             "pronunciationVersion": "pt-BR-poker-v3-multilingual",
             "narrationHash": "428d8ff625b073c64ccfd349e7a7bb4224478d71657ff386e0e44587ec53354f",
-            "mediaRevision": "6b1dba20eac0a3735f99ee3f6aba1a878fab22bf7423e87be1f9e9a69e54c784",
+            "mediaRevision": "d353970bf3e3d4b771d9d6f83bc1eba521ca9a44893e7984ebf04d7cfcf2cd40",
             "contentHash": "c110b4b14134a5f3379d1158ba34f05d588a805bbbfc60034433fafff6d03c7c"
           },
           "body": "## Agressão seletiva\nEm potes ainda fechados no Texas cash, um plano de raise ou fold pode simplificar as decisões iniciais. É uma estratégia didática com hipóteses, não uma lei do poker: completar no small blind e estratégias de limp podem existir em outros contextos.\n\n## Pratique com um cenário definido\nMesa 9-max, 100 BB, sem ante: abra AA no botão após folds; descarte 72o no UTG. Compare posição, jogadores por agir e custo da abertura. Ao enfrentar um raise, a decisão é outra: fold, call e 3-bet dependem do range, tamanho e stacks.\n\n## Revisão\nAnote o plano antes de ver o resultado. Ganhar uma mão não torna qualquer decisão correta; perder não prova um erro.\n\n## Aprofundamento aplicado\n### A decisão anterior à ação\nPergunte se o pote chegou fechado, se alguém completou ou se já houve aumento. Um plano de abertura não responde automaticamente a uma 3-bet. Com AA em pote fechado, a intenção comum é construir valor contra mãos piores; com 72o em posição inicial, a dificuldade de realizar equity contra muitos adversários sustenta o descarte do plano básico. Entre esses extremos existe uma região dependente das condições do jogo, e não uma fronteira universal.\n\n### Calcule o risco do roubo\nEm um modelo simplificado, há 1,5 BB nos blinds e você abre arriscando 2,5 BB, assumindo que perde a aposta sempre que houver continuação. O blefe puro equilibra quando todos desistem em 2,5 dividido por 4, ou 62,5% das vezes. Na mão real, você ainda pode ganhar após receber call; também pode enfrentar uma 3-bet. Esse modelo isola uma parte da decisão, não descreve toda a rentabilidade de abrir.\n\n### Um resultado não corrige o plano\nSe uma mão fraca ganhar após uma abertura ruim, o resultado não altera as informações que você tinha. Faça a revisão no ponto da decisão. No modo desafio, justifique posição, adversários por agir e tamanho antes de ver o flop. Depois compare uma linha com raise e outra com fold usando o mesmo cenário.\n\n## Laboratório: Abrir com um plano\nObjetivo: Distinguir uma mão de abertura de uma desistência disciplinada. Abra a mesa deste módulo e comece pelo treino guiado. O cenário tem três lugares. A política do treino é seletiva; não transforme duas cartas ruins em obrigação de blefar. Depois repita no modo desafio, respondendo à pergunta objetiva antes de cada ação. Use o replay para comparar uma alternativa na mesma distribuição. Uma nova distribuição preserva as cartas que definem o cenário e varia as demais. Registre sua justificativa no caderno; acertar a leitura e respeitar as hipóteses importam mais que ganhar esta mão.",
@@ -493,10 +493,10 @@
               }
             ],
             "renderer": "remotion",
-            "rendererVersion": 2,
+            "rendererVersion": 3,
             "pronunciationVersion": "pt-BR-poker-v3-multilingual",
             "narrationHash": "9fdf13fd25cd87a08991255d062917d829218caf8d1939b53da16169d2e33ab8",
-            "mediaRevision": "ecf159156f26a6041887ca0b8fcb83525bcc932426613f3e40546491349e2e3b",
+            "mediaRevision": "8848e83f053aca082d9dfaa4469619fc953481119a88a4f32cac3cd228d6660a",
             "contentHash": "0b7accbe65f90f1c71a58ae6a26443db559ac49804385bf742a38d644e6a52e4"
           },
           "body": "## Declare o tamanho e a unidade\nUma abertura para 2,5 BB significa total de 2,5 big blinds, não acrescentar esse valor a uma aposta anterior. Quando houver aposta, confira o mínimo de raise e o stack efetivo.\n\n## Exemplo de plano\nPara estes exercícios, adotamos abertura de 2,5 BB no botão de uma mesa Texas cash 100 BB. Como heurística de isolamento, acrescentamos 1 BB por limper: dois limpers levam a 4,5 BB. Essa regra de treino não prova que o tamanho é ótimo. Posição, rake, stacks, adversários e estrutura de apostas mudam a análise.\n\n## Pratique\nAntes de clicar, diga se há uma aposta a enfrentar e quanto ficará o total investido nesta rodada. Bet e raise são ações diferentes.\n\n## Aprofundamento aplicado\n### Preço produzido pela aposta\nCom pote de 10 BB e aposta de 5, o rival paga 5 para um pote final de 20: precisa de 25% de equity em um call final sem taxas. Com aposta de 10, o pote final será 30 e o preço sobe para 33,33%. Apostar maior oferece preço pior ao caller, mas também arrisca mais e pode fazer mãos piores desistirem. Não escolha o tamanho apenas porque deseja ganhar um pote grande.\n\n### Incremento e mínimo\nSe a aposta vigente é 100 fichas e o último aumento completo foi de 100, o próximo raise completo precisa chegar a pelo menos 200. Depois de um raise de 100 para 300, o incremento é 200: o próximo total mínimo é 500. A interface mostra o total da rodada; subtraia o que você já investiu para saber o adicional. All-ins menores que o aumento completo exigem atenção às regras da mesa e não devem ser descritos como aumentos completos.\n\n### Compare respostas\nRepita uma distribuição e experimente dois tamanhos legais. Observe quais bots pagam, desistem ou aumentam. Uma única resposta não permite estimar a frequência real de um perfil; o exercício serve para compreender como o tamanho modifica a árvore de decisões. Registre também o stack que sobra para a próxima street.\n\n## Laboratório: O raise é um total\nObjetivo: Distinguir total da aposta e valor adicional. Abra a mesa deste módulo e comece pelo treino guiado. Para subir a 3 BB com 0,5 BB já investido, entram mais 2,5 BB. O controle mostra o total. Depois repita no modo desafio, respondendo à pergunta objetiva antes de cada ação. Use o replay para comparar uma alternativa na mesma distribuição. Uma nova distribuição preserva as cartas que definem o cenário e varia as demais. Registre sua justificativa no caderno; acertar a leitura e respeitar as hipóteses importam mais que ganhar esta mão.",
@@ -685,10 +685,10 @@
               }
             ],
             "renderer": "remotion",
-            "rendererVersion": 2,
+            "rendererVersion": 3,
             "pronunciationVersion": "pt-BR-poker-v3-multilingual",
             "narrationHash": "c33323cd479694592103acc2d4f26934e70cb072999bcdaf56de72d19437bf26",
-            "mediaRevision": "4081a30dcc402574fa6f803124416cd6d1bdd39316f3d33beb0397890ad40289",
+            "mediaRevision": "e15c26c55b00ed70bc1693e7202ebba4463ee0f060f22e1d7e1ab65466681500",
             "bettingRuleVersion": "pineapple_draw_v6",
             "contentHash": "4c1280d395ba586fda1f70a06ff0c488a5d2ae2db713ad29d0aa8a16471a58a0"
           }
@@ -800,10 +800,10 @@
               }
             ],
             "renderer": "remotion",
-            "rendererVersion": 2,
+            "rendererVersion": 3,
             "pronunciationVersion": "pt-BR-poker-v3-multilingual",
             "narrationHash": "5b7b5c4ca908411be4f516c2024e4c05b3b3900d3932a85af731e115801c8bc0",
-            "mediaRevision": "2b4e56e3404c0442b391a7e46ceb7a566d32563b5bc16e0d7f89aa0b21d44bf6",
+            "mediaRevision": "5c8ca4dd4736742b010a5069dc32888373d67565dba0cff6066aa7f5e098552f",
             "bettingRuleVersion": "pineapple_draw_v6",
             "contentHash": "622683437706404da611e8e3ad802911ed8a30f75420d14bcc6b92fef6842c4f"
           }
@@ -918,10 +918,10 @@
               }
             ],
             "renderer": "remotion",
-            "rendererVersion": 2,
+            "rendererVersion": 3,
             "pronunciationVersion": "pt-BR-poker-v3-multilingual",
             "narrationHash": "34ffdcf1f9fb0a2d38ee27f564f3d5f89cb708c86e3790acb5279e56a9d9bec7",
-            "mediaRevision": "dee3adae6241da4e55fb0a0a1b21a0b0de3ab446adaf1b040751697bca3cf1b6",
+            "mediaRevision": "b0ada1eec3a62938a7163233a21e531d03b9bb43266577e121e173f17ae383e6",
             "bettingRuleVersion": "pineapple_draw_v6",
             "contentHash": "b6c22a0da4bcb196c721f14009a3e6d3a5cf3dd67a4e6205e7cb8caf991d05fe"
           }
@@ -983,10 +983,10 @@
               }
             ],
             "renderer": "remotion",
-            "rendererVersion": 2,
+            "rendererVersion": 3,
             "pronunciationVersion": "pt-BR-poker-v3-multilingual",
             "narrationHash": "28d2da12fee99e9b73681a5a4ae949e0cbe8dfb8bcee1ec91ccd9ffe7c99cb55",
-            "mediaRevision": "daba5b6730a9e085a84b5708136c35cffc58446feebaaa1e8838dddbe877302d",
+            "mediaRevision": "d2028820859b1450e8bbe2da826b8e70377a71101ed72f317ab1d447af00ebc8",
             "contentHash": "3ee1ee8ea9fa8fe1db96c2b54697fdf7ee6076e1e80b103cebf5c5142e5ef98e"
           },
           "handExample": {
@@ -1111,10 +1111,10 @@
               }
             ],
             "renderer": "remotion",
-            "rendererVersion": 2,
+            "rendererVersion": 3,
             "pronunciationVersion": "pt-BR-poker-v3-multilingual",
             "narrationHash": "7a4c398e8d2e4295b51aacb9c3d9f5a621f0131fcf5068ef58d1a184ddad7641",
-            "mediaRevision": "747455060ba06ca6f8b5d2777c4c367218f37641fdea5ceb114136aea71193fd",
+            "mediaRevision": "05fcbed4e37d7f7ea869c55b1597f12792d9e4a53ce82c0d3fc781d4419fc5cc",
             "contentHash": "4e594f7e35b7308c84a8df14528a1169507502e8345292550f2dc98c501195e3"
           },
           "handExample": {
@@ -1249,10 +1249,10 @@
               }
             ],
             "renderer": "remotion",
-            "rendererVersion": 2,
+            "rendererVersion": 3,
             "pronunciationVersion": "pt-BR-poker-v3-multilingual",
             "narrationHash": "1762f6647e58d31da6e269b9f77714924eb98a7a8584caeca952e7293cdcc3a2",
-            "mediaRevision": "0bde06e0e518081cbb557c537c16313dab436de0ca18829e48efdb7370401408",
+            "mediaRevision": "e65afbfa6c8f5650d7edf7b7ca6b6dae3f785ae70d11db4792453db440f37366",
             "contentHash": "929d3352d266c3b7d3c6361ffa200629930871edfd8ae1296e272260834b8120"
           },
           "body": "## Range depende do cenário\nUm range é um conjunto de mãos possíveis, podendo ter frequências diferentes. Na abertura 9-max, UTG enfrenta oito jogadores por agir; no botão, só os blinds. Isso costuma permitir mais aberturas no botão, sob hipóteses comparáveis de stacks, rake e respostas.\n\n## Posição pós-flop\nUTG fica fora de posição contra callers à sua esquerda, mas em posição contra os blinds. O botão age por último pós-flop. Não confunda a ordem pré-flop com a pós-flop.\n\n## Exercício guiado\nTexas cash 9-max, 100 BB, todos desistiram: no botão, inclua KQs na abertura do plano básico. Registre o tamanho e o que fará diante de uma 3-bet. Um quadro de ranges sem essas hipóteses é incompleto.\n\n## Aprofundamento aplicado\n### Conte combinações e frequências\nUma mão pareada possui seis combinações antes de cartas conhecidas. Uma mão não pareada suited possui quatro, e offsuit doze. O conjunto AK tem dezesseis: quatro suited mais doze offsuit. Um range com frequências mistas exige ponderar essas combinações. Abrir uma classe em metade das ocasiões não significa que cada carta individual apareceu metade das vezes. Primeiro defina quais classes entram e em que cenário.\n\n### Stack, rake e número de jogadores\nUma abertura pode receber call, raise ou folds. Stacks menores reduzem a profundidade das decisões seguintes; stacks maiores ampliam a importância de posição e de mãos capazes de formar combinações fortes. Rake e cap mudam o valor das continuações. Os treinos isolam o conceito com rake zero e stacks declarados, por isso seus resultados não são uma tabela pronta para qualquer mesa do lobby.\n\n### Construa uma pergunta estudável\nEm vez de perguntar se KQs é sempre abertura, defina posição, número de jogadores, stack efetivo e tamanho. Depois pergunte quais respostas dos blinds tornariam outra linha preferível. O artigo técnico do GTO Wizard consultado em 2026 reforça a necessidade de parametrizar esses elementos; não usamos tabelas proprietárias do fornecedor como gabarito deste treino.\n\n## Laboratório: Posição e mãos de abertura\nObjetivo: Relacionar jogadores por agir, posição e plano de abertura. Abra a mesa deste módulo e comece pelo treino guiado. A mesa didática começa com três jogadores. Ajuste o range ao número real de oponentes; não copie um chart 9-max. Depois repita no modo desafio, respondendo à pergunta objetiva antes de cada ação. Use o replay para comparar uma alternativa na mesma distribuição. Uma nova distribuição preserva as cartas que definem o cenário e varia as demais. Registre sua justificativa no caderno; acertar a leitura e respeitar as hipóteses importam mais que ganhar esta mão.",
@@ -1343,10 +1343,10 @@
               }
             ],
             "renderer": "remotion",
-            "rendererVersion": 2,
+            "rendererVersion": 3,
             "pronunciationVersion": "pt-BR-poker-v3-multilingual",
             "narrationHash": "487424c5cde582b2260913ac26f56bafd5a455d116f05f1260a4a44d24fd8903",
-            "mediaRevision": "0c3f4e8afe3d896cb64d4b846df0ba10d26a7a50c3f87d73fdab813e2345c101",
+            "mediaRevision": "19cc0f0836e35135b2ef81eaab227c34689b0510ef205080aba1f2a1d9c89691",
             "contentHash": "8ba3c88095f16ddc99acbbbed374ec75ca4475a3b662efc54038761ce656fb61"
           },
           "body": "## Limp do small blind\nQuando todos desistiram e o SB completa, o BB pode dar check se nada falta pagar, ou aumentar dentro dos limites legais. O limp pode conter mãos fracas e fortes; não identifica sozinho um jogador fraco.\n\n## Plano do exercício\nTexas cash 100 BB, blinds 0,5/1: o SB completa e tende a pagar isolamentos com mãos piores, sem muitas armadilhas. Treinamos raise com A5s, usando 3,5–4 BB como referência de tamanho. Contra outras frequências ou stacks, check pode integrar a estratégia.\n\n## Revise a hipótese\nObserve frequência de limp, fold para raise e limp-reraise antes de explorar uma tendência.\n\n## Aprofundamento aplicado\n### A opção do big blind\nCom blinds de 0,5 e 1 BB, o small blind já pagou meio blind. Ao completar mais meio, os dois jogadores têm 1 BB comprometido. O big blind não precisa pagar novamente para ver o flop: pode dar check. Aumentar para 4 BB exige mais 3 BB do big blind e oferece ao small blind a decisão de acrescentar 3 BB. Não confunda o custo adicional com o total da aposta.\n\n### O tamanho depende da resposta\nSe o rival paga aumentos com muitas mãos fracas, aumentar uma mão que joga bem contra essa faixa pode construir valor. Se ele inclui armadilhas e aumenta de volta, a avaliação muda. Um raise com A5s pode combinar força, bloqueadores e potencial de formar flush, mas não deve ser rotulado automaticamente como valor contra qualquer range de call. O perfil é uma hipótese do exercício.\n\n### Observe sem concluir cedo\nRegistre quantas vezes o rival completou, desistiu para aumento e fez limp-reraise. Amostras pequenas oscilam bastante. No simulador, o perfil é declarado para tornar o exercício reproduzível; em uma mesa real essa informação teria de ser inferida. Compare check e raise na mesma distribuição sem usar as cartas reveladas no final como justificativa retroativa.\n\n## Laboratório: O small blind completa\nObjetivo: Comparar check e isolamento após o limp. Abra a mesa deste módulo e comece pelo treino guiado. Você está no big blind. Se nada falta pagar, check é legal; o isolamento aumenta o total da aposta. Depois repita no modo desafio, respondendo à pergunta objetiva antes de cada ação. Use o replay para comparar uma alternativa na mesma distribuição. Uma nova distribuição preserva as cartas que definem o cenário e varia as demais. Registre sua justificativa no caderno; acertar a leitura e respeitar as hipóteses importam mais que ganhar esta mão.",
@@ -1444,10 +1444,10 @@
               }
             ],
             "renderer": "remotion",
-            "rendererVersion": 2,
+            "rendererVersion": 3,
             "pronunciationVersion": "pt-BR-poker-v3-multilingual",
             "narrationHash": "ca1bae7d1421695c5786812c58d762eb0fa872f7f7dce41904b042382aa3de67",
-            "mediaRevision": "92fdf42c117f54249a761f00a7862f501fb58b05d481c8209e5c5190bb626a78",
+            "mediaRevision": "47cacfccc16005231d48d4722967104c53e568d1108a5062b52b92b6a0db001c",
             "contentHash": "7e7f6b5ba62a8ced0ecd76915aaf6f2dc32df0745cfe7c19ebc677495e16ae6c"
           },
           "body": "## Valor, blefe e bloqueadores\nUma 3-bet é um aumento sobre o raise inicial. Seu range e tamanho dependem das posições, stack efetivo e respostas adversárias. AKs pode integrar a parte de valor; A5s pode aparecer como blefe em determinados cenários, mas não é uma obrigação.\n\n## Contagem de combinações\nSem cartas conhecidas, existem C(4,2)=6 combinações de AA e 4×4=16 de AK. Ao segurar um Ás, sem conhecer outras cartas dessas classes, restam C(3,2)=3 combinações de AA e 3×4=12 de AK. Reduzir combinações não prova que um blefe é lucrativo: importam também as mãos que o rival paga e as que descarta.\n\n## Exercício\nTexas cash 100 BB: CO abre 2,5 BB e o botão tem AKs. No plano de treino, usamos 3-bet por valor, com referência de 7,5–8 BB. Compare o plano com um stack de 20 BB: não transplante o tamanho automaticamente.\n\n## Aprofundamento aplicado\n### Três tamanhos diferentes\nSe o rival abre para 2,5 BB e você aumenta para 8, sua 3-bet é de 8 BB no total. O incremento sobre a abertura foi 5,5 BB. Se você não tinha fichas investidas, o custo inicial é 8 BB; se era big blind, parte já estava comprometida. A diferença importa para pot odds, stack efetivo e planejamento de respostas a uma 4-bet.\n\n### Bloqueadores têm dois lados\nSegurar um Ás reduz certas combinações fortes do adversário, mas também pode reduzir mãos que ele desistiria. Um blocker não fornece por si só a frequência de fold. Liste primeiro o range de abertura, depois quais mãos pagam e quais reaumentam. Sem essa decomposição, dizer que A5s bloqueia Ases é verdadeiro, porém insuficiente para provar que o blefe tem valor esperado positivo.\n\n### Planeje a próxima decisão\nAo escolher a 3-bet, antecipe o stack que restará se houver call. Com 100 BB, você ainda pode enfrentar várias apostas pós-flop. Com 20 BB, a relação entre pote e stack muda muito. No exercício, pratique o total legal do raise e descreva quais respostas fariam você continuar. Os bots não são um solver e uma vitória contra eles não valida automaticamente o range escolhido.\n\n## Laboratório: Reaumentar uma abertura\nObjetivo: Construir uma 3-bet e distinguir o total do incremento. Abra a mesa deste módulo e comece pelo treino guiado. A abertura adversária foi para 2,5 BB. No exercício, compare uma 3-bet de valor com apenas pagar. Depois repita no modo desafio, respondendo à pergunta objetiva antes de cada ação. Use o replay para comparar uma alternativa na mesma distribuição. Uma nova distribuição preserva as cartas que definem o cenário e varia as demais. Registre sua justificativa no caderno; acertar a leitura e respeitar as hipóteses importam mais que ganhar esta mão.",
@@ -1548,10 +1548,10 @@
               }
             ],
             "renderer": "remotion",
-            "rendererVersion": 2,
+            "rendererVersion": 3,
             "pronunciationVersion": "pt-BR-poker-v3-multilingual",
             "narrationHash": "205dce4c8e05e5a6dcbb0104f973597400cc4a0a1499fed90d5adac743198683",
-            "mediaRevision": "82f354d9736d45347419819a5964e278dfc32aadc4169bf79c80aa345fed4c95",
+            "mediaRevision": "ee9d51e5510042288bc2dc8e3c6cc9d1088e75f6f79762cf2ea18054eeb8119a",
             "contentHash": "bd164b130b58838432e14d1517b35aebf399f1cad54587b94ad4c0ee506ebea6"
           },
           "body": "## Textura e ranges\nUm flop seco oferece menos projetos diretos; um flop conectado e com duas cartas de um naipe oferece mais. A textura sozinha não determina frequência nem tamanho da c-bet: compare ranges, vantagem de nuts, posição e número de jogadores.\n\n## Exemplo guiado\nBTN abre Qs Js, BB paga, flop 9h 8h 7c e BB dá check. Você tem uma broca: um dez completa uma sequência. O board pode favorecer várias mãos do caller; treine check-back para observar uma continuação sem inflar o pote. Não há aposta para pagar: call é ilegal neste estado.\n\n## Tamanho como hipótese\n25–33% em certos boards secos é uma referência frequente de estudo, não uma regra para todo flop. Apostar maior também muda quais mãos podem continuar.\n\n## Aprofundamento aplicado\n### Vantagem de range e vantagem de nuts\nVantagem de range descreve uma comparação da distribuição de forças dos dois conjuntos de mãos. Vantagem de nuts se refere à presença relativa das combinações mais fortes. As duas coisas podem apontar em direções diferentes. Não conclua que quem abriu pré-flop sempre possui as duas vantagens. Pergunte quais pares, conectores e mãos suited poderiam chegar a esse board por cada linha.\n\n### Um exemplo de textura\nEm 9h 8h 7c, Qs Js tem uma broca: os dez completam sequência. Não é um projeto aberto com oito outs nominais. Mesmo a chegada de um dez precisa ser analisada: alguns adversários podem empatar ou fazer mãos diferentes conforme seus pares e naipes. Em um flop A72 rainbow, a textura oferece outros projetos e conecta de outra maneira com os ranges pré-flop.\n\n### Check também constrói uma estratégia\nDar check pode preservar equity, proteger parte do range de check e permitir uma decisão posterior. Apostar cobra de projetos e pode gerar folds, mas expõe a mão a check-raises. No simulador, observe o tamanho do pote que chega ao turn sob as duas linhas. A comparação serve para entender consequências, sem apresentar um único tamanho de c-bet como solução universal.\n\n## Laboratório: Board conectado\nObjetivo: Reconhecer a broca antes de apostar ou dar check. Abra a mesa deste módulo e comece pelo treino guiado. Um dez completa sequência; este flop permite diversas mãos fortes ao caller. Não há c-bet obrigatória. Depois repita no modo desafio, respondendo à pergunta objetiva antes de cada ação. Use o replay para comparar uma alternativa na mesma distribuição. Uma nova distribuição preserva as cartas que definem o cenário e varia as demais. Registre sua justificativa no caderno; acertar a leitura e respeitar as hipóteses importam mais que ganhar esta mão.",
@@ -1644,10 +1644,10 @@
               }
             ],
             "renderer": "remotion",
-            "rendererVersion": 2,
+            "rendererVersion": 3,
             "pronunciationVersion": "pt-BR-poker-v3-multilingual",
             "narrationHash": "7b7daaf79cc1db1c5560bebaffbe6e35374f993dac2a63904d854cca012f1bc8",
-            "mediaRevision": "3ccfbe6b519e1015352aeedba3da2bf8dc2e9ccbf7b7034146a73c0f285d59d1",
+            "mediaRevision": "20888fd7d9b6fea86dd28c5c47986dac4050c312f94110bf5d9752adad5e6d2b",
             "contentHash": "64295cc91a3ed18c636c108e633960f067950155cd98b46556309fe0fb527a3c"
           },
           "body": "## Responder ao check-raise\nUm check-raise pode conter valor e blefes. Compare o tamanho total a pagar, stacks, textura e range plausível do rival; top pair não exige sempre call nem sempre fold.\n\n## Modelo explícito\nNo exercício, o rival é definido como alguém que só dá check-raise grande com dois pares ou melhor e quase nunca blefa. K9 em K83 rainbow pode ser descartado contra esse modelo. Se as frequências mudarem, refaça a análise.\n\n## Float\nÉ pagar com um plano de disputar o pote em uma rodada posterior, frequentemente em posição. Exige leitura das continuações adversárias e do preço; não é pagar qualquer mão esperando um check.\n\n## Aprofundamento aplicado\n### Refaça o preço após o raise\nSuponha um pote de 10 BB, sua aposta de 3 e um aumento rival para 12. Antes da sua decisão, há 25 BB: dez do pote, três seus e doze do rival. Você já colocou três e precisa acrescentar nove. O pote após call será 34, de modo que o limiar é nove sobre trinta e quatro, aproximadamente 26,47%, sem taxas e supondo que a decisão encerre as apostas. Não use doze como custo adicional.\n\n### Força absoluta e força relativa\nTop pair pode ser uma mão forte contra um range amplo, mas fraca contra um range composto apenas por dois pares, trincas e combinações superiores. No treino de check-raise, o bot de valor só aumenta quando sua própria mão satisfaz a política declarada. Isso torna a leitura estudável. Contra um rival que também usa blefes e projetos, você teria de reconstruir a composição de continuações.\n\n### Um float precisa de plano\nPagar uma aposta pequena em posição pode preservar opções quando sua mão tem equity e o adversário abandona certas linhas futuras. Mas você não sabe se ele dará check no turn. Registre quais cartas permitem continuar e qual nova aposta tornaria o plano inadequado. Não chame de float qualquer call feito apenas por curiosidade.\n\n## Laboratório: Responder ao check-raise\nObjetivo: Recalcular o preço após a agressão adversária. Abra a mesa deste módulo e comece pelo treino guiado. O bot de valor dá check-raise com dois pares ou melhor. Uma aposta sua pode provocar essa resposta. Depois repita no modo desafio, respondendo à pergunta objetiva antes de cada ação. Use o replay para comparar uma alternativa na mesma distribuição. Uma nova distribuição preserva as cartas que definem o cenário e varia as demais. Registre sua justificativa no caderno; acertar a leitura e respeitar as hipóteses importam mais que ganhar esta mão.",
@@ -1737,10 +1737,10 @@
               }
             ],
             "renderer": "remotion",
-            "rendererVersion": 2,
+            "rendererVersion": 3,
             "pronunciationVersion": "pt-BR-poker-v3-multilingual",
             "narrationHash": "de1ff87c16d0b7ef1d9c15261b57c9765371508cc71b853aee00257c0e1c9b0b",
-            "mediaRevision": "032acb58f150c33dfa63011e2b29527e6edc2d5d4992630395092571eec1f5d1",
+            "mediaRevision": "f14c50ec981993899715ffd903bbe7c7bb192f26f3ea23df1d6dcc9d8940dcbe",
             "contentHash": "3f40af47bc23b12cfd6bec9c8b4f1bd0c1dd6a6b81bf56f269cced1cc6400869"
           },
           "body": "## Potes multiway\nPara ganhar por blefe, todos os adversários que ainda disputam precisam desistir. Frequências de defesa e valor das mãos mudam com mais jogadores; não presuma fold equity zero nem use automaticamente uma estratégia heads-up.\n\n## Set mining\nCom um par privado, a chance de o flop conter ao menos uma das duas cartas restantes desse rank é 1 − C(48,3)/C(50,3), aproximadamente 11,76%, se só as duas cartas próprias forem conhecidas. Acertar não garante vitória nem pagamento. Stack efetivo, posição, rake e risco de set maior entram na decisão. “20 vezes o call” é uma heurística, não uma prova de rentabilidade.\n\n## Exercício de valor\nEm 8h 7s 2c com 8c 8d, você tem top set. Após checks, treine bet por valor contra adversários que pagam com pares e projetos. Ajuste o tamanho às hipóteses do exercício.\n\n## Aprofundamento aplicado\n### O blefe precisa passar por todos\nCom dois adversários, ganhar imediatamente exige que ambos desistam. Se, em um modelo artificial, cada um desistisse com probabilidade de metade e os eventos fossem independentes, a chance conjunta seria um quarto. Em poker, as decisões podem ser correlacionadas e o segundo jogador observa a ação do primeiro. Portanto esse produto ilustra uma hipótese, não uma fórmula universal de fold equity multiway.\n\n### Condição mínima de pagamento\nSe você pagasse 1 BB apenas para buscar a trinca no flop, nunca ganhasse sem acertar e não tivesse custos posteriores, uma probabilidade de acerto de 11,76% exigiria ganhos líquidos médios superiores a aproximadamente 7,5 BB nos acertos para equilibrar as falhas. O modelo ignora derrotas após acertar, rake e ações futuras. Ele mostra por que a simples presença de um stack grande não garante pagamento suficiente.\n\n### Top set ainda exige planejamento\nEm 8h 7s 2c com 8c 8d, você tem top set. Pergunte quais pares e projetos pagariam uma aposta e quantas cartas podem alterar a força relativa no turn. Uma aposta por valor pode ser apropriada contra os perfis do cenário, porém o tamanho depende da continuidade desejada. Ao chegar ao showdown, se houver stacks diferentes, leia separadamente os jogadores elegíveis a cada pote.\n\n## Laboratório: Top set contra dois bots\nObjetivo: Buscar valor sem ignorar jogadores adicionais. Abra a mesa deste módulo e comece pelo treino guiado. Sua trinca é a maior possível neste flop. Pense em quais pares e projetos pagariam cada tamanho. Depois repita no modo desafio, respondendo à pergunta objetiva antes de cada ação. Use o replay para comparar uma alternativa na mesma distribuição. Uma nova distribuição preserva as cartas que definem o cenário e varia as demais. Registre sua justificativa no caderno; acertar a leitura e respeitar as hipóteses importam mais que ganhar esta mão.",
@@ -1844,10 +1844,10 @@
               }
             ],
             "renderer": "remotion",
-            "rendererVersion": 2,
+            "rendererVersion": 3,
             "pronunciationVersion": "pt-BR-poker-v3-multilingual",
             "narrationHash": "0fb18c5ee5d79cd3b732ea9f65be5359259e8187a610fe3ec43360a8c21da2bb",
-            "mediaRevision": "a28e96c66b061c5bdc4aa1b489ad00a838d0b80f60cefdd04188873ab0247b9b",
+            "mediaRevision": "d76c12e295976fbbdd3ebc7e44395c0c1c3dadbb333b02ee0eb5718da3ba627f",
             "contentHash": "090e2d0fdbcabd33b997243800640a76ca663cbac9ae305c3683d5275b989ebf"
           },
           "body": "## O segundo barril\nUma aposta no turn após apostar no flop precisa de uma razão: receber de pior, fazer melhor desistir ou combinar fold equity com possibilidade de melhorar. A iniciativa, sozinha, não é justificativa.\n\n## A carta favorece qual range?\nUm rei pode beneficiar parte do range de quem abriu, mas também melhorar o caller. Reconstrua ambos os ranges após as ações anteriores. Não transforme toda carta alta em “scare card automática”.\n\n## Exercício\nVocê tem AQ em Q83-K. Sua mão passou de top pair a segundo par. Se o objetivo declarado é controlar o pote e preservar valor de showdown após check adversário, check-back cumpre esse plano. Apostar AQ não é automaticamente um segundo barril polarizado.\n\n## Aprofundamento aplicado\n### Atualize os ranges, não só o board\nDepois de uma c-bet paga, o range do caller já não é o mesmo do pré-flop. Parte das mãos desistiu e parte continuou. A carta do turn interage com essa distribuição filtrada. Um rei pode favorecer alguns reis do agressor, mas também melhorar KQ ou outros reis do caller que estavam no modelo. A narrativa da iniciativa não substitui a enumeração das mãos plausíveis.\n\n### Aposta por valor, blefe ou proteção\nAo apostar, diga quais mãos piores pagam e quais melhores podem desistir. Negar equity a mãos com chances de melhorar pode fazer parte da razão, mas precisa ser comparado ao custo de enfrentar raises e ao valor de dar check. Uma mão intermediária pode preferir preservar showdown em algumas linhas e apostar em outras. A categoria da mão sozinha não resolve o problema.\n\n### Planeje dois tipos de river\nDepois de escolher uma aposta no turn, descreva o que fará em um river favorável e em um que complete um projeto adversário. Use stacks e pote para saber quais tamanhos ainda cabem. No replay do exercício, compare o que você sabia antes do river com o que apareceu depois; não use o resultado para reescrever sua hipótese original.\n\n## Laboratório: Quando chega uma carta maior\nObjetivo: Atualizar a força relativa e planejar o river. Abra a mesa deste módulo e comece pelo treino guiado. AQ passou a segundo par. Um rei no turn não obriga a apostar nem elimina seu valor de showdown. Depois repita no modo desafio, respondendo à pergunta objetiva antes de cada ação. Use o replay para comparar uma alternativa na mesma distribuição. Uma nova distribuição preserva as cartas que definem o cenário e varia as demais. Registre sua justificativa no caderno; acertar a leitura e respeitar as hipóteses importam mais que ganhar esta mão.",
@@ -1945,10 +1945,10 @@
               }
             ],
             "renderer": "remotion",
-            "rendererVersion": 2,
+            "rendererVersion": 3,
             "pronunciationVersion": "pt-BR-poker-v3-multilingual",
             "narrationHash": "e18c16454ed388c975de47eefa90cf6f1cd8540b1668d26548ef37eb437ec6fd",
-            "mediaRevision": "ac06be7cecb0eddc49549e916880d3973b1f2591b3aa6bd1485bea376c7cad6e",
+            "mediaRevision": "0ef1eaeb70e22b9c909edd33a94383119c01ea79e82f37b189a8c70c719a8808",
             "contentHash": "5f002a75d22a852a3465cf7ac640e175eccbb84765cebb1ffbdc0c870ce582ac"
           },
           "body": "## Pot control\nDar check pode preservar mãos de força intermediária e evitar ampliar a exposição naquela rodada. Isso não garante um showdown barato: o rival pode apostar depois.\n\n## Polarização\nUm range polarizado reúne mãos fortes para valor e blefes. Não se define apenas por apostar 75% ou mais: depende da composição do range e do contexto.\n\n## Exercício\nJh Td em Jc 8d 4c 9c tem top pair e um projeto aberto de sequência (um sete ou uma dama completam), em um board com três paus. Após check do rival, check-back é o plano de controle do exercício. Call exige uma aposta a enfrentar.\n\n## Aprofundamento aplicado\n### Relação entre stack e pote\nSPR é o stack efetivo dividido pelo pote. Se restam 60 BB efetivos e há 20 no pote, o SPR é três. Esse número ajuda a visualizar quantas apostas grandes ainda cabem, mas não ordena um all-in automaticamente. A mesma relação pode exigir estratégias diferentes conforme board, modalidade, posição e distribuição de forças.\n\n### Proteja a leitura do check\nCheck não significa sempre desistência futura. Um range de check pode incluir mãos fracas, médias e fortes. Se você presumir que todo check permite blefar sem resistência, ficará vulnerável a calls e raises. O bot de valor do treino demonstra uma dessas possibilidades: pode dar check com uma mão forte e reagir à sua aposta.\n\n### A polarização é uma composição\nUma aposta grande com apenas mãos médias não se torna polarizada por causa do tamanho. A ideia envolve uma parte forte para valor e uma parte de blefes, com proporções dependentes do modelo. Com Jh Td em Jc 8d 4c 9c, classifique top pair, projeto aberto de sequência e riscos dos três paus antes de decidir. Compare a preservação de showdown com a exposição criada por cada tamanho.\n\n## Laboratório: Controlar com mão intermediária\nObjetivo: Comparar check-back e aposta em board de três paus. Abra a mesa deste módulo e comece pelo treino guiado. Top pair e um projeto aberto de sequência coexistem com possíveis flushes. A composição do range importa mais que o nome da mão. Depois repita no modo desafio, respondendo à pergunta objetiva antes de cada ação. Use o replay para comparar uma alternativa na mesma distribuição. Uma nova distribuição preserva as cartas que definem o cenário e varia as demais. Registre sua justificativa no caderno; acertar a leitura e respeitar as hipóteses importam mais que ganhar esta mão.",
@@ -2050,10 +2050,10 @@
               }
             ],
             "renderer": "remotion",
-            "rendererVersion": 2,
+            "rendererVersion": 3,
             "pronunciationVersion": "pt-BR-poker-v3-multilingual",
             "narrationHash": "11a3ad238e30ea9150441aef288feb97978207236c5517b73a97cb4a1e80f96f",
-            "mediaRevision": "776a6f138d3f603841b085d132de496e22cc5fb2b86292726ed25c574379c30d",
+            "mediaRevision": "24c22a9edb4d2c0c64daa92b31cb009ee2017eb16a0b619bff18c201828362df",
             "contentHash": "36df6ca4486dc2ee0d5160db75c610bf5d4614eb237f92fca193b0a3ebbef5f8"
           },
           "handExample": {
@@ -2179,10 +2179,10 @@
               }
             ],
             "renderer": "remotion",
-            "rendererVersion": 2,
+            "rendererVersion": 3,
             "pronunciationVersion": "pt-BR-poker-v3-multilingual",
             "narrationHash": "28ce9e3fe1295205d6aec11ced513c34334c6f8bf2e813c34e469a3bc4664a51",
-            "mediaRevision": "92f05ee6f24856b5b349b543f79c1614f256af9995f9867fa0b9b08842ad057a",
+            "mediaRevision": "0ae76b7161e767cd3a564018c00ee52db823043f4699ff6dbb43e4f89aaf0273",
             "contentHash": "d2d0fe63b7971df32178486f2fe2544a58a224bd7cc5aae8ca75138deac22fe4"
           },
           "body": "## Valor no river\nUma aposta por valor busca ser paga por mãos piores. Thin value descreve uma margem menor contra o range que paga. Ser forte contra o range inteiro do rival não basta: compare com a parte que continuará.\n\n## Exemplo com hipótese\nAJ em A9427 rainbow, rival dá check e sabemos, para este exercício, que pagará uma aposta pequena com vários Ases menores. Treinamos bet por valor. Se ele só pagar mãos melhores, a conclusão muda.\n\n## Ações legais\nApós check, você pode dar check ou bet. Diante de aposta, as opções passam a fold, call ou raise, respeitando stacks e regras da mesa.\n\n## Aprofundamento aplicado\n### O range que paga é o relevante\nSuponha que o rival chegue ao river com muitos pares fracos, mas desista de todos diante de uma aposta grande. A força da sua mão contra o conjunto inicial não prova que a aposta grande seja por valor. Você precisa identificar mãos piores que continuem. Uma aposta pequena pode receber calls mais amplos; também oferece ao rival a opção de aumentar.\n\n### Compare com dar check\nO valor incremental de apostar deve ser comparado ao que aconteceria ao dar check. Se você já venceria o showdown contra uma mão fraca que sempre desiste para a aposta, o fold dessa mão não acrescenta o pagamento desejado. Em contrapartida, receber de mãos piores aumenta o ganho, e pagar raises de mãos melhores aumenta o custo. Não julgue uma value bet apenas pela ocorrência de um call.\n\n### Exercício controlado\nAJ em A9427 tem top pair com valete. O cenário fixa um pagador com um Ás menor para estudar recebimento de valor. Isso é uma condição didática, não uma leitura garantida sobre usuários reais. Repita a mão com tamanhos distintos e registre em que ponto a política do bot deixa de continuar. Depois descreva por que uma única amostra não estima um range de população.\n\n## Laboratório: Receber de mãos piores\nObjetivo: Escolher valor fino de acordo com o perfil que paga. Abra a mesa deste módulo e comece pelo treino guiado. O bot pagador continua com pares a preços moderados. A hipótese de receber de pior precisa sustentar sua aposta. Depois repita no modo desafio, respondendo à pergunta objetiva antes de cada ação. Use o replay para comparar uma alternativa na mesma distribuição. Uma nova distribuição preserva as cartas que definem o cenário e varia as demais. Registre sua justificativa no caderno; acertar a leitura e respeitar as hipóteses importam mais que ganhar esta mão.",
@@ -2277,10 +2277,10 @@
               }
             ],
             "renderer": "remotion",
-            "rendererVersion": 2,
+            "rendererVersion": 3,
             "pronunciationVersion": "pt-BR-poker-v3-multilingual",
             "narrationHash": "358083be827073fd9b1e1092cd1d1c69f60fcb4cf149f22dedcb87f3f3d2d604",
-            "mediaRevision": "a4471cbb6b8ee8be0039c33f619b57f366b3cb8a0f7e460d72ffc65c0721fc0f",
+            "mediaRevision": "b07eea60ded8aaf961838d4be44b422311e698cf3dd217d9b07b7ac5fb688bf0",
             "contentHash": "6285c7083cfb283e92e6579dcfa42204f9758c7fd62d866fd2f3d26d9bb3a76d"
           },
           "body": "## Bluff-catcher\nÉ uma mão que vence os blefes considerados e perde para as mãos de valor consideradas. A categoria depende do range: um overpair nem sempre é um bluff-catcher adequado.\n\n## Preço e frequência\nRiver heads-up, pote 20 BB antes da aposta, rival aposta 20: pagar custa 20 para um pote final de 60, limiar de 33,33%. Se você vence todos os blefes e perde para todo valor, sem empates nem rake, precisa de mais de um terço de blefes no range de aposta para EV positivo.\n\n## Blockers\nAvalie quais combinações suas cartas removem. Em JT529, AA não bloqueia KQ, a sequência máxima. Uma carta pode remover blefes e piorar um call; “ter blocker” não é razão suficiente.\n\n## Aprofundamento aplicado\n### Derive o limite dos blefes\nCom pote de 20 BB e aposta rival de 20, você acrescenta 20 a um pote que terminará em 60. Se sua mão perde para todo valor e ganha de todo blefe, sem empates, precisa vencer mais de um terço das vezes para o call ter expectativa positiva. No limite de um terço, a expectativa é zero. A frequência relevante é a proporção de blefes dentro do range que apostou, e não dentro de todas as mãos que o rival recebeu.\n\n### MDF responde a outra pergunta\nEm um modelo simplificado de river, a frequência mínima de defesa P dividido por P mais B torna um blefe sem equity indiferente, considerando uma resposta adequada do range e as demais hipóteses. Para uma aposta do pote, o valor é 50%. Isso não ordena pagar metade das suas mãos contra qualquer pessoa: um range sem blefes pode tornar muitos calls ruins. Pot odds avaliam o preço de uma mão; MDF é uma referência de defesa de range em um modelo.\n\n### Conte o que foi removido\nEm JT529, KQ forma sequência até rei. AA não remove reis nem damas dessa combinação. Se você tivesse uma dama, removeria algumas combinações de KQ, mas também poderia retirar blefes com dama. Liste valor e blefes antes de atribuir um efeito favorável ao blocker. No desafio, faça a conta do preço sem ver a dica e explique a hipótese necessária para pagar.\n\n## Laboratório: Pagar pelo motivo certo\nObjetivo: Calcular o preço e identificar o que AA bloqueia. Abra a mesa deste módulo e comece pelo treino guiado. AA não bloqueia KQ. Não use a força absoluta do overpair para inventar a frequência de blefes. Depois repita no modo desafio, respondendo à pergunta objetiva antes de cada ação. Use o replay para comparar uma alternativa na mesma distribuição. Uma nova distribuição preserva as cartas que definem o cenário e varia as demais. Registre sua justificativa no caderno; acertar a leitura e respeitar as hipóteses importam mais que ganhar esta mão.",
@@ -2379,10 +2379,10 @@
               }
             ],
             "renderer": "remotion",
-            "rendererVersion": 2,
+            "rendererVersion": 3,
             "pronunciationVersion": "pt-BR-poker-v3-multilingual",
             "narrationHash": "d26ee50fac89b45d7d6ca1f77df407335b37dc9d9fcc05f549c882ae6fccf1a5",
-            "mediaRevision": "93863e62c35397d32f88efea3aef65dc0ccc0df11f3d0fd4e4c059e80a2d39b6",
+            "mediaRevision": "a92665494eb69e6c5fc73bb770d05b7e3bc000d4dd5e81f26159dedeb56054a7",
             "contentHash": "82c3173b8df52f94886ca4e43434d8f0fc015dcfaccd79536f4e872f03847967"
           },
           "body": "## Overbet\nUma aposta maior que o pote pode integrar uma estratégia polarizada quando ranges e stacks sustentam valor forte e blefes apropriados. Não maximiza retorno em qualquer cenário; o rival pode responder com folds e raises.\n\n## Blocking bet\nUma aposta pequena fora de posição pode buscar valor fino ou induzir certas respostas. Ela não fixa o preço do showdown: o adversário continua podendo aumentar.\n\n## Primeiro classifique a mão\nJh Th no board 9h 8h 7c 2d Ah forma flush A-J-T-9-8, não apenas sequência. Também não é nut flush: Kh Qh forma um flush maior. Uma categoria errada contamina todo o plano de aposta.\n\n## Aprofundamento aplicado\n### O preço de uma overbet\nCom pote de 100 e aposta de 150, um call custa 150 para um total de 400: o limiar é 37,5%, sem taxas e sem futuras apostas. Quanto maior a aposta em relação ao pote, maior a equidade exigida para pagar nesse modelo e maior o risco financeiro do blefe. Um blefe puro que perde sempre ao ser pago precisa de folds acima de 150 dividido por 250, ou 60%, nesse modelo.\n\n### Uma aposta pequena não fecha a ação\nA blocking bet pode buscar pagamento de pior ou influenciar respostas, mas o rival pode aumentar. Se você aposta pequeno sem plano contra raise, apenas transfere a dificuldade para a próxima decisão. Registre antes se sua mão pretende pagar, desistir ou aumentar de volta contra diferentes tamanhos e ranges.\n\n### Não confunda força com invulnerabilidade\nJh Th em 9h 8h 7c 2d Ah forma flush de Ás, valete, dez, nove e oito. Kh Qh permite flush de Ás, rei, dama, nove e oito, que é maior. Portanto sua mão não é o nut flush. A leitura correta é o ponto de partida; escolher uma overbet ainda exige justificar quais mãos piores pagarão e quais melhores poderiam continuar ou aumentar.\n\n## Laboratório: Identifique o flush antes do sizing\nObjetivo: Reconhecer o flush e comparar diferentes tamanhos. Abra a mesa deste módulo e comece pelo treino guiado. Você tem flush A-J-T-9-8. Um adversário com Kh Qh tem um flush maior; sua mão não é o nuts. Depois repita no modo desafio, respondendo à pergunta objetiva antes de cada ação. Use o replay para comparar uma alternativa na mesma distribuição. Uma nova distribuição preserva as cartas que definem o cenário e varia as demais. Registre sua justificativa no caderno; acertar a leitura e respeitar as hipóteses importam mais que ganhar esta mão.",
@@ -2485,10 +2485,10 @@
               }
             ],
             "renderer": "remotion",
-            "rendererVersion": 2,
+            "rendererVersion": 3,
             "pronunciationVersion": "pt-BR-poker-v3-multilingual",
             "narrationHash": "5c8f761a4cbdb84ae997e009d31f93eaa34d10baf6ab4628bb4e0457a4de483b",
-            "mediaRevision": "212e3e336aab27213dbbd5a052f59df058df8728fa63390305432fbf2d980826",
+            "mediaRevision": "b2debe47c97efa2195dd009e8532fe84a7d660dd38eeedb1a85a0469107d2c04",
             "contentHash": "139c12cc83b549050af72c1bd9730ba076bd8e741011bd0ef19196493124e335"
           },
           "body": "## Valor esperado\nEV é a média ponderada dos resultados de um modelo. Para um call final, sem rake, EV=equity×pote final−custo do call. EV positivo não garante lucro em mil mãos nem em qualquer sequência finita.\n\n## Fold equity e semi-blefe\nUma aposta com projeto pode ganhar quando todos desistem ou no showdown. Ter duas formas de ganhar não prova que apostar é lucrativo. Considere frequência de folds, range que paga, tamanho, raises e futuras apostas.\n\n## Modelo simplificado\nSe o pote inicial é P, sua aposta é B, todos desistem com frequência F e, quando há um call, sua equity é e, sem raises, apostas posteriores ou rake: EV=F×P+(1−F)×[e×(P+2B)−B]. As hipóteses fazem parte da fórmula.\n\n## Exercício\nP=10, B=5, F=0, e=20%: EV=0,2×20−5=−1. Um projeto pode ter EV negativo se ninguém desiste e a equity não cobre o preço.\n\n## Aprofundamento aplicado\n### Derive as parcelas do modelo\nSe todos desistem, você ganha o pote que já existia. Se há um call e não existem outras ações, o pote final inclui sua aposta e a aposta que o rival igualou. Multiplique sua parcela esperada por esse pote e desconte seu investimento. Só então pondere o ramo de fold e o ramo de call. Se houver raise, mais de um caller ou novas streets, a árvore precisa ganhar esses ramos.\n\n### Compare duas hipóteses\nCom pote 10, aposta 5 e equity de 20% quando pago, o ramo de call vale menos 1. Se todos desistem 30% das vezes, o modelo resulta em 0,30 vezes 10 mais 0,70 vezes menos 1: 2,3 BB. Se ninguém desiste, vale menos 1. A mudança veio da hipótese de resposta, não de uma garantia embutida nas cartas. Não transporte esses 30% para o perfil do bot sem medição ou definição.\n\n### Margem e incerteza\nPequenas diferenças de EV podem desaparecer quando você altera rake, ranges ou frequências. Registre quais parâmetros mudariam sua decisão. Em uma sessão curta, a soma observada pode se afastar bastante da média prevista. O treino avalia contas e leituras no contexto declarado, e não premia a perseguição de resultados positivos.\n\n## Laboratório: Preço, hipótese e resultado\nObjetivo: Separar a conta exata do preço de uma hipótese de equity. Abra a mesa deste módulo e comece pelo treino guiado. A tela informa o preço. A equity depende do range; o resultado desta mão não prova a rentabilidade do call. Depois repita no modo desafio, respondendo à pergunta objetiva antes de cada ação. Use o replay para comparar uma alternativa na mesma distribuição. Uma nova distribuição preserva as cartas que definem o cenário e varia as demais. Registre sua justificativa no caderno; acertar a leitura e respeitar as hipóteses importam mais que ganhar esta mão.",
@@ -2576,10 +2576,10 @@
               }
             ],
             "renderer": "remotion",
-            "rendererVersion": 2,
+            "rendererVersion": 3,
             "pronunciationVersion": "pt-BR-poker-v3-multilingual",
             "narrationHash": "ac8d2722e3af7db7635d1f11f1923501b0ff3b466a4c34754709b4382c1f4605",
-            "mediaRevision": "5c3ad272bd2adddae0d5324cd881c50a0a36383ee683bbd8cc408a4c445ff78d",
+            "mediaRevision": "84656a38d3476d73eb6a2ec313f25f2f7cbc6725809812e9d4fba4e0eb99c55a",
             "contentHash": "ff6e867684dba928b3bb94582e0b2624fd5b0b8a741980e1b29f36ac8acac10b"
           },
           "body": "## Variância e orçamento\nEm cem situações independentes com 80% de chance de vitória, a média esperada é oitenta vitórias, não uma contagem garantida. Sequências desfavoráveis podem acontecer. Nenhuma quantidade fixa de buy-ins garante segurança, principalmente se a estratégia tiver expectativa negativa.\n\n## Limites pessoais\nSepare um orçamento que possa perder sem afetar despesas essenciais. Defina tempo e limite de perda antes de jogar. Pare ao atingir o limite; não aumente apostas para recuperar. Play Money permite praticar sem depósito. Recomendações como 30–50 buy-ins são heurísticas de determinadas situações de cash, não regra universal para variantes, torneios ou jogadores.\n\n## Decisão após perdas\nReduzir a exposição ou interromper a sessão são escolhas válidas. A necessidade de recuperar não é uma justificativa técnica. Consulte as ferramentas de limites e autoexclusão da plataforma quando necessário.\n\n## Pesquisa sobre tilt\nPalomäki e colaboradores analisaram narrativas de 60 jogadores finlandeses, associando indignação e perseguição de perdas em relatos. É evidência qualitativa, não prova causal nem tratamento. Nosso exercício é registrar estado emocional e decidir limites antes da sessão.\n\n## Aprofundamento aplicado\n### Defina o que pode ser perdido\nO orçamento de jogo deve ser separado de despesas essenciais, crédito e valores de terceiros. Um limite não é uma meta de perda: é uma barreira para encerrar a exposição. Defina também um horário de término. Esses limites têm função prática mesmo quando você acredita estar jogando bem, porque cansaço e pressão podem modificar decisões. Para estudar o curso, o simulador não exige saldo nem depósito.\n\n### Uma sessão de treino com começo e fim\nAntes de abrir a mesa, escreva: vou praticar este objetivo por um número limitado de mãos ou por este tempo. Ao finalizar, conte quais decisões conseguiu explicar. Se estiver repetindo apostas para recuperar fichas perdidas, encerre e reveja o registro depois. As fichas não têm valor, mas o hábito de respeitar o plano faz parte do exercício.\n\n### Não converta exemplos em garantias\nTer oitenta por cento de chance em um modelo não impede uma sequência de derrotas. Tampouco um número fixo de buy-ins elimina risco. Banca depende de variância, expectativa, formato e tolerância pessoal, que podem ser desconhecidos. Use as ferramentas de limites e autoexclusão da plataforma quando precisar restringir a atividade; uma aula de estratégia não substitui apoio apropriado para dificuldades com jogo.\n\n## Laboratório: Uma sessão com limite\nObjetivo: Decidir uma duração e um limite de treino antes de iniciar. Abra a mesa deste módulo e comece pelo treino guiado. Registre no caderno o limite da sessão. Ao atingi-lo, use Encerrar treino; não aumente o stack para recuperar. Depois repita no modo desafio, respondendo à pergunta objetiva antes de cada ação. Use o replay para comparar uma alternativa na mesma distribuição. Uma nova distribuição preserva as cartas que definem o cenário e varia as demais. Registre sua justificativa no caderno; acertar a leitura e respeitar as hipóteses importam mais que ganhar esta mão.",
@@ -2664,10 +2664,10 @@
               }
             ],
             "renderer": "remotion",
-            "rendererVersion": 2,
+            "rendererVersion": 3,
             "pronunciationVersion": "pt-BR-poker-v3-multilingual",
             "narrationHash": "293586318d1699e1e091f5f05369df1d11498bc05403bda4460b1944094e8f12",
-            "mediaRevision": "3c3aaf133a40320200396051993f049e21254d622f81e3123804aeb67b45a0ed",
+            "mediaRevision": "c11d9adfd98e6ec33488db7954a7f6450817a6bef6abd8d9afe09ccb0df46b90",
             "contentHash": "3f49c4834d43e9454df6add6fc024b0ab405de916dccf919caef287de3e18cf7"
           },
           "body": "## Método de revisão\n1. Identifique a modalidade e as regras de formação da mão.\n2. Registre fase, posição, stacks, ações e informações disponíveis.\n3. Defina ranges ou hipóteses; não atribua equity sem um modelo.\n4. Compare ações legais, preço e possíveis continuações.\n5. Respeite orçamento e tempo; avalie a decisão separadamente do resultado.\n\n## Prática distribuída\nResponda aos exercícios antes de abrir as explicações. Volte em outra sessão e explique o raciocínio com suas próprias palavras. Dunlosky e colaboradores classificam testes de prática e estudo distribuído como técnicas de alta utilidade em uma revisão educacional; ela não mediu ganhos financeiros neste curso.\n\n## Pratique e revise\nAs mesas de cada módulo oferecem treino guiado, desafio e prática variada, com bots e replay. Uma nota neste curso é registro de estudo, não certificação profissional ou prova de domínio estratégico.\n\n## Aprofundamento aplicado\n### Revise em duas passagens\nNa primeira passagem, esconda o resultado e reconstrua a informação disponível: modalidade, cartas próprias, board, posições, stacks e ações. Escreva pelo menos duas alternativas legais e a condição que faria preferir cada uma. Na segunda passagem, veja a continuação e identifique o que foi resultado aleatório, mudança de informação ou falha no raciocínio. Essa separação reduz a tendência de chamar toda vitória de boa decisão.\n\n### Use os quatro jogos como teste de regras\nNo Hold’em, pergunte se o board pode jogar sozinho. No Short Deck, refaça universo e ranking. No Omaha, confirme duas privadas entre quatro. No Brazilian Pineapple, decida a troca na sua vez, antes de agir, no flop e no turn; no turn, depois da troca, escolha as duas privadas que ficam. Só depois de acertar essas bases avance para preço, ranges e tamanhos.\n\n### Um ciclo de aprendizagem\nAssista ao capítulo, resolva o exemplo sem ajuda e jogue o cenário correspondente. Salve a justificativa e volte em outra sessão no modo desafio. Se errar o preço ou a formação da mão, refaça a conta antes de aumentar a dificuldade. O registro de estudo mostra tentativas e respostas objetivas; ele não certifica habilidade profissional nem prevê lucro contra pessoas.\n\n## Laboratório: Explique a decisão antes do river\nObjetivo: Registrar informação, alternativas e justificativa em cada decisão. Abra a mesa deste módulo e comece pelo treino guiado. Use o modo desafio e escreva sua justificativa. Depois reveja a mesma distribuição com outra linha. Depois repita no modo desafio, respondendo à pergunta objetiva antes de cada ação. Use o replay para comparar uma alternativa na mesma distribuição. Uma nova distribuição preserva as cartas que definem o cenário e varia as demais. Registre sua justificativa no caderno; acertar a leitura e respeitar as hipóteses importam mais que ganhar esta mão.",
@@ -2765,10 +2765,10 @@
               }
             ],
             "renderer": "remotion",
-            "rendererVersion": 2,
+            "rendererVersion": 3,
             "pronunciationVersion": "pt-BR-poker-v3-multilingual",
             "narrationHash": "023a068dcdcd9e7a30381b70f39b5a5fa7ba71895fe5820db147e26c72a31e76",
-            "mediaRevision": "093568c5b8107346e0707ec0b8dec6d47d56ea53fad723cb14bab98a65f11620",
+            "mediaRevision": "7d8e979ea6298f0bf927765fc933ce5a07d3978f1e4c851abfc27a78791ba34e",
             "contentHash": "6f0bf3ac51c89dec17d8482440a46da8c850b28b40696b23fe3cf12057ff7bb0"
           },
           "handExample": {
@@ -2889,10 +2889,10 @@
               }
             ],
             "renderer": "remotion",
-            "rendererVersion": 2,
+            "rendererVersion": 3,
             "pronunciationVersion": "pt-BR-poker-v3-multilingual",
             "narrationHash": "cf682a18c12368c2dbcd3c3bf6182403427bcceebd8f87cbd59d6238ee1258cd",
-            "mediaRevision": "a3d856ef18bf540f6cffb185cdf7bce0dfda07bca0cd1bd097a68c1c532f4e24",
+            "mediaRevision": "baa6bcbfbcb6ec2efccf49b9fba92ea522fa8613e263cd88ed36d908910fd11c",
             "contentHash": "9c1e5f6c79055b3eb77d5710f823fbd0522df50e07dc39cc788147b87d99e3dc"
           },
           "body": "## Um relato publicado em 1844\n\nNa parte II, página 94, Joe Cowell descreve uma partida de poker em um barco: cartas escondidas, apostas e desistências. Ele já coloca o Ás no topo dos valores. É uma memória autobiográfica publicada depois dos acontecimentos, não uma certidão de nascimento do jogo.\n\n## Cuidado com datas absolutas\n\nEsta aula não atribui a invenção do poker ou do blefe a 1829. Também não afirma uma origem comprovada do Hold’em em 1925 nem uma mudança do valor do Ás em 1967. Essas afirmações do material anterior não tinham sustentação nas fontes consultadas.\n\n## 1970 e 1971: formatos diferentes\n\nSegundo a WSOP, Johnny Moss foi escolhido por voto em 1970 e venceu o torneio em 1971. Preservar essa diferença ajuda a entender a evolução da competição.\n\n## Omaha antes dos cassinos: relatos, não certidões\n\nBob Ciaffone recorda ter jogado no Michigan, nos anos 1970, uma variante chamada **two by three**, com comunitárias expostas uma a uma. Em 1982, encontrou Omaha no Golden Nugget de Las Vegas, promovido por Robert Turner e Gwen, de Seattle. Seu relato de 2007 também registra nomes regionais como nine-card.\n\n## 1982: Turner, Gwen e Bill Boyd\n\nEm memória publicada em 2014, Turner descreve a participação de Gwen e de Bill Boyd, responsável pela sala do Golden Nugget, na oferta do jogo de quatro cartas. Boyd o divulgou como **Nugget Hold’em**. Esse marco ajuda a documentar a difusão em cassinos; não determina a primeira partida da história.\n\n## O nome não comprova origem em Nebraska\n\nNa entrevista de janeiro de 2014, Turner disse não conhecer uma ligação do nome com Nebraska. Lembrou, com incerteza, um frequentador de Omaha. Isso não sustenta a afirmação de que a modalidade recebeu o nome porque nasceu naquela cidade. **A origem exata do nome permanece incerta nas fontes consultadas.**\n\n## 1983–1984: Omaha entra na WSOP\n\nA retrospectiva de Chad Holloway registra a estreia do **Limit Omaha em 1983**, com vitória de David Sklansky. Um relatório oficial da WSOP situa a primeira presença de **Pot-Limit Omaha em 1984**, com dois eventos. São formatos e marcos diferentes; não trocar essas datas.\n\n## O que muda entre os formatos\n\nNo Omaha 4, a identidade mecânica é receber quatro privadas e formar a mão com **exatamente duas privadas e três comunitárias**. Limit e pot-limit descrevem limites de aposta; high e hi-lo descrevem a disputa do pote. Esses nomes não são intercambiáveis. A modalidade da ZT segue suas regras próprias de Omaha 4; conhecer a história de outros formatos não os torna disponíveis na plataforma.\n\n## Da mesa à pesquisa: um modelo de 2015\n\nKenneth Ho estudou Omaha Hi-Lo em uma dissertação da Harvard Extension School. O modelo restringe a partida a dois jogadores e às escolhas all-in ou desistir. É um exemplo de pesquisa computacional com regras delimitadas, não uma solução de todo Omaha nem uma fonte para a origem do nome.\n\n## Como avaliar as fontes\n\nTestemunhos retrospectivos ajudam a reconstruir a circulação do jogo, mas podem divergir. Turner e Ciaffone diferem em detalhes da passagem para pot-limit. Registros de torneios documentam um evento; modelos matemáticos estudam decisões sob hipóteses. Nenhuma dessas evidências permite transformar popularização em prova de invenção ou prometer potes maiores em toda mão.\n\n## 2003: uma vitória de grande repercussão\n\nChris Moneymaker venceu o Main Event após se classificar em um satélite online. A organizadora associa sua vitória à expansão do público. Um caso excepcional não estima a chance de vitória nem o retorno financeiro de um iniciante.",
@@ -2998,10 +2998,10 @@
               }
             ],
             "renderer": "remotion",
-            "rendererVersion": 2,
+            "rendererVersion": 3,
             "pronunciationVersion": "pt-BR-poker-v3-multilingual",
             "narrationHash": "c640113c495ae16c9e7b1953678397e113be73c2c470b685f20a990d7bc23788",
-            "mediaRevision": "3b051526e447e4ab1bf072fcae93b2b04dead5aa08a468101853b1ff2b5bd9e2",
+            "mediaRevision": "7326eaed424444edf0b219736e07aa8e29b6ab6419d65005bf072644c1316c81",
             "contentHash": "4e4c40ccadbc8b354ea2accb712d470218d8ad56f72b0ea25aafbfabebf9e8b0"
           },
           "body": "## Leia o feito junto com o contexto\n\nJohnny Moss foi eleito campeão da WSOP em 1970 e venceu o torneio de 1971. Moneymaker marcou a expansão do público em 2003. Alexandre Gomes conquistou o primeiro bracelete brasileiro em 2008, conforme registro retrospectivo da WSOP.\n\n## A ciência também precisa de contexto\n\nBowling e colaboradores publicaram em 2015 um resultado para heads-up limit Hold’em: uma solução essencialmente fraca daquele jogo. Isso não significa resolver no-limit, mesas com mais jogadores ou ganhar toda mão. Consulte o resumo acadêmico nas fontes.\n\n## Resultado e processo\n\nUma vitória isolada não revela todo o processo de decisão. No exercício da Academy, registre as informações disponíveis, as alternativas consideradas e a justificativa da escolha. Essa é uma proposta de estudo; não é uma afirmação sobre a rotina pessoal dos campeões.",

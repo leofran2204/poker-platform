@@ -1,6 +1,7 @@
 import React from "react";
 import { T, UI } from "../theme";
 import { SuitIcon } from "./Card";
+import { TableSlot, useStage } from "./Stage3D";
 
 // Grão do couro: ruído fractal do próprio navegador do render, sem imagem externa.
 const LEATHER_GRAIN = `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.32 0 0 0 0 0.22 0 0 0 0 0.04 0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>")`;
@@ -88,7 +89,10 @@ const Tufts: React.FC<{ width: number; height: number }> = ({ width, height }) =
 };
 
 /** Mesa oval de cassino: borda estofada de couro dourado com capitonê e pesponto duplo (pedido do dono em 01/12/2026), feltro e linha dourada interna. */
-export const Table: React.FC<{ x: number; y: number; width: number; height: number; opacity?: number }> = ({
+export const Table: React.FC<{ x: number; y: number; width: number; height: number; opacity?: number }> = (props) =>
+  useStage() ? <TableSlot x={props.x} y={props.y} width={props.width} height={props.height} /> : <FlatTable {...props} />;
+
+const FlatTable: React.FC<{ x: number; y: number; width: number; height: number; opacity?: number }> = ({
   x,
   y,
   width,

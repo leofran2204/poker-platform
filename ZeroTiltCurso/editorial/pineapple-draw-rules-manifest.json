@@ -3,7 +3,7 @@
   "filename": "zt-pineapple-draw-rules-v1",
   "title": "Brazilian Pineapple — Regras na prática",
   "renderer": "remotion",
-  "rendererVersion": 2,
+  "rendererVersion": 3,
   "composition": "PineappleDrawRules",
   "script": "src/data/pineapple-draw-rules.json",
   "scriptHash": "35fcdd065f26183de3c23d52e0456a8d467076dd7250ed05549765ca3ae5d260",
@@ -12,7 +12,7 @@
   "width": 1920,
   "height": 1080,
   "fps": 30,
-  "bytes": 92556707,
+  "bytes": 72847310,
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
@@ -71,11 +71,11 @@
       "title": "Recapitule e pratique"
     }
   ],
-  "sha256": "37a8662edb5f926e9e68ccb4964f4d5b927a4d3403fe8f01daa8d35c486e5d5b",
+  "sha256": "e3dd45f2716806a277d6473abb437ccc5dda0bbe55172239a57f06cf300871b7",
   "assetHashes": {
-    "mp4": "37a8662edb5f926e9e68ccb4964f4d5b927a4d3403fe8f01daa8d35c486e5d5b",
+    "mp4": "e3dd45f2716806a277d6473abb437ccc5dda0bbe55172239a57f06cf300871b7",
     "vtt": "1c04362a2bf4af28db513ad247eea27e05c2ad7bbb6418b8cb914bdccd297d54",
-    "webp": "aeed151d891ba8814375aa43dcb724a553d3aa1e5f0f4875b1a2907358ef80c4"
+    "webp": "9ab2ac1149d167a2c8e87bfd2296ca572789e906811eae229927f0b55da0c446"
   },
-  "mediaRevision": "cb51a39a831cc57b0bfcdf31f65c9c9bb1eef2ead11d4829c4e3eea42b532e3a"
+  "mediaRevision": "546982add9d81c1aa8d85a3e6a197d0ebd54d5d0998bb7e1eb32ab756942ec26"
 }

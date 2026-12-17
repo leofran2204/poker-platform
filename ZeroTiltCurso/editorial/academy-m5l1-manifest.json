@@ -4,7 +4,7 @@
   "filename": "zt-academy-m5l1-v4",
   "title": "Aula m5l1 — Texas Hold'em Short Deck: 36 cartas",
   "renderer": "remotion",
-  "rendererVersion": 2,
+  "rendererVersion": 3,
   "composition": "AcademyM5L1",
   "script": "src/data/academy-m5l1.json",
   "scriptHash": "b5d37c146d4c39758f172e97853583d2f355b50c69bdf11671fd8cf065e7b355",
@@ -12,7 +12,7 @@
   "width": 1920,
   "height": 1080,
   "fps": 30,
-  "bytes": 15298817,
+  "bytes": 14374262,
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
@@ -55,11 +55,11 @@
       "title": "Fechamento"
     }
   ],
-  "sha256": "b1629a219c475277dc209844283e15740e4c55acf630b097696d07231564cf6a",
+  "sha256": "bdb7cf3092a00a1b7b8cc568d5389ed688c645145baee7801900a4322a40ad90",
   "assetHashes": {
-    "mp4": "b1629a219c475277dc209844283e15740e4c55acf630b097696d07231564cf6a",
+    "mp4": "bdb7cf3092a00a1b7b8cc568d5389ed688c645145baee7801900a4322a40ad90",
     "vtt": "5549314234b20a966152cb1e7d8667d16b840c1d6921a72dd6eef047271afe9e",
-    "webp": "a26c820e54219bff7493fbe20667bfd87a65234d12614fd19ab7312c04cf5093"
+    "webp": "636a5a460d6860778318eef284741d247f5f07e0b50a9c331b165a82041ae909"
   },
-  "mediaRevision": "daba5b6730a9e085a84b5708136c35cffc58446feebaaa1e8838dddbe877302d"
+  "mediaRevision": "d2028820859b1450e8bbe2da826b8e70377a71101ed72f317ab1d447af00ebc8"
 }

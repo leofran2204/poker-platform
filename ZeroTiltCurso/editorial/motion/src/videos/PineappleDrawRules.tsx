@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import { Card } from "../components/Card";
 import { ChipStack, Pot } from "../components/Chips";
-import { Sfx, SpadeMark } from "../components/Frame";
+import { Sfx, BrandMark } from "../components/Frame";
 import { Seat, Table } from "../components/Table";
 import { Body, Headline, Kicker, Panel, Pill, Stamp } from "../components/Text";
 import { fichas, CLAMP, glide, pop, ramp, rise } from "../lib/anim";
@@ -103,7 +103,7 @@ const Intro: React.FC<SceneProps> = (props) => {
   const size = title.length <= 16 ? 150 : title.length <= 26 ? 124 : 104;
   return (
     <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "column", gap: 18 }}>
-      <SpadeMark size={120} draw={ramp(frame, 0, 40)} />
+      <BrandMark size={120} draw={ramp(frame, 0, 40)} />
       <Kicker at={6}>{visual.kicker ?? "Zero Tilt Academy · regras completas"}</Kicker>
       <div
         style={{
@@ -763,7 +763,7 @@ const Outro: React.FC<SceneProps> = (props) => {
   const visual = visualOf(props);
   return (
     <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "column", gap: 26 }}>
-      <SpadeMark size={220} draw={ramp(frame, 0, 50)} withText />
+      <BrandMark size={170} draw={ramp(frame, 0, 50)} />
       <Headline text="Estude. Jogue. Sem tilt." at={14} size={78} accent={["tilt."]} style={{ justifyContent: "center" }} />
       <div style={{ display: "flex", gap: 20 }}>
         {(visual.lines ?? []).map((line, i) => (

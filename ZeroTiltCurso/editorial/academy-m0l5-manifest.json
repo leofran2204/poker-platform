@@ -4,7 +4,7 @@
   "filename": "zt-academy-m0l5-v4",
   "title": "Aula m0l5 — Suas primeiras decisões e posições",
   "renderer": "remotion",
-  "rendererVersion": 2,
+  "rendererVersion": 3,
   "composition": "AcademyM0L5",
   "script": "src/data/academy-m0l5.json",
   "scriptHash": "3fb1d5ef3c5c2266386318d5abf34bf6417202f4348ee41b14fa369e51a41529",
@@ -12,7 +12,7 @@
   "width": 1920,
   "height": 1080,
   "fps": 30,
-  "bytes": 17007565,
+  "bytes": 15713063,
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
@@ -59,11 +59,11 @@
       "title": "Fechamento"
     }
   ],
-  "sha256": "01f8278641cf1e95e7d46c0b4db25b0c53c678870c47c419466b047f9305fb01",
+  "sha256": "b4647e60a7ccf2e19887630b43753da284074603b754dc4bd707f189a1c4d3dd",
   "assetHashes": {
-    "mp4": "01f8278641cf1e95e7d46c0b4db25b0c53c678870c47c419466b047f9305fb01",
+    "mp4": "b4647e60a7ccf2e19887630b43753da284074603b754dc4bd707f189a1c4d3dd",
     "vtt": "f09f7bd4c567f6156c1ce70a2ab0f1da1a8d75f91b875f64ba0d6f55af1058c6",
-    "webp": "b7400c1842c88c9e2c27696f26796e7e37579b3af702483cc58d7cf0c90e7ed0"
+    "webp": "1647ab5637dd3b045e75512ab9ec7938de80c4b00075d832ce19cb1763d4d9a4"
   },
-  "mediaRevision": "f3b85fd006e86294f81ef4f3a160b3dc387caa284760749640e03581e624ffcf"
+  "mediaRevision": "d80fab1bf0100ef5ee85be1523341f11fddd1bc4402fd1c00a59c0a0c15e772d"
 }

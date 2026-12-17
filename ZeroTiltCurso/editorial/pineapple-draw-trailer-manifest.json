@@ -3,7 +3,7 @@
   "filename": "zt-pineapple-draw-trailer-v1",
   "title": "Brazilian Pineapple — teaser",
   "renderer": "remotion",
-  "rendererVersion": 2,
+  "rendererVersion": 3,
   "composition": "PineappleDrawTrailer",
   "script": "src/data/pineapple-draw-trailer.json",
   "scriptHash": "78511c73cdb93e2e0aa3edfdbc64760a0afcd7efa987957a9ee19a7be18e73ab",
@@ -12,7 +12,7 @@
   "width": 1920,
   "height": 1080,
   "fps": 30,
-  "bytes": 11701829,
+  "bytes": 8696140,
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
@@ -23,11 +23,11 @@
       "title": "Brazilian Pineapple"
     }
   ],
-  "sha256": "203875d37a6b467457c27a675b340e73c0eb9d598dee0cf96032897728fefed6",
+  "sha256": "b5509d096e76ae56bc036bc9ace452dbf793fe0a5579cb4e6be38c2c3d2662a0",
   "assetHashes": {
-    "mp4": "203875d37a6b467457c27a675b340e73c0eb9d598dee0cf96032897728fefed6",
+    "mp4": "b5509d096e76ae56bc036bc9ace452dbf793fe0a5579cb4e6be38c2c3d2662a0",
     "vtt": "231087bce4e8d7c2d2be8483990d85d105bd8e8ef453cf49e6ca3d479fa12800",
-    "webp": "2843d966e8b43d36f1a2c5abbda7c486f597932cc57b95cfbc15fa92b77f8f9f"
+    "webp": "1e2f916010344de479ea8f78f1147475549854bb3dd4d107c5e1c3bfa0774803"
   },
-  "mediaRevision": "1e1f1db67974aa47e2e0da7a15f2efafef7488b12631e31038a93e50ef8b7cbc"
+  "mediaRevision": "29ae6e8b47690ae81f0bb550c3ac0b578e5d882e25cbc7bae6367b403d9443ea"
 }

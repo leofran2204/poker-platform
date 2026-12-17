@@ -4,7 +4,7 @@
   "filename": "zt-academy-m5l4-v4",
   "title": "Aula m5l4 — Combinações, trocas e probabilidade",
   "renderer": "remotion",
-  "rendererVersion": 2,
+  "rendererVersion": 3,
   "composition": "AcademyM5L4",
   "script": "src/data/academy-m5l4.json",
   "scriptHash": "6c38d894531eb395d0cdedda0e9767f7fb9d1c984a950ff3f218825fb98e3104",
@@ -13,7 +13,7 @@
   "width": 1920,
   "height": 1080,
   "fps": 30,
-  "bytes": 13028725,
+  "bytes": 12374810,
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
@@ -44,11 +44,11 @@
       "title": "Fechamento"
     }
   ],
-  "sha256": "67c1c5540bb34b14b2c30a301b967b9ae5df89a3f3cb1a983f65c3f16ed80bca",
+  "sha256": "95c434c6067c8240218b73055001b3d597febbe992539926ea8244102c4caa4a",
   "assetHashes": {
-    "mp4": "67c1c5540bb34b14b2c30a301b967b9ae5df89a3f3cb1a983f65c3f16ed80bca",
+    "mp4": "95c434c6067c8240218b73055001b3d597febbe992539926ea8244102c4caa4a",
     "vtt": "4812808af32886162172f6b62293e8c4609c5ea7bd80544dbdcad87d90ca76cb",
-    "webp": "019eed8466f826b81e2d76d8ccd45c3cf77b4f45496b8184910c017611479fc1"
+    "webp": "92ad5717cff079b794c88a88f52d669e97509ea62d04717766b9a3274ac14c9b"
   },
-  "mediaRevision": "2b4e56e3404c0442b391a7e46ceb7a566d32563b5bc16e0d7f89aa0b21d44bf6"
+  "mediaRevision": "5c8ca4dd4736742b010a5069dc32888373d67565dba0cff6066aa7f5e098552f"
 }
