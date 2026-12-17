@@ -12,14 +12,14 @@ RUN npm run build
 # Stage 2: rebuild the latest stable Caddy with patched Go/dependencies.
 # The upstream v2.11.4 binary predates fixes released after the tag, so the
 # source commit and every security-sensitive dependency are pinned here.
-FROM golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS caddy-builder
+FROM golang:1.27.5-alpine@sha256:5f45016684b61f62471a0fb44e9f5db16a4583df2cd2897c8e601123415c124d AS caddy-builder
 
 RUN go install github.com/caddyserver/xcaddy/cmd/xcaddy@e0e8f68a0f4bef11bfd04c4fb3091052ad36132f \
     && CGO_ENABLED=0 xcaddy build v2.11.9 \
         --output /usr/bin/caddy \
-        --replace golang.org/x/crypto=golang.org/x/crypto@v0.57.0 \
-        --replace golang.org/x/net=golang.org/x/net@v0.62.0 \
-        --replace golang.org/x/text=golang.org/x/text@v0.42.0 \
+        --replace golang.org/x/crypto=golang.org/x/crypto@v0.60.0 \
+        --replace golang.org/x/net=golang.org/x/net@v0.64.0 \
+        --replace golang.org/x/text=golang.org/x/text@v0.44.0 \
         --replace google.golang.org/grpc=google.golang.org/grpc@v1.83.2 \
         --replace github.com/go-jose/go-jose/v4=github.com/go-jose/go-jose/v4@v4.1.6 \
         --replace github.com/klauspost/compress=github.com/klauspost/compress@v1.20.2
