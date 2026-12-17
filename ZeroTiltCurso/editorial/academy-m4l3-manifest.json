@@ -4,7 +4,7 @@
   "filename": "zt-academy-m4l3-v4",
   "title": "Aula m4l3 — Overbet polarizada e blocking bet",
   "renderer": "remotion",
-  "rendererVersion": 2,
+  "rendererVersion": 3,
   "composition": "AcademyM4L3",
   "script": "src/data/academy-m4l3.json",
   "scriptHash": "ac90bacdb92a377257fceb5f5c12433e21509b2ac7f9e9a4e6301f90628351aa",
@@ -12,7 +12,7 @@
   "width": 1920,
   "height": 1080,
   "fps": 30,
-  "bytes": 15997318,
+  "bytes": 15206370,
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
@@ -55,11 +55,11 @@
       "title": "Fechamento"
     }
   ],
-  "sha256": "8950826bdc8a83c1a84b269aaa9c64671a087fcac01d598d4a32a259b3dfdbb9",
+  "sha256": "7fa0d85b6390aa1453f8b57de2a7cbfd8d8ab42d801bf3ea402e15a03b6929aa",
   "assetHashes": {
-    "mp4": "8950826bdc8a83c1a84b269aaa9c64671a087fcac01d598d4a32a259b3dfdbb9",
+    "mp4": "7fa0d85b6390aa1453f8b57de2a7cbfd8d8ab42d801bf3ea402e15a03b6929aa",
     "vtt": "3260af773b37fe0602ec03a9f9de20b0f89ca4e016ec78198a15614e97bdec39",
-    "webp": "234259ec0fb770c4413461524a63acf2f3321352be248587a46177c591b93a20"
+    "webp": "103e765d546b32d5c55a1962373b0374b878bdf3f3c569eb72db3c73c663670f"
   },
-  "mediaRevision": "93863e62c35397d32f88efea3aef65dc0ccc0df11f3d0fd4e4c059e80a2d39b6"
+  "mediaRevision": "a92665494eb69e6c5fc73bb770d05b7e3bc000d4dd5e81f26159dedeb56054a7"
 }

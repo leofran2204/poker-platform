@@ -4,7 +4,7 @@
   "filename": "zt-academy-m1l2-v4",
   "title": "Aula m1l2 — Como punir o limp do small blind",
   "renderer": "remotion",
-  "rendererVersion": 2,
+  "rendererVersion": 3,
   "composition": "AcademyM1L2",
   "script": "src/data/academy-m1l2.json",
   "scriptHash": "a9d03addeb57929e5dca7b7a336890b4c23f87147fab08e4efe4e8cf3685a99c",
@@ -12,7 +12,7 @@
   "width": 1920,
   "height": 1080,
   "fps": 30,
-  "bytes": 16510670,
+  "bytes": 14375136,
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
@@ -51,11 +51,11 @@
       "title": "Fechamento"
     }
   ],
-  "sha256": "78e741e3c2cb6d81282578a4e22744f4e15706bb5bca664a9c0a65b4e227666b",
+  "sha256": "f5896231d2cc37c211b8780bcbdd02fbcc0a1a4f6e71861faa212207a23430e5",
   "assetHashes": {
-    "mp4": "78e741e3c2cb6d81282578a4e22744f4e15706bb5bca664a9c0a65b4e227666b",
+    "mp4": "f5896231d2cc37c211b8780bcbdd02fbcc0a1a4f6e71861faa212207a23430e5",
     "vtt": "ebb08fc0c016dacdefb4aea7c6de80bfe2139caf3942a16c41261b582453d5a0",
-    "webp": "4da3367eec31150e80542dbcf3417db09acd1ab533cac75987e672cf2b82e437"
+    "webp": "f63440a97043358ff287572e2c5923a1719e5f1f9e670a8dee61cbeff99c276e"
   },
-  "mediaRevision": "0c3f4e8afe3d896cb64d4b846df0ba10d26a7a50c3f87d73fdab813e2345c101"
+  "mediaRevision": "19cc0f0836e35135b2ef81eaab227c34689b0510ef205080aba1f2a1d9c89691"
 }

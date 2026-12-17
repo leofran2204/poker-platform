@@ -41,7 +41,7 @@ NODE = os.environ.get(
 REMOTION = HERE / "node_modules/@remotion/cli/remotion-cli.js"
 LEAD, TAIL = 0.45, 0.65  # iguais a src/lib/timeline.ts
 # Versão do pipeline Remotion publicado (troca de cena, legenda ou codificação web → +1).
-MOTION_RENDER_VERSION = 2
+MOTION_RENDER_VERSION = 3
 WEB_CRF = 26
 WEB_AUDIO = "128k"
 # O GitHub recusa arquivo acima de 100 MB: a versão web sobe o CRF até caber neste teto.

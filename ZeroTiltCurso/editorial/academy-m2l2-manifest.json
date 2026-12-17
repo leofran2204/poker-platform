@@ -4,7 +4,7 @@
   "filename": "zt-academy-m2l2-v4",
   "title": "Aula m2l2 — Como responder a check-raise e o float",
   "renderer": "remotion",
-  "rendererVersion": 2,
+  "rendererVersion": 3,
   "composition": "AcademyM2L2",
   "script": "src/data/academy-m2l2.json",
   "scriptHash": "3387e74dd1194a884023100d9d0510500e922e453a041c3731b24251e2fb4ba5",
@@ -12,7 +12,7 @@
   "width": 1920,
   "height": 1080,
   "fps": 30,
-  "bytes": 19154273,
+  "bytes": 17210010,
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
@@ -51,11 +51,11 @@
       "title": "Fechamento"
     }
   ],
-  "sha256": "55a1ffe6e48bdf4299568ca95df3e9b247d788b65c8d2353af667b27c0db0e55",
+  "sha256": "203731355f74cf5b4b8a209df30e96e077b7751fc5dee78c05d9d5f8f0ee924f",
   "assetHashes": {
-    "mp4": "55a1ffe6e48bdf4299568ca95df3e9b247d788b65c8d2353af667b27c0db0e55",
+    "mp4": "203731355f74cf5b4b8a209df30e96e077b7751fc5dee78c05d9d5f8f0ee924f",
     "vtt": "1a0a8c7148c6898057b856ccb95bce924b5fc2511fc44ef32ea36f1d80551f9c",
-    "webp": "4ea9ad76223c51282dc600dedd553e2c2af32845fd001a8966681755dc299723"
+    "webp": "e6d3468c7c570d5753028ea249587f8c4431df6bd912f4f32a5f77d2a27a6538"
   },
-  "mediaRevision": "3ccfbe6b519e1015352aeedba3da2bf8dc2e9ccbf7b7034146a73c0f285d59d1"
+  "mediaRevision": "20888fd7d9b6fea86dd28c5c47986dac4050c312f94110bf5d9752adad5e6d2b"
 }

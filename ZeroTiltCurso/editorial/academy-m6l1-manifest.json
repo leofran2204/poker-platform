@@ -4,7 +4,7 @@
   "filename": "zt-academy-m6l1-v4",
   "title": "Aula m6l1 — EV e fold equity",
   "renderer": "remotion",
-  "rendererVersion": 2,
+  "rendererVersion": 3,
   "composition": "AcademyM6L1",
   "script": "src/data/academy-m6l1.json",
   "scriptHash": "05f674f37e9298becd6ff55fd6f908f60496131c78eb7581be863c2858728c44",
@@ -12,7 +12,7 @@
   "width": 1920,
   "height": 1080,
   "fps": 30,
-  "bytes": 19842656,
+  "bytes": 17794615,
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
@@ -51,11 +51,11 @@
       "title": "Fechamento"
     }
   ],
-  "sha256": "78ef6591ad91422dd2212aae872b9b9e59e62d70ec505266ebd494c08177bcf3",
+  "sha256": "49191208e489fc2303f1248c368b25d7fda205ee07bdd0f1c1f26c87d3288964",
   "assetHashes": {
-    "mp4": "78ef6591ad91422dd2212aae872b9b9e59e62d70ec505266ebd494c08177bcf3",
+    "mp4": "49191208e489fc2303f1248c368b25d7fda205ee07bdd0f1c1f26c87d3288964",
     "vtt": "c25a9cc427b2a7bd68e7e99467d771d7b5ee5aa6a02f00bfed014be11dbe07cf",
-    "webp": "8c2f071b4cc057a8c2421aaa2a58d266fd75072ce0f8ad18e66f2a6a14420b36"
+    "webp": "db97a4f1a85fa016e2a600250112bef0ab27df0f389fab42f9367657ca8824d2"
   },
-  "mediaRevision": "212e3e336aab27213dbbd5a052f59df058df8728fa63390305432fbf2d980826"
+  "mediaRevision": "b2debe47c97efa2195dd009e8532fe84a7d660dd38eeedb1a85a0469107d2c04"
 }

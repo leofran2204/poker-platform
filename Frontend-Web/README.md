@@ -37,6 +37,24 @@ Interface do jogador e painel B2B em **TypeScript + React + Vite + Tailwind CSS*
   - Os arquivos saem de `brand-candidates/svg/gerar-logos.mjs`, que fica fora do git.
 - O `mark.jpg` (Ás antigo) foi apagado em 13/12/2026.
 
+### Padrão visual (pedido do dono em 15/12/2026)
+
+- **Logomarca:** escudo + «Zero Tilt» em Manrope 700, com o texto em curvas.
+  Arquivo único: `public/brand/logomarca.svg` (deitada) e `public/brand/logomarca-empilhada.svg` (em pé).
+  - O texto dourado (`#d4a843`) é para fundo escuro e para o feltro.
+  - Em lugar pequeno (ícone da aba, mesinha do lobby), só o escudo.
+  - Os dois arquivos saem de `brand-candidates/svg/gerar-logomarca.py` (fontTools sobre `public/fonts/manrope-latin.woff2`), fora do git como os outros geradores.
+- **Onde a logomarca entra:** em todo lugar onde a marca aparece.
+  - Topo do site, login, cadastro, curso e certificado.
+  - Feltro de toda mesa, estampada e apagada.
+  - Todo vídeo: abertura, fechamento e selo no canto de todos os quadros.
+- **Mesa:** uma só para tudo, em `src/components/table3d/kit.ts`.
+  - A mão 3D da home (`home/pineappleHand3dScene.ts`) e a mesa dos vídeos (`table3d/stage.ts`) usam as mesmas peças: feltro, borda, luz, cartas e fichas.
+  - Nos vídeos, a cena continua a mesma e só as cartas, as fichas e a mesa viram 3D (`ZeroTiltCurso/editorial/motion/src/components/Stage3D.tsx`).
+  - Ajuste de mesa se faz no kit e vale para a home e para os vídeos.
+- **Toda troca de marca começa pelo levantamento de onde a marca aparece:** site, mesas, vídeos, imagens de compartilhamento e e-mails.
+  Não basta trocar onde já havia logo.
+
 ## Home
 
 - Visitante: o Brazilian Pineapple é o destaque (“Aprenda as regras” leva a `/curso#trilha-pineapple`).

@@ -4,7 +4,7 @@
   "filename": "zt-academy-m0l8-v4",
   "title": "Aula m0l8 — Sizing: o tamanho certo",
   "renderer": "remotion",
-  "rendererVersion": 2,
+  "rendererVersion": 3,
   "composition": "AcademyM0L8",
   "script": "src/data/academy-m0l8.json",
   "scriptHash": "6db053eb27d6b8ef177f1a928ee94df7d4487163bd6e2915ee9661e0f17f31e2",
@@ -12,7 +12,7 @@
   "width": 1920,
   "height": 1080,
   "fps": 30,
-  "bytes": 15982491,
+  "bytes": 15020417,
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
@@ -55,11 +55,11 @@
       "title": "Fechamento"
     }
   ],
-  "sha256": "31f50d36b92d3601535174d18d4c7b217a9fb283ae020e2b113dfa3675df49f8",
+  "sha256": "9365c6d370b1eaa6107585fe67932204874574e1e5d8b5704097852a83bc8ebf",
   "assetHashes": {
-    "mp4": "31f50d36b92d3601535174d18d4c7b217a9fb283ae020e2b113dfa3675df49f8",
+    "mp4": "9365c6d370b1eaa6107585fe67932204874574e1e5d8b5704097852a83bc8ebf",
     "vtt": "bb3b0e9c2ea9f4aa92fadf21b0fac6a1da8de61ea79406f3a0e296c69d61437f",
-    "webp": "714a49e593150a6ee963e4c0caa030a7ed0b3fde3d51aa2b02870ec66eaf9f6e"
+    "webp": "46b4949ab00097d04a68c06fe5bd7fce66db1e1e0cba2f175d2e433750eac004"
   },
-  "mediaRevision": "ecf159156f26a6041887ca0b8fcb83525bcc932426613f3e40546491349e2e3b"
+  "mediaRevision": "8848e83f053aca082d9dfaa4469619fc953481119a88a4f32cac3cd228d6660a"
 }

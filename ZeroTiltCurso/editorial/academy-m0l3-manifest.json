@@ -4,7 +4,7 @@
   "filename": "zt-intro-m0l3-v4",
   "title": "Aula m0l3 — Nomes que fizeram história",
   "renderer": "remotion",
-  "rendererVersion": 2,
+  "rendererVersion": 3,
   "composition": "AcademyM0L3",
   "script": "src/data/academy-m0l3.json",
   "scriptHash": "7ad59af3fffbe89a9d798bbd96366adf17c89f71f3899a597c3bbc3162291085",
@@ -12,7 +12,7 @@
   "width": 1920,
   "height": 1080,
   "fps": 30,
-  "bytes": 7680069,
+  "bytes": 8059012,
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
@@ -43,11 +43,11 @@
       "title": "Fechamento"
     }
   ],
-  "sha256": "8c12477b577273256554bc161c53a65473359e577be3f086090106d91f64bced",
+  "sha256": "8c80d2d3e638b67081c03ee4859344061e1f16f534a78eb28973cbbd6d935b6a",
   "assetHashes": {
-    "mp4": "8c12477b577273256554bc161c53a65473359e577be3f086090106d91f64bced",
+    "mp4": "8c80d2d3e638b67081c03ee4859344061e1f16f534a78eb28973cbbd6d935b6a",
     "vtt": "e3697de5302bce8ff9dadb69188a109dba058afc5524c2bd174f32bef81ddba6",
-    "webp": "2e1831a323819468c51e0a327d37969973273a8ef513d61df9fdea5014c72aaa"
+    "webp": "ca3971c9fc333e416c40bf4374cdca6280a3740c6933396c4e2d0b0b0379cd80"
   },
-  "mediaRevision": "3b051526e447e4ab1bf072fcae93b2b04dead5aa08a468101853b1ff2b5bd9e2"
+  "mediaRevision": "7326eaed424444edf0b219736e07aa8e29b6ab6419d65005bf072644c1316c81"
 }

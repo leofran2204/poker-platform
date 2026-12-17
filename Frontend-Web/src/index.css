@@ -1143,12 +1143,15 @@
     font-size: 1.35em;
   }
 
-  /* Verso da marca: feltro verde, treliça dourada e moldura clara. */
+  /* Verso da marca (16/12/2026): azul-marinho com o brasão, treliça dourada e moldura clara.
+     O verde de antes sumia no feltro. Igual ao da mesa 3D e dos vídeos. */
   .zt-playing-card.back {
     background:
-      repeating-linear-gradient(45deg, rgba(236, 217, 154, 0.2) 0 1.5px, transparent 1.5px 8px),
-      repeating-linear-gradient(-45deg, rgba(236, 217, 154, 0.2) 0 1.5px, transparent 1.5px 8px),
-      radial-gradient(circle at 50% 40%, #1d6b41 0%, #0f3d25 70%, #0a2a19 100%);
+      url("/brand/escudo.svg") center / 64% auto no-repeat,
+      radial-gradient(circle at 50% 50%, rgba(13, 26, 54, 0.9) 0 24%, rgba(13, 26, 54, 0) 40%),
+      repeating-linear-gradient(45deg, rgba(236, 217, 154, 0.14) 0 1.5px, transparent 1.5px 8px),
+      repeating-linear-gradient(-45deg, rgba(236, 217, 154, 0.14) 0 1.5px, transparent 1.5px 8px),
+      radial-gradient(circle at 50% 42%, #25407a 0%, #16284f 60%, #0d1a36 100%);
     border: 2px solid #fbf8f0;
     box-shadow: inset 0 0 0 1px rgba(236, 217, 154, 0.55), 0 2px 6px rgba(0, 0, 0, 0.45);
   }

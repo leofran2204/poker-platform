@@ -4,7 +4,7 @@
   "filename": "zt-academy-m2l1-v4",
   "title": "Aula m2l1 — C-bet no flop: boards secos e molhados",
   "renderer": "remotion",
-  "rendererVersion": 2,
+  "rendererVersion": 3,
   "composition": "AcademyM2L1",
   "script": "src/data/academy-m2l1.json",
   "scriptHash": "b148227de50c110f50d03c7290df71c4596e3a60e05e5533f2a376989ee1a827",
@@ -12,7 +12,7 @@
   "width": 1920,
   "height": 1080,
   "fps": 30,
-  "bytes": 21224803,
+  "bytes": 18887298,
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
@@ -55,11 +55,11 @@
       "title": "Fechamento"
     }
   ],
-  "sha256": "380ced7461ce59037566dfb0ace0507226828820686be483b5ba5596ec1932b7",
+  "sha256": "0fb96e73d42d7776483b6fa2cbc83c9afa37488e39172d53cd4c0e664275e66b",
   "assetHashes": {
-    "mp4": "380ced7461ce59037566dfb0ace0507226828820686be483b5ba5596ec1932b7",
+    "mp4": "0fb96e73d42d7776483b6fa2cbc83c9afa37488e39172d53cd4c0e664275e66b",
     "vtt": "2b8597bdfdaa76abf90c5f913978f91c5f86d537c3451f50dc5e6a44ae4fe485",
-    "webp": "c56c443b33b86f2ff85ef5f02ac7ce40fe4988732f6427e7d0394594be10a118"
+    "webp": "cbbc317a5e02652953a90bed20f18334cf86a56bf9ab9608d9e989b3ce96a4ab"
   },
-  "mediaRevision": "82f354d9736d45347419819a5964e278dfc32aadc4169bf79c80aa345fed4c95"
+  "mediaRevision": "ee9d51e5510042288bc2dc8e3c6cc9d1088e75f6f79762cf2ea18054eeb8119a"
 }

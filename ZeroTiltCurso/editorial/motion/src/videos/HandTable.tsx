@@ -108,11 +108,13 @@ export type HandVisual = {
 // As apostas saem da placa e o pote ganho volta para ela.
 // `show`: onde a carta descartada no river fica aberta antes de ir para o muck.
 type SeatSpot = { plate: Point; cards: Point; bet: Point; show: Point };
+// Lados: na mesa 3D a borda tem ~70 px (de x 260 a 330); a placa fica sobre ela, como a de cima,
+// e as cartas fora do feltro (em 16/12/2026 o dono viu as placas dos lados dentro da mesa).
 const FOUR: SeatSpot[] = [
   { plate: { x: 960, y: 990 }, cards: { x: 960, y: 868 }, bet: { x: 745, y: 800 }, show: { x: 1175, y: 790 } },
-  { plate: { x: 330, y: 640 }, cards: { x: 330, y: 582 }, bet: { x: 548, y: 668 }, show: { x: 505, y: 555 } },
+  { plate: { x: 200, y: 640 }, cards: { x: 200, y: 582 }, bet: { x: 548, y: 668 }, show: { x: 505, y: 555 } },
   { plate: { x: 960, y: 318 }, cards: { x: 960, y: 260 }, bet: { x: 1196, y: 440 }, show: { x: 690, y: 400 } },
-  { plate: { x: 1590, y: 640 }, cards: { x: 1590, y: 582 }, bet: { x: 1372, y: 668 }, show: { x: 1415, y: 555 } },
+  { plate: { x: 1720, y: 640 }, cards: { x: 1720, y: 582 }, bet: { x: 1372, y: 668 }, show: { x: 1415, y: 555 } },
 ];
 /** Mesa de 6 (Texas e Omaha): você embaixo; os demais em sentido horário. */
 const SIX: SeatSpot[] = [
@@ -572,7 +574,7 @@ export const HandScene: React.FC<SceneProps> = (props) => {
       {/* Fichas do pote, abaixo das comunitárias */}
       {pot > 0 && (
         <div style={{ position: "absolute", left: POT.x, top: POT.y, transform: "translate(-50%, -50%)" }}>
-          <ChipStack count={chipCount(pot, big * 2)} color="gold" size={36} label={money(pot)} />
+          <ChipStack count={chipCount(pot, big * 2)} color="gold" size={36} label={money(pot)} amount={pot} />
         </div>
       )}
 
@@ -681,7 +683,7 @@ export const HandScene: React.FC<SceneProps> = (props) => {
       {bets.map((bet, i) =>
         bet > 0 ? (
           <div key={`bet-${i}`} style={{ position: "absolute", left: SEATS[i].bet.x, top: SEATS[i].bet.y, transform: "translate(-50%, -50%)" }}>
-            <ChipStack count={chipCount(bet, big)} color="red" size={38} label={money(bet)} />
+            <ChipStack count={chipCount(bet, big)} color="red" size={38} label={money(bet)} amount={bet} />
           </div>
         ) : null,
       )}

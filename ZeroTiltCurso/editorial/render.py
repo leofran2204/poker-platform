@@ -954,7 +954,7 @@ LEGACY_VOICE_VERSION = 'pt-BR-poker-v1'
 LEGACY_VOICE_LESSONS = ()  # vazia desde 24/11/2026: as 24 foram regravadas
 MOTION = HERE / 'motion'
 FILMS_FILE = ROOT / 'Frontend-Web/src/data/pineappleDrawFilms.json'
-MOTION_RENDER_VERSION = 2  # igual a motion/produce.py
+MOTION_RENDER_VERSION = 3  # igual a motion/produce.py
 
 
 def check_motion(manifest, video, key):

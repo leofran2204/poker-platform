@@ -4,7 +4,7 @@
   "filename": "zt-academy-m0l4-v4",
   "title": "Aula m0l4 — Regras e hierarquia de mãos",
   "renderer": "remotion",
-  "rendererVersion": 2,
+  "rendererVersion": 3,
   "composition": "AcademyM0L4",
   "script": "src/data/academy-m0l4.json",
   "scriptHash": "634d40ba2790698ba40c8cef97f597e96baff1c751bacbed25008a6733fe9b47",
@@ -12,7 +12,7 @@
   "width": 1920,
   "height": 1080,
   "fps": 30,
-  "bytes": 20942986,
+  "bytes": 19843715,
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
@@ -59,11 +59,11 @@
       "title": "Fechamento"
     }
   ],
-  "sha256": "118ffcae9c7e7582f49a09075101c6c3180672c123c6351ce4894edd156a192c",
+  "sha256": "ddcf0b05c504b074ba1ddf23671d1687c8717a341597863cda8085f3bf2b2cb2",
   "assetHashes": {
-    "mp4": "118ffcae9c7e7582f49a09075101c6c3180672c123c6351ce4894edd156a192c",
+    "mp4": "ddcf0b05c504b074ba1ddf23671d1687c8717a341597863cda8085f3bf2b2cb2",
     "vtt": "59ca02b92907918c0cfbe97cb27efe26600e908838a3b44f063c5e7a73769359",
-    "webp": "6b7962d691db1aa72d5cb2c2be1eb661aded0aa7f2149c316951460c01196825"
+    "webp": "898e0d4cbeef788926c05114c2de5bb33453925536d76a0cc0d84acdc8504aa9"
   },
-  "mediaRevision": "640d297d985d312c3722dc8fc4f54e094bbcb812b5a10ade68f10d6bded06f1f"
+  "mediaRevision": "b2a98e0b074eca4a22b0bb976e5e280e86f0c3092af1f59b719a50cee3c6d294"
 }

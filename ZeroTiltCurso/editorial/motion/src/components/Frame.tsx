@@ -1,53 +1,32 @@
 import React from "react";
-import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Audio, Img, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import logoStacked from "../../../../../Frontend-Web/public/brand/logomarca-empilhada.svg";
+import logoWide from "../../../../../Frontend-Web/public/brand/logomarca.svg";
 import { ramp } from "../lib/anim";
-import { C, DISPLAY, UI } from "../theme";
+import { C, UI } from "../theme";
 
-/** Espada da marca em vetor (marfim com contorno dourado). */
-export const SpadeMark: React.FC<{ size?: number; draw?: number; withText?: boolean }> = ({ size = 220, draw = 1, withText = false }) => {
-  const length = 760;
-  return (
-    <div style={{ position: "relative", width: size, height: size * 1.05 }}>
-      <svg width={size} height={size * 1.05} viewBox="0 0 200 210" style={{ display: "block", overflow: "visible" }}>
-        <defs>
-          <linearGradient id="spadeGold" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor={C.goldSoft} />
-            <stop offset="1" stopColor={C.goldDim} />
-          </linearGradient>
-        </defs>
-        <path
-          d="M100 8 C 124 44, 190 76, 190 122 C 190 150, 170 170, 144 170 C 126 170, 114 162, 107 150 C 108 170, 116 184, 134 196 L 66 196 C 84 184, 92 170, 93 150 C 86 162, 74 170, 56 170 C 30 170, 10 150, 10 122 C 10 76, 76 44, 100 8 Z"
-          fill={C.ivory}
-          fillOpacity={draw}
-          stroke="url(#spadeGold)"
-          strokeWidth={5}
-          strokeDasharray={length}
-          strokeDashoffset={length * (1 - Math.min(1, draw * 1.4))}
-        />
-      </svg>
-      {withText && (
-        <div
-          style={{
-            position: "absolute",
-            left: 0,
-            right: 0,
-            top: size * 0.4,
-            textAlign: "center",
-            fontFamily: DISPLAY,
-            fontWeight: 700,
-            color: C.gold,
-            fontSize: size * 0.15,
-            lineHeight: 1.05,
-            opacity: draw,
-          }}
-        >
-          ZeroTilt
-          <div style={{ fontSize: size * 0.12 }}>Poker</div>
-        </div>
-      )}
-    </div>
-  );
-};
+/**
+ * Logomarca oficial (Escudo do nível + «Zero Tilt», padrão de 15/12/2026), do arquivo único do site:
+ * `Frontend-Web/public/brand/logomarca-empilhada.svg`. `size` é a largura do escudo; `draw` faz a entrada.
+ */
+export const BrandMark: React.FC<{ size?: number; draw?: number }> = ({ size = 220, draw = 1 }) => (
+  <Img
+    src={logoStacked}
+    style={{
+      display: "block",
+      height: size * 1.4,
+      opacity: Math.min(1, draw * 1.3),
+      transform: `scale(${0.9 + 0.1 * draw})`,
+    }}
+  />
+);
+
+/** Selo da marca no canto, em todos os quadros dos vídeos sem a moldura `Chrome` (padrão de 15/12/2026). */
+export const CornerMark: React.FC = () => (
+  <AbsoluteFill style={{ pointerEvents: "none" }}>
+    <Img src={logoWide} style={{ position: "absolute", left: 64, bottom: 40, height: 46, opacity: 0.92 }} />
+  </AbsoluteFill>
+);
 
 /** Fundo: gradiente profundo, luz lenta e vinheta. */
 export const Background: React.FC = () => {
@@ -81,7 +60,8 @@ export const Chrome: React.FC<{ chapter: string; chapterStart: number; label: st
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
       <div style={{ position: "absolute", left: 72, top: 52, display: "flex", alignItems: "center", gap: 14 }}>
-        <SpadeMark size={34} />
+        <Img src={logoWide} style={{ height: 48, display: "block" }} />
+        <div style={{ width: 1, height: 26, background: C.faint, opacity: 0.6 }} />
         <div style={{ fontFamily: UI, fontWeight: 800, letterSpacing: 5, fontSize: 20, color: C.goldSoft }}>{label}</div>
       </div>
       <div

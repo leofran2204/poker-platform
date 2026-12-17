@@ -4,7 +4,7 @@
   "filename": "zt-academy-m5l5-v4",
   "title": "Aula m5l5 — Showdown, empates e leitura de equity",
   "renderer": "remotion",
-  "rendererVersion": 2,
+  "rendererVersion": 3,
   "composition": "AcademyM5L5",
   "script": "src/data/academy-m5l5.json",
   "scriptHash": "a1e61af8c4bdcaec0334beca946276eb5afd576c4d440024b6d16436d539abe4",
@@ -13,7 +13,7 @@
   "width": 1920,
   "height": 1080,
   "fps": 30,
-  "bytes": 15584147,
+  "bytes": 13535794,
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
@@ -48,11 +48,11 @@
       "title": "Fechamento"
     }
   ],
-  "sha256": "77476d228812d7a80021a02ed9dbd0755d9dd9d3e9713e3b7c598ee6de120180",
+  "sha256": "57414006ccec99ea474cc6638e7cfb9436213f4fd51d28f60abd9b826787d6ed",
   "assetHashes": {
-    "mp4": "77476d228812d7a80021a02ed9dbd0755d9dd9d3e9713e3b7c598ee6de120180",
+    "mp4": "57414006ccec99ea474cc6638e7cfb9436213f4fd51d28f60abd9b826787d6ed",
     "vtt": "25ea79d0fbc6436aaaedab18ae25a38e98bce1325ab7a61d75f9c3db59daef41",
-    "webp": "edd47dc34cb36421f1425256bd2310f9afce42930b24a8790dd3725a182f103b"
+    "webp": "6ef02cd28d7f3250e1c1c6bd2f4cb8aa3b3107d6703657ef3f5e0beba81b3c88"
   },
-  "mediaRevision": "dee3adae6241da4e55fb0a0a1b21a0b0de3ab446adaf1b040751697bca3cf1b6"
+  "mediaRevision": "b0ada1eec3a62938a7163233a21e531d03b9bb43266577e121e173f17ae383e6"
 }

@@ -4,7 +4,7 @@
   "filename": "zt-academy-m0l7-v4",
   "title": "Aula m0l7 — Aumento ou descarte: a primeira decisão",
   "renderer": "remotion",
-  "rendererVersion": 2,
+  "rendererVersion": 3,
   "composition": "AcademyM0L7",
   "script": "src/data/academy-m0l7.json",
   "scriptHash": "29996e4d63433011a8cb8de997e3b04eb1266d8fc8bc166e1a1a2d3aa88b7407",
@@ -12,7 +12,7 @@
   "width": 1920,
   "height": 1080,
   "fps": 30,
-  "bytes": 15635468,
+  "bytes": 14825402,
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
@@ -59,11 +59,11 @@
       "title": "Fechamento"
     }
   ],
-  "sha256": "8a37d5074d9f06ac77883921d43ac8b1b8c433b18292ef76069466d53610faab",
+  "sha256": "7a50d1475c509931afab58fa0a725004baac30d72fa860de688caeb606802a6d",
   "assetHashes": {
-    "mp4": "8a37d5074d9f06ac77883921d43ac8b1b8c433b18292ef76069466d53610faab",
+    "mp4": "7a50d1475c509931afab58fa0a725004baac30d72fa860de688caeb606802a6d",
     "vtt": "c4e3d2c5492625025c720b66a3bad2613f8df0a0bd920faa38c56ead89de7cb6",
-    "webp": "21b7eb7bc9aef6d5ccbeb3f85168539939e296988c0a3807ba8250f52fca5b4e"
+    "webp": "1041ed63dcf40b113c4646325c528c36b975ef7a3b828207e69fce07b270e896"
   },
-  "mediaRevision": "6b1dba20eac0a3735f99ee3f6aba1a878fab22bf7423e87be1f9e9a69e54c784"
+  "mediaRevision": "d353970bf3e3d4b771d9d6f83bc1eba521ca9a44893e7984ebf04d7cfcf2cd40"
 }

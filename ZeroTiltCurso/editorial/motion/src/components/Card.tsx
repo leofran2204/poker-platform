@@ -1,5 +1,8 @@
 import React from "react";
+import { Img } from "remotion";
+import backLogoUrl from "../../../../../Frontend-Web/public/brand/escudo.svg";
 import { T, UI } from "../theme";
+import { CardSlot, useTable3D } from "./Stage3D";
 
 export type Suit = "h" | "d" | "c" | "s";
 
@@ -53,7 +56,15 @@ type CardProps = {
 };
 
 /** Carta de baralho em vetor, com verso da marca e virada em perspectiva. */
-export const Card: React.FC<CardProps> = ({ code, face = 1, width = 140, glow = 0, dim = 0, style }) => {
+/** Carta; dentro da mesa 3D (`Stage3D`) vira a carta 3D da home, no mesmo lugar. */
+export const Card: React.FC<CardProps> = (props) =>
+  useTable3D() ? (
+    <CardSlot code={props.code} face={props.face ?? 1} width={props.width ?? 140} glow={props.glow ?? 0} dim={props.dim ?? 0} style={props.style} />
+  ) : (
+    <FlatCard {...props} />
+  );
+
+const FlatCard: React.FC<CardProps> = ({ code, face = 1, width = 140, glow = 0, dim = 0, style }) => {
   const height = width * 1.42;
   const radius = width * 0.085;
   const rotation = (1 - face) * 180;
@@ -122,7 +133,8 @@ export const Card: React.FC<CardProps> = ({ code, face = 1, width = 140, glow = 
           style={{
             ...faceStyle,
             transform: "rotateY(180deg)",
-            background: `radial-gradient(circle at 50% 40%, #1d6b41 0%, #0f3d25 70%, #0a2a19 100%)`,
+            // Verso azul-marinho com o brasão (16/12/2026), igual ao da mesa 3D e ao do site.
+            background: `radial-gradient(circle at 50% 42%, #25407a 0%, #16284f 60%, #0d1a36 100%)`,
             border: `${Math.max(2, width * 0.035)}px solid ${T.paper}`,
           }}
         >
@@ -137,7 +149,7 @@ export const Card: React.FC<CardProps> = ({ code, face = 1, width = 140, glow = 
             }}
           />
           <div style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%, -50%)" }}>
-            <SuitIcon suit="s" size={width * 0.34} color={T.goldSoft} />
+            <Img src={backLogoUrl} style={{ width: width * 0.6, display: "block" }} />
           </div>
         </div>
       </div>
