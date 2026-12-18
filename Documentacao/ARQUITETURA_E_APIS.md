@@ -248,10 +248,10 @@ Contador de usuários **logados** com heartbeat recente — distinto dos assento
 | `POST /api/responsible-gaming/self-exclusion` | JWT | autoexclusão temporária ou permanente |
 | `POST /api/responsible-gaming/play-heartbeat` | JWT | contabilização de tempo em mesa real |
 | `GET/POST /api/kyc` | JWT | status e submissão KYC sem CPF em claro |
-| `GET/POST /api/support/tickets` | JWT | histórico e abertura de chamado |
+| `GET/POST /api/support/tickets` | JWT | histórico e abertura de chamado; `integrity` é a denúncia de trapaça (resposta em até 48 h) |
 | `GET /api/admin/kyc`, `PATCH /api/admin/kyc/:id` | admin | fila e decisão KYC manual |
 | `GET /api/admin/kyc-duplicate-attempts` | admin | tentativas recusadas com CPF de outra conta (90 dias) |
-| `GET /api/admin/support/tickets`, `PATCH /api/admin/support/tickets/:id` | admin | fila, resposta e resolução |
+| `GET /api/admin/support/tickets`, `PATCH /api/admin/support/tickets/:id` | admin | fila, resposta e resolução; denúncias `integrity` primeiro |
 
 - A migration `058_player_protection_controls.sql` é a fonte do schema destes recursos.
 - `KYC_DATA_PEPPER` é obrigatório em produção, distinto de JWT e do pepper de códigos de e-mail.

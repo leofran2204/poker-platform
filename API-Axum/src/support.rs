@@ -68,7 +68,7 @@ fn response(row: TicketRow) -> TicketResponse {
 fn valid_category(value: &str) -> bool {
     matches!(
         value,
-        "account" | "payments" | "responsible_gaming" | "technical" | "other"
+        "account" | "payments" | "responsible_gaming" | "technical" | "integrity" | "other"
     )
 }
 
@@ -145,9 +145,11 @@ pub async fn admin_tickets(
     ) {
         return Err(ApiError::BadRequest("Status de suporte inválido".into()));
     }
+    // Denúncia de trapaça vem primeiro: a página «Integridade» promete resposta em até 48 h.
     let rows: Vec<TicketRow> = sqlx::query_as(
         "SELECT t.id,t.category,t.subject,t.message,t.status,t.admin_response,t.created_at,t.updated_at,u.username \
-         FROM support_tickets t JOIN users u ON u.id=t.user_id WHERE t.status=$1 ORDER BY t.created_at LIMIT 200",
+         FROM support_tickets t JOIN users u ON u.id=t.user_id WHERE t.status=$1 \
+         ORDER BY (t.category='integrity') DESC, t.created_at LIMIT 200",
     )
     .bind(status)
     .fetch_all(&state.db)
@@ -196,6 +198,7 @@ mod tests {
     fn only_known_support_categories_are_accepted() {
         assert!(valid_category("payments"));
         assert!(valid_category("responsible_gaming"));
+        assert!(valid_category("integrity"));
         assert!(!valid_category("spam"));
     }
 }

@@ -27,6 +27,7 @@ import { isAuthenticated } from "@/lib/auth";
 import { houseBotNotice } from "@/lib/gameLabels";
 import { formatTableAmount } from "@/lib/money";
 import { TURN_SECONDS } from "@/lib/turnClock";
+import { INTEGRITY_REPLY_HOURS, integrityReportHref } from "@/lib/integrityReport";
 
 function connectionLabel(status: string): string {
   if (status === "connected") return "estável";
@@ -514,6 +515,15 @@ export function TablePage() {
                 </span>
               )
             ) : null}
+            {/* Denúncia de trapaça (17/12/2026): um chip, e não um quinto botão, para as
+                ferramentas continuarem numa linha no celular. Leva a mesa e o lacre da mão. */}
+            <Link
+              to={integrityReportHref({ tableId: id, tableName, seal: fairView.hash })}
+              className="zt-chip hover:underline"
+              title={`Viu algo errado nesta mesa? Abra uma denúncia. Respondemos em até ${INTEGRITY_REPLY_HOURS} horas.`}
+            >
+              ⚑ Denunciar
+            </Link>
             <span aria-live="polite">
               {(status === "error" || (wasConnected && status !== "connected")) && (
                 <span className={`zt-chip zt-conn ${status === "error" || status === "disconnected" ? "bad" : "warn"}`}>

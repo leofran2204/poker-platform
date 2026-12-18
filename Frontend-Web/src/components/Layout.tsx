@@ -24,7 +24,7 @@ import { getWalletMode, setWalletModeLocal } from "@/lib/walletMode";
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   `zt-nav-link ${isActive ? "zt-nav-link-active" : ""}`;
 
-const VISITOR_HOME_PATHS = new Set(["/", "/login", "/register", "/verify-email", "/recuperar-senha", "/termos", "/rede", "/jogo-responsavel"]);
+const VISITOR_HOME_PATHS = new Set(["/", "/login", "/register", "/verify-email", "/recuperar-senha", "/termos", "/rede", "/jogo-responsavel", "/integridade"]);
 
 export function Layout() {
   const navigate = useNavigate();
@@ -398,6 +398,10 @@ export function Layout() {
         {" · "}
         <NavLink to="/jogo-responsavel" className="text-gold-soft hover:underline">
           Jogo responsável
+        </NavLink>
+        {" · "}
+        <NavLink to="/integridade" className="text-gold-soft hover:underline">
+          Integridade
         </NavLink>
         {" · "}
         <NavLink to="/suporte" className="text-gold-soft hover:underline">
