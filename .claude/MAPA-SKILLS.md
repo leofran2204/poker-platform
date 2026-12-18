@@ -80,11 +80,11 @@ Todos passaram pela `avaliar-skill` em 10/12/2026.
 |---|---|---|---|
 | Navegador: desempenho, console, rede, capturas | `chrome-devtools` 1.16.0 | Local, só neste projeto | Na página: `click`, `fill`, `type_text`, `evaluate_script`, `upload_file` |
 | Página, painel ou app para ver | `claude-artifacts` | App do Claude | Publicar, apagar, gravar dados, comentar |
-| Documento editável e comentável | Claude Docs | Conta claude.ai | Criar, editar, apagar, comentar |
 | Imagem e clipe por IA no Google Flow | `flow` | Global | Gerar (gasta créditos), lixeira, arquivos locais |
 | E-mail | Gmail | Conta claude.ai | Nenhuma: não autorizado |
 | Agenda | Google Agenda | Conta claude.ai | Nenhuma: não autorizado |
 | Arquivos | Google Drive | Conta claude.ai | Nenhuma: não autorizado |
+| Hostinger: domínio, DNS, VPS, hospedagem | `hostinger` (plugin 1.2.0) | Global | Deploy, DNS, firewall, snapshot; compras |
 
 ### `chrome-devtools`
 
@@ -100,14 +100,7 @@ Todos passaram pela `avaliar-skill` em 10/12/2026.
 - **Origem:** embutido no app do Claude e operado pela Anthropic; não aparece no `claude mcp list`.
 - **Texto de terceiros:** lê artifacts e comentários de outras pessoas da organização.
 - **Custo:** cerca de 3 mil caracteres de instruções em toda sessão.
-- **Não usar para:** o que o dono pedir como «documento» ou «doc», que vai para o Claude Docs.
-
-### Claude Docs
-
-- **Origem:** conector da conta claude.ai, servidor `api.anthropic.com`.
-- **Texto de terceiros:** comentários de quem recebe o documento.
-- **Custo:** cerca de 2 mil caracteres de instruções em toda sessão.
-- **Não usar para:** página, painel ou app, que vão para o `claude-artifacts`.
+- **Não usar para:** documento do projeto, que vira `.md` no `Poker_Project` (lei do repositório único do `AGENTS.md`).
 
 ### `flow`
 
@@ -128,6 +121,20 @@ Todos passaram pela `avaliar-skill` em 10/12/2026.
 - **Custo:** 2 nomes de ferramenta cada, sem instruções.
 - **Se um dia autorizar:** passar de novo pela `avaliar-skill`, porque e-mail traz texto de qualquer pessoa.
 
+### `hostinger`
+
+- **Origem:** plugin `hostinger@claude-plugins-official`, repositório `hostinger/claude-plugin`, commit `569880c` (20/08/2026).
+  Sem arquivo de licença no GitHub; o `plugin.json` diz MIT.
+- **Aprovado:** pelo dono em 17/12/2026, opção «instalar tudo».
+- **Servidor:** remoto, `https://mcp.hostinger.com`, operado pela Hostinger; login OAuth no navegador, sem token em arquivo.
+- **Skills que vêm junto:** 7 automáticas de deploy (hospedagem compartilhada, WordPress, plano Agency).
+  Custo: cerca de 470 tokens por sessão; as instruções do servidor ainda não foram medidas.
+- **Gasta dinheiro:** registro de domínio, pedidos e assinaturas, só com o sim do dono, com item e valor.
+- **Texto de terceiros:** lê e-mails das caixas da Hostinger e logs, e também escreve.
+- **Não usar para:** publicar o Zero Tilt, que segue o `vps-release-attested.sh`.
+  Nem mexer em DNS, firewall ou snapshot da VPS sem ordem do dono.
+- **Remover:** `claude plugin uninstall hostinger@claude-plugins-official`.
+
 ---
 
 ## Paradas de propósito
@@ -147,8 +154,12 @@ Todos passaram pela `avaliar-skill` em 10/12/2026.
 - **Agentes `poker-*` × `geral-*`:** no projeto valem os `poker-*`.
 - **`security-audit` × `/security-review` × `poker-seguranca`:** o `/security-review` olha só o diff; a `security-audit` audita o código inteiro, só por comando; o agente pode usá-la como roteiro.
   A auditoria completa abre vários agentes e gasta muitos tokens: combinar o escopo com o dono antes.
-- **`claude-artifacts` × Claude Docs:** vira doc só quando o dono pede «documento» ou «doc»; o resto vira página.
+- **Skill `docs` (claude.ai) × repositório único:** não usar.
+  O dono desligou o conector Claude Docs em 18/12/2026, depois da reavaliação pela `avaliar-skill`.
+  Documento vira `.md` no `Poker_Project`; página, painel ou app vira `claude-artifacts`.
 - **`flow` × vídeos do curso:** o `flow` gera imagem e clipe; narração, legenda e montagem das aulas ficam no Remotion e na voz Macerio.
+- **Skills de deploy do `hostinger` × publicação do Zero Tilt:** elas servem à hospedagem compartilhada da Hostinger.
+  O site sobe pela VPS com o `vps-release-attested.sh`; o plugin só ajuda a olhar e operar a VPS.
 
 ---
 
