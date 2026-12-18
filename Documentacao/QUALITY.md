@@ -1062,3 +1062,24 @@ Conferido antes: fmt, clippy `-D warnings`, 177 testes da lib da API, o e2e `tes
 Conferido depois: `/api/health` HTTP 200; a rota nova responde 401 sem login; o site serve a lista nova na página de Proteção.
 
 Para voltar: rodar o mesmo script com `6dc2faa09c96c5813d31dac53d2c6d11694cfe3f`; não há migration a desfazer.
+
+## Publicação: mesa 3D com logomarca nos vídeos e no site — 18/12/2026
+
+Publicado `d6e8a4bf142c9bc9ef158ec3b82b57e60963938a` (merge do #109) às **16:54:32 UTC de 18/12 (13:54 em São Paulo)**, por ordem do proprietário («pode fazer o deploy»).
+A tentativa de 17/12 não chegou a começar: a VPS ficou fora do ar (ping, 22, 80 e 443) até o reinício de 18/12.
+O `vps-release-attested.sh` foi rodado por esta sessão via SSH; a janela ociosa é conferida pelo próprio script.
+O Rust CI e o Container Supply Chain ficaram verdes no próprio `d6e8a4bf`.
+Saída: `DEPLOY_OK`, 1 «Migrations applied», 0 linhas ERROR no boot e `.env` preservado.
+Migrations: 80, sem migration nova.
+Disco da VPS: de 59% para 62% (37 GB livres).
+Mudança:
+- mesa 3D com a logomarca (brasão e «Zero Tilt») nos vídeos e no site;
+- verso das cartas azul-marinho com o brasão;
+- 31 vídeos das aulas refeitos no padrão 3D, com os mesmos nomes (`*-v4.mp4`);
+- Caddy com Go 1.27.5, x/net 0.64.0, x/crypto 0.60.0 e x/text 0.44.0 (CVE-2026-97044, -97047 e -97048).
+Conferido depois: `/api/health` HTTP 200;
+`/brand/logomarca.svg` servido como `image/svg+xml`;
+os vídeos seguem respondendo 401 sem login;
+a miniatura da aula 1 tem o mesmo tamanho da do repositório (17.766 bytes).
+
+Para voltar: rodar o mesmo script com `aa266965e3e9a7cd2b0bd72e536b5ed587299a0a`; não há migration a desfazer.
