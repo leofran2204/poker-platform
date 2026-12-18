@@ -1083,3 +1083,23 @@ os vídeos seguem respondendo 401 sem login;
 a miniatura da aula 1 tem o mesmo tamanho da do repositório (17.766 bytes).
 
 Para voltar: rodar o mesmo script com `aa266965e3e9a7cd2b0bd72e536b5ed587299a0a`; não há migration a desfazer.
+
+## Publicação: botão «Denunciar» e página Integridade — 18/12/2026
+
+Publicado `8d9f1f52032cc9ef46188318cc6711323626f3af` (merge do #111) às **17:30:17 UTC de 18/12 (14:30 em São Paulo)**, por ordem do proprietário («pode seguir com o push, PR e deploy»).
+O `vps-release-attested.sh` foi rodado por esta sessão via SSH; a janela ociosa é conferida pelo próprio script.
+O Rust CI e o Container Supply Chain ficaram verdes no próprio `8d9f1f52`.
+Saída: `DEPLOY_OK`, migrations 81 (máximo 81), 1 «Migrations applied», 0 linhas ERROR no boot e `.env` preservado.
+Migration nova: `081_support_integrity_reports.sql`, que troca a regra CHECK de `support_tickets.category` para aceitar `integrity`.
+Conferido antes: `support_tickets` sem nenhuma linha em produção, então a regra nova não podia falhar.
+Disco da VPS: de 62% para 64% (35 GB livres).
+Mudança:
+- chip «⚑ Denunciar» na mesa, que abre o suporte já na categoria de integridade;
+- página `/integridade` com o que o site faz e o prazo de resposta de 48 h (decisão do proprietário);
+- página de Proteção com as denúncias em destaque e o prazo.
+Conferido antes do commit: tsc, ESLint e Vitest (245 de 245); clippy e teste do `support.rs` em 17/12, sem mudança depois.
+Conferido depois: `/api/health` HTTP 200;
+a regra CHECK em produção já lista `integrity`;
+o pacote do site no ar traz «Denunciar» e a rota `integridade`.
+
+Para voltar: apagar a versão 81 de `_sqlx_migrations` (a API não aceita migration aplicada que não conhece) e rodar o mesmo script com `d6e8a4bf142c9bc9ef158ec3b82b57e60963938a`; a regra CHECK nova pode ficar.
