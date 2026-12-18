@@ -11,7 +11,15 @@ import type {
   AdminKycItem,
   SupportTicketResponse,
 } from "@/api/types";
-import { kycStatusLabel, supportStatusLabel } from "@/lib/requestStatus";
+import { INTEGRITY_REPLY_HOURS, integrityHoursLeft } from "@/lib/integrityReport";
+import { kycStatusLabel, supportCategoryLabel, supportStatusLabel } from "@/lib/requestStatus";
+
+// Prazo da denúncia de trapaça, prometido na página «Integridade».
+function integrityDeadline(createdAt: string): string {
+  const hours = integrityHoursLeft(createdAt);
+  if (hours < 0) return `prazo de ${INTEGRITY_REPLY_HOURS} h vencido`;
+  return hours === 0 ? "menos de 1 h para o prazo" : `${hours} h para o prazo`;
+}
 
 export default function AdminProtectionPage() {
   const [kyc, setKyc] = useState<AdminKycItem[]>([]);
@@ -75,7 +83,7 @@ export default function AdminProtectionPage() {
           {duplicates.length === 0 && <p className="p-4 text-sm text-felt-300">Nenhuma tentativa registrada.</p>}
         </div>
       </section>
-      <section><h2 className="text-lg font-bold text-gold-bright">Chamados abertos ({tickets.length})</h2><div className="mt-3 space-y-3">{tickets.map((ticket) => <article key={ticket.id} className="zt-panel p-4"><div className="flex flex-wrap justify-between gap-2"><div><span className="text-xs text-gold-soft">{ticket.category} · {ticket.username}</span><h3 className="font-bold text-cream">{ticket.subject}</h3></div><span className="zt-chip self-start">{supportStatusLabel(ticket.status)}</span></div><p className="mt-2 whitespace-pre-wrap text-sm text-felt-200">{ticket.message}</p><div className="mt-3 flex flex-col gap-2 sm:flex-row"><textarea className="zt-input min-h-20 flex-1" placeholder="Resposta ao jogador" value={responses[ticket.id] ?? ""} onChange={(e) => setResponses((old) => ({...old,[ticket.id]:e.target.value}))}/><button type="button" className="zt-btn-primary self-end" onClick={() => void answer(ticket)}>Responder e resolver</button></div></article>)}{tickets.length === 0 && <p className="zt-panel p-4 text-sm text-felt-300">Nenhum chamado aberto.</p>}</div></section>
+      <section><h2 className="text-lg font-bold text-gold-bright">Chamados abertos ({tickets.length})</h2><div className="mt-3 space-y-3">{tickets.map((ticket) => <article key={ticket.id} className={`zt-panel p-4 ${ticket.category === "integrity" ? "border-2 border-red-800" : ""}`}><div className="flex flex-wrap justify-between gap-2"><div><span className="text-xs text-gold-soft">{supportCategoryLabel(ticket.category)} · {ticket.username}{ticket.category === "integrity" ? <strong className="ml-2 text-red-300">{integrityDeadline(ticket.created_at)}</strong> : null}</span><h3 className="font-bold text-cream">{ticket.subject}</h3></div><span className="zt-chip self-start">{supportStatusLabel(ticket.status)}</span></div><p className="mt-2 whitespace-pre-wrap text-sm text-felt-200">{ticket.message}</p><div className="mt-3 flex flex-col gap-2 sm:flex-row"><textarea className="zt-input min-h-20 flex-1" placeholder="Resposta ao jogador" value={responses[ticket.id] ?? ""} onChange={(e) => setResponses((old) => ({...old,[ticket.id]:e.target.value}))}/><button type="button" className="zt-btn-primary self-end" onClick={() => void answer(ticket)}>Responder e resolver</button></div></article>)}{tickets.length === 0 && <p className="zt-panel p-4 text-sm text-felt-300">Nenhum chamado aberto.</p>}</div></section>
     </div>
   );
 }

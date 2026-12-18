@@ -8,6 +8,16 @@ const SUPPORT: Record<string, string> = {
   closed: "Encerrado",
 };
 
+// Categorias do chamado, na ordem do menu do suporte.
+export const SUPPORT_CATEGORIES: Record<string, string> = {
+  account: "Conta e acesso",
+  payments: "Depósitos e saques",
+  responsible_gaming: "Jogo responsável",
+  technical: "Problema técnico",
+  integrity: "Denúncia de trapaça",
+  other: "Outro assunto",
+};
+
 const DEPOSIT_REQUEST: Record<string, string> = {
   pending: "Em análise",
   approved: "Aprovado",
@@ -47,6 +57,10 @@ const PROVIDER: Record<string, string> = {
 
 export function supportStatusLabel(status: string): string {
   return SUPPORT[status] ?? "Em atendimento";
+}
+
+export function supportCategoryLabel(category: string): string {
+  return SUPPORT_CATEGORIES[category] ?? "Outro assunto";
 }
 
 export function depositRequestStatusLabel(status: string): string {
