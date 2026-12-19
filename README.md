@@ -42,4 +42,4 @@ Ambiente de build (WSL, Node): [`AGENTS.md`](AGENTS.md).
 
 ## Limites
 
-PIX automático DePix **ligado** na demo (crédito provisório ≤ R$ 50; saque travado até liquidar e só para o mesmo CPF do KYC). Uma mesa = um processo. Provably Fair ainda não ligado à mesa. Regulação planejada **2027-01**.
+PIX automático DePix **ligado** na demo (crédito provisório ≤ R$ 50; saque travado até liquidar e só para o mesmo CPF do KYC). Uma mesa = um processo. Baralho verificável (Provably Fair) ligado em todas as mesas, cash e torneio, desde 08/12/2026. Regulação planejada **2027-01**.
