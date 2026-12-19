@@ -1103,3 +1103,21 @@ a regra CHECK em produção já lista `integrity`;
 o pacote do site no ar traz «Denunciar» e a rota `integridade`.
 
 Para voltar: apagar a versão 81 de `_sqlx_migrations` (a API não aceita migration aplicada que não conhece) e rodar o mesmo script com `d6e8a4bf142c9bc9ef158ec3b82b57e60963938a`; a regra CHECK nova pode ficar.
+
+## Publicação: atualizações do Dependabot — 18/12/2026
+
+Publicado `9fd6aa098cc91fcc050c8384879aa58f1b765498` (merges dos #113 a #116) às **21:03:08 UTC de 18/12 (18:03 em São Paulo)**, por ordem do proprietário («depois que terminar os testes do master, pode fazer o deploy das atualizações do Dependabot»).
+O `vps-release-attested.sh` foi rodado por esta sessão via SSH; a janela ociosa é conferida pelo próprio script.
+O Rust CI e o Container Supply Chain ficaram verdes no próprio `9fd6aa09`.
+Saída: `DEPLOY_OK`, migrations 81 (máximo 81), 1 «Migrations applied», 0 linhas ERROR no boot e `.env` preservado.
+Migrations: 81, sem migration nova.
+Disco da VPS: de 64% para 67% (33 GB livres).
+Mudança, só versões de bibliotecas, sem mudança de código:
+- #114, API: `tokio` 1.54.2, `serde` 1.0.230, `tracing` 0.1.45 e `tracing-subscriber` 0.3.24;
+- #116, site: `vite` 8.4.4, `react-router` 8.5.4, `postcss` 8.5.35, `typescript-eslint` 8.76.0 e `@types/react` 19.3.4;
+- #113 (ferramenta de sincronização da documentação) e #115 (motor) só trocam o `serde` para 1.0.230 e não entram nas imagens.
+Conferido depois: `/api/health` HTTP 200;
+a home, `/integridade` e `/brand/logomarca.svg` respondem 200;
+o site serve um pacote novo (`index-DS8qwpTC.js`).
+
+Para voltar: rodar o mesmo script com `8d9f1f52032cc9ef46188318cc6711323626f3af`; não há migration a desfazer.
