@@ -11,6 +11,24 @@ export function formatCountdown(epochSeconds: number, nowMs: number = Date.now()
   return `${seconds}s`;
 }
 
+/** Mínimo de inscritos para o início automático, com a regra do servidor: padrão 5, nunca menos de 2. */
+export function startMinPlayers(min?: number | null): number {
+  return Math.max(2, min ?? 5);
+}
+
+/** Texto do início: contagem regressiva; com a data vencida e inscrições abertas, o mínimo de inscritos. */
+export function formatStartLabel(
+  epochSeconds: number,
+  status: string,
+  minPlayers?: number | null,
+  nowMs: number = Date.now(),
+): string {
+  if (status === "registering" && epochSeconds * 1000 <= nowMs) {
+    return `Começa com ${startMinPlayers(minPlayers)} inscritos`;
+  }
+  return formatCountdown(epochSeconds, nowMs);
+}
+
 export function liveTableIds(t: {
   live_table_ids?: string[] | null;
   live_table_id?: string | null;

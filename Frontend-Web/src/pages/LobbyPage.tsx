@@ -13,7 +13,7 @@ import {
 import type { TableResponse, TournamentInfoResponse } from "@/api/types";
 import { isAuthenticated } from "@/lib/auth";
 import { layoutForCap } from "@/lib/cards";
-import { formatCountdown, liveTableIds, nextStartEpoch } from "@/lib/countdown";
+import { formatCountdown, formatStartLabel, liveTableIds, nextStartEpoch } from "@/lib/countdown";
 import { deckTypeLabel, gameNameLabel } from "@/lib/gameLabels";
 import { formatAmountForMode, formatTableAmount } from "@/lib/money";
 import { getWalletMode } from "@/lib/walletMode";
@@ -485,7 +485,9 @@ export function LobbyPage() {
                       <Link to={`/tournament/${t.id}`}>{gameNameLabel(t, "tournament")}</Link>
                     </h2>
                     <p className="zt-tourney-when">
-                      {t.scheduled_start_at ? formatCountdown(t.scheduled_start_at, now) : "Aguardando horário"}
+                      {t.scheduled_start_at
+                        ? formatStartLabel(t.scheduled_start_at, t.status, t.auto_start_min_players, now)
+                        : "Aguardando horário"}
                     </p>
                     <div className="zt-tourney-prize">
                       <span>{t.guaranteed_prize > 0 ? "Garantido" : "Buy-in"}</span>
