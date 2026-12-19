@@ -36,6 +36,7 @@ O que já está no ar e pode ser clicado:
 - Duas carteiras de treino (cash e torneio), R$ 150 cada, reset diário
 - Carteira Real **isolada** da de treino (não mistura salário com fichas de brincadeira); saque só para chave PIX do mesmo CPF da verificação
 - Torneios com mãos ao vivo em 3 mesas, mesa final e prêmios
+- Baralho verificável (Provably Fair) em todas as mesas, cash e torneio, desde 08/12/2026
 - Jogo Responsável: limites de depósito, perda e tempo e autoexclusão
 - Convite `?ref=` e programa **Agente ZT** de um nível (painel publicado em 01/10)
 - Stress do motor na casa das dezenas/centenas de milhares de mãos simuladas
@@ -53,7 +54,6 @@ Esconder gap queima sócio. Lista curta:
 | Sala cheia | Sem 6 pessoas no Hold’em no mesmo horário, não existe rede nem “marca”. |
 | Licença / certificação de produção | O PIX automático (DePix) e o KYC básico já funcionam na demo, mas sem licença nem certificação. Trilho regulatório: 2027-01. |
 | Multi-servidor de mesas | Uma mesa = um processo. Aguenta demo e clube pequeno. Não é PokerStars. |
-| Baralho verificável pelo jogador | O embaralhamento usa gerador criptográfico e a mão é assinada, mas o Provably Fair ainda não está ligado à mesa. |
 | Agente ZT operando | O programa está publicado, mas nenhum agente foi ativado pelo deploy e ainda não houve fechamento mensal. |
 | Reality check na mesa | Limites e autoexclusão já são botões; falta o lembrete de tempo durante a sessão. |
 
@@ -70,7 +70,7 @@ Rake de 980 mãos de teste com contas sintéticas deu cerca de **R$ 135** de com
 Por isso o sócio que este projeto precisa **agora** não é quem “põe dinheiro no Pix”. É quem:
 
 - **senta e traz gente** (liquidez), ou
-- **fecha o produto** (Provably Fair na mesa, reality check, antifraude de colusão, mesa âncora), ou
+- **fecha o produto** (reality check, antifraude de colusão, mesa âncora), ou
 - **abre porta legal** no futuro (advogado / operador autorizado) — sem isso, o real não sai da demo nem escala.
 
 Comissão de agente em dinheiro só vira conversa de escala **depois** de licença. Até lá, a moeda é **ticket de freeroll e mesa cheia**.
@@ -98,7 +98,7 @@ Não pedimos cheque. Pedimos um dos três:
 Joga, chama 8–15 pessoas sérias, segura o horário âncora por 90 dias. Em troca: vaga de **Agente ZT** piloto — 30% do NGR dos jogadores que trouxer diretamente, 35% no mês da meta, após ativação administrativa (no Play Money, benefício só virtual). Um nível só, sem árvore.
 
 **B — Sócio de produto**  
-Quem liga o Provably Fair à mesa, o reality check, o antifraude de colusão/multi-conta e o recibo da mão. Em troca: participação no software / operação, a combinar por escrito (simples, duas páginas).
+Quem liga o reality check, o antifraude de colusão/multi-conta e o recibo da mão. Em troca: participação no software / operação, a combinar por escrito (simples, duas páginas).
 
 **C — Sócio de porteira (depois)**  
 Capital de advogado, PSP e KYC. Só faz sentido **depois** da mesa âncora estar viva. Quem chega com dinheiro pedindo Pix no grupo não é o sócio certo.
