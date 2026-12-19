@@ -1121,3 +1121,24 @@ a home, `/integridade` e `/brand/logomarca.svg` respondem 200;
 o site serve um pacote novo (`index-DS8qwpTC.js`).
 
 Para voltar: rodar o mesmo script com `8d9f1f52032cc9ef46188318cc6711323626f3af`; não há migration a desfazer.
+
+## Publicação: início de torneio com data vencida — 19/12/2026
+
+Publicado `fd33d966e6c0ffd0645103d620f67394e895e867` (merge do #119) às **17:41:14 UTC de 19/12 (14:41 em São Paulo)**, por ordem do proprietário («pode seguir com os 6 passos»).
+O `vps-release-attested.sh` foi rodado por esta sessão via SSH; a janela ociosa é conferida pelo próprio script.
+O Rust CI e o Container Supply Chain ficaram verdes no próprio `fd33d966`.
+Saída: `DEPLOY_OK`, migrations 81 (máximo 81), 1 «Migrations applied», 0 linhas ERROR no boot e `.env` preservado.
+Migrations: 81, sem migration nova.
+Disco da VPS: de 67% para 69% (31 GB livres).
+Mudança no site:
+- com a data agendada já passada e inscrições abertas, o lobby e a página do torneio dizem «Começa com N inscritos» em vez de «começando»;
+- N é o `auto_start_min_players` do torneio, com a regra do servidor (padrão 5, nunca menos de 2);
+- a página do torneio não mostra mais a data vencida, e os avisos «≥5 inscritos» usam o mínimo de cada torneio.
+Mudança no banco, antes da publicação e por ordem do proprietário:
+os 5 torneios do Jogo Real com inscrições abertas (`…034`, `…035`, `…036`, `…040` e `…041`) passaram de 5 para 6 inscritos no mínimo, numa transação com registro `TOURNAMENT_AUTO_START_MIN` em `audit_logs`.
+Os 3 torneios do Treino seguem com 5.
+Conferido antes do merge: tsc, ESLint, Vitest (249 de 249) e build do Vite.
+Conferido depois: a API do lobby mostra mínimo 6 nos 5 torneios do Jogo Real e 5 nos 3 do Treino;
+o site serve um pacote novo (`index-CMOnKQDJ.js`) com o texto «Começa com».
+
+Para voltar: rodar o mesmo script com `9fd6aa098cc91fcc050c8384879aa58f1b765498` e, se quiser o mínimo antigo, voltar os 5 torneios para 5 no banco; não há migration a desfazer.
