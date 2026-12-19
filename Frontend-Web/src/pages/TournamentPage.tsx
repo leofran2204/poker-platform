@@ -10,7 +10,7 @@ import {
 } from "@/api/client";
 import type { TournamentInfoResponse } from "@/api/types";
 import { isAuthenticated } from "@/lib/auth";
-import { formatCountdown, liveTableIds } from "@/lib/countdown";
+import { formatStartLabel, liveTableIds, startMinPlayers } from "@/lib/countdown";
 import { deckTypeLabel, gameNameLabel, tournamentStatusLabel } from "@/lib/gameLabels";
 import { formatAmountForMode } from "@/lib/money";
 import { getWalletMode } from "@/lib/walletMode";
@@ -100,7 +100,7 @@ export function TournamentPage() {
     try {
       const res = await registerTournament(id, getWalletMode());
       setRegisteredMsg(
-        `Inscrito com ${res.stack.toLocaleString("pt-BR")} fichas. As 3 mesas ligam sozinhas com ≥5 inscritos — boa sorte!`,
+        `Inscrito com ${res.stack.toLocaleString("pt-BR")} fichas. As 3 mesas ligam sozinhas com ≥${startMinPlayers(info?.auto_start_min_players)} inscritos — boa sorte!`,
       );
       setRegistered(true);
       await load();
@@ -266,16 +266,17 @@ export function TournamentPage() {
         <div className="rounded-sm border border-gold/40 bg-felt-950/70 px-4 py-3">
           <p className="text-sm font-bold text-cream">Relógio</p>
           <p className="mt-1 text-lg font-semibold text-cream">
-            {formatCountdown(info.scheduled_start_at, now)}
+            {formatStartLabel(info.scheduled_start_at, info.status, info.auto_start_min_players, now)}
           </p>
           <p className="mt-1 text-xs text-felt-300">
-            {new Date(info.scheduled_start_at * 1000).toLocaleString("pt-BR", {
-              timeZone: "America/Sao_Paulo",
-            })}{" "}
-            America/Sao_Paulo · auto-start com ≥{info.auto_start_min_players ?? 5}
-            {info.status === "registering" &&
-            info.registered_players < (info.auto_start_min_players ?? 5)
-              ? ` · faltam ${(info.auto_start_min_players ?? 5) - info.registered_players}`
+            {info.scheduled_start_at * 1000 > now
+              ? `${new Date(info.scheduled_start_at * 1000).toLocaleString("pt-BR", {
+                  timeZone: "America/Sao_Paulo",
+                })} America/Sao_Paulo · `
+              : ""}
+            auto-start com ≥{startMinPlayers(info.auto_start_min_players)}
+            {info.status === "registering" && info.registered_players < startMinPlayers(info.auto_start_min_players)
+              ? ` · faltam ${startMinPlayers(info.auto_start_min_players) - info.registered_players}`
               : ""}
           </p>
         </div>
@@ -284,7 +285,7 @@ export function TournamentPage() {
       {!info.gameplay_ready ? (
         <div className="rounded-sm border border-amber-700/60 bg-amber-950/30 px-3 py-2 text-xs text-amber-100">
           {info.status === "registering"
-            ? "Aguardando início — as 3 mesas ligam sozinhas com ≥5 inscritos."
+            ? `Aguardando início — as 3 mesas ligam sozinhas com ≥${startMinPlayers(info.auto_start_min_players)} inscritos.`
             : "Mesa ao vivo indisponível no momento — tente recarregar."}
         </div>
       ) : (
