@@ -45,9 +45,10 @@ http://zerotiltpoker.net, http://www.zerotiltpoker.net, http://localhost, http:/
 	}
 
 	# Vídeos e legendas da Academy só com sessão: aulas, episódios de história e
-	# filmes do Brazilian Pineapple (13/12/2026). O teaser do Loss Deflator segue aberto.
+	# o filme de regras do Brazilian Pineapple (13/12/2026). Os teasers do Loss Deflator
+	# e do Brazilian Pineapple (20/12/2026) ficam abertos: estão na home.
 	# A regra do site é a mesma: Frontend-Web/src/lib/course.ts (MEMBERS_ONLY_VIDEO).
-	@course_media path_regexp course_media ^/videos/zt-(academy|intro|pineapple)-[^/]+\.(mp4|vtt)$
+	@course_media path_regexp course_media ^/videos/zt-(academy|intro|pineapple-draw-rules)-[^/]+\.(mp4|vtt)$
 	handle @course_media {
 		forward_auth poker_api:3000 {
 			uri /api/auth/check
