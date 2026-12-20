@@ -1179,3 +1179,25 @@ Conferido depois: o teaser (`.mp4` e `.vtt`) responde sem login; «Regras na pr�
 o site serve um pacote novo (`index-DrkReY3H.js`) com o teaser.
 
 Para voltar: rodar o mesmo script com `09833e8e793f54f4ffa338f837a8a74a1bd89a84`; não há migration a desfazer.
+
+## Publicação: Brazilian Pineapple No Limit (v7) — 20/12/2026
+
+Publicado `1367823975b43b7248547276b8a73c2d048e968f` (merge do #127) às **15:55:05 UTC de 20/12 (12:55 em São Paulo)**, por ordem do proprietário («pode fazer o commit, PR, merge e publicar»).
+O `vps-release-attested.sh` foi rodado por esta sessão via SSH; a janela ociosa é conferida pelo próprio script.
+O Rust CI e o Container Supply Chain ficaram verdes no próprio `13678239`; a PR #127 teve 20 verificações verdes.
+Saída: `DEPLOY_OK`, migrations 82 (máximo 82), 1 «Migrations applied», 0 linhas ERROR no boot e `.env` preservado.
+Migration nova: `082_pineapple_draw_v7_no_limit.sql`.
+Disco da VPS: de 74% para 76% (24 GB livres).
+Mudança:
+- o Brazilian Pineapple passa a ser No Limit (`pineapple_draw_v7`), com as rodadas de troca e de descarte da v6;
+- a mesa e o treino mostram «No Limit: aposte até todas as suas fichas»;
+- o filme «Regras na prática» foi refeito na v7 (677 s).
+Conferido antes do merge: motor (`fmt`, `clippy`, 1.910 testes da lib e os 3 conjuntos de exemplos), API (`fmt`, `clippy`, 177 testes da lib),
+site (`tsc`, ESLint, Vitest 250 de 250, build) e vídeos (`render.py --check`, `test_narration`).
+Conferido depois:
+- as 2 mesas de Brazilian Pineapple estão em `pineapple_draw_v7`, e o registro `CATALOG_PINEAPPLE_DRAW_V7_082` entrou em `audit_logs` às 15:54:54 UTC;
+- o pacote servido (`index-B4pgwOSc.js`) tem o texto do No Limit;
+- o filme de regras no contêiner tem 68.368.791 bytes, igual ao novo, e segue com 401 sem login; o teaser segue aberto.
+
+Para voltar: rodar o script com `67acf67687035b4b1886584a3d0bcf78ebe5fa5f` e, antes, uma migration nova que volte as mesas para `pineapple_draw_v6`;
+a 082 não pode ser apagada nem editada, porque o sqlx confere o checksum.
