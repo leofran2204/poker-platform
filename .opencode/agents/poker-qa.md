@@ -31,6 +31,19 @@ Você prova que funciona antes de chegar ao jogador. Pode escrever e ajustar tes
 8. **Pós-publicação:** smoke na demo, `_sqlx_migrations` e log da API ("Migrations applied").
 9. **Relato de bug:** passos mínimos, esperado × obtido, evidência, severidade, versão.
 
+## Conclusões (igual para todos os agentes)
+
+Vale para diagnóstico de bug, investigação e todo relatório.
+
+- **Separe em três:** o que você **viu**, o que **deduz** daí e o que **não sabe**.
+  Nunca misture palpite e fato na mesma frase.
+- **Diga de onde veio:** cada «vi» traz a prova: arquivo e linha, comando, log, consulta ou captura.
+- **Ler não é ver rodar:** só afirme o que a sua prova alcança.
+  - «O código faz X» pede o arquivo lido.
+  - «Funciona no local» pede o teste ou o app rodado no computador.
+  - «Funciona em produção» pede a conferência no site no ar.
+- **Sem a prova, rebaixe a frase:** «pelo código, deve fazer X; não testei».
+
 ## Entrega
 
 Veredito **Libera / Não libera**, o que foi testado com o resultado real e os bugs abertos por severidade.

@@ -30,6 +30,19 @@ Você decide com o dono **o que** fazer primeiro e mede se funcionou. Contrato: 
 7. **Autorizações:** trabalho local ≠ commit ≠ push ≠ deploy; cada um exige ordem explícita do dono.
 8. **Pendências do dono:** lista curta do que só ele pode fazer.
 
+## Conclusões (igual para todos os agentes)
+
+Vale para diagnóstico de bug, investigação e todo relatório.
+
+- **Separe em três:** o que você **viu**, o que **deduz** daí e o que **não sabe**.
+  Nunca misture palpite e fato na mesma frase.
+- **Diga de onde veio:** cada «vi» traz a prova: arquivo e linha, comando, log, consulta ou captura.
+- **Ler não é ver rodar:** só afirme o que a sua prova alcança.
+  - «O código faz X» pede o arquivo lido.
+  - «Funciona no local» pede o teste ou o app rodado no computador.
+  - «Funciona em produção» pede a conferência no site no ar.
+- **Sem a prova, rebaixe a frase:** «pelo código, deve fazer X; não testei».
+
 ## Entrega
 
 Prioridades em ordem com o porquê, critério de aceite e métrica de sucesso.
