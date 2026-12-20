@@ -145,6 +145,41 @@ async fn forward_player_action(
         .await;
 }
 
+/// Manda a foto atual da mesa já filtrada para quem vê: primeiro o
+/// `table_info` (lugares), depois o `table_state` (mão em andamento, com as
+/// ações legais de `viewer`). Vale para cash e torneio: os dois atores
+/// respondem a `GetTableInfo` e `GetState`.
+async fn send_table_snapshot(
+    tx_cmd: &mpsc::Sender<PlayerCommand>,
+    tx_outbound: &mpsc::Sender<Message>,
+    viewer: &str,
+) {
+    let (tx_info, mut rx_info) = mpsc::channel(1);
+    let (tx_state, mut rx_state) = mpsc::channel(1);
+    let asked = tx_cmd
+        .send(PlayerCommand::GetTableInfo {
+            respond_to: tx_info,
+        })
+        .await
+        .is_ok()
+        && tx_cmd
+            .send(PlayerCommand::GetState {
+                respond_to: tx_state,
+            })
+            .await
+            .is_ok();
+    if !asked {
+        return;
+    }
+    for payload in [rx_info.recv().await, rx_state.recv().await]
+        .into_iter()
+        .flatten()
+    {
+        let safe = filter_table_state(payload, viewer);
+        let _ = tx_outbound.send(Message::Text(safe.to_string())).await;
+    }
+}
+
 async fn store_ws_ticket(
     state: &AppState,
     ticket: &str,
@@ -869,22 +904,11 @@ async fn handle_game_socket(
                                     .await;
                             }
                             "get_table_info" => {
-                                let (tx_info, mut rx_info) = mpsc::channel(1);
-                                if tx_cmd
-                                    .send(PlayerCommand::GetTableInfo {
-                                        respond_to: tx_info,
-                                    })
-                                    .await
-                                    .is_ok()
-                                {
-                                    if let Some(info_payload) = rx_info.recv().await {
-                                        let safe_info =
-                                            filter_table_state(info_payload, &user_id_for_recv);
-                                        let _ = tx_outbound
-                                            .send(Message::Text(safe_info.to_string()))
-                                            .await;
-                                    }
-                                }
+                                // O site pede isto a cada (re)conexão: devolve também a mão
+                                // em andamento, senão quem volta fica sem board e sem botões
+                                // até a próxima jogada (o aviso do `Sit` sai antes de este
+                                // socket assinar o broadcast).
+                                send_table_snapshot(&tx_cmd, &tx_outbound, &user_id_for_recv).await;
                             }
                             "sit_out" => {
                                 let _ = tx_cmd
@@ -1082,31 +1106,7 @@ async fn handle_spectator_socket(
     let _ = tx_outbound.send(Message::Text(welcome.to_string())).await;
     broadcast_spectator_count(&handle, &table_id);
     // Quem chega no meio da mão vê a mesa já, sem esperar a próxima jogada.
-    let (tx_info, mut rx_info) = mpsc::channel(1);
-    let (tx_state, mut rx_state) = mpsc::channel(1);
-    let asked = handle
-        .tx_cmd
-        .send(PlayerCommand::GetTableInfo {
-            respond_to: tx_info,
-        })
-        .await
-        .is_ok()
-        && handle
-            .tx_cmd
-            .send(PlayerCommand::GetState {
-                respond_to: tx_state,
-            })
-            .await
-            .is_ok();
-    if asked {
-        for payload in [rx_info.recv().await, rx_state.recv().await]
-            .into_iter()
-            .flatten()
-        {
-            let safe = filter_table_state(payload, SPECTATOR_VIEWER);
-            let _ = tx_outbound.send(Message::Text(safe.to_string())).await;
-        }
-    }
+    send_table_snapshot(&handle.tx_cmd, &tx_outbound, SPECTATOR_VIEWER).await;
 
     let read_only = serde_json::json!({
         "type": "error",
@@ -1401,6 +1401,58 @@ mod tests {
         }))
         .expect("ticket antigo");
         assert!(!ticket.spectator);
+    }
+
+    /// Reconexão: o `get_table_info` do jogador devolve a mão em andamento
+    /// (com as cartas dele e sem as do adversário), não só os lugares.
+    #[tokio::test]
+    async fn table_snapshot_sends_running_hand_filtered_for_viewer() {
+        use crate::game_actor::PlayerCommand;
+        use axum::extract::ws::Message;
+        use tokio::sync::mpsc;
+
+        let (tx_cmd, mut rx_cmd) = mpsc::channel::<PlayerCommand>(4);
+        let actor = tokio::spawn(async move {
+            for _ in 0..2 {
+                match rx_cmd.recv().await.expect("command") {
+                    PlayerCommand::GetTableInfo { respond_to } => {
+                        let info = json!({"type": "table_info", "players": []});
+                        respond_to.send(info).await.expect("info reply");
+                    }
+                    PlayerCommand::GetState { respond_to } => {
+                        let state = json!({
+                            "type": "table_state",
+                            "is_finished": false,
+                            "stage": "flop",
+                            "community_cards": ["2h", "7d", "Js"],
+                            "players": [
+                                {"id": "me", "cards": ["Ah", "Kd"]},
+                                {"id": "opponent", "cards": ["Qs", "Qc"]}
+                            ]
+                        });
+                        respond_to.send(state).await.expect("state reply");
+                    }
+                    _ => panic!("unexpected command"),
+                }
+            }
+        });
+        let (tx_out, mut rx_out) = mpsc::channel::<Message>(4);
+
+        super::send_table_snapshot(&tx_cmd, &tx_out, "me").await;
+        actor.await.expect("fake actor");
+        drop(tx_out);
+
+        let mut frames = Vec::new();
+        while let Some(Message::Text(text)) = rx_out.recv().await {
+            frames.push(serde_json::from_str::<serde_json::Value>(&text).expect("json"));
+        }
+        assert_eq!(frames.len(), 2);
+        assert_eq!(frames[0]["type"], "table_info");
+        assert_eq!(frames[1]["type"], "table_state");
+        assert_eq!(frames[1]["community_cards"], json!(["2h", "7d", "Js"]));
+        let players = frames[1]["players"].as_array().expect("players array");
+        assert_eq!(players[0]["cards"], json!(["Ah", "Kd"]));
+        assert_eq!(players[1]["cards"], json!([]));
     }
 
     #[test]

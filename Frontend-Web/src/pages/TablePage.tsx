@@ -9,7 +9,7 @@ import type {
   TableProfilesResponse,
   TableResponse,
 } from "@/api/types";
-import { TableSocket, type WsStatus } from "@/api/ws";
+import { ACTION_NOT_SENT, TableSocket, type WsStatus } from "@/api/ws";
 import { PokerTable, handNamePt } from "@/components/PokerTable";
 import { PlayingCard } from "@/components/PlayingCard";
 import { HandJournal } from "@/components/HandJournal";
@@ -439,7 +439,9 @@ export function TablePage() {
 
   function onAction(action: string, amount = 0) {
     setActionError(null);
-    socketRef.current?.sendAction(action, amount);
+    if (!socketRef.current?.sendAction(action, amount)) {
+      setActionError(ACTION_NOT_SENT);
+    }
   }
 
   async function handleLeave() {
