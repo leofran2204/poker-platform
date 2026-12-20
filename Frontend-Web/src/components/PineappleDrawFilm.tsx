@@ -114,7 +114,7 @@ function FilmCardBody({ action }: { action: string }) {
     <span className="flex flex-col justify-center gap-2 p-5">
       <span className="text-xs font-bold uppercase tracking-wider text-gold-soft">Comece aqui · Regras na prática</span>
       <span className="text-lg font-bold text-cream">Três cartas. Duas trocas. Um descarte.</span>
-      <span className="text-sm leading-relaxed text-felt-200">Uma mão inteira, comentada ação por ação, ensina cada regra: a troca na sua vez, o descarte do turn, o relógio, o limite do pote, all-in e Loss Deflator. Depois, siga para as aulas 1, 2 e 3.</span>
+      <span className="text-sm leading-relaxed text-felt-200">Uma mão inteira, comentada ação por ação, ensina cada regra: a troca na sua vez, o descarte do turn, o relógio, as apostas No Limit, all-in e Loss Deflator. Depois, siga para as aulas 1, 2 e 3.</span>
       <span className="text-xs text-gold-soft">{action}</span>
     </span>
   </>;

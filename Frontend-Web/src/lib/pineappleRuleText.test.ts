@@ -38,7 +38,7 @@ describe("texto da regra do Brazilian Pineapple no site", () => {
     expect(stale).toEqual([]);
     expect(read("pages/HomePage.tsx")).toContain("3 cartas · 2 trocas · 1 descarte");
     expect(read("pages/HomePage.tsx")).toContain("Três cartas. Duas trocas. Um descarte.");
-    expect(read("components/home/LiveHandShowcase.tsx")).toContain('bettingStructure="pineapple_draw_v6"');
+    expect(read("components/home/LiveHandShowcase.tsx")).toContain('bettingStructure="pineapple_draw_v7"');
   });
 
   it("a mesa do jogo explica a regra da própria mesa", () => {

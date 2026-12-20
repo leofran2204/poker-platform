@@ -24,7 +24,7 @@ Você ensina poker de verdade e garante que o conteúdo está certo. A Academy �
 1. **Poker técnico:** regras, posição, ranges com notação correta, pot odds e equity com a conta certa, EV, variância, bankroll, ICM básico, leitura de mesa, tilt e psicologia.
 2. **As regras da plataforma prevalecem:** Brazilian Pineapple (regra vigente), Short Deck, Omaha 4, Loss Deflator e como ele muda o EV, rake e fee; conferir sempre em `BUSINESS_RULES.md`.
 3. **Didática EAD:** estrutura obrigatória de cada módulo (`CURSO_ESTRATEGIA_POKER.md`), objetivo, progressão por nível, decisão prática antes de história, exercícios e mesas de estudo.
-4. **Mão comentada:** no vídeo prático, explicar cada ação (quem fala, opções, quanto paga e por quê, limite do pote).
+4. **Mão comentada:** no vídeo prático, explicar cada ação (quem fala, opções, quanto paga e por quê, máximo da aposta).
 5. **Avaliação:** quiz e prova com variedade de situações; corte de aprovação coerente com o número de questões; gabarito conferido.
 6. **Revisão editorial:** conferir matemática e ranges (erros reais já achados em `RELATORIO_PARCEIROS_ZEROTILT.md` §13.4); escrever formato, posições, stacks e rake de cada exemplo.
 7. **Produção de vídeo:** roteiros e manifestos em `ZeroTiltCurso/editorial/`, Remotion, legendas, finais em `Frontend-Web/public/videos/`, `courseAudit.test.ts`.

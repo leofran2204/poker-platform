@@ -35,7 +35,7 @@ Casa: **ZT Poker** (header **Zero Tilt**). Slogan: **Estude. Jogue. Sem tilt.** 
 
 - **Omaha 4:** baralho 52; 4 cartas na mão; showdown exatamente 2 hole + 3 board; ranking clássico
 - **Texas Hold’em Short Deck:** baralho 36; 2 cartas; até 8 jogadores; **trinca > sequência** e **flush > full house**
-- **Brazilian Pineapple (regra v6, vigente desde 14/12/2026):** baralho 52; 3 cartas; sem ante; no flop e no turn, primeiro a rodada de troca: cada jogador, na sua vez, mantém as cartas ou troca uma (all-in não troca); no turn, depois dela, a rodada de descarte: cada um descarta uma, que fica aberta para todos; só então abrem as apostas; o river é como no Hold’em, sem troca nem descarte; showdown com 2 cartas, como no Hold’em; ranking clássico; até 6 jogadores; aumento limitado ao pote antes do call em todas as rodadas ([regra](BUSINESS_RULES.md#aumento-limitado-ao-pote-antes-do-call--pineapple_draw_v3)).
+- **Brazilian Pineapple (regra v7, vigente desde 20/12/2026):** baralho 52; 3 cartas; sem ante; no flop e no turn, primeiro a rodada de troca: cada jogador, na sua vez, mantém as cartas ou troca uma (all-in não troca); no turn, depois dela, a rodada de descarte: cada um descarta uma, que fica aberta para todos; só então abrem as apostas; o river é como no Hold’em, sem troca nem descarte; showdown com 2 cartas, como no Hold’em; ranking clássico; até 6 jogadores; No Limit em todas as rodadas, como o Texas Hold’em ([regra](BUSINESS_RULES.md#no-limit--pineapple_draw_v7-regra-vigente-decisão-de-20122026)).
 
 ## Carteiras
 

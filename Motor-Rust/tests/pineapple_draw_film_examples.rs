@@ -457,54 +457,36 @@ fn highlighted_hands_winners_and_discards_match_the_evaluator() {
     assert_eq!(highlights, 8, "mãos destacadas conferidas"); // + a sequência de Beto no exemplo do Loss Deflator
 }
 
-/// Cena “O limite do pote, na prática”: aposta máxima, aumento máximo e pote final.
+/// Desde 20/12/2026 (v7, No Limit), o filme de regras não fala mais do limite do pote:
+/// a cena «O limite do pote, na prática» saiu, e a mão-modelo mostra que dá para apostar todas as fichas.
 #[test]
-fn pot_limit_scene_matches_engine_limits() {
+fn rules_film_teaches_no_limit() {
     let script = &scripts()[0];
-    let rule = rule_of(script);
-    let scene = script["scenes"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .find(|s| s["title"] == "O limite do pote, na prática")
-        .expect("cena do limite do pote")
-        .clone();
-    let mut game = game(rule);
-    for (id, mv) in [
-        ("p2", PlayerMove::Call),
-        ("p3", PlayerMove::Call),
-        ("p0", PlayerMove::Call),
-        ("p1", PlayerMove::Check),
-    ] {
-        game.player_action(id, mv).unwrap();
+    assert_eq!(rule_of(script), PineappleRule::V7);
+    assert!(!rule_of(script).pot_limited());
+    let text = script.to_string().to_lowercase();
+    assert!(
+        !text.contains("limite do pote"),
+        "o filme ainda cita o limite do pote"
+    );
+    assert!(text.contains("no limit"));
+    // Os outros roteiros (teaser e aulas m5l3 a m5l5) seguem na v6: as apostas deles valem também na v7.
+    for other in &scripts()[1..] {
+        assert_eq!(rule_of(other), PineappleRule::V6);
     }
-    assert_eq!(game.state.phase, GamePhase::Flop);
-    assert_table(&game, &scene);
-    for event in events(&scene) {
-        if let Some(player) = event["player"].as_u64() {
-            let legal = game.legal_actions(&format!("p{player}"));
-            match event["type"].as_str().unwrap() {
-                // A cena mostra o máximo permitido em cada passo.
-                "bet" | "raise" => assert_eq!(legal.maximum_wager, event["to"].as_u64().unwrap()),
-                _ => {}
-            }
-        }
-        play(&mut game, &event, "limite do pote");
-    }
-    // Apostas fechadas no flop com dois jogadores: o turn abre com a troca na vez
-    // de Ana, com 28 fichas no pote.
-    assert_eq!(game.state.phase, GamePhase::Turn);
-    assert!(game.state.drawing);
-    assert_eq!(game.state.total_pot(), 2800);
 }
 
-/// Desde 14/12/2026 a v6 é a regra vigente: mesa sem versão gravada nasce na v6,
-/// e uma versão gravada, como a v5 da migration 079 ou a v4, continua valendo para aquela mesa.
+/// Desde 20/12/2026 a v7 (No Limit) é a regra vigente: mesa sem versão gravada nasce na v7,
+/// e uma versão gravada, como a v6 da migration 080 ou a v4, continua valendo para aquela mesa.
 #[test]
 fn table_without_rule_version_uses_the_current_rule() {
-    assert_eq!(PineappleRule::CURRENT, PineappleRule::V6);
-    assert_eq!(PineappleRule::for_table(None), PineappleRule::V6);
-    assert_eq!(PineappleRule::for_table(Some("  ")), PineappleRule::V6);
+    assert_eq!(PineappleRule::CURRENT, PineappleRule::V7);
+    assert_eq!(PineappleRule::for_table(None), PineappleRule::V7);
+    assert_eq!(PineappleRule::for_table(Some("  ")), PineappleRule::V7);
+    assert_eq!(
+        PineappleRule::for_table(Some("pineapple_draw_v6")),
+        PineappleRule::V6
+    );
     assert_eq!(
         PineappleRule::for_table(Some("pineapple_draw_v5")),
         PineappleRule::V5

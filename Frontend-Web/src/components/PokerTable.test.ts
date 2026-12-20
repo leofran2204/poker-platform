@@ -32,6 +32,10 @@ describe("contrato de apostas do Brazilian Pineapple na mesa", () => {
   it("limita o seletor pós-flop e bloqueia um total acima do máximo", () => {
     const html = render({ stage: "flop", minimumWager: 1000, maximumWager: 2000, callAmount: 500, raiseAmount: 2001 });
     expect(html).toContain("aumento limitado ao pote antes do call");
+    // v7 (20/12/2026): No Limit, sem o limite do pote.
+    const noLimit = render({ stage: "flop", bettingStructure: "pineapple_draw_v7", minimumWager: 1000, maximumWager: 2000, callAmount: 500 });
+    expect(noLimit).toContain("No Limit: aposte até todas as suas fichas");
+    expect(noLimit).not.toContain("limitado ao pote");
     expect(html).toContain('max="20"');
     expect(html).toContain("Máximo");
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Aumentar para/);

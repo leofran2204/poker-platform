@@ -27,7 +27,7 @@ A porta de entrada é **Play Money** (fichas de treino). O Jogo Real já roda na
 
 Quem já tentou pôquer online no Brasil conhece duas dores: sala vazia e sala que trata o jogador como caixa eletrônico.
 
-Aqui o catálogo é **curto de propósito** (uma mesa por variante, frente fixa). Texas Short Deck troca baralho e ranking no motor; Brazilian Pineapple mantém baralho e ranking clássicos, com três cartas, troca opcional de uma a cada street, ante de 1 BB e aumento limitado ao pote (primeiro só no Play Money). Parceiro técnico testa isso em cinco minutos.
+Aqui o catálogo é **curto de propósito** (uma mesa por variante, frente fixa). Texas Short Deck troca baralho e ranking no motor; Brazilian Pineapple mantém baralho e ranking clássicos, com três cartas, rodadas de troca no flop e no turn, descarte aberto no turn, sem ante e No Limit, como o Hold’em. Parceiro técnico testa isso em cinco minutos.
 
 O que já está no ar e pode ser clicado:
 

@@ -103,7 +103,20 @@ Plataforma de poker online de visual clássico (skin moderna, lobby denso, mesa 
 - Implementação: `PokerVariant::PineappleDraw`, `evaluate_hand_pineapple_draw`, `pineapple_draw_best_discard`; troca e descarte em `game_loop.rs` (`refresh_draw_step`, `player_draw`, `open_draw_street`, `player_discard`, `settle_pending_discards`). API: ações `keep`, `swap`, `discard` (posição 0 a 2 em `card` ou `amount`) e `auto_discard`; o estado da mesa publica `drawing` (o jogador da vez ainda não trocou na street), `discarding` (no river, já trocou e ainda tem três cartas) e, por jogador, `river_discard` (`PlayerState::river_discard`, a carta descartada no river, pública). `draw_count` conta só as trocas da street (0 ou 1); o descarte não entra. A heurística pública de troca de bots, laboratório e simulações (`pineapple_draw::suggested_swap`) não participa da liquidação.
 - Referência de simulação (11/11/2026; 20 mil mãos por modalidade, 6 jogadores até o showdown, política passiva): a mão vencedora é sequência ou melhor em 73,0% das mãos no Brazilian Pineapple, 78,7% no Omaha 4 e 40,1% no Hold’em; trocas e descarte acrescentam até 18 decisões por mão. Teste `pineapple_draw_simulation` (feature `massive-tests`).
 
-#### Rodadas de cartas — `pineapple_draw_v6` (regra vigente, decisão de 14/12/2026)
+#### No Limit — `pineapple_draw_v7` (regra vigente, decisão de 20/12/2026)
+
+O proprietário decidiu em 20/12/2026: «O Brazilian Pineapple será na modalidade No Limit.
+Igual ao Texas Hold'em e ao Short Deck.»
+
+- **Apostas:** No Limit em todas as rodadas; o máximo total é `B + saldo`, como no Texas Hold'em.
+  Sai o aumento limitado ao pote da v3 à v6.
+- **Cartas:** as mesmas rodadas de troca e de descarte aberto da v6, descritas abaixo.
+- **Sem ante:** só small e big blind, como desde a v2.
+- Migration 082: todas as mesas de Brazilian Pineapple passam para a v7; `rule_version` vazio já é a v7.
+- Implementação: `PineappleRule::V7` e `PineappleRule::pot_limited` em `types.rs`; `wager_bounds` em `game_loop.rs`.
+- Novas mãos registram `betting_rule_version=pineapple_draw_v7`.
+
+#### Rodadas de cartas — `pineapple_draw_v6` (mesas com a versão gravada; regra vigente de 14 a 20/12/2026)
 
 O proprietário decidiu a ordem em 14/12/2026: «É assim q deve ser essa modalidade.»
 Troca e descarte viram rodadas completas, um jogador por vez, antes das apostas da street.
@@ -157,6 +170,7 @@ Desde 14/12/2026 a regra vigente é a v6; a v5 vale nas mesas com `pineapple_dra
 
 #### Aumento limitado ao pote antes do call — `pineapple_draw_v3`
 
+Regra da v3 à v6, até 20/12/2026; a v7 é No Limit.
 Regra da modalidade em cash e torneios, desde a primeira mão e inclusive heads-up. Sem opção administrativa. Não altera outras modalidades.
 
 - **Todas as rodadas:** sendo `P` o pote efetivamente formado antes do call, `C` o pagamento necessário e `B` a contribuição do jogador na rodada, o máximo total é `min(B + saldo, B + C + P)`. Sem patamares pré-flop ou teto de 4 BB. Não é o Pot Limit tradicional.
@@ -168,7 +182,7 @@ Exemplo, três jogadores: blinds **R$ 0,50/R$ 1**, sem ante, pote inicial **R$ 1
 
 Exemplo independente pós-flop: pote R$ 10, aposta R$ 5, `P=15`, `C=5`, `B=0`: máximo **para R$ 20**. Dois, três ou quatro participantes contribuindo R$ 20 na rodada formam **R$ 50, R$ 70 e R$ 90**. Após o aumento para R$ 20, `P=35`, `C=20`, `B=0`: próximo máximo **para R$ 55**.
 
-Novas mãos registram `betting_rule_version=pineapple_draw_v6` nas mesas da v6 (14/12/2026, rodadas de cartas), `pineapple_draw_v5` nas mesas da v5 (08/12/2026, descarte no turn) e `pineapple_draw_v4` nas demais (desde 21/11/2026, descarte do river aberto para a mesa; `pineapple_draw_v3`, também de 21/11/2026, marca as mãos com troca no river e descarte fechado; `pineapple_draw_v2`, de 20/11/2026, marca as mãos sem troca no river; `pineapple_draw_v1`, as com ante de 1 BB e rodada de troca depois das apostas). As apostas e os limites são os mesmos nas cinco. Mãos do formato antigo do Brazilian Pineapple mantêm `brazilian_pineapple_pot_before_call_v2`, `brazilian_pineapple_hybrid_v1` ou ausência de versão para a regra original; históricos, assinaturas e settlements são preservados e nunca reliquidados. Publicação conjunta de motor, API, frontend, Academy e migration 062 exige CI aprovado, backup validado e nenhum torneio do formato antigo em andamento (a migration aborta nesse caso). Mesas ocupadas são fechadas e as fichas dos assentos voltam à carteira no início da API; inscrições do Jogo Real em torneio do formato antigo não iniciado são canceladas sem reembolso, por decisão do proprietário (09/11/2026), e ficam registradas em `audit_logs`; o torneio Play Money passa ao Brazilian Pineapple atual com os inscritos. Evidência de publicação pertence a `QUALITY.md` e `DEVELOPMENT_LOG.md`.
+Novas mãos registram `betting_rule_version=pineapple_draw_v7` nas mesas da v7 (20/12/2026, No Limit), `pineapple_draw_v6` nas mesas da v6 (14/12/2026, rodadas de cartas), `pineapple_draw_v5` nas mesas da v5 (08/12/2026, descarte no turn) e `pineapple_draw_v4` nas demais (desde 21/11/2026, descarte do river aberto para a mesa; `pineapple_draw_v3`, também de 21/11/2026, marca as mãos com troca no river e descarte fechado; `pineapple_draw_v2`, de 20/11/2026, marca as mãos sem troca no river; `pineapple_draw_v1`, as com ante de 1 BB e rodada de troca depois das apostas). As apostas e os limites são os mesmos da v1 à v6; a v7 é No Limit. Mãos do formato antigo do Brazilian Pineapple mantêm `brazilian_pineapple_pot_before_call_v2`, `brazilian_pineapple_hybrid_v1` ou ausência de versão para a regra original; históricos, assinaturas e settlements são preservados e nunca reliquidados. Publicação conjunta de motor, API, frontend, Academy e migration 062 exige CI aprovado, backup validado e nenhum torneio do formato antigo em andamento (a migration aborta nesse caso). Mesas ocupadas são fechadas e as fichas dos assentos voltam à carteira no início da API; inscrições do Jogo Real em torneio do formato antigo não iniciado são canceladas sem reembolso, por decisão do proprietário (09/11/2026), e ficam registradas em `audit_logs`; o torneio Play Money passa ao Brazilian Pineapple atual com os inscritos. Evidência de publicação pertence a `QUALITY.md` e `DEVELOPMENT_LOG.md`.
 
 ### 2.6 🂡 Texas Hold’em Short Deck — `short_deck` (8-max cash + torneio)
 - Baralho de **36** cartas (ranks 6–A; sem 2–5)
