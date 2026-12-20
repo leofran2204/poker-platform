@@ -117,7 +117,9 @@ export function PokerTable({
   const pineapple = bettingStructure?.startsWith("pineapple_draw") ?? false;
   // v5 (08/12/2026): descarte aberto no turn e river sem troca; v4: descarte no river.
   // v6 (14/12/2026): troca e descarte em rodadas completas, um por vez, antes das apostas.
-  const cardRounds = bettingStructure === "pineapple_draw_v6";
+  // v6 e v7: rodadas de troca e de descarte antes das apostas. A v7 (20/12/2026) é No Limit; até a v6, aumento limitado ao pote.
+  const cardRounds = bettingStructure === "pineapple_draw_v6" || bettingStructure === "pineapple_draw_v7";
+  const betLimitText = bettingStructure === "pineapple_draw_v7" ? "No Limit: aposte até todas as suas fichas" : "Todas as rodadas: aumento limitado ao pote antes do call";
   const discardStreet = cardRounds || bettingStructure === "pineapple_draw_v5" ? "turn" : "river";
   const wager = raiseAmount;
   const streetBase = pineapple ? (players.find(p => p.id === localPlayerId)?.bet ?? 0) + callAmount : 0;
@@ -1009,10 +1011,10 @@ export function PokerTable({
       )}
 
       {!showcase && pineapple &&<p className="text-center text-xs text-felt-200 mt-3">{cardRounds
-        ? "Sem ante · Flop: primeiro todos trocam uma carta ou mantêm as três, um por vez; depois as apostas · Turn: todos trocam ou mantêm, depois todos descartam uma, aberta, e só então as apostas · River como no Hold'em, sem troca · Todas as rodadas: aumento limitado ao pote antes do call"
+        ? `Sem ante · Flop: primeiro todos trocam uma carta ou mantêm as três, um por vez; depois as apostas · Turn: todos trocam ou mantêm, depois todos descartam uma, aberta, e só então as apostas · River como no Hold'em, sem troca · ${betLimitText}`
         : discardStreet === "turn"
-        ? "Sem ante · Na sua vez no flop e no turn, troque uma carta ou mantenha as três · No turn, depois da troca, descarte uma · Só então aposte · River como no Hold'em, sem troca · Dá para desistir sem trocar · Todas as rodadas: aumento limitado ao pote antes do call"
-        : "Sem ante · Na sua vez no flop, no turn e no river, troque uma carta ou mantenha as três · No river, depois da troca, descarte uma · Só então aposte · Dá para desistir sem trocar · Todas as rodadas: aumento limitado ao pote antes do call"}</p>}
+        ? `Sem ante · Na sua vez no flop e no turn, troque uma carta ou mantenha as três · No turn, depois da troca, descarte uma · Só então aposte · River como no Hold'em, sem troca · Dá para desistir sem trocar · ${betLimitText}`
+        : `Sem ante · Na sua vez no flop, no turn e no river, troque uma carta ou mantenha as três · No river, depois da troca, descarte uma · Só então aposte · Dá para desistir sem trocar · ${betLimitText}`}</p>}
       {!showcase && drawing && !canDraw && <p className="text-center text-xs font-semibold text-gold-soft" role="status">{cardRounds ? `Rodada de troca: vez de ${players.find((p) => p.is_active)?.name ?? "o jogador da vez"}.` : `${players.find((p) => p.is_active)?.name ?? "O jogador da vez"} decide a troca antes de apostar.`}</p>}
       {!showcase && discarding && !canDiscard && <p className="text-center text-xs font-semibold text-gold-soft" role="status">{cardRounds ? `Rodada de descarte aberto: vez de ${players.find((p) => p.is_active)?.name ?? "o jogador da vez"}.` : `${players.find((p) => p.is_active)?.name ?? "O jogador da vez"} descarta uma carta antes de apostar.`}</p>}
       {!showcase && ante > 0 && <p className="text-center text-xs text-felt-200">Ante do BB {money(ante)} · pago {money(antePaid)} por {players.find(p => p.id === antePlayerId)?.name ?? "big blind"}</p>}

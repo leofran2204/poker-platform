@@ -221,7 +221,7 @@ Saque de comissão de clube (`POST /api/admin/clubs/:id/withdraw`) existe no des
 | Domínio | Demo HTTPS | Abrir zerotiltpoker.net |
 | Contas | Registro + e-mail + MFA | Fluxo `/register` → `/verify-email` |
 | Lobby | Filtros stake/variante, Play \| Real, online | Header + `/lobby` |
-| Motor | Texas Hold’em tradicional, Texas Hold’em Short Deck, Omaha 4 e Brazilian Pineapple (troca por street, ante 1 BB e limite do pote); BBA 26 nos torneios | Sentar e jogar; docs de variante |
+| Motor | Texas Hold’em tradicional, Texas Hold’em Short Deck, Omaha 4 e Brazilian Pineapple (rodadas de troca e descarte aberto, sem ante, No Limit); BBA 26 nos torneios | Sentar e jogar; docs de variante |
 | Dinheiro | PM diário; Real isolado; PIX DePix na demo (provisório ≤ R$ 50); saque só para o CPF do KYC; passivo com jogadores no admin | Carteira + STATUS |
 | B2B + agentes | Convite `?ref=`; ledger v2 com 30% + 5 p.p. sobre NGR direto; 18/12 preservado como histórico | Plano Agente ZT, um nível |
 | Qualidade | Rust CI + Container Supply Chain verdes; publicação com imagens assinadas (`cosign`) em 08/11; VPS 4/4 | `QUALITY.md` + `STATUS_OPERACIONAL.md` |

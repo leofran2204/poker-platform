@@ -209,7 +209,8 @@ export const HandScene: React.FC<SceneProps> = (props) => {
   const holdem = visual.variant === "holdem";
   // v4: troca até o river e descarte no river; v5 (08/12/2026): troca até o turn e descarte no turn.
   // v6 (14/12/2026): rodada de troca e rodada de descarte, um por vez, e só então as apostas.
-  const cardRounds = visual.rule === "pineapple_draw_v6";
+  // v6 e v7 (No Limit, 20/12/2026): as mesmas rodadas de troca e de descarte.
+  const cardRounds = visual.rule === "pineapple_draw_v6" || visual.rule === "pineapple_draw_v7";
   const discardBoard = visual.rule === "pineapple_draw_v5" || cardRounds ? 4 : 5;
 
   // Quadro de cada evento: a frase da narração; sem frase, logo depois do anterior.

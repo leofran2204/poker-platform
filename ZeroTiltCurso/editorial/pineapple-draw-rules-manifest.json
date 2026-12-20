@@ -6,17 +6,17 @@
   "rendererVersion": 3,
   "composition": "PineappleDrawRules",
   "script": "src/data/pineapple-draw-rules.json",
-  "scriptHash": "35fcdd065f26183de3c23d52e0456a8d467076dd7250ed05549765ca3ae5d260",
-  "bettingRuleVersion": "pineapple_draw_v6",
-  "durationSeconds": 711.79,
+  "scriptHash": "ddaa7d23f8cc72892a2c41e891f13a25be8784a23300a975fb8eedf62a1c7d31",
+  "bettingRuleVersion": "pineapple_draw_v7",
+  "durationSeconds": 677.48,
   "width": 1920,
   "height": 1080,
   "fps": 30,
-  "bytes": 72847310,
+  "bytes": 68368791,
   "voice": "pt-BR-MacerioMultilingualNeural (synthetic)",
   "voiceRate": "-3%",
   "pronunciationVersion": "pt-BR-poker-v3-multilingual",
-  "narrationHash": "cc5cd7f9001c6893a7638994c8d2824cc22191e7a8421fc94289820502fcab24",
+  "narrationHash": "21e924da1d5035b7dea114212be1de4e91a9bffb875d5f99d0f960115a84d2e9",
   "chapters": [
     {
       "start": 0.0,
@@ -27,55 +27,55 @@
       "title": "Pré-flop"
     },
     {
-      "start": 178.37,
+      "start": 173.5,
       "title": "Flop: troca, depois apostas"
     },
     {
-      "start": 252.23,
+      "start": 246.23,
       "title": "Turn: troca, descarte, apostas"
     },
     {
-      "start": 352.2,
+      "start": 346.2,
       "title": "River: como no Hold’em"
     },
     {
-      "start": 379.8,
+      "start": 373.8,
       "title": "Showdown"
     },
     {
-      "start": 407.73,
+      "start": 401.73,
       "title": "A troca em detalhe"
     },
     {
-      "start": 422.47,
+      "start": 416.47,
       "title": "Tempo para agir"
     },
     {
-      "start": 479.8,
+      "start": 473.8,
       "title": "Formação da mão"
     },
     {
-      "start": 523.9,
+      "start": 517.9,
       "title": "Apostas"
     },
     {
-      "start": 573.83,
+      "start": 539.53,
       "title": "All-in"
     },
     {
-      "start": 594.73,
+      "start": 560.43,
       "title": "Loss Deflator"
     },
     {
-      "start": 676.3,
+      "start": 642.0,
       "title": "Recapitule e pratique"
     }
   ],
-  "sha256": "e3dd45f2716806a277d6473abb437ccc5dda0bbe55172239a57f06cf300871b7",
+  "sha256": "518d8f2b3ed7f4e9f5c0f306111bb525dc2f6a8abe943a7139740e80a6982cbf",
   "assetHashes": {
-    "mp4": "e3dd45f2716806a277d6473abb437ccc5dda0bbe55172239a57f06cf300871b7",
-    "vtt": "1c04362a2bf4af28db513ad247eea27e05c2ad7bbb6418b8cb914bdccd297d54",
-    "webp": "9ab2ac1149d167a2c8e87bfd2296ca572789e906811eae229927f0b55da0c446"
+    "mp4": "518d8f2b3ed7f4e9f5c0f306111bb525dc2f6a8abe943a7139740e80a6982cbf",
+    "vtt": "10d911034703fcfe977660380f883f5fa8b434bde237936d47dad5984e3d448c",
+    "webp": "ba2113569604ac04d46b9db57ae6c7e01d3ab3cc55ec9ac6aeef20ba3c9e16a2"
   },
-  "mediaRevision": "546982add9d81c1aa8d85a3e6a197d0ebd54d5d0998bb7e1eb32ab756942ec26"
+  "mediaRevision": "f3030af8878fa47e51e7d7e4b05cba5eca19aa9c0c6a49c20b2af4406b689cb6"
 }

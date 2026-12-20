@@ -966,7 +966,7 @@ def check_motion(manifest, video, key):
     assert manifest['narrationHash']==video['narrationHash']==motion_narration_fingerprint(script), key
     assert manifest['pronunciationVersion']==video['pronunciationVersion']==MOTION_PRONUNCIATION_VERSION, key
     rule = script.get('bettingRuleVersion')
-    assert manifest.get('bettingRuleVersion')==video.get('bettingRuleVersion')==rule in (None, 'pineapple_draw_v4', 'pineapple_draw_v5', 'pineapple_draw_v6', 'no_limit_v1'), key
+    assert manifest.get('bettingRuleVersion')==video.get('bettingRuleVersion')==rule in (None, 'pineapple_draw_v4', 'pineapple_draw_v5', 'pineapple_draw_v6', 'pineapple_draw_v7', 'no_limit_v1'), key
     assert video['transcript']=='\n\n'.join(s['voice'] for s in script['scenes']), key
     return script
 

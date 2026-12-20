@@ -1,7 +1,7 @@
 """Gera os roteiros do Brazilian Pineapple (src/data/*.json) a partir de uma mão-modelo.
 
 A mão-modelo completa está no vídeo "Regras na prática" (e em trechos no teaser): quatro
-jogadores, blinds de meia ficha e uma ficha, sem ante. Regra pineapple_draw_v6 (14/12/2026): no flop,
+jogadores, blinds de meia ficha e uma ficha, sem ante. Regra pineapple_draw_v6 (14/12/2026; No Limit na v7, 20/12/2026, no filme de regras): no flop,
 a rodada de troca (cada um troca ou mantém, um por vez) vem antes das apostas; no turn, a rodada
 de troca, depois a rodada de descarte (a carta descartada fica aberta por 2 s para todos) e só então
 as apostas; o river é como no Hold’em. Relógio: 15 s + 5 s de tempo extra por jogada. Cada cena "hand" recebe
@@ -30,6 +30,9 @@ RULE_V5 = "pineapple_draw_v5"
 # v6 (decisão do dono em 14/12/2026): rodada de troca no flop e no turn, rodada de descarte aberto no turn,
 # sempre antes das apostas da street; river como no Hold’em. Teaser, Regras na prática e as aulas m5l3–m5l5 usam a v6.
 RULE_V6 = "pineapple_draw_v6"
+# v7 (decisão do dono em 20/12/2026): as rodadas da v6, No Limit, sem o limite do pote.
+RULE_V7 = "pineapple_draw_v7"
+ROUND_RULES = (RULE_V6, RULE_V7)
 
 NAMES = ["Ana · você", "Beto", "Caio", "Duda"]
 START_CARDS = [["Ah", "Kd", "7c"], ["9s", "9d", "4h"], ["Qh", "Jh", "5s"], ["Tc", "8c", "2d"]]
@@ -232,12 +235,13 @@ def v6_streets(h, prefix, c):
                  ev("keep", "Duda mantém as três", player=3)],
                 banner="Flop · rodada de troca"),
         h.scene(f"{prefix}flopcall", c["flopcall"], "Flop: depois, as apostas",
-                "Com todos decididos, abre a rodada de apostas, de novo a partir de Ana. "
-                "Ela aposta doze fichas. Pelo limite do pote, poderia apostar até trinta e seis. "
+                "Com todos decididos, abre a rodada de apostas, de novo a partir de Ana. " +
+                ("Ela aposta doze fichas, mas poderia apostar todas as que tem, noventa e uma. " if h.rule == RULE_V7 else
+                 "Ela aposta doze fichas. Pelo limite do pote, poderia apostar até trinta e seis. ") +
                 "Beto paga as doze, e Caio também paga. "
                 "Duda não acertou nada e desiste: a desistência só existe na rodada de apostas. "
                 "As apostas vão para o pote, que chega a setenta e duas fichas.",
-                [ev("bet", "Ela aposta doze", player=0, to=1200, max=3600),
+                [ev("bet", "Ela aposta doze", player=0, to=1200, max=9100 if h.rule == RULE_V7 else 3600),
                  ev("call", "Beto paga as doze", player=1, to=1200),
                  ev("call", "Caio também paga", player=2, to=1200),
                  ev("fold", "nada e desiste", player=3),
@@ -313,19 +317,26 @@ def model_hand(prefix, chapters, short=False, rule=RULE):
         h.scene(f"{prefix}pre", c["pre"], "Primeira rodada de apostas",
                 "Começa a primeira rodada de apostas, ainda sem troca. Quem fala primeiro é Caio, o jogador à esquerda do big blind. "
                 "No canto da tela ficam os botões da vez: como há uma aposta a pagar, "
-                "as opções de Caio são Fold, Call ou Raise. "
-                "Caio dá raise, ou seja, aumenta a aposta. O máximo é o valor a pagar mais o pote antes do pagamento: "
-                "uma ficha mais uma e meia, ou seja, duas fichas e meia. Caio vai ao máximo. "
-                "Duda paga as duas fichas e meia. "
-                "Agora Ana, que está no small blind, dá reraise, que é aumentar de novo depois de um aumento. "
-                "Pela mesma conta, duas fichas a pagar mais seis e meia de pote, ela pode ir até nove fichas, e vai. "
+                "as opções de Caio são Fold, Call ou Raise. " +
+                (("Caio dá raise, ou seja, aumenta a aposta. A aposta é No Limit, como no Texas Hold’em: "
+                  "cada um pode apostar até todas as fichas que tem. Caio aumenta para duas fichas e meia. "
+                  "Duda paga as duas fichas e meia. "
+                  "Agora Ana, que está no small blind, dá reraise, que é aumentar de novo depois de um aumento. "
+                  "Ela aumenta para nove fichas. ") if rule == RULE_V7 else
+                 ("Caio dá raise, ou seja, aumenta a aposta. O máximo é o valor a pagar mais o pote antes do pagamento: "
+                  "uma ficha mais uma e meia, ou seja, duas fichas e meia. Caio vai ao máximo. "
+                  "Duda paga as duas fichas e meia. "
+                  "Agora Ana, que está no small blind, dá reraise, que é aumentar de novo depois de um aumento. "
+                  "Pela mesma conta, duas fichas a pagar mais seis e meia de pote, ela pode ir até nove fichas, e vai. ")) +
                 "Como já tinha meia ficha na mesa, ela completa com oito e meia. "
                 "Para seguir na mão, cada um precisa igualar as nove fichas. "
                 "Beto paga mais oito, porque o big blind de uma ficha já conta. "
                 "Caio paga mais seis e meia. Duda também paga mais seis e meia. "
                 "Todos igualaram a aposta, então a rodada termina e as fichas vão para o pote: trinta e seis fichas.",
-                [ev("raise", "Caio vai ao máximo", player=2, to=250, max=250, label="Raise"),
+                [ev("raise", "Caio aumenta para duas", player=2, to=250, label="Raise") if rule == RULE_V7 else
+                 ev("raise", "Caio vai ao máximo", player=2, to=250, max=250, label="Raise"),
                  ev("call", "Duda paga as duas", player=3, to=250),
+                 ev("raise", "Ela aumenta para nove", player=0, to=900, label="Reraise") if rule == RULE_V7 else
                  ev("raise", "ir até nove fichas", player=0, to=900, max=900, label="Reraise"),
                  ev("call", "Beto paga mais oito", player=1, to=900),
                  ev("call", "Caio paga mais seis", player=2, to=900),
@@ -333,7 +344,7 @@ def model_hand(prefix, chapters, short=False, rule=RULE):
                  ev("collect", "as fichas vão para o pote")],
                 banner="Pré-flop · apostas"),
     ]
-    if rule == RULE_V6:
+    if rule in ROUND_RULES:
         scenes += v6_streets(h, prefix, c)
     else:
         scenes += [
@@ -365,7 +376,7 @@ def model_hand(prefix, chapters, short=False, rule=RULE):
         ]
     if rule == RULE_V5:
         scenes += v5_streets(h, prefix, c)
-    elif rule != RULE_V6:
+    elif rule not in ROUND_RULES:
         scenes += [
         h.scene(f"{prefix}turn", c["turn"], "Turn: manter também é uma escolha",
                 "O turn abre a quarta carta, o rei de copas. Nova rodada, de novo a partir de Ana, "
@@ -508,7 +519,7 @@ FLUSH_BOARD = ["Kh", "9h", "6h", "3h", "Jc"]
 
 
 def flush_scene(scene_id, chapter, rule=RULE):
-    if rule == RULE_V6:
+    if rule in ROUND_RULES:
         h = custom(FLUSH_CARDS, FLUSH_BOARD[:4], 1400, folded=(3,), rule=rule)
         return h.scene(scene_id, chapter, "Uma carta da mão já basta",
                        "Com duas cartas na mão, você forma a melhor mão de cinco como no Texas Hold’em: pode usar as duas, "
@@ -598,7 +609,7 @@ def rules():
                     "Esta é a regra de todas as mesas da Zero Tilt, no cash e nos torneios.",
                     "Zero Tilt Academy · regras na prática", [SLOGAN_V5],
                     "Valores ilustrativos · comece com Play Money")]
-    h = Hand(dealt=True, rule=RULE_V6)
+    h = Hand(dealt=True, rule=RULE_V7)
     scenes.append(h.scene("r02", "O jogo", "A mesa e as cinco cartas comunitárias",
                           "Esta é a mesa do Brazilian Pineapple, com até seis jogadores. No centro ficam cinco cartas comunitárias, "
                           "que valem para todos: as três do flop, a do turn e a do river. Cada jogador recebe três cartas só suas "
@@ -610,7 +621,7 @@ def rules():
     scenes.append(lines("r03", "O jogo", "A ordem da mão", ORDER_VOICE_V6, ORDER_LINES_V6, ORDER_CUES_V6))
     scenes += model_hand("r-", {"deal": "Pré-flop", "pre": "Pré-flop", "flop": "Flop: troca, depois apostas", "flopcall": "Flop: troca, depois apostas",
                                 "turn": "Turn: troca, descarte, apostas", "river": "River: como no Hold’em", "last": "River: como no Hold’em",
-                                "show": "Showdown"}, rule=RULE_V6)
+                                "show": "Showdown"}, rule=RULE_V7)
     scenes.append(
         lines("r20", "A troca em detalhe", "Rodadas de troca e de descarte",
               "Duas regras valem nas rodadas de troca e de descarte. "
@@ -619,7 +630,7 @@ def rules():
               ["Sem desistência nas rodadas de cartas", "Troca: todos veem quantas, ninguém vê quais"],
               ["Ninguém desiste", "todos veem"]))
     clock_cards = [["Kc", "Qd", "5h"], ["9h", "9c", "2s"], ["Ad", "7d", "4c"], ["Th", "6s", "6c"]]
-    h = custom(clock_cards, ["Jc", "8d", "3s"], 400, stacks=(9900, 9900, 9900, 9900), rule=RULE_V6)
+    h = custom(clock_cards, ["Jc", "8d", "3s"], 400, stacks=(9900, 9900, 9900, 9900), rule=RULE_V7)
     scenes.append(h.scene("r21", "Tempo para agir", "O relógio da vez",
                           "Agora, o relógio. Cada jogada tem quinze segundos, marcados pela barra sob a placa. "
                           "Quando eles acabam, a barra fica vermelha, aparece o aviso de tempo extra e toca um som curto: "
@@ -636,36 +647,18 @@ def rules():
                            ev("keep", "o sistema age por ele", player=1, label="Tempo esgotado")],
                           banner="Flop · tempo esgotado", note="15 s por jogada + 5 s de tempo extra"))
     scenes += [
-        flush_scene("r22", "Formação da mão", rule=RULE_V6),
+        flush_scene("r22", "Formação da mão", rule=RULE_V7),
         lines("r23", "Formação da mão", "Ranking clássico",
               "O ranking é o clássico. Sequência vence trinca. Já o full house fica acima de qualquer flush, mesmo do mais alto. E Ás, dois, três, quatro e cinco formam a sequência mais baixa.",
               ["Sequência vence trinca", "Full house vence flush", "A-2-3-4-5 é a sequência baixa"],
               ["Sequência vence", "o full house", "sequência mais baixa"]),
-        lines("r24", "Apostas", "Blinds e limite do pote",
+        lines("r24", "Apostas", "Blinds e No Limit",
               "As apostas seguem poucas regras. Antes das cartas, há só duas apostas obrigatórias, o small blind e o big blind. "
               "Nesta modalidade, ninguém paga ante antes das cartas. "
-              "E, em todas as rodadas, o aumento máximo é o pote formado antes do call.",
-              ["Small blind e big blind", "Sem ante", "Aumento máximo: o pote antes do call"],
-              ["o small blind", "ninguém paga ante", "aumento máximo"]),
+              "E, em todas as rodadas, a aposta é No Limit, como no Texas Hold’em: dá para apostar até todas as fichas.",
+              ["Small blind e big blind", "Sem ante", "No Limit: até todas as fichas"],
+              ["o small blind", "ninguém paga ante", "a aposta é No Limit"]),
     ]
-    h = custom(START_CARDS, ["As", "Qd", "6h"], 400, stacks=(9900, 9900, 9900, 9900), rule=RULE_V6)
-    scenes.append(h.scene("r25", "Apostas", "O limite do pote, na prática",
-                          "Veja o limite na prática. Na rodada de troca, todos mantêm as cartas, e então vêm as apostas. "
-                          "O pote tem quatro fichas, então Ana pode apostar até quatro fichas, e aposta quatro. "
-                          "Agora o pote tem oito, e pagar custa quatro. "
-                          "Beto pode aumentar para até doze fichas: quatro para pagar mais as oito do pote. "
-                          "Beto aumenta. Caio desiste. Duda desiste. Ana paga.",
-                          [ev("keep", "todos mantêm as cartas", player=0),
-                           ev("keep", player=1),
-                           ev("keep", player=2),
-                           ev("keep", player=3),
-                           ev("bet", "e aposta quatro", player=0, to=400, label="Aposta máxima"),
-                           ev("raise", "Beto aumenta", player=1, to=1200, label="Raise máximo"),
-                           ev("fold", "Caio desiste", player=2),
-                           ev("fold", "Duda desiste", player=3),
-                           ev("call", "Ana paga", player=0, to=1200),
-                           ev("collect", delay=0.9)],
-                          banner="Flop · apostas"))
     scenes += [
         lines("r26", "All-in", "Quando alguém aposta tudo",
               "Quem está all-in não age mais, então não troca cartas. No turn, o sistema descarta por ele, "
@@ -686,7 +679,7 @@ def rules():
     # Mão de exemplo conferida no motor (Motor-Rust/tests/loss_deflator_film_example.rs): mesa de R$ 0,50,
     # rake de 5% com teto de R$ 3,00; Ana e Beto chegam ao turn com R$ 19,50 cada e um pote de R$ 21,00.
     h = custom([["Ks", "Kd", "7c"], ["Qc", "Jc", "3h"], ["8s", "6h", "3c"], ["Ac", "4s", "2d"]], ["Kh", "9s", "2c"], 2100,
-               stacks=(1950, 1950, 7500, 7500), folded=(2, 3), rule=RULE_V6)
+               stacks=(1950, 1950, 7500, 7500), folded=(2, 3), rule=RULE_V7)
     scenes.append(h.scene("r27b", "Loss Deflator", "Um exemplo com números",
                           "Veja um exemplo. No turn, Ana tem trinca de reis. Na rodada de troca, Ana e Beto mantêm as três cartas. "
                           "No descarte, Ana larga o sete, e Beto, o três. "
@@ -724,7 +717,7 @@ def rules():
               "Só para maiores de dezoito anos.",
               ["Três aulas na Academy", "Pratique com Play Money", "18+ • Jogue com responsabilidade"]),
     ]
-    write("pineapple-draw-rules", "Brazilian Pineapple — Regras na prática", scenes, rule=RULE_V6)
+    write("pineapple-draw-rules", "Brazilian Pineapple — Regras na prática", scenes, rule=RULE_V7)
 
 
 # ──────────────────────────────────── Aulas ────────────────────────────────────

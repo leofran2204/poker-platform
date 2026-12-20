@@ -204,7 +204,7 @@ O mesmo filme abre por ação do visitante na home ou no início da Academy, com
 
 ## Revisão Pineapple v2 — 08/10/2026
 
-A regra vigente no código é `brazilian_pineapple_pot_before_call_v2`: aumento limitado ao pote antes do call em todas as rodadas, ante de 1 BB somente do big blind, inclusive heads-up e desde a primeira mão em todos os formatos. Regras e exemplos normativos em `BUSINESS_RULES.md`; catálogo de treino v3. A leitura e os avisos das três aulas históricas foram atualizados; seus snapshots, narrações originais e classificação `prior_rules` permanecem como material da regra anterior.
+A regra vigente no código é `pineapple_draw_v7` (20/12/2026): No Limit em todas as rodadas, sem ante, com as rodadas de troca e de descarte da v6. Até 19/12/2026, o aumento era limitado ao pote antes do call. Regras e exemplos normativos em `BUSINESS_RULES.md`; catálogo de treino v3. A leitura e os avisos das três aulas históricas foram atualizados; seus snapshots, narrações originais e classificação `prior_rules` permanecem como material da regra anterior.
 
 As 30 produções recebem revisão visual no renderizador compartilhado `timeline.py`. Comunitária: entrada 0,6s, permanência fechada 1s, virada 0,8s; flop escalonado em 0,35s. A privada extra começa somente dois segundos após a última revelação. Cartas anteriores permanecem na mesa, all-ins recebem e folds não. Exemplos principais têm três participantes, botão, nomes, saldo, turno e totais da rodada. Exemplos alternativos são identificados. Uma contabilidade em centavos anima pagamentos, totais e pote sem duplicar o ante.
 

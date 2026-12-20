@@ -600,7 +600,7 @@ async fn handle_game_socket(
     .ok()
     .flatten()
     .unwrap_or(false);
-    // Versão da regra do Brazilian Pineapple da mesa (migrations 078, 079 e 080): vazia é a regra vigente (`PineappleRule::CURRENT`, a v6 desde 14/12).
+    // Versão da regra do Brazilian Pineapple da mesa (migrations 078, 079, 080 e 082): vazia é a regra vigente (`PineappleRule::CURRENT`, a v7 No Limit desde 20/12).
     let pineapple_rule = poker_engine::types::PineappleRule::for_table(
         sqlx::query_scalar::<_, Option<String>>(
             "SELECT rule_version FROM tables WHERE id=$1::uuid",

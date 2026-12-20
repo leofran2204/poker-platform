@@ -7,7 +7,7 @@ import "./live-hand.css";
 // Mesa viva da home: a mão-modelo dos vídeos do Brazilian Pineapple se jogando
 // sozinha, com a mesma mesa e as mesmas animações do jogo. Os valores e as cartas
 // são os dos vídeos (conferidos no motor em pineapple_draw_film_examples), em fichas, sem dinheiro.
-// Regra pineapple_draw_v6 (decisão do dono em 14/12/2026): sem ante; no flop, a rodada de troca
+// Regra pineapple_draw_v7 (No Limit desde 20/12/2026; rodadas da v6, decisão do dono em 14/12/2026): sem ante; no flop, a rodada de troca
 // (cada um troca ou mantém, um por vez) vem antes das apostas; no turn, a rodada de troca, depois
 // a rodada de descarte, com a carta descartada aberta por 2 s para todos, e só então as apostas;
 // river como no Hold'em. A mão chega ao mesmo showdown da v5. Embaixo da mesa, os botões da vez,
@@ -53,7 +53,7 @@ const RIVER = [...TURN, "6s"];
 const ALL_DISCARDS: [string, string, string] = ["2c", "3c", "4s"];
 const STEPS: Step[] = [
   { caption: "Três cartas para cada jogador. Só os blinds, sem ante. Caio fala primeiro: 15 s para agir, mais 5 s de tempo extra.", stage: "preflop", board: [], pot: 150, bets: [50, 100, 0, 0], stacks: [9950, 9900, 10000, 10000], hero: ["Ah", "Kd", "7c"], active: 2, bar: { who: "Caio", options: [FOLD, call("1,00"), raise()] } },
-  { caption: "Caio aumenta para 2,50, o máximo pelo limite do pote. Duda paga.", stage: "preflop", board: [], pot: 650, bets: [50, 100, 250, 250], stacks: [9950, 9900, 9750, 9750], hero: ["Ah", "Kd", "7c"], active: 0, bar: { who: "Duda", options: [FOLD, call("2,50"), raise()], pressed: "Call 2,50" } },
+  { caption: "Caio aumenta para 2,50. Duda paga.", stage: "preflop", board: [], pot: 650, bets: [50, 100, 250, 250], stacks: [9950, 9900, 9750, 9750], hero: ["Ah", "Kd", "7c"], active: 0, bar: { who: "Duda", options: [FOLD, call("2,50"), raise()], pressed: "Call 2,50" } },
   { caption: "Ana dá reraise até 9,00, e todos pagam.", stage: "preflop", board: [], pot: 3600, bets: [900, 900, 900, 900], stacks: [9100, 9100, 9100, 9100], hero: ["Ah", "Kd", "7c"], bar: { who: "Ana", options: [FOLD, call("2,00"), raise("Raise 9,00")], pressed: "Raise 9,00" } },
   { caption: "Flop. Primeiro, a rodada de troca: um por vez, cada um troca uma carta ou mantém as três.", stage: "flop", board: FLOP, pot: 3600, bets: [0, 0, 0, 0], stacks: [9100, 9100, 9100, 9100], hero: ["Ah", "Kd", "7c"], drawing: true, active: 0, bar: { who: "Ana", options: [KEEP, SWAP] } },
   { caption: "Ana troca o sete e recebe outro Ás. Beto e Caio trocam uma; Duda mantém.", stage: "flop", board: FLOP, pot: 3600, bets: [0, 0, 0, 0], stacks: [9100, 9100, 9100, 9100], hero: ["Ah", "Kd", "Ac"], drew: [1, 1, 1, null], drawing: true, active: 3, bar: { who: "Duda", options: [KEEP, SWAP], pressed: "Manter" } },
@@ -124,7 +124,7 @@ export function LiveHandShowcase() {
         localPlayerId="p0"
         availableActions={[]}
         onAction={() => {}}
-        bettingStructure="pineapple_draw_v6"
+        bettingStructure="pineapple_draw_v7"
         drawing={step.drawing}
         discarding={step.discarding}
         raiseAmount={0}

@@ -1276,7 +1276,8 @@ mod tests {
         assert_eq!(response.state.ante_player_id, None);
         assert_eq!(response.state.pot, 150);
         assert_eq!(response.legal.to_call, 100);
-        assert_eq!(response.legal.max_total, 250);
+        // v7 (20/12/2026): No Limit; o máximo é o stack inteiro, não mais o pote (250).
+        assert_eq!(response.legal.max_total, 10_000);
         assert_eq!(response.legal.eligible_pot_after_call, 250);
         assert_eq!(
             response.legal.betting_structure,

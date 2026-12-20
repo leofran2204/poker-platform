@@ -56,6 +56,8 @@ pub const PINEAPPLE_DRAW_V5_RULE_VERSION: &str = "pineapple_draw_v5";
 /// Brazilian Pineapple v6: rodadas de troca (flop e turn) e de descarte (turn)
 /// completas antes das apostas.
 pub const PINEAPPLE_DRAW_V6_RULE_VERSION: &str = "pineapple_draw_v6";
+/// Brazilian Pineapple v7 (20/12/2026): as rodadas da v6, No Limit, sem o limite do pote.
+pub const PINEAPPLE_DRAW_V7_RULE_VERSION: &str = "pineapple_draw_v7";
 
 /// Public betting contract. Wagers are street totals; call_amount is the
 /// additional payment (capped by the stack). Only the active player has actions.
@@ -863,7 +865,10 @@ impl GameLoop {
         let st = &self.state;
         let stack_total = player.current_bet.saturating_add(player.stack);
         let minimum = st.current_bet_to_match.saturating_add(st.min_raise);
-        let maximum = if self.config.poker_variant == crate::types::PokerVariant::PineappleDraw {
+        // Da v4 à v6 do Brazilian Pineapple, o aumento é limitado ao pote; a v7 é No Limit.
+        let maximum = if self.config.poker_variant == crate::types::PokerVariant::PineappleDraw
+            && self.config.pineapple_rule.pot_limited()
+        {
             // total_bet already includes the current street and antes once.
             player
                 .current_bet
@@ -2782,6 +2787,50 @@ mod tests {
             .clone()
             .with_pineapple_rule(crate::types::PineappleRule::V6);
         gl
+    }
+
+    fn pineapple_v7_loop(id: &str, players: &[(&str, u64)]) -> GameLoop {
+        let mut gl = pineapple_draw_loop(id, players);
+        gl.config = gl
+            .config
+            .clone()
+            .with_pineapple_rule(crate::types::PineappleRule::V7);
+        gl
+    }
+
+    /// v7 (20/12/2026): No Limit. O primeiro a falar pode apostar todas as fichas;
+    /// na v6, o mesmo jogador para no limite do pote.
+    #[test]
+    fn pineapple_v7_is_no_limit_and_v6_stops_at_the_pot() {
+        let players = [
+            ("alice", 100_000),
+            ("bob", 100_000),
+            ("carol", 100_000),
+            ("dave", 100_000),
+        ];
+        let mut v6 = pineapple_v6_loop("pd6-cap", &players);
+        v6.start_hand().unwrap();
+        let first = v6.state.active_player().unwrap().clone();
+        let capped = v6.legal_actions(&first.id);
+        assert!(capped.maximum_wager < first.current_bet + first.stack);
+        assert!(!capped.allows("allin"));
+
+        let mut v7 = pineapple_v7_loop("pd7-nl", &players);
+        v7.start_hand().unwrap();
+        assert_eq!(v7.betting_structure(), PINEAPPLE_DRAW_V7_RULE_VERSION);
+        let first = v7.state.active_player().unwrap().clone();
+        let open = v7.legal_actions(&first.id);
+        assert_eq!(open.maximum_wager, first.current_bet + first.stack);
+        assert!(open.allows("raise") && open.allows("allin"));
+        assert!(v7.config.pineapple_rule.draw_rounds());
+        assert_eq!(
+            crate::types::PineappleRule::CURRENT,
+            crate::types::PineappleRule::V7
+        );
+        assert_eq!(
+            crate::types::PineappleRule::for_table(None).as_str(),
+            PINEAPPLE_DRAW_V7_RULE_VERSION
+        );
     }
 
     /// Pré-flop: `all_in` vai all-in na vez dele; os outros pagam ou dão check.

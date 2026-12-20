@@ -165,7 +165,7 @@
         "showdown_sticky": true,
         "disconnect_not_leave": true
     },
-    "migrations_latest": 80,
+    "migrations_latest": 82,
     "email_verification": true,
     "regulation_target": "2027-01"
 }

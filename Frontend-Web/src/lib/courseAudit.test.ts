@@ -228,7 +228,8 @@ describe("integridade da Academy", () => {
   it("filmes da home (Brazilian Pineapple e Loss Deflator) batem com manifesto, transcrição e mídia", () => {
     expect(Object.keys(films).sort()).toEqual(["loss-deflator-teaser", "pineapple-draw-rules", "pineapple-draw-trailer"]);
     // O teaser do Loss Deflator é uma mão de Texas Hold'em (no_limit_v1), conferida no motor.
-    const rule = (id: string) => id === "loss-deflator-teaser" ? "no_limit_v1" : "pineapple_draw_v6";
+    // O filme de regras ensina a v7 (No Limit, 20/12/2026); o teaser segue na v6, cujas apostas valem também na v7.
+    const rule = (id: string) => id === "loss-deflator-teaser" ? "no_limit_v1" : id === "pineapple-draw-rules" ? "pineapple_draw_v7" : "pineapple_draw_v6";
     const subject = (id: string) => id === "loss-deflator-teaser" ? "Loss Deflator" : "Brazilian Pineapple";
     for (const [id, film] of Object.entries(films)) {
       const manifest = JSON.parse(readFileSync(editorial(`${id}-manifest.json`), "utf8"));
