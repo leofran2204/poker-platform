@@ -1142,3 +1142,23 @@ Conferido depois: a API do lobby mostra mínimo 6 nos 5 torneios do Jogo Real e 
 o site serve um pacote novo (`index-CMOnKQDJ.js`) com o texto «Começa com».
 
 Para voltar: rodar o mesmo script com `9fd6aa098cc91fcc050c8384879aa58f1b765498` e, se quiser o mínimo antigo, voltar os 5 torneios para 5 no banco; não há migration a desfazer.
+
+## Publicação: voz do Macerio na mão 3D da home — 20/12/2026
+
+Publicado `09833e8e793f54f4ffa338f837a8a74a1bd89a84` (merge do #122) às **03:15:42 UTC de 20/12 (00:15 em São Paulo)**, por ordem do proprietário («sim» ao commit, PR, merge e publicação).
+O `vps-release-attested.sh` foi rodado por esta sessão via SSH; a janela ociosa é conferida pelo próprio script.
+O Rust CI e o Container Supply Chain ficaram verdes no próprio `09833e8e`.
+Saída: `DEPLOY_OK`, migrations 81 (máximo 81), 1 «Migrations applied», 0 linhas ERROR no boot e `.env` preservado.
+Migrations: 81, sem migration nova.
+Disco da VPS: de 69% para 71% (28 GB livres).
+Mudança no site:
+- a mão 3D do Brazilian Pineapple na home ganha o botão «Ouvir», com a voz do Macerio, uma fala por passo (9 falas, 66 s);
+- com a voz ligada, a mão só avança quando a fala acaba; pausa, ‹ › e «Sem voz» mexem na voz junto, e no fim da mão a voz desliga;
+- os áudios `zt-home-pineapple-hand3d-h01…h09.mp3` ficam fora da regra de vídeo só para alunos do Caddy.
+Mudança no banco em 19/12, depois da publicação de `fd33d966` e por ordem do proprietário:
+os 3 torneios do Treino com inscrições abertas (`…031`, `…033` e `…037`) passaram de 5 para 6 inscritos no mínimo, com registro `TOURNAMENT_AUTO_START_MIN` em `audit_logs`.
+Conferido antes do merge: tsc, ESLint, Vitest (250 de 250), `test_narration.py` (13 testes), build do Vite e a mão inteira num Chrome sem janela (86 s).
+Conferido depois: `zt-home-pineapple-hand3d-h01.mp3` e `h09.mp3` respondem 200 sem login, o teaser `zt-pineapple-draw-trailer-v1.mp4` segue com 401 sem login;
+o site serve um pacote novo (`index-Cf7X7-7j.js`) com a voz da mão 3D.
+
+Para voltar: rodar o mesmo script com `fd33d966e6c0ffd0645103d620f67394e895e867`; não há migration a desfazer.
