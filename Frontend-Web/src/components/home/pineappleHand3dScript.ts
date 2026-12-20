@@ -411,3 +411,21 @@ export function cardsInPlay(): string[] {
   }
   return seen;
 }
+
+/**
+ * Voz do Macerio para o botão «Ouvir» (pedido do dono em 19/12/2026): uma fala por passo,
+ * com o texto da legenda; no flop e no turn, a fala ganha palavras em português para a voz
+ * não pegar sotaque. Roteiro `ZeroTiltCurso/editorial/motion/src/data/home-pineapple-hand3d.json`,
+ * gravado com `narrate.py` (Azure) e convertido em MP3 de 64 kbps, com o mesmo ganho em todas.
+ * O nome não começa com `zt-pineapple-`, para não cair na regra de vídeo só para alunos do Caddy.
+ */
+export const VOICE_REVISION = "63a02635";
+export const VOICE_CLIPS = ["h01", "h02", "h03", "h04", "h05", "h06", "h07", "h08", "h09"];
+
+export function voicePath(step: number): string {
+  return `/videos/zt-home-pineapple-hand3d-${VOICE_CLIPS[step]}.mp3`;
+}
+
+export function voiceUrl(step: number): string {
+  return `${voicePath(step)}?r=${VOICE_REVISION}`;
+}

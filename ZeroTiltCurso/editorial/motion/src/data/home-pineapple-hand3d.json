@@ -1,0 +1,45 @@
+{
+ "id": "home-pineapple-hand3d",
+ "title": "Brazilian Pineapple — mão 3D da home (botão Ouvir)",
+ "voice": "pt-BR-MacerioMultilingualNeural",
+ "rate": "-3%",
+ "bettingRuleVersion": "pineapple_draw_v6",
+ "scenes": [
+  {
+   "id": "h01",
+   "voice": "Três cartas para cada jogador, e todos pagam para ver o flop. Ana é você: só as suas aparecem."
+  },
+  {
+   "id": "h02",
+   "voice": "Agora abre o flop, e primeiro vem a rodada de troca: cada um, na sua vez, mantém as três ou troca uma."
+  },
+  {
+   "id": "h03",
+   "voice": "Rodada de troca: Ana troca o sete e recebe outro Ás. Beto e Caio trocam uma; Duda mantém."
+  },
+  {
+   "id": "h04",
+   "voice": "Todos decidiram: agora as apostas. Ana aposta, Beto e Caio pagam, Duda desiste."
+  },
+  {
+   "id": "h05",
+   "voice": "No turn, de novo a rodada de troca: Ana ia descartar o rei, então troca o rei antes. Beto mantém; Caio troca a dama."
+  },
+  {
+   "id": "h06",
+   "voice": "Rodada de descarte aberto, um por vez: Ana descarta o dois, Beto o três e Caio o quatro. Todos veem."
+  },
+  {
+   "id": "h07",
+   "voice": "Só então as apostas: Ana e Beto dão check, Caio aposta, Ana paga e Beto desiste."
+  },
+  {
+   "id": "h08",
+   "voice": "River, como no Hold'em: sem troca e sem descarte. Ana aposta e Caio paga."
+  },
+  {
+   "id": "h09",
+   "voice": "Showdown: o full house de Ases com seis vence a sequência de Caio. O pote vai para Ana."
+  }
+ ]
+}

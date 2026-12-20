@@ -1,6 +1,6 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { actionBar, actionLabel, BOARD, chipBreakdown, cardsInPlay, freshDiscards, SEATS, STEPS, tableAt, timeline } from "./pineappleHand3dScript";
+import { actionBar, actionLabel, BOARD, chipBreakdown, cardsInPlay, freshDiscards, SEATS, STEPS, tableAt, timeline, VOICE_CLIPS, voicePath } from "./pineappleHand3dScript";
 
 type Scene = {
   id: string;
@@ -127,5 +127,23 @@ describe("mão em 3D da home", () => {
       expect(step.caption).not.toMatch(/R\$|reais|\d/);
     }
     expect(new Set(cardsInPlay()).size).toBe(cardsInPlay().length);
+  });
+
+  it("tem a voz do Macerio em cada passo, aberta a quem não tem conta", () => {
+    const voice = JSON.parse(readFileSync(new URL("../../../../ZeroTiltCurso/editorial/motion/src/data/home-pineapple-hand3d.json", import.meta.url), "utf8")) as { voice: string; scenes: { id: string; voice: string }[] };
+    expect(voice.voice).toBe("pt-BR-MacerioMultilingualNeural");
+    expect(voice.scenes.map(s => s.id)).toEqual(VOICE_CLIPS);
+    expect(VOICE_CLIPS).toHaveLength(STEPS.length);
+    // A fala é a legenda; no flop e no turn, só a abertura muda antes de «rodada de troca:».
+    const tail = (text: string) => text.split(/rodada de troca:/i)[1];
+    STEPS.forEach((step, i) => {
+      const spoken = voice.scenes[i].voice;
+      if (spoken !== step.caption) expect(tail(spoken), `passo ${i + 1}`).toBe(tail(step.caption));
+    });
+    const membersOnly = /^\/videos\/zt-(academy|intro|pineapple)-[^/]+\.(mp4|vtt)$/;
+    STEPS.forEach((_, i) => {
+      expect(voicePath(i)).not.toMatch(membersOnly);
+      expect(existsSync(new URL(`../../../public${voicePath(i)}`, import.meta.url)), voicePath(i)).toBe(true);
+    });
   });
 });

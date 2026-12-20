@@ -88,3 +88,6 @@
   .ph3d-bar { flex-direction: column; }
   .ph3d-controls { align-self: flex-end; }
 }
+/* Botão «Ouvir» (19/12/2026): mesmo contorno dos outros, em pílula, porque leva texto. */
+.ph3d-controls button.ph3d-listen { display: inline-flex; gap: 6px; width: auto; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 600; }
+.ph3d-controls button.ph3d-listen[aria-pressed="true"] { background: var(--lt-accent, #0d6b4b); color: #fff; }

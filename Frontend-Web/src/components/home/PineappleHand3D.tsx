@@ -11,6 +11,7 @@ import {
   STEPS,
   tableAt,
   timeline,
+  voiceUrl,
   type Seat,
   type TableState,
 } from "./pineappleHand3dScript";
@@ -20,6 +21,8 @@ import "./pineapple-hand-3d.css";
 
 const STEP_MS = 4200;
 const LOOP_PAUSE_MS = 4500;
+/** Com a voz ligada, o passo dura a fala inteira e mais este respiro. */
+const VOICE_GAP_MS = 700;
 
 // Mesma regra de cor do avatar da mesa real (`PokerTable`): a pessoa tem sempre a mesma cor.
 const AVATAR_COLORS = ["#4f8a6a", "#2f7d74", "#8a3d4c", "#3f5f8f", "#6f4b8a", "#a3762f", "#56646e", "#a2583d"];
@@ -135,21 +138,91 @@ export function PineappleHand3D() {
     document.addEventListener("visibilitychange", onChange);
     return () => document.removeEventListener("visibilitychange", onChange);
   }, []);
+  // Botão «Ouvir» (19/12/2026): a voz do Macerio lê cada passo, e a mão só avança quando a fala acaba.
+  // Nada toca sem o clique; o áudio só baixa depois dele. No fim da mão, a voz desliga e a mesa segue sem som.
+  const [listening, setListening] = useState(false);
+  const [voiceEnded, setVoiceEnded] = useState(-1);
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const stepStarted = useRef(0);
+  const stopVoice = useCallback(() => {
+    const a = audio.current;
+    if (a) {
+      a.pause();
+      a.dataset.step = "";
+    }
+    setListening(false);
+    setVoiceEnded(-1);
+  }, []);
+  const playVoice = useCallback((at: number) => {
+    const a = audio.current;
+    if (!a) return;
+    a.dataset.step = String(at);
+    a.src = voiceUrl(at);
+    stepStarted.current = performance.now();
+    setVoiceEnded(-1);
+    a.play().catch(() => stopVoice());
+  }, [stopVoice]);
+  const toggleVoice = useCallback(() => {
+    if (listening) return stopVoice();
+    if (!audio.current) {
+      const a = new Audio();
+      a.preload = "auto";
+      a.addEventListener("ended", () => setVoiceEnded(Number(a.dataset.step)));
+      a.addEventListener("error", () => {
+        if (a.dataset.step) stopVoice();
+      });
+      audio.current = a;
+    }
+    // O play() sai dentro do clique, como o Safari do iPhone exige.
+    playVoice(0);
+    setListening(true);
+    setPlaying(true);
+    setStep(0);
+  }, [listening, playVoice, stopVoice]);
+  // Passo novo (sozinho ou por ‹ ›): toca a fala dele.
+  useEffect(() => {
+    if (!listening || mode !== "ready" || audio.current?.dataset.step === String(step)) return;
+    playVoice(step);
+  }, [listening, mode, step, playVoice]);
+  // Fora da tela ou com a aba escondida, a voz espera junto com a mesa.
+  useEffect(() => {
+    const a = audio.current;
+    if (!listening || !a) return;
+    if (!visible || !tabOpen) a.pause();
+    else if (playing && a.paused && !a.ended) a.play().catch(() => stopVoice());
+  }, [listening, visible, tabOpen, playing, stopVoice]);
+  useEffect(() => () => {
+    audio.current?.pause();
+    audio.current = null;
+  }, []);
+  const togglePlaying = useCallback(() => {
+    const next = !playing;
+    setPlaying(next);
+    const a = audio.current;
+    if (listening && a && !next) a.pause();
+  }, [playing, listening]);
+
   useEffect(() => {
     if (mode !== "ready" || !playing || !visible || !tabOpen) return;
+    if (listening && voiceEnded !== step) return;
     const last = step === STEPS.length - 1;
     let restart = 0;
-    // Cada ação tem a sua vez (`timeline`): o passo dura até a última acabar.
+    // Cada ação tem a sua vez (`timeline`): o passo dura até a última acabar (e, com a voz, até a fala acabar).
+    const base = last ? Math.max(LOOP_PAUSE_MS, timeline(step).duration) : Math.max(STEP_MS, timeline(step).duration);
+    const wait = listening ? Math.max(VOICE_GAP_MS, base - (performance.now() - stepStarted.current)) : base;
     const timer = window.setTimeout(() => {
       if (!last) return setStep(s => s + 1);
       scene.current?.show(-1);
-      restart = window.setTimeout(() => setStep(0), 1100);
-    }, last ? Math.max(LOOP_PAUSE_MS, timeline(step).duration) : Math.max(STEP_MS, timeline(step).duration));
+      restart = window.setTimeout(() => {
+        setStep(0);
+        if (listening) stopVoice();
+      }, 1100);
+    }, wait);
     return () => {
       window.clearTimeout(timer);
       window.clearTimeout(restart);
     };
-  }, [mode, playing, visible, tabOpen, step]);
+  }, [mode, playing, visible, tabOpen, step, listening, voiceEnded, stopVoice]);
 
   // Uma ação por vez: as fichas saem da placa, param na frente do jogador, vão para o pote e,
   // no fim, para quem ganhou. A placa mostra a última ação de cada um.
@@ -221,8 +294,12 @@ export function PineappleHand3D() {
       <div className="ph3d-bar">
         <p className="ph3d-caption" aria-live={playing ? "off" : "polite"}>{current.caption}</p>
         <div className="ph3d-controls">
+          <button type="button" className="ph3d-listen" onClick={toggleVoice} disabled={mode !== "ready"} aria-pressed={listening}
+            aria-label={listening ? "Desligar a voz" : "Ouvir a mão narrada desde o começo"}>
+            <span aria-hidden="true">{listening ? "🔇" : "🔊"}</span> {listening ? "Sem voz" : "Ouvir"}
+          </button>
           <button type="button" onClick={() => go(-1)} disabled={step === 0} aria-label="Passo anterior">‹</button>
-          <button type="button" onClick={() => setPlaying(p => !p)} aria-label={playing ? "Pausar" : "Continuar sozinho"} aria-pressed={!playing}>
+          <button type="button" onClick={togglePlaying} aria-label={playing ? "Pausar" : "Continuar sozinho"} aria-pressed={!playing}>
             {playing ? "❚❚" : "▶"}
           </button>
           <button type="button" onClick={() => go(1)} disabled={step === STEPS.length - 1} aria-label="Próximo passo">›</button>
