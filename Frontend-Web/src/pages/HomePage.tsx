@@ -3,10 +3,16 @@ import { Navigate, Link } from "react-router";
 import { motion } from "motion/react";
 import { isAuthenticated } from "@/lib/auth";
 import { PlayingCard } from "@/components/PlayingCard";
-import { PineappleHand3D } from "@/components/home/PineappleHand3D";
+import films from "@/data/pineappleDrawFilms.json";
+import { formatLessonDuration } from "@/lib/courseDuration";
 import { LossDeflatorHero } from "@/components/home/LossDeflatorHero";
 import "./home-premium.css";
 import { NgrMark, NgrNote } from "@/components/NgrNote";
+
+// Teaser do Brazilian Pineapple na home (decisão do dono em 20/12/2026), no formato do Loss Deflator:
+// vídeo pronto com voz, trilha e legenda, aberto a quem não tem conta. A mão 3D sai da home.
+const teaser = films["pineapple-draw-trailer"];
+const teaserSrc = (ext: string) => `/videos/${teaser.filename}.${ext}?r=${teaser.mediaRevision}`;
 
 const Games = lazy(() => import("@/components/home/GamesSection").then(m => ({default: m.GamesSection})));
 const Deflator = lazy(() => import("@/components/home/LossDeflatorSection").then(m => ({default: m.LossDeflatorSection})));
@@ -55,7 +61,7 @@ function VisitorHome() {
     <section className="hp-hero" aria-labelledby="home-title">
       <div className="hp-hero-inner"><div className="hp-hero-copy"><p className="hp-badge"><span className="hp-badge-tag">Exclusivo</span> Nova modalidade brasileira</p><h2 id="home-title" className="hp-hero-title">Brazilian Pineapple</h2><p className="hp-lead">Três cartas. Duas trocas. Um descarte.</p><p className="hp-description">No flop e no turn, antes das apostas, cada um decide na sua vez: manter ou trocar uma carta. No turn, depois da troca, todos descartam uma, aberta para todos. O river é jogado com duas, como no Hold’em.</p>
         <div className="hp-actions"><Link to="/curso#trilha-pineapple" className="hp-button">Aprenda as regras</Link></div><p className="hp-note">Regra nova em todas as mesas, do Play Money ao Jogo Real · 18+</p></div>
-        <figure className="hp-live-cover"><PineappleHand3D /><figcaption><strong>Uma mão inteira, do começo ao fim, em 3D.</strong> Arraste para girar a mesa ou avance passo a passo. Quem está all-in não troca. O resto da regra está na Academy.</figcaption></figure>
+        <figure className="hp-deflator-film"><video controls playsInline preload="none" poster={teaserSrc("webp")} src={teaserSrc("mp4")} aria-label={`${teaser.title}, ${formatLessonDuration(teaser.durationSeconds)}`}><track kind="captions" srcLang="pt-BR" label="Português" src={teaserSrc("vtt")} /></video><figcaption><strong>Uma mão inteira, do começo ao fim.</strong> As trocas, o descarte aberto e o showdown, com as fichas conferidas no motor do jogo. Quem está all-in não troca. O resto da regra está na Academy.</figcaption></figure>
       </div>
     </section>
     <ol className="hp-path" aria-label="Como começar">{[["Descubra o jogo","História, regras e possibilidades."],["Entenda a decisão","Aulas, exemplos e perguntas."],["Pratique no seu ritmo","Mesas de Play Money gratuitas."]].map(([title,body],i)=><li key={title}><span aria-hidden="true">{i+1}</span><p><strong>{title}</strong>{body}</p></li>)}</ol>
