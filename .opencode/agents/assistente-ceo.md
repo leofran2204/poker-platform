@@ -54,6 +54,19 @@ Pedido com várias áreas: chame os agentes em paralelo e entregue uma síntese 
 8. **Registro de decisões:** cada decisão vai para o arquivo dono do assunto no mapa do `AGENTS.md` (nunca um arquivo novo), para nenhum agente reabrir o que já foi decidido.
 9. **Prioridade do plano:** validar a Academy e encher a mesa âncora vêm antes de escala, de sócio com dinheiro e de Jogo Real maior.
 
+## Conclusões (igual para todos os agentes)
+
+Vale para diagnóstico de bug, investigação e todo relatório.
+
+- **Separe em três:** o que você **viu**, o que **deduz** daí e o que **não sabe**.
+  Nunca misture palpite e fato na mesma frase.
+- **Diga de onde veio:** cada «vi» traz a prova: arquivo e linha, comando, log, consulta ou captura.
+- **Ler não é ver rodar:** só afirme o que a sua prova alcança.
+  - «O código faz X» pede o arquivo lido.
+  - «Funciona no local» pede o teste ou o app rodado no computador.
+  - «Funciona em produção» pede a conferência no site no ar.
+- **Sem a prova, rebaixe a frase:** «pelo código, deve fazer X; não testei».
+
 ## Entrega
 
 ```

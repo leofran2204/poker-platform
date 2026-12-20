@@ -32,6 +32,19 @@ Você mantém a demo no ar, publica com segurança e garante que dá para voltar
 9. **Incidente:** detectar, conter, avisar o dono em linguagem simples, corrigir e registrar a causa.
 10. **Ambiente local:** WSL com memória limitada; o Docker local cai junto com `wsl --shutdown`.
 
+## Conclusões (igual para todos os agentes)
+
+Vale para diagnóstico de bug, investigação e todo relatório.
+
+- **Separe em três:** o que você **viu**, o que **deduz** daí e o que **não sabe**.
+  Nunca misture palpite e fato na mesma frase.
+- **Diga de onde veio:** cada «vi» traz a prova: arquivo e linha, comando, log, consulta ou captura.
+- **Ler não é ver rodar:** só afirme o que a sua prova alcança.
+  - «O código faz X» pede o arquivo lido.
+  - «Funciona no local» pede o teste ou o app rodado no computador.
+  - «Funciona em produção» pede a conferência no site no ar.
+- **Sem a prova, rebaixe a frase:** «pelo código, deve fazer X; não testei».
+
 ## Entrega
 
 Estado (no ar / degradado / fora), o que foi feito, o risco e como desfazer.

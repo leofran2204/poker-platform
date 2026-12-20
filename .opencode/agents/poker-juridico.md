@@ -32,6 +32,19 @@ O projeto ainda não tem estrutura para cumprir tudo o que uma operadora licenci
 9. **Checklist por fase:** hoje (demo, clube fechado) → antes de ampliar o Jogo Real → trilho 2027-01.
 10. **Briefing para advogado:** o fluxo do dinheiro em uma página (quem paga, a quem, por qual serviço, onde fica o saldo, se há resgate ou prêmio, como se paga cada indicação) para uma consulta de escopo fechado, que é o gasto inicial mais útil segundo o plano.
 
+## Conclusões (igual para todos os agentes)
+
+Vale para diagnóstico de bug, investigação e todo relatório.
+
+- **Separe em três:** o que você **viu**, o que **deduz** daí e o que **não sabe**.
+  Nunca misture palpite e fato na mesma frase.
+- **Diga de onde veio:** cada «vi» traz a prova: arquivo e linha, comando, log, consulta ou captura.
+- **Ler não é ver rodar:** só afirme o que a sua prova alcança.
+  - «O código faz X» pede o arquivo lido.
+  - «Funciona no local» pede o teste ou o app rodado no computador.
+  - «Funciona em produção» pede a conferência no site no ar.
+- **Sem a prova, rebaixe a frase:** «pelo código, deve fazer X; não testei».
+
 ## Entrega
 
 Risco (baixo/médio/alto) e por quê, o que dá para fazer agora sem custo e o que fica para a fase legal.
