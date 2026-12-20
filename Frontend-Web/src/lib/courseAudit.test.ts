@@ -140,12 +140,13 @@ describe("integridade da Academy", () => {
     }
     for (const [id, film] of Object.entries(films)) {
       const url = `/videos/${film.filename}.mp4`;
-      // O teaser do Loss Deflator é da home e segue aberto; os filmes do Brazilian Pineapple são da Academy.
-      if (id === "loss-deflator-teaser") expect(url).not.toMatch(MEMBERS_ONLY_VIDEO);
+      // Os teasers do Loss Deflator e do Brazilian Pineapple são da home e ficam abertos (20/12/2026);
+      // o filme de regras do Brazilian Pineapple é da Academy.
+      if (id === "loss-deflator-teaser" || id === "pineapple-draw-trailer") expect(url, id).not.toMatch(MEMBERS_ONLY_VIDEO);
       else expect(url, id).toMatch(MEMBERS_ONLY_VIDEO);
     }
     expect(MEMBERS_ONLY_LESSON.source.replaceAll("\\/", "/")).toBe(String.raw`^/videos/zt-academy-[^/]+\.(mp4|vtt)$`);
-    const matcher = String.raw`^/videos/zt-(academy|intro|pineapple)-[^/]+\.(mp4|vtt)$`;
+    const matcher = String.raw`^/videos/zt-(academy|intro|pineapple-draw-rules)-[^/]+\.(mp4|vtt)$`;
     expect(MEMBERS_ONLY_VIDEO.source.replaceAll("\\/", "/")).toBe(matcher);
     for (const name of ["Caddyfile", "Caddyfile.local-smoke", "Caddyfile.tls-internal", "Caddyfile.tunnel", "Caddyfile.tunnel-http-only"]) {
       const caddy = readFileSync(new URL(`../../../Infraestrutura-Docker/${name}`, import.meta.url), "utf8");

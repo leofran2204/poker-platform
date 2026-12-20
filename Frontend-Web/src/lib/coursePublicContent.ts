@@ -13,7 +13,7 @@ export const ANSWER_KEY_FIELDS = ["expectedIndex", "explanation", "expected", "e
  * O teaser do Loss Deflator (`zt-loss-deflator-*`) é da home e segue aberto.
  * O Caddy aplica a mesma regra aos arquivos (`Infraestrutura-Docker/Caddyfile`, `@course_media`).
  */
-export const MEMBERS_ONLY_VIDEO = /^\/videos\/zt-(academy|intro|pineapple)-[^/]+\.(mp4|vtt)$/;
+export const MEMBERS_ONLY_VIDEO = /^\/videos\/zt-(academy|intro|pineapple-draw-rules)-[^/]+\.(mp4|vtt)$/;
 
 /**
  * Aulas cujo texto também é só para alunos. Os episódios de história
