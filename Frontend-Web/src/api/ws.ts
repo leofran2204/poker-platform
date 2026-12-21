@@ -4,6 +4,10 @@ import { fatalWsTicketMessage, isFatalWsTicketError } from "./wsFatal";
 
 export type WsStatus = "disconnected" | "connecting" | "connected" | "error";
 
+/** Aviso da mesa quando a jogada não saiu porque a conexão caiu. */
+export const ACTION_NOT_SENT =
+  "Jogada não enviada: a conexão com a mesa caiu. Quando ela voltar, jogue de novo.";
+
 export interface TableWsHandlers {
   onStatus?: (status: WsStatus, detail?: string) => void;
   onMessage?: (msg: ServerMessage) => void;
@@ -109,15 +113,20 @@ export class TableSocket {
     }
   }
 
-  send(msg: ClientMessage): void {
-    if (this.ws?.readyState === WebSocket.OPEN) {
-      this.ws.send(JSON.stringify(msg));
-    }
+  /** Devolve `false` quando a conexão não está aberta: nada é guardado para depois. */
+  send(msg: ClientMessage): boolean {
+    if (this.ws?.readyState !== WebSocket.OPEN) return false;
+    this.ws.send(JSON.stringify(msg));
+    return true;
   }
 
-  sendAction(action: string, amount = 0): void {
-    if (this.spectator) return;
-    this.send({ type: "action", action, amount });
+  /**
+   * Jogada sem conexão não entra em fila: ao voltar, a mesa pode estar em outra
+   * decisão, e uma jogada velha valeria para ela. Quem chama avisa o jogador.
+   */
+  sendAction(action: string, amount = 0): boolean {
+    if (this.spectator) return false;
+    return this.send({ type: "action", action, amount });
   }
 
   sendSitOut(): void {
