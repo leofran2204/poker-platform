@@ -90,6 +90,8 @@ services:
       - EMAIL_PROVIDER=${EMAIL_PROVIDER:-log}
       - RESEND_API_KEY=${RESEND_API_KEY:-}
       - EMAIL_FROM=${EMAIL_FROM:-Zero Tilt Poker <onboarding@resend.dev>}
+      # Destino dos alertas de dinheiro (saque retido, livro da carteira); vazio = desligado
+      - ALERT_EMAIL=${ALERT_EMAIL:-}
       - EMAIL_CODE_PEPPER=${EMAIL_CODE_PEPPER:-development-email-code-pepper}
       - KYC_DATA_PEPPER=${KYC_DATA_PEPPER:-development-kyc-data-pepper}
     depends_on:

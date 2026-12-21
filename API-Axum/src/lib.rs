@@ -23,6 +23,7 @@ pub mod handlers;
 pub mod integrity_hold;
 pub mod kyc;
 pub mod middleware;
+pub mod money_alerts;
 pub mod payment_gateway;
 pub mod payments_routes;
 pub mod payout_worker;

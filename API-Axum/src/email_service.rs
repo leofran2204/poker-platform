@@ -271,6 +271,15 @@ pub async fn send_integrity_hold_email(
     dispatch_code_email(to_email, &subject, &text, &html, "").await
 }
 
+/// Alerta operacional ao dono (`crate::money_alerts`): texto simples, sem dado pessoal.
+pub async fn send_ops_alert_email(to_email: &str, subject: &str, text: &str) -> Result<(), String> {
+    let html = format!(
+        "<html><body style=\"font-family:Segoe UI,sans-serif;background:#0f2a0f;color:#e8e0d0;padding:24px\"><p style=\"white-space:pre-line\">{}</p></body></html>",
+        html_escape(text)
+    );
+    dispatch_code_email(to_email, subject, text, &html, "").await
+}
+
 async fn dispatch_code_email(
     to_email: &str,
     subject: &str,

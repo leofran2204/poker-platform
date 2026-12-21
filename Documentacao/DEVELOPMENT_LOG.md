@@ -2156,3 +2156,18 @@ Commit, push e deploy por ordem do proprietário («pode commitar, push e deploy
   - A decisão de 03/12 (círculo claro e tracejado) só tinha entrado na mesa grande; agora vale também em `.zt-mini-seat`.
 - **Testes.** API: 174 internos e 19 de rota, com 4 novos de espectador e 1 de rota sem login; site: 234, com 2 novos.
   - Ponta a ponta local com 3 bots numa mesa PM de Brazilian Pineapple: 11 de 11 checagens, 37 estados de mão rodando sem nenhuma carta fechada.
+
+---
+
+## 2026-12-21 — Alertas de dinheiro por e-mail
+
+Item do parecer externo de 20/12: saque retido e saldo divergente só apareciam para quem abrisse o painel.
+
+- **Saque retido.** `money_alerts.rs` procura saques `HELD` a cada 60 s e avisa uma vez cada um, qualquer que seja o motivo da retenção.
+  - Se o saque for aprovado e voltar a ficar retido, avisa de novo.
+  - Se o e-mail falhar, tenta de novo na volta seguinte.
+- **Livro da carteira.** De hora em hora, confere `wallet_ledger_mismatches`; no máximo um aviso a cada 24 h.
+- **Destino.** Variável `ALERT_EMAIL`; vazia, os alertas ficam desligados e o boot registra um aviso.
+  - A primeira subida com um endereço novo manda um e-mail de teste.
+- **Privacidade.** O texto não leva nome, CPF nem chave Pix; cada envio fica em `audit_logs` (`OPS_ALERT_*`).
+- Sem migration.
