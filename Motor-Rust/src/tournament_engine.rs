@@ -728,14 +728,24 @@ fn current_timestamp() -> u64 {
 /// Recalcula o prize pool baseado nos buy-ins, re-buys e add-ons
 fn recalculate_prize_pool(state: &mut TournamentState) {
     let gross = state.total_buyins + state.total_rebuys + state.total_addons;
-    let collected = (gross as f64 * state.config.prize_pool_pct) as u64;
+    let collected = prize_pool_share(gross, state.config.prize_pool_pct);
     state.prize_pool = collected.max(state.config.guaranteed_prize);
+}
+
+/// Percentuais da configuração viram milionésimos uma única vez; o dinheiro
+/// nunca passa por `f64`.
+const PCT_SCALE: u64 = 1_000_000;
+
+/// Parte do arrecadado que vai para o prize pool, em centavos, arredondada para baixo.
+fn prize_pool_share(gross: u64, pct: f64) -> u64 {
+    let weight = (pct * PCT_SCALE as f64).round() as u64;
+    let share = u128::from(gross) * u128::from(weight) / u128::from(PCT_SCALE);
+    u64::try_from(share).unwrap_or(u64::MAX)
 }
 
 /// Calcula a distribuição de prêmios baseado no prize_distribution
 fn calculate_prizes(state: &TournamentState) -> Result<Vec<u64>, String> {
-    // Configuration percentages are converted once; money never passes through f64.
-    const SCALE: u64 = 1_000_000;
+    const SCALE: u64 = PCT_SCALE;
     let weights: Vec<u64> = state
         .config
         .prize_distribution
@@ -1238,6 +1248,18 @@ mod tests {
 
         // prize_pool_pct = 0.90
         assert_eq!(state.prize_pool, (3000.0 * 0.90) as u64);
+    }
+
+    #[test]
+    fn prize_pool_share_is_exact_in_cents() {
+        // 100%: o arrecadado inteiro, mesmo acima de 2^53, onde o `f64` perde centavos.
+        for gross in [0, 1, 1_999, 150_000, (1 << 53) + 1, u64::MAX] {
+            assert_eq!(prize_pool_share(gross, 1.0), gross);
+        }
+        // 29% de R$ 1,00: em `f64` a conta dava 28 centavos.
+        assert_eq!(prize_pool_share(100, 0.29), 29);
+        assert_eq!(prize_pool_share(3_000, 0.90), 2_700);
+        assert_eq!(prize_pool_share(999, 0.0), 0);
     }
 
     #[test]

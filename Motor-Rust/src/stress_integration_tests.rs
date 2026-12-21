@@ -373,13 +373,14 @@ fn test_stress_integration_tournament() {
             bb *= 2;
         }
 
-        // Prize distribution: k pesos aleatórios normalizados para somar ~1.0
+        // Prize distribution: k pesos aleatórios em milionésimos; o primeiro lugar
+        // fica com a sobra, porque o motor exige soma de exatamente 100%.
         let k = rng.gen_range(1usize..=5);
-        let mut weights: Vec<f64> = (0..k).map(|_| rng.gen_range(0.1f64..=1.0)).collect();
-        let wsum: f64 = weights.iter().sum();
-        for w in &mut weights {
-            *w /= wsum;
-        }
+        let raw: Vec<u64> = (0..k).map(|_| rng.gen_range(100u64..=1000)).collect();
+        let raw_sum: u64 = raw.iter().sum();
+        let mut millionths: Vec<u64> = raw.iter().map(|w| w * 1_000_000 / raw_sum).collect();
+        millionths[0] += 1_000_000 - millionths.iter().sum::<u64>();
+        let weights: Vec<f64> = millionths.iter().map(|&w| w as f64 / 1_000_000.0).collect();
 
         let buy_in = rng.gen_range(100u64..=2000);
         let starting_stack = rng.gen_range(1000u64..=100000);
@@ -417,7 +418,8 @@ fn test_stress_integration_tournament() {
         for i in 0..registered {
             register_player(&mut state, &format!("t{}", i), &format!("P{}", i)).expect("registro");
         }
-        let expected_pool = (state.total_buyins as f64 * prize_pool_pct) as u64;
+        let pct_millionths = (prize_pool_pct * 1_000_000.0).round() as u64;
+        let expected_pool = state.total_buyins * pct_millionths / 1_000_000;
         assert_eq!(
             state.prize_pool, expected_pool,
             "prize pool incompatível com buy-ins"

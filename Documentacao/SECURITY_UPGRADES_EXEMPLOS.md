@@ -4,7 +4,7 @@
 
 
 Este documento é o guia prático e educacional dos recursos de segurança do projeto **Poker_Project**:
-1. **Provably Fair** (módulo do motor com HMAC-SHA256; **ainda não ligado à mesa**)
+1. **Provably Fair** (HMAC-SHA256, ligado em todas as mesas desde 08/12/2026)
 2. **Autenticação JWT HMAC-SHA256** (tokens curtos, refresh, `token_version` e MFA/TOTP)
 3. **Protocolo Binário WebSocket** (codec aceito pela API; o Frontend-Web usa JSON em texto)
 4. **Outbox Pattern & Audit Logs** (consistência financeira em centavos)
@@ -12,9 +12,10 @@ Este documento é o guia prático e educacional dos recursos de segurança do pr
 
 ---
 
-## 1. 🃏 Provably Fair (módulo do motor)
+## 1. 🃏 Provably Fair
 
-> **Estado em 08/11/2026:** `Motor-Rust/src/provably_fair.rs` existe e tem testes, mas não é chamado pelo jogo. Cada mão real embaralha com Fisher-Yates + `OsRng` (`shuffle_deck` em `Motor-Rust/src/game_loop.rs`). Nenhum texto voltado ao jogador pode prometer verificação pública até a integração; ver Termos 7.3 e [`ARQUITETURA_E_APIS.md`](ARQUITETURA_E_APIS.md).
+> **Estado em 21/12/2026:** ligado em cash e torneio desde 08/12.
+> A mesa usa `API-Axum/src/fair_deal.rs`, que chama `Motor-Rust/src/provably_fair.rs`; ver Termos 7.3 e [`ARQUITETURA_E_APIS.md`](ARQUITETURA_E_APIS.md).
 
 ### 📐 Conceito:
 No início de cada mão, o servidor gera uma semente secreta (`Server Seed`) e publica apenas o seu hash SHA-256 (`Server Hash`). O jogador envia sua própria semente (`Client Seed`). O embaralhamento é 100% determinístico e auditável.
@@ -23,34 +24,35 @@ No início de cada mão, o servidor gera uma semente secreta (`Server Seed`) e p
 
 ```rust
 use poker_engine::provably_fair::{
-    ProvablyFairState, provably_fair_shuffle, verify_shuffle, hash_server_seed_bytes
+    generate_server_seed, hash_server_seed_bytes, provably_fair_shuffle, verify_shuffle,
 };
 
 fn main() {
     // 1. O Servidor inicializa o estado no início da mão
     let client_seed = "minha_semente_aleatoria_player_123";
     let nonce = 1; // 1ª mão da mesa
-    let mut pf_state = ProvablyFairState::new(client_seed, nonce);
+    let server_seed = generate_server_seed();
+    let server_hash = hash_server_seed_bytes(&server_seed);
 
-    println!("📢 Server Hash Público publicado na mesa: {}", pf_state.server_hash);
+    println!("📢 Server Hash Público publicado na mesa: {}", server_hash);
 
     // 2. Embaralhamento do Baralho (52 cartas)
     let original_deck: Vec<u8> = (0..52).collect();
     let mut deck = original_deck.clone();
     
-    let server_seed_bytes = hex::decode(&pf_state.server_seed_hex).unwrap();
-    provably_fair_shuffle(&mut deck, &server_seed_bytes, client_seed, nonce).unwrap();
+    provably_fair_shuffle(&mut deck, &server_seed, client_seed, nonce).unwrap();
 
     println!("🎴 Baralho embaralhado (primeira carta): {}", deck[0]);
 
     // 3. Pós-Mão: O servidor revela a Server Seed secreta em texto claro
-    println!("🔓 Server Seed Revelada pós-jogo: {}", pf_state.server_seed_hex);
+    let server_seed_hex = hex::encode(server_seed);
+    println!("🔓 Server Seed Revelada pós-jogo: {}", server_seed_hex);
 
     // 4. Auditoria pelo Cliente/Jogador
     let eh_valido = verify_shuffle(
         &original_deck,
         &deck,
-        &pf_state.server_seed_hex,
+        &server_seed_hex,
         client_seed,
         nonce,
     ).unwrap();
@@ -62,7 +64,7 @@ fn main() {
 
 ### Verificação no cliente
 
-O exemplo antigo de modal em Dioxus/WASM foi retirado junto com o frontend Dioxus. Quando o Provably Fair for ligado à mesa, a verificação do jogador ficará no histórico da mão do `Frontend-Web` (TypeScript), usando a semente revelada e os opcodes `ProvablyFairHandStart`/`ProvablyFairHandEnd` (0x30/0x31) já definidos em `API-Axum/src/binary_codec.rs`.
+O exemplo antigo de modal em Dioxus/WASM foi retirado junto com o frontend Dioxus. A conferência do jogador fica no `Frontend-Web` (`src/lib/fairDeck.ts`), com a semente revelada no fim da mão.
 
 ---
 

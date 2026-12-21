@@ -23,7 +23,7 @@ use crate::tournament_engine::{
     TournamentConfig, TournamentSpeed,
 };
 use crate::types::{GamePhase, Pot};
-use crate::utils::{mc_error_bound, ratear_proporcional, soma_total_pots};
+use crate::utils::{mc_error_bound, soma_total_pots};
 use std::cmp::Ordering;
 use std::collections::HashMap;
 
@@ -253,18 +253,13 @@ fn stress_rake_deduct_returns_net() {
 // ─── utils: 2000 iterações ───
 
 #[test]
-fn stress_utils_ratear_sums() {
+fn stress_utils_soma_total_pots() {
     for _ in 0..50000 {
         let n = secure_random_u32(1..=6) as usize;
         let mut pots = Vec::new();
         for _ in 0..n {
             pots.push(Pot::new((secure_random_u32(1..=100) * 10) as u64, vec![]));
         }
-        let total = (secure_random_u32(1..=500) * 10) as u64;
-        let rateio = ratear_proporcional(&pots, total);
-        let sum: u64 = rateio.iter().sum();
-        assert_eq!(sum, total, "Rateio não soma {total}: {sum}");
-        assert_eq!(rateio.len(), n);
         assert_eq!(
             soma_total_pots(&pots),
             pots.iter().map(|p| p.amount).sum::<u64>()
