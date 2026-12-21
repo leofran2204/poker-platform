@@ -74,6 +74,7 @@ Zerou a carteira PM: espera o reset. Inscrições sem cota diária, **com saldo*
 - Herói sempre embaixo: sim
 - Painel de showdown fica até fechar: sim
 - Drop de WS = Disconnect, não Leave: sim
+- Baralho verificável (Provably Fair) em todas as mesas: sim
 
 ## Conta e regulação
 

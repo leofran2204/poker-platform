@@ -2,7 +2,7 @@
 
 Guia curto para convidar pessoas a testar e mandar feedback.
 
-Casa: **ZT Poker** (header **Zero Tilt**). Slogan: **Estude. Jogue. Sem tilt.** Quatro jogos: Texas Hold’em tradicional, Texas Hold’em Short Deck, Omaha 4 e Brazilian Pineapple (este, por enquanto, só no Play Money).
+Casa: **ZT Poker** (header **Zero Tilt**). Slogan: **Estude. Jogue. Sem tilt.** Quatro jogos: Texas Hold’em tradicional, Texas Hold’em Short Deck, Omaha 4 e Brazilian Pineapple, todos no Play Money e no Jogo Real.
 
 ## O que cada amigo precisa fazer
 
@@ -83,7 +83,7 @@ https://zerotiltpoker.net
 1) Crie conta (senha tipo PokerDemo1 — maiúscula + minúscula + número)
 2) Confirme o e-mail (código 6 dígitos; olhe o spam)
 3) No header: Play Money (imediato) ou Jogo Real (após Verificação)
-4) Lobby → escolha mesa (NL 0,25 · NL 0,75/1,50 · Short Deck / Omaha / Brazilian Pineapple no Play Money) → Entrar
+4) Lobby → escolha mesa (NL 0,25 · NL 0,75/1,50 · Short Deck / Omaha / Brazilian Pineapple) → Entrar
 5) Me diga o que travou ou gostou
 
 Play Money = fichas virtuais. Jogo Real = saldo separado.
@@ -112,7 +112,7 @@ No mesmo Wi-Fi não dá para sentar na mesma mesa: um de vocês usa o 4G.
 [ ] Badge “N online” no header
 [ ] Registrar + verificar e-mail
 [ ] Toggle Play Money / Jogo Real no header
-[ ] Lobby lista NL 0,25 · NL 0,75/1,50 · Short Deck 0,50/0,50 · Omaha · Brazilian Pineapple no Play Money (+ Torneios)
+[ ] Lobby lista NL 0,25 · NL 0,75/1,50 · Short Deck 0,50/0,50 · Omaha · Brazilian Pineapple (+ Torneios)
 [ ] Dois perfis no MESMO modo, em redes diferentes, entram na MESMA mesa
 [ ] Dois perfis na MESMA rede: o segundo é recusado na mesma mesa cash (após a 061)
 [ ] Mão inicia com ≥ 2 assentos

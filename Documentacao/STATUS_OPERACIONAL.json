@@ -163,7 +163,8 @@
         "visitor_shell": true,
         "hero_at_bottom": true,
         "showdown_sticky": true,
-        "disconnect_not_leave": true
+        "disconnect_not_leave": true,
+        "provably_fair": true
     },
     "migrations_latest": 82,
     "email_verification": true,
