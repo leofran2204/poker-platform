@@ -1226,3 +1226,32 @@ Conferido depois:
 Não conferido em produção: a reconexão de verdade, que pede uma conta sentada numa mesa.
 
 Para voltar: rodar o mesmo script com `1367823975b43b7248547276b8a73c2d048e968f`; não há migration a desfazer.
+
+## Publicação: Sit-out por falha de rede e tela de erro — 21/12/2026
+
+Publicado `b3b5e025ec27c0ce5655bc4ef75df6cd69f1eb3f` (merge do #130) às **21:02:53 UTC de 21/12 (18:02 em São Paulo)**, por ordem do proprietário («pode fazer o merge da PR #130 e o deploy»).
+O `vps-release-attested.sh` foi rodado por esta sessão via SSH, antes com `--verify-only`; a janela ociosa é conferida pelo próprio script.
+O Rust CI e o Container Supply Chain ficaram verdes no próprio `b3b5e025`.
+Saída: `DEPLOY_OK`, migrations 82 (máximo 82), 1 «Migrations applied», 0 linhas ERROR no boot e `.env` preservado.
+Migrations: 82, sem migration nova.
+Disco da VPS: de 78% para 80% (20 GB livres).
+Mudança, só no site:
+- a conferência do limite de tempo (a cada 30 s, no Jogo Real) só põe o jogador em Sit-out na 3ª falha passageira seguida (rede, 408, 429 ou 5xx);
+- limite atingido, autoexclusão, KYC e sessão continuam agindo na hora;
+- com falha contínua, o Sit-out leva até cerca de 60 s a mais do que antes;
+- um erro ao desenhar a tela mostra um aviso com «Recarregar» e «Ir para o início», em vez da página em branco.
+
+Conferido antes do merge: site (`tsc`, ESLint, Vitest 257 de 257, build).
+Teste no Chrome, com API simulada e intervalo encurtado, 7 de 7 cenários:
+- 1 falha, e 2 falhas com volta e mais 2 falhas: o jogador segue na mesa;
+- 3 falhas seguidas, e recusa 403 na primeira: Sit-out;
+- página e mesa quebradas mostram o aviso, e «Recarregar» traz o site de volta.
+
+Conferido depois:
+- a API não teve linha ERROR nos 2 primeiros minutos;
+- o site, o lobby e `/api/health` respondem 200;
+- o pacote servido tem a tela de erro (`index-hwnYkXC4.js`) e o aviso novo de Sit-out (`TablePage-B_Jg0zqW.js`).
+
+Não conferido em produção: a queda de rede de verdade, que pede uma conta sentada numa mesa do Jogo Real.
+
+Para voltar: rodar o mesmo script com `3d23e26ffda322762487746648bc6881e9b5dc73`; não há migration a desfazer.
