@@ -1255,3 +1255,34 @@ Conferido depois:
 Não conferido em produção: a queda de rede de verdade, que pede uma conta sentada numa mesa do Jogo Real.
 
 Para voltar: rodar o mesmo script com `3d23e26ffda322762487746648bc6881e9b5dc73`; não há migration a desfazer.
+
+## Publicação: alertas de dinheiro, documentos e prêmio em inteiros — 21/12/2026
+
+Publicado `091170c3833b3495ce599db1a1e97915d124355e` (merges do #132, #133 e #134) às **22:18:59 UTC de 21/12 (19:18 em São Paulo)**, por ordem do proprietário («pode fazer o merge das 3 PRs e o deploy»).
+O `vps-release-attested.sh` foi rodado por esta sessão via SSH, antes com `--verify-only`; a janela ociosa é conferida pelo próprio script.
+O Rust CI ficou verde no próprio `091170c3`.
+O Container Supply Chain falhou na primeira vez por indisponibilidade do GitHub ao publicar as imagens;
+repetidas só as etapas que falharam, ficou verde.
+Saída: `DEPLOY_OK`, migrations 82 (máximo 82), 1 «Migrations applied», 0 linhas ERROR no boot e `.env` igual antes e depois do script.
+Migrations: 82, sem migration nova.
+Configuração: `ALERT_EMAIL` acrescentado ao `.env` da VPS antes da publicação, com cópia do arquivo anterior em `/root`.
+Disco da VPS: de 80% para 82% (19 GB livres).
+Mudança:
+- alerta por e-mail ao proprietário: um por saque retido (`HELD`) e no máximo um por dia se o saldo não bater com o livro da carteira;
+- prize pool calculado só com inteiros; com o percentual atual, de 100%, nenhum valor muda;
+- 6 divergências de documento corrigidas, e o STATUS com a flag `provably_fair`.
+
+Conferido antes do merge:
+- API: `fmt`, `clippy`, 179 testes internos e 12 de pagamento com PostgreSQL;
+- alerta na API local: 1 aviso para 1 saque retido, sem repetir, e desligado sem `ALERT_EMAIL`;
+- motor: 984 testes de torneio, baralho e utilidades no local, e a bateria do CI.
+
+Conferido depois:
+- o log mostra «money alerts started», e `audit_logs` tem o `OPS_ALERT_TEST` das 22:18:48 UTC: o Resend aceitou o e-mail de teste;
+- 0 divergências entre saldo e livro, e 0 saques retidos;
+- a API não teve linha ERROR no primeiro minuto;
+- o site, o lobby e `/api/health` respondem 200.
+
+Não conferido: a chegada do e-mail à caixa de entrada, que só o proprietário vê, e um alerta de saque retido de verdade.
+
+Para voltar: rodar o mesmo script com `b3b5e025ec27c0ce5655bc4ef75df6cd69f1eb3f`; não há migration a desfazer, e o `ALERT_EMAIL` no `.env` fica sem efeito.
