@@ -176,6 +176,7 @@ struct Flags {
     hero_at_bottom: bool,
     showdown_sticky: bool,
     disconnect_not_leave: bool,
+    provably_fair: bool,
 }
 
 #[derive(Clone, Copy)]
@@ -842,10 +843,12 @@ fn render_status_md(status: &OperationalStatus) -> String {
         yes_no(status.flags.showdown_sticky)
     ));
     out.push_str(&format!(
-        "- Drop de WS = Disconnect, não Leave: {}{}{}",
-        yes_no(status.flags.disconnect_not_leave),
-        n,
-        n
+        "- Drop de WS = Disconnect, não Leave: {}{n}",
+        yes_no(status.flags.disconnect_not_leave)
+    ));
+    out.push_str(&format!(
+        "- Baralho verificável (Provably Fair) em todas as mesas: {}{n}{n}",
+        yes_no(status.flags.provably_fair)
     ));
 
     out.push_str(&format!("## Conta e regulação{n}{n}"));
@@ -1180,6 +1183,7 @@ mod tests {
                 hero_at_bottom: true,
                 showdown_sticky: true,
                 disconnect_not_leave: true,
+                provably_fair: true,
             },
             migrations_latest: 53,
             email_verification: true,
@@ -1263,7 +1267,8 @@ mod tests {
                 "visitor_shell": true,
                 "hero_at_bottom": true,
                 "showdown_sticky": true,
-                "disconnect_not_leave": true
+                "disconnect_not_leave": true,
+                "provably_fair": true
             },
             "migrations_latest": 53,
             "email_verification": true,

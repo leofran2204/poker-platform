@@ -441,8 +441,8 @@ Demo: [zerotiltpoker.net](https://zerotiltpoker.net) — staging, **sem** certif
   antes da rodada com amigos; migration 071;
   [registro](DEVELOPMENT_LOG.md#2026-11-26--brazilian-pineapple-no-jogo-real)) Validar o Brazilian Pineapple no Play Money com jogo real de amigos e decidir a abertura no Jogo Real,
   com nova migration (a campanha `full-validation -Phase pineapple` passou em 16/11; ver S28).
-- [ ] Decidir a assinatura do Azure antes do fim da avaliação gratuita de 30 dias (criada em 08–09/11/2026):
-  converter para pagamento conforme o uso mantendo o recurso F0 e o limite mensal do `narrate.py`, ou voltar ao Edge TTS.
+- [x] Decidir a assinatura do Azure antes do fim da avaliação gratuita de 30 dias (criada em 08–09/11/2026):
+  convertida em 03/12 para pagamento conforme o uso, com o recurso F0 e alerta de orçamento.
 - [x] Publicar as migrations 061 e 062 com o novo motor, API e frontend:
   feito em 14/11 (`073d73aa`), sem inscrição nem jogador sentado na hora da troca.
   Ver S28.
@@ -451,6 +451,7 @@ Demo: [zerotiltpoker.net](https://zerotiltpoker.net) — staging, **sem** certif
 - [ ] Exercitar com login em produção a tela de saque (CPF do titular) e o painel de passivo com sessão de admin;
   as publicações de 08/11 conferiram só rotas e bundles.
 - [ ] Executar o backfill da rede na demo (prévia + confirmação), já publicado como rota administrativa.
+  Revisto em 21/12: segue aberto, sem registro de execução e sem data; depende do proprietário.
 
 ---
 
@@ -489,6 +490,7 @@ Demo: [zerotiltpoker.net](https://zerotiltpoker.net) — staging, **sem** certif
   ante/limites, 90 mídias e 65 vistas públicas conferidos.
   [Evidências](QUALITY.md#publicação-conjunta-pineapple-v2--10102026).
 - [ ] Escuta editorial humana integral para avaliar prosódia, ritmo e pronúncia além das verificações automatizadas.
+  Revisto em 21/12: segue aberta e sem data; vale para os vídeos atuais, refeitos em dezembro.
 - [x] Regravar os 30 vídeos com guias fonéticas para os termos ingleses, incluindo “Pineapple” → “painépou” e as três aulas da regra anterior.
   Legendas/capítulos sincronizados e cache versionado; publicado `75971a0c` em 08/10 após CI e verificações técnicas.
   A escuta humana integral permanece separada.
@@ -510,7 +512,7 @@ Demo: [zerotiltpoker.net](https://zerotiltpoker.net) — staging, **sem** certif
 | # | Parâmetro | Valor |
 | --- | --- | --- |
 | 1 | **Duração** | 2 semanas (14 dias) |
-| 2 | **Sprint atual** | S27 — integridade da mesa, saque por titularidade, passivo no admin e publicação assinada |
+| 2 | **Sprint atual** | S28 — Brazilian Pineapple novo, site reconstruído e vídeos novos |
 | 3 | **Status** | 🟢 Demo/staging no ar; sem cert. produção |
 | 4 | **Cerimônias** | Planning + Review + Retrospectiva |
 | 5 | **Retrospectivas** | Registradas em `DEVELOPMENT_LOG.md` |
@@ -756,8 +758,8 @@ Deploy: [`../Infraestrutura-Docker/DEPLOYMENT_VALIDATION.md`](../Infraestrutura-
     Pendentes: ativação administrativa, primeira meta e primeiro fechamento mensal conciliado
 - **PF** · **Provably Fair ligado à mesa**: hash da semente antes da mão, revelação no histórico e verificação pelo jogador
   - Pasta: `Motor-Rust/` & `API-Axum/` & `Frontend-Web/`
-  - Status: 📐 Módulo `provably_fair.rs` e opcodes 0x30/0x31 existem,
-    mas a mesa embaralha só com Fisher-Yates + `OsRng`; Termos 7.3 não prometem verificação pública
+  - Status: 🟢 Publicado em 08/12 (`e91f803a`): ligado em todas as mesas, cash e torneio (`fair_deal.rs`);
+    a conferência pelo jogador está no item 7.3 dos Termos
 
 ### Entregas recentes e históricas
 - **NET** · **Backfill da rede** — prévia e execução administrativa idempotente/auditada para vincular contas antigas ao primeiro usuário;
@@ -987,7 +989,7 @@ Deploy: [`../Infraestrutura-Docker/DEPLOYMENT_VALIDATION.md`](../Infraestrutura-
 | — | **`Motor-Rust`** | **Motor (deck, side_pots, loss_deflator, rake+B2B 15/85, rng, hand_history, tournament, auth, lobby, antifraude)** | **✅ Ativo — suíte histórica ~1.904 (`--lib`)** |
 | — | **`Frontend-Web`** | **SPA React/Vite/Tailwind (canônico): home, lobby, mesa, admin lazy, Vitest + ESLint** | **✅ Ativo** |
 | — | `Frontend-Dioxus` | WASM legado (rotas/mesa/lobby) — **removido do monorepo**; só histórico git | 📦 Histórico |
-| — | **`API-Axum`** | **API HTTPS/WSS Axum; TableActor + TournamentActor; admin B2B; migrations até 060 na demo e 061 local (guarda de rede, pendente de publicação)** | **✅ Ativo** |
+| — | **`API-Axum`** | **API HTTPS/WSS Axum; TableActor + TournamentActor; admin B2B; migrations publicadas: `migrations_latest` do STATUS** | **✅ Ativo** |
 
 > Contagens de testes: valores **históricos reportados** em logs/CI; revalidar com `cargo test` no WSL Ubuntu, conforme `AGENTS.md`.
 

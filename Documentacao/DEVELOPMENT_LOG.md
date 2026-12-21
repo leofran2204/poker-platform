@@ -1,9 +1,9 @@
 # 📝 Histórico de Desenvolvimento — Plataforma de Poker Online
 
-**Atualizado:** 2026-10-05 (Pineapple híbrido e filme publicados; resultados datados abaixo)
+**Atualizado:** a cada entrega; a data está no título de cada registro.
 **Propósito:** Registro cronológico de desenvolvimento + retrospectivas de sprint.
 
-> Painel tático em `DASHBOARD.md`. Cronograma em `CRONOGRAMA.md`. Estado canônico em `STATUS_OPERACIONAL.md` (prevalece sobre retrospectivas históricas que digam “Launch Ready”).
+> Painel tático em `DASHBOARD.md`. Cronograma antigo em [`historico/CRONOGRAMA.md`](historico/CRONOGRAMA.md). Estado canônico em `STATUS_OPERACIONAL.md` (prevalece sobre retrospectivas históricas que digam “Launch Ready”).
 
 ---
 
