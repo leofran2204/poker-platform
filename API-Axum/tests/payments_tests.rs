@@ -768,3 +768,80 @@ async fn withdrawal_code_request_needs_kyc_and_waits_between_sends() {
     assert_eq!(active, 1);
     cleanup_persistent_user(&state, &user_id).await;
 }
+
+/// Alertas de dinheiro: um aviso por saque retido e um por dia para o livro.
+/// Tudo numa transação desfeita no fim, para não tocar nos outros testes.
+#[tokio::test]
+#[ignore = "Requires PostgreSQL ledger — run with DATABASE_URL"]
+async fn money_alerts_warn_once_and_retry_after_failure() {
+    use poker_api::money_alerts::{alert_held_withdrawals, alert_ledger_mismatch, alert_test_once};
+    use std::sync::Mutex;
+
+    let (state, user_id, _token) = make_persistent_state(&format!(
+        "alert_{}",
+        &uuid::Uuid::new_v4().simple().to_string()[..10]
+    ))
+    .await;
+    let mut tx = state.db.begin().await.unwrap();
+    let tx_key = format!("pix_wdr_{}", uuid::Uuid::new_v4());
+    sqlx::query(
+        "INSERT INTO wallet_transactions (user_id, transaction_type, amount, status, idempotency_key, provider_status) \
+         VALUES ($1::uuid, 'WITHDRAW', 8000, 'PENDING', $2, 'HELD')",
+    )
+    .bind(&user_id)
+    .bind(&tx_key)
+    .execute(&mut *tx)
+    .await
+    .unwrap();
+
+    let sent: Mutex<Vec<String>> = Mutex::new(Vec::new());
+    let ok = |_subject: String, text: String| {
+        sent.lock().unwrap().push(text);
+        async { Ok::<(), String>(()) }
+    };
+    let broken = |_: String, _: String| async { Err::<(), String>("fora do ar".to_string()) };
+    let times = || {
+        let all = sent.lock().unwrap();
+        all.iter().filter(|text| text.contains(&tx_key)).count()
+    };
+
+    // E-mail falhou: nada fica marcado e a volta seguinte avisa.
+    assert!(alert_held_withdrawals(&mut tx, broken).await.is_err());
+    assert!(alert_held_withdrawals(&mut tx, ok).await.unwrap() >= 1);
+    assert_eq!(times(), 1);
+    assert!(sent.lock().unwrap()[0].contains("R$ 80,00"));
+    alert_held_withdrawals(&mut tx, ok).await.unwrap();
+    assert_eq!(times(), 1, "o mesmo saque não avisa duas vezes");
+
+    // Aprovado e retido de novo: é outra decisão, então avisa outra vez.
+    sqlx::query(
+        "UPDATE wallet_transactions SET updated_at = NOW() + INTERVAL '1 second' WHERE idempotency_key = $1",
+    )
+    .bind(&tx_key)
+    .execute(&mut *tx)
+    .await
+    .unwrap();
+    alert_held_withdrawals(&mut tx, ok).await.unwrap();
+    assert_eq!(times(), 2);
+
+    // Livro: uma linha solta faz o saldo divergir; avisa uma vez por dia.
+    sqlx::query(
+        "INSERT INTO wallet_ledger (user_id, wallet, amount_cents, balance_after_cents, reason) \
+         VALUES ($1::uuid, 'real', 1, 1, 'test_mismatch')",
+    )
+    .bind(&user_id)
+    .execute(&mut *tx)
+    .await
+    .unwrap();
+    assert!(alert_ledger_mismatch(&mut tx, broken).await.is_err());
+    assert!(alert_ledger_mismatch(&mut tx, ok).await.unwrap());
+    assert!(!alert_ledger_mismatch(&mut tx, ok).await.unwrap());
+
+    // Teste de entrega: um por endereço.
+    let to = format!("{}@alerta.invalid", uuid::Uuid::new_v4().simple());
+    assert!(alert_test_once(&mut tx, &to, ok).await.unwrap());
+    assert!(!alert_test_once(&mut tx, &to, ok).await.unwrap());
+
+    tx.rollback().await.unwrap();
+    cleanup_persistent_user(&state, &user_id).await;
+}

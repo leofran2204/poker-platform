@@ -94,6 +94,17 @@ docker exec poker_api printenv | grep -E 'EMAIL_|RESEND|REQUIRE_EMAIL'
    `docker logs poker_api 2>&1 | grep -i resend | tail -20`  
    (em falha, o sistema ainda cai no **log** com o código)
 
+## 5. Alertas de dinheiro
+
+`ALERT_EMAIL` no `.env` recebe os avisos da API (`money_alerts.rs`); vazio desliga.
+
+- **Saque retido (`HELD`):** um aviso por saque, em até cerca de 1 minuto.
+- **Saldo diferente do livro da carteira:** conferido de hora em hora, no máximo um aviso por dia.
+- **Teste:** na primeira subida com um endereço novo, chega um e-mail «alertas de dinheiro ligados».
+
+O texto não leva nome, CPF nem chave Pix.
+Cada envio fica em `audit_logs` (`OPS_ALERT_*`).
+
 ## Segurança
 
 - Nunca commite `RESEND_API_KEY`  

@@ -423,6 +423,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         });
     }
 
+    // Alertas de dinheiro por e-mail (saque retido, livro da carteira).
+    tokio::spawn(poker_api::money_alerts::run_money_alerts(state.db.clone()));
+
     // Estatísticas de jogador: preenche a modalidade e as marcas das mãos
     // gravadas antes da migration 076. Só olha mãos sem modalidade.
     poker_api::hand_stats::spawn_backfill(state.db.clone());
