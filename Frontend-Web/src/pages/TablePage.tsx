@@ -28,6 +28,7 @@ import { houseBotNotice } from "@/lib/gameLabels";
 import { formatTableAmount } from "@/lib/money";
 import { TURN_SECONDS } from "@/lib/turnClock";
 import { INTEGRITY_REPLY_HOURS, integrityReportHref } from "@/lib/integrityReport";
+import { heartbeatSitOutNotice } from "@/lib/playHeartbeat";
 
 function connectionLabel(status: string): string {
   if (status === "connected") return "estável";
@@ -385,19 +386,23 @@ export function TablePage() {
     // Assistir não conta tempo de jogo.
     if (moneyMode !== "real" || !isAuthenticated() || watching) return;
     let cancelled = false;
+    let failures = 0;
     const heartbeat = async () => {
       try {
         const result = await sendPlayHeartbeat();
+        failures = 0;
         if (!cancelled && result.limit_reached) {
           socketRef.current?.sendSitOut();
           setSittingOut(true);
           setPlayLimitNotice("Seu limite diário de tempo foi atingido. Você foi colocado em Sit-out; finalize a mão atual e saia da mesa.");
         }
       } catch (err) {
-        if (!cancelled) {
+        failures += 1;
+        const notice = heartbeatSitOutNotice(err, failures);
+        if (!cancelled && notice) {
           socketRef.current?.sendSitOut();
           setSittingOut(true);
-          setPlayLimitNotice(err instanceof Error ? err.message : "Não foi possível validar o limite de tempo.");
+          setPlayLimitNotice(notice);
         }
       }
     };
