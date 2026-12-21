@@ -1201,3 +1201,28 @@ Conferido depois:
 
 Para voltar: rodar o script com `67acf67687035b4b1886584a3d0bcf78ebe5fa5f` e, antes, uma migration nova que volte as mesas para `pineapple_draw_v6`;
 a 082 não pode ser apagada nem editada, porque o sqlx confere o checksum.
+
+## Publicação: reconexão da mesa — 21/12/2026
+
+Publicado `3d23e26ffda322762487746648bc6881e9b5dc73` (merge do #128) às **04:53:54 UTC de 21/12 (01:53 em São Paulo)**, por ordem do proprietário («pode publicar o 3d23e26f na VPS»).
+O `vps-release-attested.sh` foi rodado por esta sessão via SSH; a janela ociosa é conferida pelo próprio script.
+O Rust CI e o Container Supply Chain ficaram verdes no próprio `3d23e26f`;
+a PR #128 teve 20 verificações verdes e 1 pulada (a publicação das imagens só roda no `master`).
+Saída: `DEPLOY_OK`, migrations 82 (máximo 82), 1 «Migrations applied», 0 linhas ERROR no boot e `.env` preservado.
+Migrations: 82, sem migration nova.
+Disco da VPS: de 76% para 78% (22 GB livres).
+Mudança:
+- ao reconectar, o jogador recebe na hora a mão em andamento (`table_state`), filtrada para ele, e não só a lista de jogadores;
+- quem assiste usa o mesmo caminho (`send_table_snapshot` em `handlers/websocket.rs`);
+- jogada feita com a conexão caída não some mais em silêncio: a mesa mostra «Jogada não enviada», e nada fica guardado para reenviar.
+Conferido antes do merge: API (`fmt`, `clippy`, 178 testes da lib) e site (`tsc`, ESLint, Vitest 253 de 253, build).
+Teste real de reconexão na API local, com 3 bots:
+- antes da correção, em 400 ms só chegavam `welcome` e `table_info`;
+- depois, o `table_state` chegou em 52 ms, com as cartas do jogador e as dos outros vazias.
+Conferido depois:
+- a API não teve linha ERROR nos 3 primeiros minutos;
+- o site e `/api/health` respondem 200;
+- o pacote servido (`TablePage-CgrRgrvc.js`) tem o aviso «Jogada não enviada».
+Não conferido em produção: a reconexão de verdade, que pede uma conta sentada numa mesa.
+
+Para voltar: rodar o mesmo script com `1367823975b43b7248547276b8a73c2d048e968f`; não há migration a desfazer.
