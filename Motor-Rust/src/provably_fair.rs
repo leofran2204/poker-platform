@@ -18,44 +18,9 @@
 //!    re-executar a função `verify_shuffle` e comprovar que o baralho não foi alterado durante o jogo.
 
 use hmac::{Hmac, Mac};
-use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 type HmacSha256 = Hmac<Sha256>;
-
-/// Estado de uma semente Provably Fair para uma partida ou mesa.
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct ProvablyFairState {
-    /// Semente secreta gerada pelo servidor (32 bytes hex)
-    pub server_seed_hex: String,
-    /// Hash público revelado antes da mão iniciar (SHA256 do server_seed)
-    pub server_hash: String,
-    /// Semente combinada fornecida pelos jogadores
-    pub client_seed: String,
-    /// Contador da mão (nonce)
-    pub nonce: u64,
-}
-
-impl ProvablyFairState {
-    /// Gera um novo estado com Server Seed aleatório seguro.
-    pub fn new(client_seed: impl Into<String>, nonce: u64) -> Self {
-        let server_seed_bytes = generate_server_seed();
-        let server_seed_hex = hex_encode(&server_seed_bytes);
-        let server_hash = hash_server_seed_bytes(&server_seed_bytes);
-
-        Self {
-            server_seed_hex,
-            server_hash,
-            client_seed: client_seed.into(),
-            nonce,
-        }
-    }
-
-    /// Incrementa o nonce para a próxima mão.
-    pub fn next_hand(&mut self) {
-        self.nonce += 1;
-    }
-}
 
 /// Gera 32 bytes de entropia aleatória para a semente do servidor.
 pub fn generate_server_seed() -> [u8; 32] {

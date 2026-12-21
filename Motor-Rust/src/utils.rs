@@ -9,40 +9,6 @@
 use crate::types::Pot;
 use std::collections::HashMap;
 
-/// Rateia um valor total em centavos inteiros proporcionalmente entre múltiplos pots.
-/// O último pote absorve o resto da divisão inteira para garantir conservação exata.
-pub fn ratear_proporcional(pots: &[Pot], valor_total_centavos: u64) -> Vec<u64> {
-    if pots.is_empty() {
-        return vec![];
-    }
-    if valor_total_centavos == 0 {
-        return vec![0; pots.len()];
-    }
-
-    let total_valor_pots: u64 = pots.iter().map(|p| p.amount).sum();
-    if total_valor_pots == 0 {
-        return vec![0; pots.len()];
-    }
-
-    let mut resultado = Vec::with_capacity(pots.len());
-    let mut distribuido: u64 = 0;
-
-    for (i, pot) in pots.iter().enumerate() {
-        let eh_ultimo = i == pots.len() - 1;
-        let valor = if eh_ultimo {
-            valor_total_centavos.saturating_sub(distribuido)
-        } else {
-            let proporcao = pot.amount as f64 / total_valor_pots as f64;
-            ((valor_total_centavos as f64 * proporcao).floor()) as u64
-        };
-
-        distribuido += valor;
-        resultado.push(valor);
-    }
-
-    resultado
-}
-
 /// Calcula a soma total de todos os pots em centavos
 pub fn soma_total_pots(pots: &[Pot]) -> u64 {
     pots.iter().map(|p| p.amount).sum()
