@@ -40,7 +40,7 @@ export function TermsPage() {
             <li><strong>Jogo Real:</strong> depósito, entrada e saque exigem verificação de identidade aprovada; o saque só vai para chave PIX do mesmo CPF verificado.</li>
             <li><strong>Mesma rede, mesas diferentes:</strong> duas contas do mesmo IP ou da mesma sub-rede (por exemplo, o mesmo Wi-Fi) não sentam na mesma mesa cash; nos torneios, ficam em mesas diferentes até a mesa final.</li>
             <li><strong>Loss Deflator:</strong> vale em todas as modalidades, no cash e nos torneios, em Play Money e Jogo Real, e sai do próprio pote.</li>
-            <li><strong>Baralho:</strong> embaralhado por gerador criptográfico e mão assinada; a verificação pública pelo jogador (Provably Fair) ainda não está disponível.</li>
+            <li><strong>Baralho:</strong> embaralhado por gerador criptográfico e mão assinada; no fim de cada mão, o seu navegador confere automaticamente o lacre e as cartas que você viu (Provably Fair, item 7.3).</li>
             <li><strong>Agente ZT Poker:</strong> um nível direto, sem taxa de adesão e sem comissão por cadastro.</li>
             <li><strong>Tolerância zero com trapaça:</strong> robôs, assistência em tempo real, conluio ou contas múltiplas levam à suspensão.</li>
           </ul>
