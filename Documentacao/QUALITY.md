@@ -1286,3 +1286,17 @@ Conferido depois:
 Não conferido: a chegada do e-mail à caixa de entrada, que só o proprietário vê, e um alerta de saque retido de verdade.
 
 Para voltar: rodar o mesmo script com `b3b5e025ec27c0ce5655bc4ef75df6cd69f1eb3f`; não há migration a desfazer, e o `ALERT_EMAIL` no `.env` fica sem efeito.
+
+## Publicação: resumo dos Termos sobre o baralho verificável — 23/12/2026
+
+Publicado `19168ede90f633d1fd10c55e8e879ec7eb13e485` (merge do #136) às **09:24:43 UTC de 23/12 (06:24 em São Paulo)**, por ordem do proprietário («pode fazer o commit, a PR com merge e o deploy»).
+O `vps-release-attested.sh` foi rodado por esta sessão via SSH, antes com `--verify-only`; a janela ociosa é conferida pelo próprio script.
+O Rust CI e o Container Supply Chain ficaram verdes no próprio `19168ede`.
+Saída: `DEPLOY_OK`, migrations 82 (máximo 82), 1 «Migrations applied», 0 linhas ERROR no boot e `.env` preservado.
+
+- **O que mudou:** uma linha do resumo da página de Termos, que dizia que o Provably Fair ainda não estava disponível.
+  - As cláusulas e a data dos Termos não mudaram.
+- **Conferido no ar:** início, lobby, Termos e health responderam 200, e o pacote do site traz a frase nova e não traz a antiga.
+- **Não conferido:** a página não foi aberta num navegador.
+- **Disco da VPS:** 84% usado (16 GB livres) depois da publicação; antes estava em 82%.
+- **Voltar:** publicar `091170c3833b3495ce599db1a1e97915d124355e` com o mesmo script.
