@@ -12,7 +12,7 @@ RUN npm run build
 # Stage 2: rebuild the latest stable Caddy with patched Go/dependencies.
 # The upstream v2.11.4 binary predates fixes released after the tag, so the
 # source commit and every security-sensitive dependency are pinned here.
-FROM golang:1.27.5-alpine@sha256:5f45016684b61f62471a0fb44e9f5db16a4583df2cd2897c8e601123415c124d AS caddy-builder
+FROM golang:1.27.5-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS caddy-builder
 
 RUN go install github.com/caddyserver/xcaddy/cmd/xcaddy@e0e8f68a0f4bef11bfd04c4fb3091052ad36132f \
     && CGO_ENABLED=0 xcaddy build v2.11.9 \
