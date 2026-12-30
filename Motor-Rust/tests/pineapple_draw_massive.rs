@@ -64,11 +64,8 @@ const MIN_STACK: u64 = 2_000;
 const REBUY_BELOW: u64 = 500;
 const RAKE_BPS: u16 = 500;
 const RAKE_CAP: u64 = 10_000;
-/// Amostras do Monte Carlo do motor no pré-flop (`TWO_PLUS_THREE_MC_SAMPLES`).
-const ENGINE_MC_SAMPLES: f64 = 120_000.0;
-/// v5: mesas até o turn do motor (cada uma com todos os rivers) e amostras da
-/// referência, que resolve o descarte do turn com o avaliador lento.
-const ENGINE_V5_SAMPLES: f64 = 40_000.0;
+/// v5: amostras da referência, que resolve o descarte do turn com o avaliador
+/// lento. O motor é exato; a margem é só a da referência.
 const REFERENCE_V5_MC_SAMPLES: u32 = 2_000;
 const REFERENCE_V5_MC_CASES: u32 = 20;
 const CASH_HANDS_V5: u32 = 20_000;
@@ -748,16 +745,15 @@ fn reference_loss_deflator(
             })
         {
             let seed = 0x5EED_0000_u64 ^ (u64::from(hand_index) << 8) ^ stats.independent_mc_checks;
-            let (engine_samples, reference_samples) = if rule() == PineappleRule::V5 {
-                (ENGINE_V5_SAMPLES, REFERENCE_V5_MC_SAMPLES)
+            let reference_samples = if rule() == PineappleRule::V5 {
+                REFERENCE_V5_MC_SAMPLES
             } else {
-                (ENGINE_MC_SAMPLES, REFERENCE_MC_SAMPLES)
+                REFERENCE_MC_SAMPLES
             };
             let independent =
                 independent_mc_equity(&hands, &snapshot.board, reference_samples, seed);
             stats.independent_mc_secs += timer.elapsed().as_secs_f64();
-            let tolerance =
-                5.0 * 0.5 * (1.0 / engine_samples + 1.0 / f64::from(reference_samples)).sqrt();
+            let tolerance = 5.0 * 0.5 * (1.0 / f64::from(reference_samples)).sqrt();
             let gap = (independent - replay).abs();
             stats.independent_mc_checks += 1;
             stats.max_mc_gap = stats.max_mc_gap.max(gap);

@@ -422,7 +422,7 @@ O **Loss Deflator** é um sistema de cashback automático que devolve parte das 
 
 ### 11.1 🎯 Modelo Baseado em Equity
 
-O cashback é determinado pela **equity do perdedor no instante em que o all-in é pago**. O cálculo heads-up é determinístico: enumeração quando viável e Monte Carlo determinístico nos espaços maiores (`get_heads_up_win_probability()`). A fase da mão serve apenas para reconstruir quais cartas já estavam abertas; **preflop, flop, turn ou river nunca determinam o percentual**.
+O cashback é determinado pela **equity do perdedor no instante em que o all-in é pago**. O cálculo é exato: percorre todas as mesas possíveis a partir das cartas conhecidas, sem sorteio. A fase da mão serve apenas para reconstruir quais cartas já estavam abertas; **preflop, flop, turn ou river nunca determinam o percentual**.
 
 **Onde vale (decisão do proprietário em 08/11/2026):** em **todas as modalidades** (Texas Hold’em, Texas Hold’em Short Deck, Omaha 4 e Brazilian Pineapple), nas mesas **cash e nos torneios**, em **Play Money e Jogo Real**. Só fica desligado (`skip_loss_deflator`) no laboratório da Academy, que usa fichas didáticas, e nas campanhas de estresse. Nos torneios não há rake por mão, então a base é o pote inteiro e o cashback sai em fichas do torneio. Termos 6.4 descrevem a mesma regra.
 
@@ -430,12 +430,14 @@ O cashback é determinado pela **equity do perdedor no instante em que o all-in 
 
 | Modalidade | Cartas no snapshot | Método |
 |---|---|---|
-| Texas Hold’em | 2 privadas por jogador | Ranking clássico; enumeração quando cabe, senão Monte Carlo determinístico de até 500.000 boards sem repetição |
-| Texas Hold’em Short Deck | 2 privadas, baralho de 36 | Ranking Short Deck; enumeração exata (até 201.376 boards heads-up pré-flop) |
-| Omaha 4 | 4 privadas | Exatamente 2 privadas + 3 comunitárias; exata até 250.000 desfechos (ex.: flop e turn), senão Monte Carlo determinístico de 120.000 amostras (pré-flop) |
-| Brazilian Pineapple | As privadas que cada jogador tinha no pagamento: 3 antes do descarte, 2 depois (quem está all-in não troca mais) | v4: melhor mão de 5 com no máximo 2 privadas; de 3 privadas contam as 2 melhores em cada desfecho (o descarte ótimo). Completa só o board. Trocas futuras de quem ainda pode apostar não entram no cálculo (regra pública e determinística). Exata até 250.000 desfechos (flop e turn heads-up), senão Monte Carlo de 120.000 amostras (pré-flop). v5 e v6: quem tem 3 privadas descarta no turn pela regra do descarte automático, sem ver o river; descartes abertos feitos antes da foto contam como cartas não vistas, como as trocas; exata no flop e no turn; pré-flop por Monte Carlo de 40.000 turns, com todos os rivers de cada um |
+| Texas Hold’em | 2 privadas por jogador | Ranking clássico; exata (até 1.712.304 boards heads-up pré-flop) |
+| Texas Hold’em Short Deck | 2 privadas, baralho de 36 | Ranking Short Deck; exata (até 201.376 boards heads-up pré-flop) |
+| Omaha 4 | 4 privadas | Exatamente 2 privadas + 3 comunitárias; exata (até 1.086.008 boards heads-up pré-flop) |
+| Brazilian Pineapple | As privadas que cada jogador tinha no pagamento: 3 antes do descarte, 2 depois (quem está all-in não troca mais) | v4: melhor mão de 5 com no máximo 2 privadas; de 3 privadas contam as 2 melhores em cada desfecho (o descarte ótimo). Completa só o board. Trocas futuras de quem ainda pode apostar não entram no cálculo (regra pública e determinística). Exata em todas as ruas. v5 em diante: quem tem 3 privadas descarta no turn pela regra do descarte automático, sem ver o river; descartes abertos feitos antes da foto contam como cartas não vistas, como as trocas; exata em todas as ruas, com todos os rivers de cada mesa até o turn |
 
-No Monte Carlo, a semente vem das cartas conhecidas: a mesma mão sempre gera a mesma equity, o que permite auditar a liquidação. No Omaha 4 e no Brazilian Pineapple, a semente usa as cartas conhecidas em ordem fixa, e perdedores cujo all-in foi pago no mesmo instante (mesmo board e mesmas mãos vivas) dividem uma única passada pelos desfechos, que dá a equity de cada um com o mesmo valor do cálculo individual. Com 120.000 amostras independentes, a margem de três desvios no pior caso é de cerca de 0,43 ponto percentual; perto dos limites de faixa (56%, 66%, 76% e 86%), o tier depende dessa estimativa. A pontuação rápida de 5 cartas usada no Omaha/Brazilian Pineapple foi conferida contra o avaliador oficial nas 2.598.960 mãos possíveis (`classic_five_card_score_matches_evaluator_exhaustively`). Equity inclui frações de empate; não é apenas frequência de vitória isolada.
+Desde 30/12/2026, a equity é exata em todas as modalidades e ruas; antes, o pré-flop usava sorteio determinístico, com margem de até 0,6 ponto percentual.
+A mesma mão sempre gera a mesma equity, o que permite auditar a liquidação.
+Perdedores cujo all-in foi pago no mesmo instante (mesmo board e mesmas mãos vivas) dividem uma única passada pelas mesas, que dá a equity de cada um. A pontuação rápida de 5 cartas usada no Omaha/Brazilian Pineapple foi conferida contra o avaliador oficial nas 2.598.960 mãos possíveis (`classic_five_card_score_matches_evaluator_exhaustively`). Equity inclui frações de empate; não é apenas frequência de vitória isolada.
 
 | Tier  | Equity do Perdedor | Cashback | Perfil do Rango |
 |-------|---------------------|----------|-----------------|

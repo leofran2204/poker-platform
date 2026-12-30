@@ -1628,9 +1628,8 @@ impl TableActor {
     }
 }
 
-/// Resolve a mão numa thread de bloqueio (`spawn_blocking`). No Omaha e no
-/// Brazilian Pineapple, o Loss Deflator de um all-in pré-flop multiway pode levar
-/// segundos; assim o cálculo não ocupa as threads que atendem as outras mesas e
+/// Resolve a mão numa thread de bloqueio (`spawn_blocking`). O Loss Deflator de um
+/// all-in pré-flop percorre todas as mesas possíveis (décimos de segundo); assim o cálculo não ocupa as threads que atendem as outras mesas e
 /// as conexões. A própria mesa espera o resultado para pagar a mão. `None` só se
 /// não houver mão ou se o servidor estiver desligando.
 pub(crate) async fn resolve_hand_off_runtime(

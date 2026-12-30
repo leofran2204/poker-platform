@@ -2171,3 +2171,32 @@ Item do parecer externo de 20/12: saque retido e saldo divergente só apareciam 
   - A primeira subida com um endereço novo manda um e-mail de teste.
 - **Privacidade.** O texto não leva nome, CPF nem chave Pix; cada envio fica em `audit_logs` (`OPS_ALERT_*`).
 - Sem migration.
+
+## 2026-12-30 — Loss Deflator exato em todas as modalidades
+
+A equity do all-in pré-flop deixou de ser sorteada: o motor percorre todas as mesas possíveis, uma vez por foto do all-in.
+
+- **Hold'em e Short Deck:** pontuação das 7 cartas por bits, no lugar do avaliador que montava listas a cada mão.
+- **Omaha 4:** cada trio do baralho é pontuado uma vez por jogador; as mesas só consultam a tabela.
+- **Brazilian Pineapple:** todas as mesas até o turn, com o descarte pela regra pública, e todos os rivers.
+- **Soma em inteiros:** o resultado não depende da ordem dos jogadores.
+- **Efeito:** as faixas não mudaram; mão que estava dentro da margem do sorteio antigo pode mudar de faixa.
+- Sem migration.
+
+Medição `medir_loss_deflator_mesa_cheia` (Hold'em, 2.000 mãos por mesa, release no WSL), contra a de 24/11:
+
+| Mesa | Devoluções | Valor devolvido (centavos) | Fechamento total | Pior mão |
+|---|---:|---:|---:|---:|
+| 9 lugares | 87 → 87 | 216.363 → 215.327 | 1.197 s → 26,6 s | 15,2 s → 0,12 s |
+| 6 lugares | 74 → 74 | 183.962 → 183.962 | 489 s → 12,9 s | 11,9 s → 0,09 s |
+
+Pior tempo de um cálculo pré-flop, com 2 a 6 jogadores (3 mãos por caso):
+
+| Modalidade | Antes | Depois |
+|---|---:|---:|
+| Hold'em | 5,5 s | 0,12 s |
+| Short Deck | 0,61 s | 0,01 s |
+| Omaha 4 | 1,06 s | 0,02 s |
+| Brazilian Pineapple (descarte no turn) | 1,36 s | 0,51 s |
+
+Testes novos conferem a conta com os avaliadores oficiais em mesa cheia e com a regra pública do descarte.

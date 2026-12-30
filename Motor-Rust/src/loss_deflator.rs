@@ -26,10 +26,8 @@
 // naquele instante e para auditoria. Ela não escolhe o percentual.
 // A ordem financeira obrigatória é pots → rake → Loss Deflator → pagamentos.
 
-use crate::deck::{contains_card, create_full_deck, Card};
+use crate::deck::{create_full_deck, Card};
 use crate::types::{GamePhase, PineappleRule, PokerVariant, Pot};
-use rand::seq::SliceRandom;
-use rand::SeedableRng;
 
 /// Tier do deflator (para serialização/exibição)
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -257,198 +255,70 @@ pub fn calculate_progressive_loss_deflator(
     })
 }
 
-/// Número de amostras Monte Carlo por chamada (quando não há board completo).
-///
-/// Heads-up pré-flop com quatro cartas conhecidas tem C(48,5) = 1.712.304
-/// boards possíveis. Nos espaços maiores usamos Monte Carlo e
-/// fixamos o custo em no máximo `MC_SAMPLES` avaliações (sem reposição,
-/// determinístico via seed), o que mantém a precisão dentro da tolerância dos
-/// testes sem custo exponencial. A precisão amostral não garante um tier exato
-/// para equities próximas dos limites; `mc_error_bound` é uma aproximação.
-const MC_SAMPLES: u32 = 500_000;
+/// Fração do pote em inteiros: divisível por qualquer empate de 2 a
+/// [`MAX_EQUITY_PLAYERS`] jogadores, então a soma não tem arredondamento e não
+/// depende da ordem dos jogadores nem das mesas.
+const POT_SHARE: u64 = 720_720;
+const MAX_EQUITY_PLAYERS: usize = 16;
 
-/// Calcula equity heads-up (vitória + metade da frequência de empate).
+/// Como as cartas privadas entram na mão final de cada jogador.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum EquityRule {
+    /// 2 privadas, ranking clássico.
+    Holdem,
+    /// 2 privadas, baralho de 36 e ranking Short Deck.
+    ShortDeck,
+    /// 4 privadas: exatamente 2 + 3 comunitárias.
+    Omaha,
+    /// Brazilian Pineapple com descarte no river (v4): vale o melhor par.
+    PineappleRiver,
+    /// Brazilian Pineapple com descarte no turn (v5 em diante).
+    PineappleTurn,
+}
+
+impl EquityRule {
+    fn for_variant(variant: PokerVariant) -> Self {
+        match variant {
+            PokerVariant::Holdem => Self::Holdem,
+            PokerVariant::ShortDeck => Self::ShortDeck,
+            PokerVariant::Omaha => Self::Omaha,
+            PokerVariant::PineappleDraw => Self::PineappleRiver,
+        }
+    }
+
+    fn accepts(self, hole_count: usize) -> bool {
+        match self {
+            Self::Holdem | Self::ShortDeck => hole_count == 2,
+            Self::Omaha => hole_count == 4,
+            Self::PineappleRiver | Self::PineappleTurn => matches!(hole_count, 2 | 3),
+        }
+    }
+}
+
+/// Equity heads-up no Hold'em (vitória + metade da frequência de empate), exata.
 ///
-/// Quando o board já está completo (river), a avaliação é exata (1 board).
-/// Caso contrário embaralha índices a cada tentativa, sorteia um board e
-/// rejeita repetições: amostragem uniforme sem reposição entre boards. Quando
-/// todos os boards distintos cabem no limite, o resultado é exato.
-#[allow(dead_code)]
+/// # Panics
+/// Se houver carta repetida ou quantidade inválida de cartas.
 pub fn get_heads_up_win_probability(
     hero_cards: &[Card],
     villain_cards: &[Card],
     board_cards: &[Card],
 ) -> f64 {
-    let known_cards: Vec<Card> = hero_cards
-        .iter()
-        .chain(villain_cards.iter())
-        .chain(board_cards.iter())
-        .cloned()
-        .collect();
-
-    let cards_to_deal = 5 - board_cards.len();
-
-    if cards_to_deal == 0 {
-        return evaluate_outcome(hero_cards, villain_cards, board_cards);
-    }
-
-    let deck = get_remaining_deck(&known_cards);
-    let mut rng = monte_carlo_rng(&known_cards);
-
-    // Máximo de boards distintos sem reposição = C(deck.len(), cards_to_deal).
-    // Se couberem todos, a estimativa é exata; senão amostramos MC_SAMPLES.
-    let max_boards = combinations_count(deck.len(), cards_to_deal);
-    let samples = MC_SAMPLES.min(max_boards as u32) as usize;
-
-    let mut wins = 0u64;
-    let mut ties = 0u64;
-    // Boards já avaliados, para NÃO repetir (amostragem sem reposição).
-    let mut seen: std::collections::HashSet<u64> = std::collections::HashSet::new();
-
-    // Índices base para embaralhar e selecionar `cards_to_deal` posições.
-    let mut indices: Vec<usize> = (0..deck.len()).collect();
-
-    while seen.len() < samples && seen.len() < max_boards {
-        indices.shuffle(&mut rng);
-        let board_idx: Vec<usize> = indices[..cards_to_deal].to_vec();
-        // Chave estável do board (ordenada p/ não diferenciar ordem das cartas).
-        let mut key_idx = board_idx.clone();
-        key_idx.sort_unstable();
-        let mut key = 0u64;
-        for &i in &key_idx {
-            key = key.wrapping_mul(67).wrapping_add(i as u64 + 1);
-        }
-        if !seen.insert(key) {
-            // Board já visto: pula e continua buscando boards novos.
-            continue;
-        }
-
-        let mut final_board = board_cards.to_vec();
-        for &i in &board_idx {
-            final_board.push(deck[i]);
-        }
-
-        let outcome = evaluate_outcome(hero_cards, villain_cards, &final_board);
-        if outcome > 0.5 {
-            wins += 1;
-        } else if (outcome - 0.5).abs() < f64::EPSILON {
-            ties += 1;
-        }
-    }
-
-    let total = seen.len() as f64;
-    (wins as f64 + ties as f64 * 0.5) / total
-}
-
-/// Equity multiway do herói contra um ou mais vilões no board conhecido.
-///
-/// - 0 vilões → 1.0  
-/// - 1 vilão → delega para `get_heads_up_win_probability`  
-/// - 2+ vilões → Monte Carlo determinístico: herói vence se tiver a melhor mão
-///   (empates contam como 1/N entre os empatados).
-pub fn get_multiway_win_probability(
-    hero_cards: &[Card],
-    villain_hands: &[&[Card]],
-    board_cards: &[Card],
-) -> f64 {
-    if villain_hands.is_empty() {
-        return 1.0;
-    }
-    if villain_hands.len() == 1 {
-        return get_heads_up_win_probability(hero_cards, villain_hands[0], board_cards);
-    }
-
-    let mut known_cards: Vec<Card> = hero_cards.to_vec();
-    for hand in villain_hands {
-        known_cards.extend_from_slice(hand);
-    }
-    known_cards.extend_from_slice(board_cards);
-
-    let cards_to_deal = 5 - board_cards.len();
-    if cards_to_deal == 0 {
-        return multiway_outcome(hero_cards, villain_hands, board_cards);
-    }
-
-    let deck = get_remaining_deck(&known_cards);
-    let mut rng = monte_carlo_rng(&known_cards);
-    let max_boards = combinations_count(deck.len(), cards_to_deal);
-    let samples = MC_SAMPLES.min(max_boards as u32) as usize;
-
-    let mut equity_sum = 0.0_f64;
-    let mut seen: std::collections::HashSet<u64> = std::collections::HashSet::new();
-    let mut indices: Vec<usize> = (0..deck.len()).collect();
-
-    while seen.len() < samples && seen.len() < max_boards {
-        indices.shuffle(&mut rng);
-        let board_idx: Vec<usize> = indices[..cards_to_deal].to_vec();
-        let mut key_idx = board_idx.clone();
-        key_idx.sort_unstable();
-        let mut key = 0u64;
-        for &i in &key_idx {
-            key = key.wrapping_mul(67).wrapping_add(i as u64 + 1);
-        }
-        if !seen.insert(key) {
-            continue;
-        }
-
-        let mut final_board = board_cards.to_vec();
-        for &i in &board_idx {
-            final_board.push(deck[i]);
-        }
-        equity_sum += multiway_outcome(hero_cards, villain_hands, &final_board);
-    }
-
-    equity_sum / seen.len() as f64
-}
-
-fn multiway_outcome(hero_cards: &[Card], villain_hands: &[&[Card]], board: &[Card]) -> f64 {
-    multiway_outcome_for_variant(hero_cards, villain_hands, board, PokerVariant::Holdem)
-}
-
-fn multiway_outcome_for_variant(
-    hero_cards: &[Card],
-    villain_hands: &[&[Card]],
-    board: &[Card],
-    variant: PokerVariant,
-) -> f64 {
-    use crate::deck::{compare_hands, evaluate_hand, evaluate_hand_short_deck};
-    use std::cmp::Ordering;
-
-    let evaluate = if variant == PokerVariant::ShortDeck {
-        evaluate_hand_short_deck
-    } else {
-        evaluate_hand
-    };
-    let hero_hand = evaluate(hero_cards, board);
-    let mut best = hero_hand.clone();
-    let mut tied = 1u32;
-
-    for hand in villain_hands {
-        let villain_hand = evaluate(hand, board);
-        match compare_hands(&villain_hand, &best) {
-            Ordering::Greater => {
-                best = villain_hand;
-                tied = 1;
-            }
-            Ordering::Equal => {
-                tied += 1;
-            }
-            Ordering::Less => {}
-        }
-    }
-
-    match compare_hands(&hero_hand, &best) {
-        Ordering::Equal => 1.0 / f64::from(tied),
-        Ordering::Less => 0.0,
-        Ordering::Greater => 1.0, // hero sole best
-    }
+    get_multiway_win_probability_for_variant(
+        hero_cards,
+        &[villain_cards],
+        board_cards,
+        PokerVariant::Holdem,
+    )
+    .expect("cartas válidas de Hold'em")
 }
 
 /// Equity para liquidação, com validação do baralho e ranking da modalidade.
 ///
-/// - Hold’em: 2 cartas privadas; Monte Carlo determinístico ou exato.
-/// - Short Deck: 2 cartas privadas, exato (até C(32, 5) = 201.376 boards HU pré-flop).
-/// - Omaha 4: 4 cartas privadas, exatamente 2 + 3 (`two_plus_three_equity`).
+/// Sempre exata: percorre todas as mesas possíveis, sem sorteio.
+///
+/// - Hold’em e Short Deck: 2 cartas privadas.
+/// - Omaha 4: 4 cartas privadas, exatamente 2 + 3.
 /// - Brazilian Pineapple (`pineapple_draw`): 3 cartas privadas até o descarte do
 ///   river e 2 depois dele; vale a melhor mão de 5 entre a mesa e no máximo 2
 ///   privadas, com as cartas que cada jogador tinha no pagamento do all-in. Quem
@@ -460,132 +330,44 @@ pub fn get_multiway_win_probability_for_variant(
     board_cards: &[Card],
     variant: PokerVariant,
 ) -> Option<f64> {
-    if !matches!(board_cards.len(), 0 | 3 | 4 | 5) {
+    let hands = hero_first(hero_cards, villain_hands);
+    exact_equities(&hands, board_cards, EquityRule::for_variant(variant))
+        .map(|equities| equities[0])
+}
+
+/// Equity do Brazilian Pineapple com descarte no turn (v5 em diante), como
+/// [`get_multiway_win_probability_for_variant`].
+pub fn get_multiway_win_probability_pineapple_v5(
+    hero_cards: &[Card],
+    villain_hands: &[&[Card]],
+    board_cards: &[Card],
+) -> Option<f64> {
+    let hands = hero_first(hero_cards, villain_hands);
+    exact_equities(&hands, board_cards, EquityRule::PineappleTurn).map(|equities| equities[0])
+}
+
+fn hero_first<'a>(hero_cards: &'a [Card], villain_hands: &[&'a [Card]]) -> Vec<&'a [Card]> {
+    let mut hands = Vec::with_capacity(1 + villain_hands.len());
+    hands.push(hero_cards);
+    hands.extend_from_slice(villain_hands);
+    hands
+}
+
+/// Equity exata de cada jogador de `hands`, na mesma ordem, numa única passada
+/// por todas as mesas possíveis. `None` se as cartas não servirem à modalidade.
+fn exact_equities(hands: &[&[Card]], board_cards: &[Card], rule: EquityRule) -> Option<Vec<f64>> {
+    if !matches!(board_cards.len(), 0 | 3 | 4 | 5)
+        || hands.is_empty()
+        || hands.len() > MAX_EQUITY_PLAYERS
+        || !hands.iter().all(|hand| rule.accepts(hand.len()))
+    {
         return None;
     }
-    if matches!(variant, PokerVariant::Omaha | PokerVariant::PineappleDraw) {
-        return two_plus_three_equity_for_variant(
-            hero_cards,
-            villain_hands,
-            board_cards,
-            variant,
-            TWO_PLUS_THREE_MC_SAMPLES,
-        );
-    }
-    if hero_cards.len() != 2 || villain_hands.iter().any(|hand| hand.len() != 2) {
-        return None;
-    }
-    let full_deck = if variant == PokerVariant::ShortDeck {
+    let full_deck = if rule == EquityRule::ShortDeck {
         crate::deck::create_short_deck()
     } else {
         create_full_deck()
     };
-    let mut known = hero_cards.to_vec();
-    for hand in villain_hands {
-        known.extend_from_slice(hand);
-    }
-    known.extend_from_slice(board_cards);
-    if known
-        .iter()
-        .enumerate()
-        .any(|(i, card)| !full_deck.contains(card) || known[..i].contains(card))
-    {
-        return None;
-    }
-    let deck: Vec<Card> = full_deck
-        .into_iter()
-        .filter(|c| !known.contains(c))
-        .collect();
-    if deck.len() < 5 - board_cards.len() {
-        return None;
-    }
-    if variant == PokerVariant::Holdem {
-        return Some(get_multiway_win_probability(
-            hero_cards,
-            villain_hands,
-            board_cards,
-        ));
-    }
-    if villain_hands.is_empty() {
-        return Some(1.0);
-    }
-    let mut total = 0_u64;
-    let mut equity = 0.0;
-    visit_runouts(&deck, 0, &mut board_cards.to_vec(), &mut |board| {
-        equity += multiway_outcome_for_variant(hero_cards, villain_hands, board, variant);
-        total += 1;
-    });
-    Some(equity / total as f64)
-}
-
-/// Amostras Monte Carlo das modalidades 2 + 3 quando a enumeração exata não cabe.
-///
-/// Com amostras independentes, o erro padrão no pior caso (p = 0,5) é
-/// 0,5 / √N: 120.000 amostras → margem de três desvios ≈ 0,43 ponto percentual.
-/// A semente vem das cartas conhecidas, então a mesma mão sempre gera o mesmo
-/// resultado auditável.
-pub const TWO_PLUS_THREE_MC_SAMPLES: u64 = 120_000;
-
-/// Até este número de desfechos equiprováveis, a equity 2 + 3 é exata.
-pub const TWO_PLUS_THREE_EXACT_LIMIT: u64 = 250_000;
-
-/// Valida cartas e calcula a equity de Omaha 4 ou Brazilian Pineapple.
-/// `mc_samples` só é usado quando a enumeração exata não cabe no limite.
-fn two_plus_three_equity_for_variant(
-    hero_cards: &[Card],
-    villain_hands: &[&[Card]],
-    board_cards: &[Card],
-    variant: PokerVariant,
-    mc_samples: u64,
-) -> Option<f64> {
-    let mut hands: Vec<&[Card]> = Vec::with_capacity(1 + villain_hands.len());
-    hands.push(hero_cards);
-    hands.extend_from_slice(villain_hands);
-    two_plus_three_equities_for_variant(&hands, board_cards, variant, mc_samples)
-        .map(|equities| equities[0])
-}
-
-/// Equity de cada jogador de `hands`, na mesma ordem, numa única passada pelos
-/// desfechos (Omaha 4 ou Brazilian Pineapple). O resultado de cada jogador é
-/// idêntico ao do cálculo feito só para ele: os desfechos e a semente do Monte
-/// Carlo dependem do conjunto de cartas conhecidas, não da ordem dos jogadores.
-fn two_plus_three_equities_for_variant(
-    hands: &[&[Card]],
-    board_cards: &[Card],
-    variant: PokerVariant,
-    mc_samples: u64,
-) -> Option<Vec<f64>> {
-    let first = hands.first()?;
-    let hole_count = first.len();
-    let extras = match variant {
-        PokerVariant::Omaha => {
-            if hole_count != 4 {
-                return None;
-            }
-            0
-        }
-        PokerVariant::PineappleDraw => {
-            if !matches!(hole_count, 2 | 3) {
-                return None;
-            }
-            0
-        }
-        _ => return None,
-    };
-    let same_shape = |hand: &&[Card]| match variant {
-        PokerVariant::PineappleDraw => matches!(hand.len(), 2 | 3),
-        _ => hand.len() == hole_count,
-    };
-    if !hands.iter().all(same_shape) {
-        return None;
-    }
-    let score: HandScore = if variant == PokerVariant::PineappleDraw {
-        best_with_up_to_two_hole
-    } else {
-        best_two_plus_three_on_board
-    };
-
-    let full_deck = create_full_deck();
     let mut known: Vec<Card> = hands.iter().flat_map(|hand| hand.iter().copied()).collect();
     known.extend_from_slice(board_cards);
     if known
@@ -595,45 +377,359 @@ fn two_plus_three_equities_for_variant(
     {
         return None;
     }
+    let deck: Vec<Card> = full_deck
+        .into_iter()
+        .filter(|card| !known.contains(card))
+        .collect();
+    if deck.len() < 5 - board_cards.len() {
+        return None;
+    }
     if hands.len() == 1 {
         return Some(vec![1.0]);
     }
-    let deck: Vec<Card> = full_deck
-        .into_iter()
-        .filter(|c| !known.contains(c))
-        .collect();
-    let players = hands.len();
-    let board_needed = 5 - board_cards.len();
-    if deck.len() < board_needed + extras * players {
-        return None;
+
+    let mut shares = PotShares::new(hands.len());
+    match rule {
+        EquityRule::Holdem | EquityRule::PineappleRiver => {
+            seven_card_equities::<false>(hands, board_cards, &deck, &mut shares);
+        }
+        EquityRule::ShortDeck => {
+            seven_card_equities::<true>(hands, board_cards, &deck, &mut shares);
+        }
+        EquityRule::PineappleTurn => {
+            // Mesa completa, ou todos já com 2 privadas: não há descarte a resolver.
+            if board_cards.len() == 5 || hands.iter().all(|hand| hand.len() == 2) {
+                seven_card_equities::<false>(hands, board_cards, &deck, &mut shares);
+            } else {
+                pineapple_turn_equities(hands, board_cards, &deck, &mut shares);
+            }
+        }
+        EquityRule::Omaha => {
+            if board_cards.is_empty() {
+                omaha_preflop_equities(hands, &deck, &mut shares);
+            } else {
+                let mut scores = vec![0_u32; hands.len()];
+                visit_runouts(&deck, 0, &mut board_cards.to_vec(), &mut |board| {
+                    let triples = board_triples(board);
+                    for (score, hand) in scores.iter_mut().zip(hands) {
+                        *score = best_two_plus_three(hand, &triples);
+                    }
+                    shares.add(&scores);
+                });
+            }
+        }
+    }
+    Some(shares.equities())
+}
+
+/// Soma das frações do pote de cada jogador, em unidades de [`POT_SHARE`].
+struct PotShares {
+    sums: Vec<u64>,
+    outcomes: u64,
+}
+
+impl PotShares {
+    fn new(players: usize) -> Self {
+        Self {
+            sums: vec![0; players],
+            outcomes: 0,
+        }
     }
 
-    let hands: Vec<Vec<Card>> = hands.iter().map(|hand| hand.to_vec()).collect();
-    Some(two_plus_three_equities(
-        &hands,
-        board_cards,
-        extras,
+    /// Um desfecho: 1 para o único melhor, 1/k para cada um dos k empatados no
+    /// topo e 0 para os demais.
+    #[inline]
+    fn add(&mut self, scores: &[u32]) {
+        let mut best = 0;
+        let mut tied = 0;
+        for &score in scores {
+            if score > best {
+                best = score;
+                tied = 1;
+            } else if score == best {
+                tied += 1;
+            }
+        }
+        let share = if tied == 1 {
+            POT_SHARE
+        } else {
+            POT_SHARE / tied
+        };
+        for (sum, &score) in self.sums.iter_mut().zip(scores) {
+            if score == best {
+                *sum += share;
+            }
+        }
+        self.outcomes += 1;
+    }
+
+    fn equities(&self) -> Vec<f64> {
+        let total = (self.outcomes * POT_SHARE) as f64;
+        self.sums.iter().map(|sum| *sum as f64 / total).collect()
+    }
+}
+
+/// Conjunto de cartas em bits: 16 bits por naipe, com o rank como posição.
+type CardBits = u64;
+
+fn card_bit(card: Card) -> CardBits {
+    1 << (16 * card.suit as u32 + card.rank as u32)
+}
+
+fn card_bits(cards: &[Card]) -> CardBits {
+    cards.iter().fold(0, |bits, card| bits | card_bit(*card))
+}
+
+/// Visita `board` completado com cada combinação de `needed` cartas de `deck`.
+fn visit_board_bits<F: FnMut(CardBits)>(
+    deck: &[CardBits],
+    needed: usize,
+    board: CardBits,
+    visit: &mut F,
+) {
+    match needed {
+        0 => visit(board),
+        1 => {
+            for card in deck {
+                visit(board | card);
+            }
+        }
+        _ => {
+            for i in 0..=deck.len() - needed {
+                visit_board_bits(&deck[i + 1..], needed - 1, board | deck[i], visit);
+            }
+        }
+    }
+}
+
+/// Pares de privadas que o jogador pode usar: um só com 2 cartas, três com 3.
+fn hole_pairs(hand: &[Card]) -> Vec<CardBits> {
+    match hand {
+        [a, b, c] => vec![
+            card_bits(&[*a, *b]),
+            card_bits(&[*a, *c]),
+            card_bits(&[*b, *c]),
+        ],
+        _ => vec![card_bits(hand)],
+    }
+}
+
+/// Melhor mão de 5 entre a mesa e 2 privadas (com 3, o melhor par).
+fn seven_card_equities<const SHORT_DECK: bool>(
+    hands: &[&[Card]],
+    board_cards: &[Card],
+    deck: &[Card],
+    shares: &mut PotShares,
+) {
+    let pairs: Vec<Vec<CardBits>> = hands.iter().map(|hand| hole_pairs(hand)).collect();
+    let deck: Vec<CardBits> = deck.iter().map(|card| card_bit(*card)).collect();
+    let mut scores = vec![0_u32; hands.len()];
+    visit_board_bits(
         &deck,
-        &known,
-        mc_samples.max(1),
-        score,
-    ))
+        5 - board_cards.len(),
+        card_bits(board_cards),
+        &mut |board| {
+            for (score, pairs) in scores.iter_mut().zip(&pairs) {
+                *score = pairs
+                    .iter()
+                    .map(|pair| bits_score::<SHORT_DECK>(board | pair))
+                    .max()
+                    .unwrap_or(0);
+            }
+            shares.add(&scores);
+        },
+    );
+}
+
+/// Brazilian Pineapple v5 em diante: quem ainda tem 3 privadas descarta no turn
+/// pela regra pública [`crate::deck::pineapple_draw_turn_discard`], sem conhecer
+/// o river, e o river é jogado com 2 privadas, como no Hold'em. Quem está all-in
+/// não troca, e as trocas que outros ainda possam fazer não entram no cálculo.
+///
+/// Cartas conhecidas são as da foto do all-in (inclusive a terceira de quem
+/// ainda não descartou); descartes abertos antes da foto contam como não
+/// vistos, como as trocas fechadas. Percorre todas as mesas até o turn e, em
+/// cada uma, todos os rivers.
+fn pineapple_turn_equities(
+    hands: &[&[Card]],
+    board_cards: &[Card],
+    deck: &[Card],
+    shares: &mut PotShares,
+) {
+    struct Seat<'a> {
+        hand: &'a [Card],
+        pairs: Vec<CardBits>,
+        /// Cartas fora da mão e da mesa conhecida, como o jogador as vê. As
+        /// `deck.len()` primeiras são as de `deck`, na mesma ordem.
+        unseen: Vec<CardBits>,
+        /// Pontuação de cada par com cada carta de `unseen` no river.
+        scores: Vec<[u32; 3]>,
+        kept: usize,
+    }
+
+    let deck_bits: Vec<CardBits> = deck.iter().map(|card| card_bit(*card)).collect();
+    let mut seats: Vec<Seat> = hands
+        .iter()
+        .enumerate()
+        .map(|(seat, hand)| {
+            let mut unseen = deck_bits.clone();
+            for (other, cards) in hands.iter().enumerate() {
+                if other != seat {
+                    unseen.extend(cards.iter().map(|card| card_bit(*card)));
+                }
+            }
+            Seat {
+                hand,
+                pairs: hole_pairs(hand),
+                scores: vec![[0; 3]; unseen.len()],
+                unseen,
+                kept: 0,
+            }
+        })
+        .collect();
+    let mut river_scores = vec![0_u32; hands.len()];
+
+    visit_board_bits(
+        &deck_bits,
+        4 - board_cards.len(),
+        card_bits(board_cards),
+        &mut |board4| {
+            for seat in &mut seats {
+                for (slot, pair) in seat.pairs.iter().enumerate() {
+                    score_rivers(board4 | pair, board4, &seat.unseen, |index, score| {
+                        seat.scores[index][slot] = score;
+                    });
+                }
+                let mut points = [0_u32; 3];
+                for (river, scores) in seat.unseen.iter().zip(&seat.scores) {
+                    if board4 & river == 0 {
+                        crate::deck::add_pineapple_discard_points(&mut points, scores);
+                    }
+                }
+                seat.kept = if seat.hand.len() == 3 {
+                    crate::deck::pineapple_pair_to_keep(seat.hand, &points)
+                } else {
+                    0
+                };
+            }
+            for (index, river) in deck_bits.iter().enumerate() {
+                if board4 & river != 0 {
+                    continue;
+                }
+                for (score, seat) in river_scores.iter_mut().zip(&seats) {
+                    *score = seat.scores[index][seat.kept];
+                }
+                shares.add(&river_scores);
+            }
+        },
+    );
+}
+
+/// Pontua `six` (mesa até o turn + 2 privadas) com cada river de `rivers` que não
+/// esteja em `board4`. Sem quatro cartas do mesmo naipe, o river não faz flush e
+/// só o rank dele importa: basta uma conta por rank.
+#[inline]
+fn score_rivers(
+    six: CardBits,
+    board4: CardBits,
+    rivers: &[CardBits],
+    mut store: impl FnMut(usize, u32),
+) {
+    let can_flush = (0..4).any(|suit| ((six >> (16 * suit)) as u16).count_ones() >= 4);
+    let mut by_rank = [0_u32; 16];
+    for (index, river) in rivers.iter().enumerate() {
+        if board4 & river != 0 {
+            continue;
+        }
+        if can_flush {
+            store(index, bits_score::<false>(six | river));
+            continue;
+        }
+        let rank = (river.trailing_zeros() % 16) as usize;
+        if by_rank[rank] == 0 {
+            by_rank[rank] = bits_score::<false>(six | river);
+        }
+        store(index, by_rank[rank]);
+    }
+}
+
+/// Omaha 4 pré-flop. A mão de cada jogador numa mesa é a melhor entre os 10
+/// trios da mesa; por isso cada trio do baralho é pontuado uma única vez por
+/// jogador (no máximo 13.244) e as mesas só consultam essa tabela.
+fn omaha_preflop_equities(hands: &[&[Card]], deck: &[Card], shares: &mut PotShares) {
+    /// Posição do trio `a < b < c`, menos o próprio `a`.
+    fn row(b: usize, c: usize) -> usize {
+        c * (c - 1) * (c - 2) / 6 + b * (b - 1) / 2
+    }
+
+    let n = deck.len();
+    let tables: Vec<Vec<u32>> = hands
+        .iter()
+        .map(|hand| {
+            let mut table = Vec::with_capacity(combinations_count(n, 3));
+            for c in 2..n {
+                for b in 1..c {
+                    for a in 0..b {
+                        table.push(best_two_plus_three(hand, &[[deck[a], deck[b], deck[c]]]));
+                    }
+                }
+            }
+            table
+        })
+        .collect();
+
+    // Mesa a < b < c < d < e. Os seis trios com `a` são trechos contíguos da
+    // tabela; os quatro sem `a` valem para o trecho inteiro.
+    let mut lanes = vec![vec![0_u32; n]; hands.len()];
+    let mut scores = vec![0_u32; hands.len()];
+    for e in 4..n {
+        for d in 3..e {
+            for c in 2..d {
+                for b in 1..c {
+                    for (lane, table) in lanes.iter_mut().zip(&tables) {
+                        let fixed = table[row(c, d) + b]
+                            .max(table[row(c, e) + b])
+                            .max(table[row(d, e) + b])
+                            .max(table[row(d, e) + c]);
+                        let lane = &mut lane[..b];
+                        lane.fill(fixed);
+                        for start in [
+                            row(b, c),
+                            row(b, d),
+                            row(b, e),
+                            row(c, d),
+                            row(c, e),
+                            row(d, e),
+                        ] {
+                            for (best, score) in lane.iter_mut().zip(&table[start..start + b]) {
+                                *best = (*best).max(*score);
+                            }
+                        }
+                    }
+                    for a in 0..b {
+                        for (score, lane) in scores.iter_mut().zip(&lanes) {
+                            *score = lane[a];
+                        }
+                        shares.add(&scores);
+                    }
+                }
+            }
+        }
+    }
 }
 
 /// Equity de cada perdedor all-in, reaproveitada entre perdedores da mesma foto.
 ///
-/// No Omaha 4 e no Brazilian Pineapple, perdedores cujo all-in foi pago no mesmo
-/// instante têm a mesma foto (mesmo board e mesmas mãos vivas). Uma passada pelos
-/// desfechos dá a equity de todos, com o mesmo valor que o cálculo individual
-/// daria. Nas outras modalidades, cada perdedor é calculado à parte, como antes.
+/// Perdedores cujo all-in foi pago no mesmo instante têm a mesma foto (mesmo
+/// board e mesmas mãos vivas). Uma passada pelas mesas dá a equity de todos, com
+/// o mesmo valor que o cálculo individual daria.
 #[derive(Default)]
 pub struct SnapshotEquityCache {
     entries: Vec<SnapshotEquities>,
 }
 
 struct SnapshotEquities {
-    /// Brazilian Pineapple v5 (descarte no turn) tem conta própria.
-    pineapple_v5: bool,
+    rule: EquityRule,
     board: Vec<CardKey>,
     /// Mãos normalizadas (cartas e lista em ordem), com a equity de cada uma.
     hands: Vec<(Vec<CardKey>, f64)>,
@@ -657,65 +753,16 @@ impl SnapshotEquityCache {
         board_cards: &[Card],
         variant: PokerVariant,
     ) -> Option<f64> {
-        if !matches!(variant, PokerVariant::Omaha | PokerVariant::PineappleDraw) {
-            return get_multiway_win_probability_for_variant(
-                hero_cards,
-                villain_hands,
-                board_cards,
-                variant,
-            );
-        }
-        if !matches!(board_cards.len(), 0 | 3 | 4 | 5) {
-            return None;
-        }
-        let board = card_keys(board_cards);
-        let hero = card_keys(hero_cards);
-        let mut wanted: Vec<Vec<CardKey>> = villain_hands.iter().map(|h| card_keys(h)).collect();
-        wanted.push(hero.clone());
-        wanted.sort_unstable();
-        let found = self.entries.iter().find(|entry| {
-            !entry.pineapple_v5
-                && entry.board == board
-                && entry.hands.len() == wanted.len()
-                && entry
-                    .hands
-                    .iter()
-                    .zip(&wanted)
-                    .all(|((hand, _), w)| hand == w)
-        });
-        if let Some(entry) = found {
-            return entry
-                .hands
-                .iter()
-                .find(|(hand, _)| *hand == hero)
-                .map(|(_, equity)| *equity);
-        }
-
-        let mut hands: Vec<&[Card]> = Vec::with_capacity(1 + villain_hands.len());
-        hands.push(hero_cards);
-        hands.extend_from_slice(villain_hands);
-        let equities = two_plus_three_equities_for_variant(
-            &hands,
+        self.lookup(
+            hero_cards,
+            villain_hands,
             board_cards,
-            variant,
-            TWO_PLUS_THREE_MC_SAMPLES,
-        )?;
-        let mut normalized: Vec<(Vec<CardKey>, f64)> = hands
-            .iter()
-            .map(|hand| card_keys(hand))
-            .zip(equities.iter().copied())
-            .collect();
-        normalized.sort_by(|a, b| a.0.cmp(&b.0));
-        self.entries.push(SnapshotEquities {
-            pineapple_v5: false,
-            board,
-            hands: normalized,
-        });
-        Some(equities[0])
+            EquityRule::for_variant(variant),
+        )
     }
 
     /// Como [`Self::equity`], com a versão da regra do Brazilian Pineapple da
-    /// mesa: na v5 o descarte acontece no turn ([`pineapple_v5_equities`]).
+    /// mesa: da v5 em diante o descarte acontece no turn.
     pub fn equity_for_rule(
         &mut self,
         hero_cards: &[Card],
@@ -724,17 +771,30 @@ impl SnapshotEquityCache {
         variant: PokerVariant,
         rule: PineappleRule,
     ) -> Option<f64> {
-        // v5 e v6: o descarte é no turn, antes do river (na v6, em rodada própria).
-        if variant != PokerVariant::PineappleDraw || rule.discard_phase() != GamePhase::Turn {
-            return self.equity(hero_cards, villain_hands, board_cards, variant);
-        }
+        let discards_on_turn =
+            variant == PokerVariant::PineappleDraw && rule.discard_phase() == GamePhase::Turn;
+        let equity_rule = if discards_on_turn {
+            EquityRule::PineappleTurn
+        } else {
+            EquityRule::for_variant(variant)
+        };
+        self.lookup(hero_cards, villain_hands, board_cards, equity_rule)
+    }
+
+    fn lookup(
+        &mut self,
+        hero_cards: &[Card],
+        villain_hands: &[&[Card]],
+        board_cards: &[Card],
+        rule: EquityRule,
+    ) -> Option<f64> {
         let board = card_keys(board_cards);
         let hero = card_keys(hero_cards);
         let mut wanted: Vec<Vec<CardKey>> = villain_hands.iter().map(|h| card_keys(h)).collect();
         wanted.push(hero.clone());
         wanted.sort_unstable();
         let found = self.entries.iter().find(|entry| {
-            entry.pineapple_v5
+            entry.rule == rule
                 && entry.board == board
                 && entry.hands.len() == wanted.len()
                 && entry
@@ -750,10 +810,9 @@ impl SnapshotEquityCache {
                 .find(|(hand, _)| *hand == hero)
                 .map(|(_, equity)| *equity);
         }
-        let mut hands: Vec<&[Card]> = Vec::with_capacity(1 + villain_hands.len());
-        hands.push(hero_cards);
-        hands.extend_from_slice(villain_hands);
-        let equities = pineapple_v5_equities(&hands, board_cards)?;
+
+        let hands = hero_first(hero_cards, villain_hands);
+        let equities = exact_equities(&hands, board_cards, rule)?;
         let mut normalized: Vec<(Vec<CardKey>, f64)> = hands
             .iter()
             .map(|hand| card_keys(hand))
@@ -761,380 +820,12 @@ impl SnapshotEquityCache {
             .collect();
         normalized.sort_by(|a, b| a.0.cmp(&b.0));
         self.entries.push(SnapshotEquities {
-            pineapple_v5: true,
+            rule,
             board,
             hands: normalized,
         });
         Some(equities[0])
     }
-}
-
-/// Mesas até o turn sorteadas no all-in pré-flop do Brazilian Pineapple v5.
-/// Cada amostra resolve o descarte do turn de cada jogador e soma todos os
-/// rivers possíveis de forma exata, o que reduz a variância por amostra.
-/// Medido em 08/12/2026 com seis mãos equivalentes (só os naipes trocados):
-/// desvio de 0,21 ponto percentual, margem de três desvios ≈ 0,6 ponto; cerca
-/// de 0,65 s por cálculo heads-up no build de release.
-pub const PINEAPPLE_V5_PREFLOP_SAMPLES: u64 = 40_000;
-
-/// Equity do Brazilian Pineapple v5 (`pineapple_draw_v5`), como
-/// [`get_multiway_win_probability_for_variant`].
-pub fn get_multiway_win_probability_pineapple_v5(
-    hero_cards: &[Card],
-    villain_hands: &[&[Card]],
-    board_cards: &[Card],
-) -> Option<f64> {
-    let mut hands: Vec<&[Card]> = Vec::with_capacity(1 + villain_hands.len());
-    hands.push(hero_cards);
-    hands.extend_from_slice(villain_hands);
-    pineapple_v5_equities(&hands, board_cards).map(|equities| equities[0])
-}
-
-/// Brazilian Pineapple v5: quem ainda tem 3 privadas descarta no turn pela
-/// regra pública [`crate::deck::pineapple_draw_turn_discard`], sem conhecer o
-/// river, e o river é jogado com 2 privadas, como no Hold'em. Quem está all-in
-/// não troca, e as trocas que outros ainda possam fazer não entram no cálculo.
-///
-/// - Cartas conhecidas são as da foto do all-in (inclusive a terceira de quem
-///   ainda não descartou); descartes abertos antes da foto contam como não
-///   vistos, como as trocas fechadas.
-/// - Mesa completa, ou todos já com 2 privadas: a conta é a mesma da v4.
-/// - Turn com descarte pendente: o descarte é resolvido agora; todos os rivers.
-/// - Flop: exato, com o turn e o river em ordem (o descarte depende do turn).
-/// - Pré-flop: [`PINEAPPLE_V5_PREFLOP_SAMPLES`] mesas até o turn, com semente das
-///   cartas conhecidas; em cada uma, todos os rivers.
-fn pineapple_v5_equities(hands: &[&[Card]], board_cards: &[Card]) -> Option<Vec<f64>> {
-    if !matches!(board_cards.len(), 0 | 3 | 4 | 5)
-        || hands.is_empty()
-        || hands.iter().any(|hand| !matches!(hand.len(), 2 | 3))
-    {
-        return None;
-    }
-    let full_deck = create_full_deck();
-    let mut known: Vec<Card> = hands.iter().flat_map(|hand| hand.iter().copied()).collect();
-    known.extend_from_slice(board_cards);
-    if known
-        .iter()
-        .enumerate()
-        .any(|(i, card)| !full_deck.contains(card) || known[..i].contains(card))
-    {
-        return None;
-    }
-    if hands.len() == 1 {
-        return Some(vec![1.0]);
-    }
-    let resolve = |hand: &[Card], board4: &[Card]| -> [Card; 2] {
-        match crate::deck::pineapple_draw_turn_discard(hand, board4) {
-            Some(spare) => {
-                let kept: Vec<Card> = (0..3).filter(|i| *i != spare).map(|i| hand[i]).collect();
-                [kept[0], kept[1]]
-            }
-            None => [hand[0], hand[1]],
-        }
-    };
-    if board_cards.len() == 5 || hands.iter().all(|hand| hand.len() == 2) {
-        return two_plus_three_equities_for_variant(
-            hands,
-            board_cards,
-            PokerVariant::PineappleDraw,
-            TWO_PLUS_THREE_MC_SAMPLES,
-        );
-    }
-
-    let deck: Vec<Card> = full_deck
-        .into_iter()
-        .filter(|card| !known.contains(card))
-        .collect();
-    let players = hands.len();
-    let mut sums = vec![0.0_f64; players];
-    let mut finals = vec![[deck[0]; 2]; players];
-    let mut scores = vec![0_u32; players];
-    // Soma as frações do pote de todos os rivers de uma mesa até o turn
-    // (`board4`), cada river com o mesmo peso; devolve quantos rivers somou.
-    let mut add_rivers =
-        |board4: &[Card], rivers: &mut dyn Iterator<Item = Card>, weight: f64, sums: &mut [f64]| {
-            for (slot, hand) in finals.iter_mut().zip(hands) {
-                *slot = if hand.len() == 3 {
-                    resolve(hand, board4)
-                } else {
-                    [hand[0], hand[1]]
-                };
-            }
-            let mut seven = [board4[0]; 7];
-            seven[..4].copy_from_slice(board4);
-            for river in rivers {
-                seven[4] = river;
-                for (score, pair) in scores.iter_mut().zip(&finals) {
-                    seven[5] = pair[0];
-                    seven[6] = pair[1];
-                    *score = seven_card_score(&seven);
-                }
-                let best = scores.iter().copied().max().unwrap_or(0);
-                let tied = scores.iter().filter(|value| **value == best).count() as f64;
-                for (sum, value) in sums.iter_mut().zip(scores.iter()) {
-                    if *value == best {
-                        *sum += weight / tied;
-                    }
-                }
-            }
-        };
-
-    if board_cards.len() == 4 {
-        // Turn com descarte pendente: a carta que sai continua fora do river,
-        // como toda carta da foto.
-        let weight = 1.0 / deck.len() as f64;
-        add_rivers(board_cards, &mut deck.iter().copied(), weight, &mut sums);
-        return Some(sums);
-    }
-    if board_cards.len() == 3 {
-        // Exato: turn e river em ordem, todos os pares (turn, river) equiprováveis.
-        let outcomes = (deck.len() * (deck.len() - 1)) as f64;
-        let mut board4 = [board_cards[0]; 4];
-        board4[..3].copy_from_slice(board_cards);
-        for (t, turn) in deck.iter().enumerate() {
-            board4[3] = *turn;
-            let mut rivers = deck
-                .iter()
-                .enumerate()
-                .filter(|(r, _)| *r != t)
-                .map(|(_, card)| *card);
-            add_rivers(&board4, &mut rivers, 1.0 / outcomes, &mut sums);
-        }
-        return Some(sums);
-    }
-
-    // Pré-flop: amostra uniforme de flop + turn (em ordem) sem reposição.
-    let mut canonical = known.clone();
-    canonical.sort_unstable_by_key(|card| (card.rank, card.suit));
-    let mut rng = monte_carlo_rng(&canonical);
-    let mut pool = deck.clone();
-    let per_sample = 1.0 / (PINEAPPLE_V5_PREFLOP_SAMPLES as f64 * (pool.len() - 4) as f64);
-    for _ in 0..PINEAPPLE_V5_PREFLOP_SAMPLES {
-        for slot in 0..4 {
-            let pick = rand::Rng::gen_range(&mut rng, slot..pool.len());
-            pool.swap(slot, pick);
-        }
-        let board4 = [pool[0], pool[1], pool[2], pool[3]];
-        let mut rivers = pool[4..].iter().copied();
-        add_rivers(&board4, &mut rivers, per_sample, &mut sums);
-    }
-    Some(sums)
-}
-
-/// Número de desfechos equiprováveis: completar o board e, depois, entregar
-/// `extras` cartas a cada jogador, sem reposição. `None` se exceder `u64`.
-pub fn two_plus_three_outcome_count(
-    deck_len: usize,
-    board_needed: usize,
-    extras: usize,
-    players: usize,
-) -> Option<u64> {
-    let mut remaining = deck_len;
-    let mut total = combinations_count(remaining, board_needed) as u64;
-    remaining = remaining.checked_sub(board_needed)?;
-    for _ in 0..players {
-        total = total.checked_mul(combinations_count(remaining, extras) as u64)?;
-        remaining = remaining.checked_sub(extras)?;
-    }
-    Some(total)
-}
-
-/// Equity de cada jogador de `hands` (vitória + fração dos empates) em Omaha 4
-/// ou Brazilian Pineapple, com ranking clássico.
-fn two_plus_three_equities(
-    hands: &[Vec<Card>],
-    board_cards: &[Card],
-    extras: usize,
-    deck: &[Card],
-    known: &[Card],
-    mc_samples: u64,
-    score: HandScore,
-) -> Vec<f64> {
-    let players = hands.len();
-    let board_needed = 5 - board_cards.len();
-    let outcomes = two_plus_three_outcome_count(deck.len(), board_needed, extras, players);
-    let mut equity_sums = vec![0.0_f64; players];
-    let mut scores = vec![0_u32; players];
-
-    if outcomes.is_some_and(|count| count <= TWO_PLUS_THREE_EXACT_LIMIT) {
-        let mut total = 0_u64;
-        let mut board = board_cards.to_vec();
-        let mut finals: Vec<Vec<Card>> = hands.to_vec();
-        let mut used = vec![false; deck.len()];
-        enumerate_board(
-            deck,
-            0,
-            board_needed,
-            &mut used,
-            &mut board,
-            &mut |board, used| {
-                let mut walk = ExtrasWalk { deck, used, extras };
-                walk.visit(0, 0, extras, &mut finals, &mut |finals| {
-                    add_two_plus_three_shares(finals, board, score, &mut scores, &mut equity_sums);
-                    total += 1;
-                });
-            },
-        );
-        return equity_sums.iter().map(|sum| sum / total as f64).collect();
-    }
-
-    // Semente das cartas conhecidas em ordem canônica: o mesmo conjunto de mãos
-    // gera as mesmas amostras, seja qual for o jogador calculado primeiro.
-    let mut canonical = known.to_vec();
-    canonical.sort_unstable_by_key(|card| (card.rank, card.suit));
-    let mut rng = monte_carlo_rng(&canonical);
-    let draw = board_needed + extras * players;
-    let mut pool = deck.to_vec();
-    let mut finals: Vec<Vec<Card>> = hands.to_vec();
-    let mut board = Vec::with_capacity(5);
-    for _ in 0..mc_samples {
-        // Fisher-Yates parcial: as `draw` primeiras posições formam uma
-        // amostra uniforme sem reposição do baralho restante.
-        for slot in 0..draw {
-            let pick = rand::Rng::gen_range(&mut rng, slot..pool.len());
-            pool.swap(slot, pick);
-        }
-        board.clear();
-        board.extend_from_slice(board_cards);
-        board.extend_from_slice(&pool[..board_needed]);
-        let mut cursor = board_needed;
-        for (final_hand, original) in finals.iter_mut().zip(hands) {
-            final_hand.truncate(original.len());
-            final_hand.extend_from_slice(&pool[cursor..cursor + extras]);
-            cursor += extras;
-        }
-        add_two_plus_three_shares(&finals, &board, score, &mut scores, &mut equity_sums);
-    }
-    equity_sums
-        .iter()
-        .map(|sum| sum / mc_samples as f64)
-        .collect()
-}
-
-/// Enumera todas as combinações de cartas que completam o board.
-fn enumerate_board(
-    deck: &[Card],
-    start: usize,
-    needed: usize,
-    used: &mut [bool],
-    board: &mut Vec<Card>,
-    visit: &mut impl FnMut(&[Card], &mut [bool]),
-) {
-    if needed == 0 {
-        visit(board, used);
-        return;
-    }
-    for i in start..=deck.len() - needed {
-        used[i] = true;
-        board.push(deck[i]);
-        enumerate_board(deck, i + 1, needed - 1, used, board, visit);
-        board.pop();
-        used[i] = false;
-    }
-}
-
-/// Enumera, jogador a jogador, todas as combinações de `extras` cartas privadas
-/// ainda não usadas pelo board nem pelos jogadores anteriores.
-struct ExtrasWalk<'a> {
-    deck: &'a [Card],
-    used: &'a mut [bool],
-    extras: usize,
-}
-
-impl ExtrasWalk<'_> {
-    fn visit(
-        &mut self,
-        player: usize,
-        start: usize,
-        remaining: usize,
-        finals: &mut Vec<Vec<Card>>,
-        on_outcome: &mut impl FnMut(&[Vec<Card>]),
-    ) {
-        if player == finals.len() {
-            on_outcome(finals);
-            return;
-        }
-        if remaining == 0 {
-            // Próximo jogador recebe a mesma quantidade de extras.
-            self.visit(player + 1, 0, self.extras, finals, on_outcome);
-            return;
-        }
-        for i in start..self.deck.len() {
-            if self.used[i] {
-                continue;
-            }
-            self.used[i] = true;
-            finals[player].push(self.deck[i]);
-            self.visit(player, i + 1, remaining - 1, finals, on_outcome);
-            finals[player].pop();
-            self.used[i] = false;
-        }
-    }
-}
-
-/// Soma a fração do pote de cada jogador neste desfecho: 1 para o único melhor,
-/// 1/k para cada um dos k empatados no topo, 0 para os demais. `scores` é só
-/// espaço de trabalho, do tamanho de `finals`.
-fn add_two_plus_three_shares(
-    finals: &[Vec<Card>],
-    board: &[Card],
-    score: HandScore,
-    scores: &mut [u32],
-    equity_sums: &mut [f64],
-) {
-    for (slot, hand) in scores.iter_mut().zip(finals) {
-        *slot = score(hand, board);
-    }
-    let best = scores.iter().copied().max().unwrap_or(0);
-    let tied = scores.iter().filter(|value| **value == best).count() as u32;
-    let share = 1.0 / f64::from(tied);
-    for (sum, value) in equity_sums.iter_mut().zip(scores.iter()) {
-        if *value == best {
-            *sum += share;
-        }
-    }
-}
-
-/// Pontuação da mão de um jogador com a mesa completa (5 cartas).
-type HandScore = fn(&[Card], &[Card]) -> u32;
-
-/// Omaha 4: exatamente 2 privadas + 3 comunitárias.
-fn best_two_plus_three_on_board(hole: &[Card], board: &[Card]) -> u32 {
-    best_two_plus_three(hole, &board_triples(board))
-}
-
-/// Brazilian Pineapple: melhor mão de 5 entre a mesa e no máximo 2 privadas.
-/// Com 3 privadas, vale o melhor par (o descarte ótimo do river).
-fn best_with_up_to_two_hole(hole: &[Card], board: &[Card]) -> u32 {
-    let mut best = 0;
-    let mut seven = [board[0]; 7];
-    seven[..5].copy_from_slice(&board[..5]);
-    let mut consider = |a: Card, b: Card| {
-        seven[5] = a;
-        seven[6] = b;
-        for skip_a in 0..7 {
-            for skip_b in (skip_a + 1)..7 {
-                let mut five = [seven[0]; 5];
-                let mut n = 0;
-                for (i, card) in seven.iter().enumerate() {
-                    if i != skip_a && i != skip_b {
-                        five[n] = *card;
-                        n += 1;
-                    }
-                }
-                let score = classic_five_card_score(&five);
-                if score > best {
-                    best = score;
-                }
-            }
-        }
-    };
-    for i in 0..hole.len() {
-        for j in (i + 1)..hole.len() {
-            consider(hole[i], hole[j]);
-        }
-    }
-    best
 }
 
 fn board_triples(board: &[Card]) -> [[Card; 3]; 10] {
@@ -1152,7 +843,7 @@ fn board_triples(board: &[Card]) -> [[Card; 3]; 10] {
 }
 
 /// Melhor pontuação usando exatamente 2 privadas e 3 comunitárias.
-fn best_two_plus_three(hole: &[Card], triples: &[[Card; 3]; 10]) -> u32 {
+fn best_two_plus_three(hole: &[Card], triples: &[[Card; 3]]) -> u32 {
     let mut best = 0;
     for i in 0..hole.len() {
         for j in (i + 1)..hole.len() {
@@ -1170,24 +861,41 @@ fn best_two_plus_three(hole: &[Card], triples: &[[Card; 3]; 10]) -> u32 {
 
 /// Melhor mão de 5 entre 7 cartas, com a mesma pontuação de
 /// [`classic_five_card_score`] (o máximo das 21 combinações), sem montar as 21.
-/// Usada no descarte automático do Brazilian Pineapple v5 e na equity dele,
-/// que avaliam a mesma mão para cada river possível.
+/// Usada no descarte automático do Brazilian Pineapple v5 e na equity.
 pub fn seven_card_score(cards: &[Card; 7]) -> u32 {
-    let mut suit_masks = [0_u16; 4];
-    for card in cards {
-        suit_masks[card.suit as usize] |= 1_u16 << (card.rank as u32);
-    }
+    bits_score::<false>(card_bits(cards))
+}
+
+/// Pontuação da melhor mão de 5 entre as 7 cartas de `cards`. Com `SHORT_DECK`,
+/// flush vale mais que full house, trinca mais que sequência, e A-6-7-8-9 é a
+/// menor sequência; a pontuação só se compara com outra do mesmo ranking.
+fn bits_score<const SHORT_DECK: bool>(cards: CardBits) -> u32 {
+    let suit_masks = [
+        cards as u16,
+        (cards >> 16) as u16,
+        (cards >> 32) as u16,
+        (cards >> 48) as u16,
+    ];
     let [s0, s1, s2, s3] = suit_masks;
     let rank_mask = s0 | s1 | s2 | s3;
+    let (straight, trips_only, full_house, flush) = if SHORT_DECK {
+        (4, 5, 6, 7)
+    } else {
+        (5, 4, 7, 6)
+    };
     // Maior rank de uma sequência de 5 no conjunto de bits (Ás também vale 1).
-    fn straight_high(mask: u16) -> Option<u32> {
+    fn straight_high<const SHORT_DECK: bool>(mask: u16) -> Option<u32> {
+        const SHORT_WHEEL: u16 = 1 << 14 | 1 << 9 | 1 << 8 | 1 << 7 | 1 << 6;
         let m = if mask & (1 << 14) != 0 {
             mask | 0b10
         } else {
             mask
         };
         let runs = m & (m >> 1) & (m >> 2) & (m >> 3) & (m >> 4);
-        (runs != 0).then(|| 15 - runs.leading_zeros() + 4)
+        if runs != 0 {
+            return Some(15 - runs.leading_zeros() + 4);
+        }
+        (SHORT_DECK && mask & SHORT_WHEEL == SHORT_WHEEL).then_some(9)
     }
     // Os `take` maiores ranks do conjunto, a partir da posição 16 do placar.
     fn top_ranks(mut mask: u16, take: u32) -> u32 {
@@ -1206,10 +914,10 @@ pub fn seven_card_score(cards: &[Card; 7]) -> u32 {
     // mesmo naipe ganha dele.
     for mask in suit_masks {
         if mask.count_ones() >= 5 {
-            return match straight_high(mask) {
+            return match straight_high::<SHORT_DECK>(mask) {
                 Some(14) => (10 << 20) | (14 << 16),
                 Some(high) => (9 << 20) | (high << 16),
-                None => (6 << 20) | top_ranks(mask, 5),
+                None => (flush << 20) | top_ranks(mask, 5),
             };
         }
     }
@@ -1229,15 +937,20 @@ pub fn seven_card_score(cards: &[Card; 7]) -> u32 {
         let top = highest(trips);
         let rest = (trips & !(1 << top)) | pairs;
         if rest != 0 {
-            return (7 << 20) | (top << 16) | (highest(rest) << 12);
+            return (full_house << 20) | (top << 16) | (highest(rest) << 12);
         }
     }
-    if let Some(high) = straight_high(rank_mask) {
-        return (5 << 20) | (high << 16);
-    }
-    if trips != 0 {
+    // As duas podem aparecer juntas em 7 cartas: vale a de maior categoria.
+    let trips_score = if trips != 0 {
         let top = highest(trips);
-        return (4 << 20) | (top << 16) | (top_ranks(rank_mask & !(1 << top), 2) >> 4);
+        (trips_only << 20) | (top << 16) | (top_ranks(rank_mask & !(1 << top), 2) >> 4)
+    } else {
+        0
+    };
+    let straight_score =
+        straight_high::<SHORT_DECK>(rank_mask).map_or(0, |high| (straight << 20) | (high << 16));
+    if trips_score != 0 || straight_score != 0 {
+        return trips_score.max(straight_score);
     }
     if pairs != 0 {
         let high_pair = highest(pairs);
@@ -1336,22 +1049,6 @@ fn visit_runouts(
     }
 }
 
-/// CSPRNG determinístico: seed derivada das cartas conhecidas (não do relógio),
-/// para que o mesmo cenário sempre produza a mesma estimativa.
-fn monte_carlo_rng(known_cards: &[Card]) -> rand::rngs::StdRng {
-    let mut seed: u64 = 0;
-    for (i, card) in known_cards.iter().enumerate() {
-        let rank_val = card.rank as u64;
-        let suit_val = card.suit as u64;
-        seed = seed
-            .wrapping_mul(31)
-            .wrapping_add(rank_val)
-            .wrapping_add(suit_val.wrapping_mul(1_049_273))
-            .wrapping_add((i as u64).wrapping_mul(2_654_537));
-    }
-    rand::rngs::StdRng::seed_from_u64(seed)
-}
-
 /// Conta C(n, k) sem estourar para os tamanhos usados aqui (n <= 52, k <= 5).
 fn combinations_count(n: usize, k: usize) -> usize {
     if k > n {
@@ -1398,30 +1095,6 @@ pub fn mc_error_bound(samples: u64, max_boards: u64) -> f64 {
     let f = samples as f64 / max_boards as f64; // fração amostrada
     let se = 0.5 * ((1.0 - f) / samples as f64).sqrt();
     3.0 * se // ~99.7% de confiança (3 sigma)
-}
-
-// ─── Funções auxiliares privadas ───
-
-#[allow(dead_code)]
-fn evaluate_outcome(hero_cards: &[Card], villain_cards: &[Card], board: &[Card]) -> f64 {
-    use crate::deck::{compare_hands, evaluate_hand};
-    use std::cmp::Ordering;
-    let hero_hand = evaluate_hand(hero_cards, board);
-    let villain_hand = evaluate_hand(villain_cards, board);
-    let comparison = compare_hands(&hero_hand, &villain_hand);
-    match comparison {
-        Ordering::Greater => 1.0,
-        Ordering::Equal => 0.5,
-        Ordering::Less => 0.0,
-    }
-}
-
-#[allow(dead_code)]
-fn get_remaining_deck(known_cards: &[Card]) -> Vec<Card> {
-    create_full_deck()
-        .into_iter()
-        .filter(|card| !contains_card(known_cards, card))
-        .collect()
 }
 
 // ─── Testes ───
@@ -1699,22 +1372,12 @@ mod tests {
         let prob1 = get_heads_up_win_probability(&hero, &villain, &board);
         let prob2 = get_heads_up_win_probability(&hero, &villain, &board);
 
-        // Determinismo: mesma entrada → mesma saída exata.
-        assert!(
-            (prob1 - prob2).abs() < f64::EPSILON,
-            "Monte Carlo não-determinístico: {prob1} != {prob2}"
-        );
+        // Mesma entrada → mesma saída exata.
+        assert_eq!(prob1, prob2);
 
-        // População de boards possíveis no preflop: C(45,5)
-        let max_boards = combinations_count(45, 5) as u64;
-        let bound = mc_error_bound(MC_SAMPLES as u64, max_boards);
-
-        // O bound analítico deve ser menor que a tolerância de 0.005 — ou seja,
-        // mesmo no pior cenário (p=0.5) o erro do MC está dentro da margem.
-        assert!(
-            bound < 0.005,
-            "Erro de Monte Carlo {bound:.4} acima da tolerância de 0.005"
-        );
+        // Os dois lados somam 1: a conta percorre todas as mesas.
+        let other = get_heads_up_win_probability(&villain, &hero, &board);
+        assert!((prob1 + other - 1.0).abs() < 1e-12);
 
         // Sanidade: equity do favorito deve estar em faixa plausível (0.75..0.90).
         assert!(
@@ -1780,6 +1443,14 @@ mod two_plus_three_tests {
 
     fn five(text: &str) -> [Card; 5] {
         cards(text).try_into().unwrap()
+    }
+
+    fn best_pair_score(hole: &[Card], board: &[Card]) -> u32 {
+        hole_pairs(hole)
+            .iter()
+            .map(|pair| bits_score::<false>(card_bits(board) | pair))
+            .max()
+            .unwrap()
     }
 
     fn assert_same_order(a: &[Card; 5], b: &[Card; 5]) {
@@ -1890,7 +1561,7 @@ mod two_plus_three_tests {
                 )
             } else {
                 (
-                    best_with_up_to_two_hole(a, board).cmp(&best_with_up_to_two_hole(b, board)),
+                    best_pair_score(a, board).cmp(&best_pair_score(b, board)),
                     compare_hands(
                         &evaluate_hand_pineapple_draw(a, board),
                         &evaluate_hand_pineapple_draw(b, board),
@@ -1952,7 +1623,7 @@ mod two_plus_three_tests {
             .filter(|card| !known.contains(card))
             .collect();
         // Sem extras: só o river completa o board (52 − 10 = 42 desfechos).
-        assert_eq!(two_plus_three_outcome_count(deck.len(), 1, 0, 2), Some(42));
+        assert_eq!(deck.len(), 42);
         let mut expected = 0.0;
         for river in &deck {
             let mut full = board.clone();
@@ -2064,8 +1735,8 @@ mod two_plus_three_tests {
     fn pineapple_v5_preflop_equity_is_deterministic_and_adds_up() {
         let hands = [cards("As Ad 7c"), cards("Ks Qs Js"), cards("9h 9c 2d")];
         let refs: Vec<&[Card]> = hands.iter().map(|hand| hand.as_slice()).collect();
-        let first = pineapple_v5_equities(&refs, &[]).unwrap();
-        let again = pineapple_v5_equities(&refs, &[]).unwrap();
+        let first = exact_equities(&refs, &[], EquityRule::PineappleTurn).unwrap();
+        let again = exact_equities(&refs, &[], EquityRule::PineappleTurn).unwrap();
         assert_eq!(first, again);
         assert!((first.iter().sum::<f64>() - 1.0).abs() < 1e-9);
         assert!(first.iter().all(|equity| (0.0..=1.0).contains(equity)));
@@ -2122,33 +1793,135 @@ mod two_plus_three_tests {
         assert!((got - expected / f64::from(total)).abs() < 1e-12);
     }
 
-    /// Amostra reduzida para a rotina da CI (debug); a amostra cheia de
-    /// produção fica nos testes da feature `massive-tests` abaixo.
-    const QUICK_SAMPLES: u64 = 4_000;
+    #[test]
+    fn mirrored_pineapple_hands_split_the_pot_exactly() {
+        // As mesmas mãos com os naipes trocados: a conta exata dá 50% para cada.
+        for rule in [EquityRule::PineappleRiver, EquityRule::PineappleTurn] {
+            let (a, b) = (cards("As Ks 2c"), cards("Ad Kd 2h"));
+            let equities = exact_equities(&[&a, &b], &[], rule).unwrap();
+            assert_eq!(equities, vec![0.5, 0.5], "{rule:?}");
+        }
+    }
 
-    fn quick_equity(hero: &[Card], villain: &[Card], variant: PokerVariant) -> f64 {
-        two_plus_three_equity_for_variant(hero, &[villain], &[], variant, QUICK_SAMPLES).unwrap()
+    /// Referência independente: percorre as mesas com o avaliador oficial.
+    fn reference(hands: &[&[Card]], deck: Vec<Card>, variant: PokerVariant) -> Vec<f64> {
+        let evaluate = match variant {
+            PokerVariant::ShortDeck => crate::deck::evaluate_hand_short_deck,
+            PokerVariant::Omaha => evaluate_hand_omaha,
+            _ => evaluate_hand,
+        };
+        let deck: Vec<Card> = deck
+            .into_iter()
+            .filter(|card| !hands.iter().any(|hand| hand.contains(card)))
+            .collect();
+        let mut sums = vec![0.0; hands.len()];
+        let mut total = 0.0;
+        visit_runouts(&deck, 0, &mut Vec::new(), &mut |board| {
+            let results: Vec<_> = hands.iter().map(|hand| evaluate(hand, board)).collect();
+            let winners: Vec<usize> = (0..results.len())
+                .filter(|i| {
+                    results
+                        .iter()
+                        .all(|other| compare_hands(&results[*i], other) != Ordering::Less)
+                })
+                .collect();
+            for winner in &winners {
+                sums[*winner] += 1.0 / winners.len() as f64;
+            }
+            total += 1.0;
+        });
+        sums.iter().map(|sum| sum / total).collect()
+    }
+
+    /// Mesa cheia deixa poucas cartas no baralho, e a referência lenta cabe na CI.
+    #[test]
+    fn full_table_preflop_equities_match_the_official_evaluators() {
+        let mut rng = rand::rngs::StdRng::seed_from_u64(20_261_230);
+        for (variant, holes, players) in [
+            (PokerVariant::Holdem, 2, 16),
+            (PokerVariant::ShortDeck, 2, 9),
+            (PokerVariant::Omaha, 4, 9),
+        ] {
+            let full = if variant == PokerVariant::ShortDeck {
+                crate::deck::create_short_deck()
+            } else {
+                create_full_deck()
+            };
+            let mut pool = full.clone();
+            pool.shuffle(&mut rng);
+            let hands: Vec<&[Card]> = pool.chunks(holes).take(players).collect();
+            let expected = reference(&hands, full, variant);
+            let got = exact_equities(&hands, &[], EquityRule::for_variant(variant)).unwrap();
+            for (a, b) in got.iter().zip(&expected) {
+                assert!((a - b).abs() < 1e-9, "{variant:?}: {got:?} x {expected:?}");
+            }
+        }
+    }
+
+    /// Pré-flop do Pineapple com descarte no turn, contra a regra pública.
+    #[test]
+    fn full_table_pineapple_preflop_matches_the_public_discard_rule() {
+        let mut rng = rand::rngs::StdRng::seed_from_u64(20_261_231);
+        let mut pool = create_full_deck();
+        pool.shuffle(&mut rng);
+        let hands: Vec<&[Card]> = pool.chunks(3).take(11).collect();
+        let deck: Vec<CardBits> = pool[33..].iter().map(|card| card_bit(*card)).collect();
+        let by_bit = |bit: CardBits| *pool.iter().find(|card| card_bit(**card) == bit).unwrap();
+        let mut shares = PotShares::new(hands.len());
+        visit_board_bits(&deck, 4, 0, &mut |board4| {
+            let mut board: Vec<Card> = deck
+                .iter()
+                .filter(|bit| board4 & **bit != 0)
+                .map(|bit| by_bit(*bit))
+                .collect();
+            let kept: Vec<Vec<Card>> = hands
+                .iter()
+                .map(|hand| {
+                    let spare = crate::deck::pineapple_draw_turn_discard(hand, &board).unwrap();
+                    (0..3).filter(|i| *i != spare).map(|i| hand[i]).collect()
+                })
+                .collect();
+            for river in deck.iter().filter(|bit| board4 & **bit == 0) {
+                board.push(by_bit(*river));
+                let scores: Vec<u32> = kept.iter().map(|h| best_pair_score(h, &board)).collect();
+                shares.add(&scores);
+                board.pop();
+            }
+        });
+        let got = exact_equities(&hands, &[], EquityRule::PineappleTurn).unwrap();
+        assert_eq!(got, shares.equities());
     }
 
     #[test]
-    fn pineapple_draw_preflop_monte_carlo_is_deterministic_and_consistent() {
-        let hero = cards("As Ks 2c");
-        let villain = cards("Ad Kd 2h");
-        let pineapple = PokerVariant::PineappleDraw;
-        let first = quick_equity(&hero, &villain, pineapple);
-        assert_eq!(
-            first,
-            quick_equity(&hero, &villain, pineapple),
-            "mesma mão, mesma estimativa"
-        );
-        // Mãos espelhadas: cada lado perto de 50%, e os dois lados somam ~100%
-        // (margem de três desvios com 4.000 amostras ≈ 2,4 pontos).
-        assert!((first - 0.5).abs() < 0.03, "{first}");
-        assert!((first + quick_equity(&villain, &hero, pineapple) - 1.0).abs() < 0.05);
+    fn short_deck_score_matches_the_official_evaluator() {
+        use crate::deck::evaluate_hand_short_deck;
+        let mut rng = rand::rngs::StdRng::seed_from_u64(3_606);
+        let mut pool = crate::deck::create_short_deck();
+        let mut sample: Vec<Vec<Card>> = Vec::new();
+        for _ in 0..20_000 {
+            pool.shuffle(&mut rng);
+            sample.push(pool[..7].to_vec());
+        }
+        // Trinca com sequência, A-6-7-8-9 e o steel wheel, que o acaso quase não dá.
+        sample.push(cards("As Ah Ad 9c 8d 7h 6s"));
+        sample.push(cards("9s 9h 9d Tc Jd Qh Ks"));
+        sample.push(cards("As 9s 8s 7s 6s Kd Kh"));
+        let score = |hand: &Vec<Card>| bits_score::<true>(card_bits(hand));
+        sample.sort_by_key(score);
+        for pair in sample.windows(2) {
+            assert_eq!(
+                score(&pair[0]).cmp(&score(&pair[1])),
+                compare_hands(
+                    &evaluate_hand_short_deck(&pair[0], &[]),
+                    &evaluate_hand_short_deck(&pair[1], &[]),
+                ),
+                "{pair:?}"
+            );
+        }
     }
 
     /// Uma passada para todos dá, bit a bit, a equity do cálculo individual de
-    /// cada jogador, em qualquer ordem (Monte Carlo pré-flop e enumeração exata).
+    /// cada jogador, em qualquer ordem.
     #[test]
     fn one_pass_equities_match_each_individual_calculation() {
         let cases = [
@@ -2171,8 +1944,7 @@ mod two_plus_three_tests {
                 cards(board)
             };
             let refs: Vec<&[Card]> = hands.iter().map(|h| h.as_slice()).collect();
-            let all =
-                two_plus_three_equities_for_variant(&refs, &board, variant, QUICK_SAMPLES).unwrap();
+            let all = exact_equities(&refs, &board, EquityRule::for_variant(variant)).unwrap();
             assert!(
                 (all.iter().sum::<f64>() - 1.0).abs() < 1e-9,
                 "{variant:?}: {all:?}"
@@ -2186,14 +1958,9 @@ mod two_plus_three_tests {
                     .filter(|(other, _)| *other != index)
                     .map(|(_, hand)| *hand)
                     .collect();
-                let alone = two_plus_three_equity_for_variant(
-                    hero,
-                    &villains,
-                    &board,
-                    variant,
-                    QUICK_SAMPLES,
-                )
-                .unwrap();
+                let alone =
+                    get_multiway_win_probability_for_variant(hero, &villains, &board, variant)
+                        .unwrap();
                 assert_eq!(alone, all[index], "{variant:?} jogador {index}");
             }
         }
@@ -2237,34 +2004,14 @@ mod two_plus_three_tests {
     fn omaha_preflop_favourite_is_clear() {
         // AAKK de dois naipes contra mão baixa: favorito, mas longe do Hold’em
         // (no Omaha as equities pré-flop são bem mais próximas).
-        let equity = quick_equity(
+        let equity = get_multiway_win_probability_for_variant(
             &cards("As Ah Ks Kh"),
-            &cards("7c 2d 8s 3c"),
+            &[&cards("7c 2d 8s 3c")],
+            &[],
             PokerVariant::Omaha,
-        );
+        )
+        .unwrap();
         assert!(equity > 0.6 && equity < 0.8, "{equity}");
-    }
-
-    /// Amostra cheia (120.000), igual à liquidação. Lento em debug.
-    #[test]
-    #[cfg_attr(
-        not(feature = "massive-tests"),
-        ignore = "Monte Carlo pré-flop com amostra cheia; habilite a feature massive-tests"
-    )]
-    fn full_sample_preflop_equity_matches_quick_estimate() {
-        for (hero, villain, variant) in [
-            ("As Ah Ks Kh", "7c 2d 8s 3c", PokerVariant::Omaha),
-            ("As Ks 2c", "Ad Kd 2h", PokerVariant::PineappleDraw),
-        ] {
-            let (hero, villain) = (cards(hero), cards(villain));
-            let full =
-                get_multiway_win_probability_for_variant(&hero, &[&villain], &[], variant).unwrap();
-            let quick = quick_equity(&hero, &villain, variant);
-            assert!((full - quick).abs() < 0.03, "{variant:?}: {full} x {quick}");
-            if variant == PokerVariant::PineappleDraw {
-                assert!((full - 0.5).abs() < 0.01, "{full}");
-            }
-        }
     }
 
     #[test]

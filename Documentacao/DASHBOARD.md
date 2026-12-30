@@ -501,9 +501,9 @@ Demo: [zerotiltpoker.net](https://zerotiltpoker.net) — staging, **sem** certif
   [Conferência](QUALITY.md#remoção-da-exceção-npm--06102026).
 - [ ] Expandir a grade atual conforme as 15 etapas do [currículo](CURSO_ESTRATEGIA_POKER.md),
   incluindo aplicações cash/MTT/ICM e análise avançada com modelos declarados.
-- [ ] ~~Validar a nota do quiz de aula no servidor~~ (feito em 25/11,
-  etapa 4 do plano de 24/11) e a política de erro amostral nas fronteiras do Loss Deflator (Hold’em:
-  500.000 boards; Omaha 4 e Pineapple: 120.000 amostras, margem ≈ 0,43 p.p. no pior caso).
+- [x] Validar a nota do quiz de aula no servidor (feito em 25/11, etapa 4 do plano de 24/11).
+- [x] Erro amostral nas fronteiras do Loss Deflator: resolvido em 30/12 com a equity exata.
+  [Registro](DEVELOPMENT_LOG.md#2026-12-30--loss-deflator-exato-em-todas-as-modalidades).
 
 ---
 
