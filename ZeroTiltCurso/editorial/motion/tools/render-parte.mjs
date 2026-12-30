@@ -35,7 +35,7 @@ if (total === 0) {
   let ok = false;
   for (let attempt = 1; attempt <= 2 && !ok; attempt++) {
     const start = Date.now();
-    ok = spawnSync(process.execPath, args, { stdio: "inherit" }).status === 0;
+    ok = spawnSync(process.execPath, args, { stdio: "inherit", env: { ...process.env, REMOTION_SEM_SOM: "1" } }).status === 0;
     const seconds = (Date.now() - start) / 1000;
     console.log(`Tentativa ${attempt}: quadros ${from}-${to}, ${seconds.toFixed(0)} s, ${((to - from + 1) / seconds).toFixed(2)} quadros/s, ${ok ? "ok" : "falhou"}`);
   }
