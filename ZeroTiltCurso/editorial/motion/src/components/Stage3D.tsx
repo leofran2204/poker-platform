@@ -28,6 +28,9 @@ export type ChipEntry = { center: HTMLElement | null; size: number; amount?: num
 /** `tableNow`: a mesa deste quadro, marcada durante o desenho (a `Table` vem antes das cartas na cena). */
 type Registry = { cards: Set<CardEntry>; chips: Set<ChipEntry>; table: TableRect | null; tableNow: TableRect | null };
 
+/** Só o som (nuvem.py): a cena roda, porque os efeitos sonoros ficam nela, mas a mesa 3D não é desenhada. */
+const AUDIO_ONLY = process.env.REMOTION_SO_SOM === "1";
+
 const StageContext = createContext<Registry | null>(null);
 export const useStage = () => useContext(StageContext);
 /** Só há mesa 3D quando a cena desenhou uma `Table` antes: sem ela, a carta e a ficha ficam em HTML. */
@@ -101,7 +104,7 @@ export const Stage3D: React.FC<{ children: React.ReactNode }> = ({ children }) =
   // Os efeitos dos filhos rodam antes deste: quando ele roda, a mesa e as cartas já se registraram.
   useLayoutEffect(() => {
     if (!stage.current) {
-      if (!registry.table || !canvas.current) {
+      if (AUDIO_ONLY || !registry.table || !canvas.current) {
         release();
         return;
       }

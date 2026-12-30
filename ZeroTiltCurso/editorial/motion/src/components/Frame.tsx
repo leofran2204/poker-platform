@@ -1,5 +1,6 @@
 import React from "react";
-import { AbsoluteFill, Audio, Img, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Img, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { Som } from "./Som";
 import logoStacked from "../../../../../Frontend-Web/public/brand/logomarca-empilhada.svg";
 import logoWide from "../../../../../Frontend-Web/public/brand/logomarca.svg";
 import { ramp } from "../lib/anim";
@@ -95,6 +96,6 @@ export const Sfx: React.FC<{ at: number; name: "deal" | "flip" | "chips" | "chip
   volume = 0.45,
 }) => (
   <Sequence from={Math.max(0, Math.round(at))} durationInFrames={90} layout="none">
-    <Audio src={staticFile(`sfx/${name}.wav`)} volume={volume} />
+    <Som src={staticFile(`sfx/${name}.wav`)} volume={volume} />
   </Sequence>
 );

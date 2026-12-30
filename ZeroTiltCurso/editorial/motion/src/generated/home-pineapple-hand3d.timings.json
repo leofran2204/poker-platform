@@ -1,0 +1,890 @@
+{
+ "voice": "pt-BR-MacerioMultilingualNeural",
+ "rate": "-3%",
+ "engine": "azure",
+ "scenes": [
+  {
+   "id": "h01",
+   "audio": "narration/home-pineapple-hand3d/h01-c7de89a265783335.wav",
+   "durationMs": 7404,
+   "words": [
+    {
+     "text": "Três",
+     "startMs": 50,
+     "endMs": 385
+    },
+    {
+     "text": "cartas",
+     "startMs": 385,
+     "endMs": 888
+    },
+    {
+     "text": "para",
+     "startMs": 888,
+     "endMs": 1107
+    },
+    {
+     "text": "cada",
+     "startMs": 1107,
+     "endMs": 1390
+    },
+    {
+     "text": "jogador",
+     "startMs": 1390,
+     "endMs": 1931
+    },
+    {
+     "text": "e",
+     "startMs": 2421,
+     "endMs": 2511
+    },
+    {
+     "text": "todos",
+     "startMs": 2511,
+     "endMs": 2898
+    },
+    {
+     "text": "pagam",
+     "startMs": 2898,
+     "endMs": 3310
+    },
+    {
+     "text": "para",
+     "startMs": 3310,
+     "endMs": 3504
+    },
+    {
+     "text": "ver",
+     "startMs": 3504,
+     "endMs": 3671
+    },
+    {
+     "text": "o",
+     "startMs": 3671,
+     "endMs": 3710
+    },
+    {
+     "text": "flop",
+     "startMs": 3710,
+     "endMs": 4174
+    },
+    {
+     "text": "Ana",
+     "startMs": 4522,
+     "endMs": 4831
+    },
+    {
+     "text": "é",
+     "startMs": 4831,
+     "endMs": 4870
+    },
+    {
+     "text": "você",
+     "startMs": 4870,
+     "endMs": 5372
+    },
+    {
+     "text": "só",
+     "startMs": 5707,
+     "endMs": 5939
+    },
+    {
+     "text": "as",
+     "startMs": 5939,
+     "endMs": 6042
+    },
+    {
+     "text": "suas",
+     "startMs": 6042,
+     "endMs": 6261
+    },
+    {
+     "text": "aparecem",
+     "startMs": 6261,
+     "endMs": 7099
+    }
+   ]
+  },
+  {
+   "id": "h02",
+   "audio": "narration/home-pineapple-hand3d/h02-fb20c7209f2b3e18.wav",
+   "durationMs": 7200,
+   "words": [
+    {
+     "text": "Agora",
+     "startMs": 50,
+     "endMs": 501
+    },
+    {
+     "text": "abre",
+     "startMs": 501,
+     "endMs": 630
+    },
+    {
+     "text": "o",
+     "startMs": 630,
+     "endMs": 656
+    },
+    {
+     "text": "flop",
+     "startMs": 656,
+     "endMs": 1042
+    },
+    {
+     "text": "e",
+     "startMs": 1352,
+     "endMs": 1403
+    },
+    {
+     "text": "primeiro",
+     "startMs": 1403,
+     "endMs": 1828
+    },
+    {
+     "text": "vem",
+     "startMs": 1828,
+     "endMs": 2009
+    },
+    {
+     "text": "a",
+     "startMs": 2009,
+     "endMs": 2047
+    },
+    {
+     "text": "rodada",
+     "startMs": 2047,
+     "endMs": 2460
+    },
+    {
+     "text": "de",
+     "startMs": 2460,
+     "endMs": 2589
+    },
+    {
+     "text": "troca",
+     "startMs": 2589,
+     "endMs": 3078
+    },
+    {
+     "text": "cada",
+     "startMs": 3401,
+     "endMs": 3684
+    },
+    {
+     "text": "um",
+     "startMs": 3684,
+     "endMs": 3916
+    },
+    {
+     "text": "na",
+     "startMs": 4161,
+     "endMs": 4251
+    },
+    {
+     "text": "sua",
+     "startMs": 4251,
+     "endMs": 4496
+    },
+    {
+     "text": "vez",
+     "startMs": 4496,
+     "endMs": 4908
+    },
+    {
+     "text": "mantém",
+     "startMs": 5218,
+     "endMs": 5553
+    },
+    {
+     "text": "as",
+     "startMs": 5553,
+     "endMs": 5694
+    },
+    {
+     "text": "três",
+     "startMs": 5694,
+     "endMs": 5926
+    },
+    {
+     "text": "ou",
+     "startMs": 5926,
+     "endMs": 6132
+    },
+    {
+     "text": "troca",
+     "startMs": 6132,
+     "endMs": 6493
+    },
+    {
+     "text": "uma",
+     "startMs": 6493,
+     "endMs": 6893
+    }
+   ]
+  },
+  {
+   "id": "h03",
+   "audio": "narration/home-pineapple-hand3d/h03-5a03f00843f94c90.wav",
+   "durationMs": 7760,
+   "words": [
+    {
+     "text": "Rodada",
+     "startMs": 50,
+     "endMs": 578
+    },
+    {
+     "text": "de",
+     "startMs": 578,
+     "endMs": 707
+    },
+    {
+     "text": "troca",
+     "startMs": 707,
+     "endMs": 1210
+    },
+    {
+     "text": "Ana",
+     "startMs": 1584,
+     "endMs": 1854
+    },
+    {
+     "text": "troca",
+     "startMs": 1854,
+     "endMs": 2176
+    },
+    {
+     "text": "o",
+     "startMs": 2176,
+     "endMs": 2215
+    },
+    {
+     "text": "sete",
+     "startMs": 2215,
+     "endMs": 2718
+    },
+    {
+     "text": "e",
+     "startMs": 2718,
+     "endMs": 2756
+    },
+    {
+     "text": "recebe",
+     "startMs": 2756,
+     "endMs": 3272
+    },
+    {
+     "text": "outro",
+     "startMs": 3272,
+     "endMs": 3645
+    },
+    {
+     "text": "Ás",
+     "startMs": 3645,
+     "endMs": 4096
+    },
+    {
+     "text": "Beto",
+     "startMs": 4444,
+     "endMs": 4921
+    },
+    {
+     "text": "e",
+     "startMs": 4921,
+     "endMs": 4986
+    },
+    {
+     "text": "Caio",
+     "startMs": 4986,
+     "endMs": 5411
+    },
+    {
+     "text": "trocam",
+     "startMs": 5411,
+     "endMs": 5849
+    },
+    {
+     "text": "uma",
+     "startMs": 5849,
+     "endMs": 6132
+    },
+    {
+     "text": "Duda",
+     "startMs": 6609,
+     "endMs": 6906
+    },
+    {
+     "text": "mantém",
+     "startMs": 6906,
+     "endMs": 7460
+    }
+   ]
+  },
+  {
+   "id": "h04",
+   "audio": "narration/home-pineapple-hand3d/h04-5f10a13d5496a4ae.wav",
+   "durationMs": 7357,
+   "words": [
+    {
+     "text": "Todos",
+     "startMs": 50,
+     "endMs": 449
+    },
+    {
+     "text": "decidiram",
+     "startMs": 449,
+     "endMs": 1197
+    },
+    {
+     "text": "agora",
+     "startMs": 1532,
+     "endMs": 1970
+    },
+    {
+     "text": "as",
+     "startMs": 1970,
+     "endMs": 1996
+    },
+    {
+     "text": "apostas",
+     "startMs": 1996,
+     "endMs": 2937
+    },
+    {
+     "text": "Ana",
+     "startMs": 3285,
+     "endMs": 3568
+    },
+    {
+     "text": "aposta",
+     "startMs": 3568,
+     "endMs": 4161
+    },
+    {
+     "text": "Beto",
+     "startMs": 4444,
+     "endMs": 4857
+    },
+    {
+     "text": "e",
+     "startMs": 4857,
+     "endMs": 4921
+    },
+    {
+     "text": "Caio",
+     "startMs": 4921,
+     "endMs": 5205
+    },
+    {
+     "text": "pagam",
+     "startMs": 5205,
+     "endMs": 5707
+    },
+    {
+     "text": "Duda",
+     "startMs": 6029,
+     "endMs": 6339
+    },
+    {
+     "text": "desiste",
+     "startMs": 6339,
+     "endMs": 7047
+    }
+   ]
+  },
+  {
+   "id": "h05",
+   "audio": "narration/home-pineapple-hand3d/h05-31ceb1d2a8390692.wav",
+   "durationMs": 9242,
+   "words": [
+    {
+     "text": "No",
+     "startMs": 50,
+     "endMs": 243
+    },
+    {
+     "text": "turn",
+     "startMs": 243,
+     "endMs": 669
+    },
+    {
+     "text": "de",
+     "startMs": 901,
+     "endMs": 1016
+    },
+    {
+     "text": "novo",
+     "startMs": 1016,
+     "endMs": 1364
+    },
+    {
+     "text": "a",
+     "startMs": 1364,
+     "endMs": 1390
+    },
+    {
+     "text": "rodada",
+     "startMs": 1390,
+     "endMs": 1803
+    },
+    {
+     "text": "de",
+     "startMs": 1803,
+     "endMs": 1931
+    },
+    {
+     "text": "troca",
+     "startMs": 1931,
+     "endMs": 2421
+    },
+    {
+     "text": "Ana",
+     "startMs": 2834,
+     "endMs": 3117
+    },
+    {
+     "text": "ia",
+     "startMs": 3117,
+     "endMs": 3285
+    },
+    {
+     "text": "descartar",
+     "startMs": 3285,
+     "endMs": 3774
+    },
+    {
+     "text": "o",
+     "startMs": 3774,
+     "endMs": 3826
+    },
+    {
+     "text": "rei",
+     "startMs": 3826,
+     "endMs": 4135
+    },
+    {
+     "text": "então",
+     "startMs": 4470,
+     "endMs": 4805
+    },
+    {
+     "text": "troca",
+     "startMs": 4805,
+     "endMs": 5127
+    },
+    {
+     "text": "o",
+     "startMs": 5127,
+     "endMs": 5166
+    },
+    {
+     "text": "rei",
+     "startMs": 5166,
+     "endMs": 5372
+    },
+    {
+     "text": "antes",
+     "startMs": 5372,
+     "endMs": 6016
+    },
+    {
+     "text": "Beto",
+     "startMs": 6364,
+     "endMs": 6803
+    },
+    {
+     "text": "mantém",
+     "startMs": 6803,
+     "endMs": 7344
+    },
+    {
+     "text": "Caio",
+     "startMs": 7679,
+     "endMs": 8027
+    },
+    {
+     "text": "troca",
+     "startMs": 8027,
+     "endMs": 8401
+    },
+    {
+     "text": "a",
+     "startMs": 8401,
+     "endMs": 8439
+    },
+    {
+     "text": "dama",
+     "startMs": 8439,
+     "endMs": 8942
+    }
+   ]
+  },
+  {
+   "id": "h06",
+   "audio": "narration/home-pineapple-hand3d/h06-2595b8b57ccb5e44.wav",
+   "durationMs": 7850,
+   "words": [
+    {
+     "text": "Rodada",
+     "startMs": 50,
+     "endMs": 604
+    },
+    {
+     "text": "de",
+     "startMs": 604,
+     "endMs": 707
+    },
+    {
+     "text": "descarte",
+     "startMs": 707,
+     "endMs": 1171
+    },
+    {
+     "text": "aberto",
+     "startMs": 1171,
+     "endMs": 1725
+    },
+    {
+     "text": "um",
+     "startMs": 1983,
+     "endMs": 2073
+    },
+    {
+     "text": "por",
+     "startMs": 2073,
+     "endMs": 2215
+    },
+    {
+     "text": "vez",
+     "startMs": 2215,
+     "endMs": 2653
+    },
+    {
+     "text": "Ana",
+     "startMs": 3001,
+     "endMs": 3220
+    },
+    {
+     "text": "descarta",
+     "startMs": 3220,
+     "endMs": 3697
+    },
+    {
+     "text": "o",
+     "startMs": 3697,
+     "endMs": 3736
+    },
+    {
+     "text": "dois",
+     "startMs": 3736,
+     "endMs": 4187
+    },
+    {
+     "text": "Beto",
+     "startMs": 4483,
+     "endMs": 4792
+    },
+    {
+     "text": "o",
+     "startMs": 4792,
+     "endMs": 4844
+    },
+    {
+     "text": "três",
+     "startMs": 4844,
+     "endMs": 5140
+    },
+    {
+     "text": "e",
+     "startMs": 5140,
+     "endMs": 5308
+    },
+    {
+     "text": "Caio",
+     "startMs": 5308,
+     "endMs": 5578
+    },
+    {
+     "text": "o",
+     "startMs": 5578,
+     "endMs": 5617
+    },
+    {
+     "text": "quatro",
+     "startMs": 5617,
+     "endMs": 6158
+    },
+    {
+     "text": "Todos",
+     "startMs": 6506,
+     "endMs": 7022
+    },
+    {
+     "text": "veem",
+     "startMs": 7022,
+     "endMs": 7550
+    }
+   ]
+  },
+  {
+   "id": "h07",
+   "audio": "narration/home-pineapple-hand3d/h07-8969113670c303d0.wav",
+   "durationMs": 6305,
+   "words": [
+    {
+     "text": "Só",
+     "startMs": 50,
+     "endMs": 308
+    },
+    {
+     "text": "então",
+     "startMs": 308,
+     "endMs": 604
+    },
+    {
+     "text": "as",
+     "startMs": 604,
+     "endMs": 630
+    },
+    {
+     "text": "apostas",
+     "startMs": 630,
+     "endMs": 1429
+    },
+    {
+     "text": "Ana",
+     "startMs": 1764,
+     "endMs": 2009
+    },
+    {
+     "text": "e",
+     "startMs": 2009,
+     "endMs": 2047
+    },
+    {
+     "text": "Beto",
+     "startMs": 2047,
+     "endMs": 2382
+    },
+    {
+     "text": "dão",
+     "startMs": 2382,
+     "endMs": 2563
+    },
+    {
+     "text": "check",
+     "startMs": 2563,
+     "endMs": 2962
+    },
+    {
+     "text": "Caio",
+     "startMs": 3259,
+     "endMs": 3504
+    },
+    {
+     "text": "aposta",
+     "startMs": 3504,
+     "endMs": 4083
+    },
+    {
+     "text": "Ana",
+     "startMs": 4367,
+     "endMs": 4573
+    },
+    {
+     "text": "paga",
+     "startMs": 4573,
+     "endMs": 4960
+    },
+    {
+     "text": "e",
+     "startMs": 4960,
+     "endMs": 4998
+    },
+    {
+     "text": "Beto",
+     "startMs": 4998,
+     "endMs": 5333
+    },
+    {
+     "text": "desiste",
+     "startMs": 5334,
+     "endMs": 6004
+    }
+   ]
+  },
+  {
+   "id": "h08",
+   "audio": "narration/home-pineapple-hand3d/h08-79ffee2bfaf6c596.wav",
+   "durationMs": 6231,
+   "words": [
+    {
+     "text": "River",
+     "startMs": 50,
+     "endMs": 591
+    },
+    {
+     "text": "como",
+     "startMs": 836,
+     "endMs": 1029
+    },
+    {
+     "text": "no",
+     "startMs": 1029,
+     "endMs": 1120
+    },
+    {
+     "text": "Hold'em",
+     "startMs": 1120,
+     "endMs": 1635
+    },
+    {
+     "text": "sem",
+     "startMs": 1944,
+     "endMs": 2228
+    },
+    {
+     "text": "troca",
+     "startMs": 2228,
+     "endMs": 2653
+    },
+    {
+     "text": "e",
+     "startMs": 2653,
+     "endMs": 2705
+    },
+    {
+     "text": "sem",
+     "startMs": 2705,
+     "endMs": 2949
+    },
+    {
+     "text": "descarte",
+     "startMs": 2949,
+     "endMs": 3723
+    },
+    {
+     "text": "Ana",
+     "startMs": 4071,
+     "endMs": 4406
+    },
+    {
+     "text": "aposta",
+     "startMs": 4406,
+     "endMs": 4973
+    },
+    {
+     "text": "e",
+     "startMs": 4973,
+     "endMs": 5050
+    },
+    {
+     "text": "Caio",
+     "startMs": 5050,
+     "endMs": 5385
+    },
+    {
+     "text": "paga",
+     "startMs": 5385,
+     "endMs": 5926
+    }
+   ]
+  },
+  {
+   "id": "h09",
+   "audio": "narration/home-pineapple-hand3d/h09-10913956b4100433.wav",
+   "durationMs": 6556,
+   "words": [
+    {
+     "text": "Showdown",
+     "startMs": 50,
+     "endMs": 785
+    },
+    {
+     "text": "o",
+     "startMs": 1081,
+     "endMs": 1145
+    },
+    {
+     "text": "full",
+     "startMs": 1145,
+     "endMs": 1403
+    },
+    {
+     "text": "house",
+     "startMs": 1403,
+     "endMs": 1635
+    },
+    {
+     "text": "de",
+     "startMs": 1635,
+     "endMs": 1764
+    },
+    {
+     "text": "Ases",
+     "startMs": 1764,
+     "endMs": 2176
+    },
+    {
+     "text": "com",
+     "startMs": 2176,
+     "endMs": 2370
+    },
+    {
+     "text": "seis",
+     "startMs": 2370,
+     "endMs": 2730
+    },
+    {
+     "text": "vence",
+     "startMs": 2730,
+     "endMs": 3065
+    },
+    {
+     "text": "a",
+     "startMs": 3065,
+     "endMs": 3091
+    },
+    {
+     "text": "sequência",
+     "startMs": 3091,
+     "endMs": 3607
+    },
+    {
+     "text": "de",
+     "startMs": 3607,
+     "endMs": 3710
+    },
+    {
+     "text": "Caio",
+     "startMs": 3710,
+     "endMs": 4199
+    },
+    {
+     "text": "O",
+     "startMs": 4547,
+     "endMs": 4715
+    },
+    {
+     "text": "pote",
+     "startMs": 4715,
+     "endMs": 5205
+    },
+    {
+     "text": "vai",
+     "startMs": 5205,
+     "endMs": 5527
+    },
+    {
+     "text": "para",
+     "startMs": 5527,
+     "endMs": 5785
+    },
+    {
+     "text": "Ana",
+     "startMs": 5785,
+     "endMs": 6248
+    }
+   ]
+  }
+ ]
+}

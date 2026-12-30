@@ -1,0 +1,2549 @@
+{
+ "voice": "pt-BR-MacerioMultilingualNeural",
+ "rate": "-3%",
+ "engine": "azure",
+ "scenes": [
+  {
+   "id": "m0l6-01",
+   "audio": "narration/academy-m0l6/m0l6-01-fa0d6e8297397cce.wav",
+   "durationMs": 13500,
+   "words": [
+    {
+     "text": "Esta",
+     "startMs": 50,
+     "endMs": 475
+    },
+    {
+     "text": "é",
+     "startMs": 475,
+     "endMs": 669
+    },
+    {
+     "text": "a",
+     "startMs": 669,
+     "endMs": 759
+    },
+    {
+     "text": "Zero",
+     "startMs": 759,
+     "endMs": 1197
+    },
+    {
+     "text": "Tilt",
+     "startMs": 1197,
+     "endMs": 1506
+    },
+    {
+     "text": "Academy",
+     "startMs": 1506,
+     "endMs": 2215
+    },
+    {
+     "text": "Na",
+     "startMs": 2563,
+     "endMs": 2743
+    },
+    {
+     "text": "aula",
+     "startMs": 2743,
+     "endMs": 3001
+    },
+    {
+     "text": "seis",
+     "startMs": 3001,
+     "endMs": 3349
+    },
+    {
+     "text": "do",
+     "startMs": 3349,
+     "endMs": 3452
+    },
+    {
+     "text": "módulo",
+     "startMs": 3452,
+     "endMs": 3852
+    },
+    {
+     "text": "zero",
+     "startMs": 3852,
+     "endMs": 4264
+    },
+    {
+     "text": "vamos",
+     "startMs": 4625,
+     "endMs": 4895
+    },
+    {
+     "text": "conhecer",
+     "startMs": 4895,
+     "endMs": 5359
+    },
+    {
+     "text": "o",
+     "startMs": 5359,
+     "endMs": 5437
+    },
+    {
+     "text": "ambiente",
+     "startMs": 5437,
+     "endMs": 5926
+    },
+    {
+     "text": "da",
+     "startMs": 5926,
+     "endMs": 6029
+    },
+    {
+     "text": "plataforma",
+     "startMs": 6029,
+     "endMs": 6751
+    },
+    {
+     "text": "e",
+     "startMs": 6751,
+     "endMs": 6803
+    },
+    {
+     "text": "da",
+     "startMs": 6803,
+     "endMs": 6931
+    },
+    {
+     "text": "Academy",
+     "startMs": 6931,
+     "endMs": 7614
+    },
+    {
+     "text": "O",
+     "startMs": 7962,
+     "endMs": 8091
+    },
+    {
+     "text": "objetivo",
+     "startMs": 8091,
+     "endMs": 8748
+    },
+    {
+     "text": "é",
+     "startMs": 8748,
+     "endMs": 8774
+    },
+    {
+     "text": "saber",
+     "startMs": 8774,
+     "endMs": 9161
+    },
+    {
+     "text": "onde",
+     "startMs": 9161,
+     "endMs": 9341
+    },
+    {
+     "text": "praticar",
+     "startMs": 9341,
+     "endMs": 9921
+    },
+    {
+     "text": "com",
+     "startMs": 10308,
+     "endMs": 10449
+    },
+    {
+     "text": "que",
+     "startMs": 10449,
+     "endMs": 10578
+    },
+    {
+     "text": "fichas",
+     "startMs": 10578,
+     "endMs": 11029
+    },
+    {
+     "text": "e",
+     "startMs": 11029,
+     "endMs": 11184
+    },
+    {
+     "text": "como",
+     "startMs": 11184,
+     "endMs": 11403
+    },
+    {
+     "text": "guardar",
+     "startMs": 11403,
+     "endMs": 11828
+    },
+    {
+     "text": "o",
+     "startMs": 11828,
+     "endMs": 11867
+    },
+    {
+     "text": "seu",
+     "startMs": 11867,
+     "endMs": 12035
+    },
+    {
+     "text": "processo",
+     "startMs": 12035,
+     "endMs": 12563
+    },
+    {
+     "text": "de",
+     "startMs": 12563,
+     "endMs": 12640
+    },
+    {
+     "text": "estudo",
+     "startMs": 12640,
+     "endMs": 13194
+    }
+   ]
+  },
+  {
+   "id": "m0l6-02",
+   "audio": "narration/academy-m0l6/m0l6-02-8f210b68ad73acd0.wav",
+   "durationMs": 17120,
+   "words": [
+    {
+     "text": "A",
+     "startMs": 50,
+     "endMs": 205
+    },
+    {
+     "text": "Academy",
+     "startMs": 205,
+     "endMs": 707
+    },
+    {
+     "text": "combina",
+     "startMs": 707,
+     "endMs": 1132
+    },
+    {
+     "text": "vídeo",
+     "startMs": 1132,
+     "endMs": 1596
+    },
+    {
+     "text": "leitura",
+     "startMs": 1931,
+     "endMs": 2576
+    },
+    {
+     "text": "exercícios",
+     "startMs": 2924,
+     "endMs": 3607
+    },
+    {
+     "text": "e",
+     "startMs": 3607,
+     "endMs": 3736
+    },
+    {
+     "text": "mesas",
+     "startMs": 3736,
+     "endMs": 4135
+    },
+    {
+     "text": "de",
+     "startMs": 4135,
+     "endMs": 4212
+    },
+    {
+     "text": "estudo",
+     "startMs": 4212,
+     "endMs": 4779
+    },
+    {
+     "text": "Comece",
+     "startMs": 5127,
+     "endMs": 5656
+    },
+    {
+     "text": "pelas",
+     "startMs": 5656,
+     "endMs": 5926
+    },
+    {
+     "text": "regras",
+     "startMs": 5926,
+     "endMs": 6274
+    },
+    {
+     "text": "comuns",
+     "startMs": 6274,
+     "endMs": 6687
+    },
+    {
+     "text": "e",
+     "startMs": 6687,
+     "endMs": 6867
+    },
+    {
+     "text": "depois",
+     "startMs": 6867,
+     "endMs": 7228
+    },
+    {
+     "text": "escolha",
+     "startMs": 7228,
+     "endMs": 7756
+    },
+    {
+     "text": "a",
+     "startMs": 7756,
+     "endMs": 7769
+    },
+    {
+     "text": "modalidade",
+     "startMs": 7769,
+     "endMs": 8671
+    },
+    {
+     "text": "O",
+     "startMs": 9019,
+     "endMs": 9135
+    },
+    {
+     "text": "lobby",
+     "startMs": 9135,
+     "endMs": 9457
+    },
+    {
+     "text": "identifica",
+     "startMs": 9457,
+     "endMs": 10063
+    },
+    {
+     "text": "separadamente",
+     "startMs": 10063,
+     "endMs": 10849
+    },
+    {
+     "text": "as",
+     "startMs": 10849,
+     "endMs": 10952
+    },
+    {
+     "text": "mesas",
+     "startMs": 10952,
+     "endMs": 11300
+    },
+    {
+     "text": "de",
+     "startMs": 11300,
+     "endMs": 11390
+    },
+    {
+     "text": "Play",
+     "startMs": 11390,
+     "endMs": 11571
+    },
+    {
+     "text": "Money",
+     "startMs": 11571,
+     "endMs": 11970
+    },
+    {
+     "text": "e",
+     "startMs": 11970,
+     "endMs": 12060
+    },
+    {
+     "text": "as",
+     "startMs": 12060,
+     "endMs": 12151
+    },
+    {
+     "text": "de",
+     "startMs": 12151,
+     "endMs": 12241
+    },
+    {
+     "text": "Jogo",
+     "startMs": 12241,
+     "endMs": 12563
+    },
+    {
+     "text": "Real",
+     "startMs": 12563,
+     "endMs": 12988
+    },
+    {
+     "text": "e",
+     "startMs": 13401,
+     "endMs": 13465
+    },
+    {
+     "text": "nenhuma",
+     "startMs": 13465,
+     "endMs": 13839
+    },
+    {
+     "text": "delas",
+     "startMs": 13839,
+     "endMs": 14187
+    },
+    {
+     "text": "se",
+     "startMs": 14187,
+     "endMs": 14264
+    },
+    {
+     "text": "mistura",
+     "startMs": 14264,
+     "endMs": 14663
+    },
+    {
+     "text": "com",
+     "startMs": 14663,
+     "endMs": 14779
+    },
+    {
+     "text": "as",
+     "startMs": 14779,
+     "endMs": 14895
+    },
+    {
+     "text": "fichas",
+     "startMs": 14895,
+     "endMs": 15269
+    },
+    {
+     "text": "sem",
+     "startMs": 15269,
+     "endMs": 15449
+    },
+    {
+     "text": "valor",
+     "startMs": 15449,
+     "endMs": 15797
+    },
+    {
+     "text": "dos",
+     "startMs": 15797,
+     "endMs": 15939
+    },
+    {
+     "text": "simuladores",
+     "startMs": 15939,
+     "endMs": 16815
+    }
+   ]
+  },
+  {
+   "id": "m0l6-03",
+   "audio": "narration/academy-m0l6/m0l6-03-90883790d574ffaa.wav",
+   "durationMs": 14816,
+   "words": [
+    {
+     "text": "No",
+     "startMs": 50,
+     "endMs": 218
+    },
+    {
+     "text": "cadastro",
+     "startMs": 218,
+     "endMs": 888
+    },
+    {
+     "text": "informe",
+     "startMs": 1210,
+     "endMs": 1622
+    },
+    {
+     "text": "o",
+     "startMs": 1622,
+     "endMs": 1687
+    },
+    {
+     "text": "código",
+     "startMs": 1687,
+     "endMs": 2112
+    },
+    {
+     "text": "de",
+     "startMs": 2112,
+     "endMs": 2189
+    },
+    {
+     "text": "convite",
+     "startMs": 2189,
+     "endMs": 2679
+    },
+    {
+     "text": "exigido",
+     "startMs": 2679,
+     "endMs": 3169
+    },
+    {
+     "text": "pela",
+     "startMs": 3169,
+     "endMs": 3362
+    },
+    {
+     "text": "plataforma",
+     "startMs": 3362,
+     "endMs": 4071
+    },
+    {
+     "text": "e",
+     "startMs": 4071,
+     "endMs": 4135
+    },
+    {
+     "text": "conclua",
+     "startMs": 4135,
+     "endMs": 4638
+    },
+    {
+     "text": "a",
+     "startMs": 4638,
+     "endMs": 4676
+    },
+    {
+     "text": "verificação",
+     "startMs": 4676,
+     "endMs": 5385
+    },
+    {
+     "text": "de",
+     "startMs": 5385,
+     "endMs": 5475
+    },
+    {
+     "text": "e-mail",
+     "startMs": 5475,
+     "endMs": 5965
+    },
+    {
+     "text": "Na",
+     "startMs": 6313,
+     "endMs": 6532
+    },
+    {
+     "text": "Academy",
+     "startMs": 6532,
+     "endMs": 7189
+    },
+    {
+     "text": "a",
+     "startMs": 7653,
+     "endMs": 7730
+    },
+    {
+     "text": "conta",
+     "startMs": 7730,
+     "endMs": 8130
+    },
+    {
+     "text": "registra",
+     "startMs": 8130,
+     "endMs": 8710
+    },
+    {
+     "text": "o",
+     "startMs": 8710,
+     "endMs": 8748
+    },
+    {
+     "text": "progresso",
+     "startMs": 8748,
+     "endMs": 9277
+    },
+    {
+     "text": "das",
+     "startMs": 9277,
+     "endMs": 9406
+    },
+    {
+     "text": "aulas",
+     "startMs": 9406,
+     "endMs": 10166
+    },
+    {
+     "text": "E",
+     "startMs": 10514,
+     "endMs": 10681
+    },
+    {
+     "text": "as",
+     "startMs": 10681,
+     "endMs": 10849
+    },
+    {
+     "text": "mesas",
+     "startMs": 10849,
+     "endMs": 11236
+    },
+    {
+     "text": "de",
+     "startMs": 11236,
+     "endMs": 11313
+    },
+    {
+     "text": "estudo",
+     "startMs": 11313,
+     "endMs": 11777
+    },
+    {
+     "text": "estão",
+     "startMs": 11777,
+     "endMs": 12022
+    },
+    {
+     "text": "disponíveis",
+     "startMs": 12022,
+     "endMs": 12743
+    },
+    {
+     "text": "para",
+     "startMs": 12743,
+     "endMs": 12937
+    },
+    {
+     "text": "praticar",
+     "startMs": 12937,
+     "endMs": 13452
+    },
+    {
+     "text": "sem",
+     "startMs": 13452,
+     "endMs": 13710
+    },
+    {
+     "text": "depósito",
+     "startMs": 13710,
+     "endMs": 14509
+    }
+   ]
+  },
+  {
+   "id": "m0l6-04",
+   "audio": "narration/academy-m0l6/m0l6-04-56bffc830f277784.wav",
+   "durationMs": 19591,
+   "words": [
+    {
+     "text": "Uma",
+     "startMs": 50,
+     "endMs": 308
+    },
+    {
+     "text": "mesa",
+     "startMs": 308,
+     "endMs": 669
+    },
+    {
+     "text": "do",
+     "startMs": 669,
+     "endMs": 785
+    },
+    {
+     "text": "lobby",
+     "startMs": 785,
+     "endMs": 1184
+    },
+    {
+     "text": "precisa",
+     "startMs": 1184,
+     "endMs": 1738
+    },
+    {
+     "text": "de",
+     "startMs": 1738,
+     "endMs": 1841
+    },
+    {
+     "text": "pelo",
+     "startMs": 1841,
+     "endMs": 2047
+    },
+    {
+     "text": "menos",
+     "startMs": 2047,
+     "endMs": 2447
+    },
+    {
+     "text": "dois",
+     "startMs": 2447,
+     "endMs": 2756
+    },
+    {
+     "text": "participantes",
+     "startMs": 2756,
+     "endMs": 3542
+    },
+    {
+     "text": "para",
+     "startMs": 3542,
+     "endMs": 3736
+    },
+    {
+     "text": "começar",
+     "startMs": 3736,
+     "endMs": 4212
+    },
+    {
+     "text": "uma",
+     "startMs": 4212,
+     "endMs": 4367
+    },
+    {
+     "text": "mão",
+     "startMs": 4367,
+     "endMs": 4754
+    },
+    {
+     "text": "Antes",
+     "startMs": 5102,
+     "endMs": 5501
+    },
+    {
+     "text": "de",
+     "startMs": 5501,
+     "endMs": 5578
+    },
+    {
+     "text": "ocupar",
+     "startMs": 5578,
+     "endMs": 5926
+    },
+    {
+     "text": "o",
+     "startMs": 5926,
+     "endMs": 5978
+    },
+    {
+     "text": "assento",
+     "startMs": 5978,
+     "endMs": 6545
+    },
+    {
+     "text": "confira",
+     "startMs": 6828,
+     "endMs": 7228
+    },
+    {
+     "text": "a",
+     "startMs": 7228,
+     "endMs": 7241
+    },
+    {
+     "text": "modalidade",
+     "startMs": 7241,
+     "endMs": 8091
+    },
+    {
+     "text": "os",
+     "startMs": 8375,
+     "endMs": 8491
+    },
+    {
+     "text": "blinds",
+     "startMs": 8491,
+     "endMs": 9032
+    },
+    {
+     "text": "o",
+     "startMs": 9354,
+     "endMs": 9419
+    },
+    {
+     "text": "tipo",
+     "startMs": 9419,
+     "endMs": 9676
+    },
+    {
+     "text": "de",
+     "startMs": 9676,
+     "endMs": 9766
+    },
+    {
+     "text": "saldo",
+     "startMs": 9766,
+     "endMs": 10269
+    },
+    {
+     "text": "e",
+     "startMs": 10269,
+     "endMs": 10333
+    },
+    {
+     "text": "a",
+     "startMs": 10334,
+     "endMs": 10411
+    },
+    {
+     "text": "frente",
+     "startMs": 10411,
+     "endMs": 10733
+    },
+    {
+     "text": "exigida",
+     "startMs": 10733,
+     "endMs": 11390
+    },
+    {
+     "text": "Já",
+     "startMs": 11738,
+     "endMs": 12060
+    },
+    {
+     "text": "a",
+     "startMs": 12060,
+     "endMs": 12086
+    },
+    {
+     "text": "mesa",
+     "startMs": 12086,
+     "endMs": 12434
+    },
+    {
+     "text": "do",
+     "startMs": 12434,
+     "endMs": 12524
+    },
+    {
+     "text": "módulo",
+     "startMs": 12524,
+     "endMs": 12988
+    },
+    {
+     "text": "cria",
+     "startMs": 12988,
+     "endMs": 13272
+    },
+    {
+     "text": "os",
+     "startMs": 13272,
+     "endMs": 13375
+    },
+    {
+     "text": "bots",
+     "startMs": 13375,
+     "endMs": 13710
+    },
+    {
+     "text": "do",
+     "startMs": 13710,
+     "endMs": 13813
+    },
+    {
+     "text": "exercício",
+     "startMs": 13813,
+     "endMs": 14509
+    },
+    {
+     "text": "para",
+     "startMs": 14844,
+     "endMs": 14998
+    },
+    {
+     "text": "você",
+     "startMs": 14998,
+     "endMs": 15218
+    },
+    {
+     "text": "estudar",
+     "startMs": 15218,
+     "endMs": 15578
+    },
+    {
+     "text": "sozinho",
+     "startMs": 15578,
+     "endMs": 16210
+    },
+    {
+     "text": "com",
+     "startMs": 16558,
+     "endMs": 16687
+    },
+    {
+     "text": "fichas",
+     "startMs": 16687,
+     "endMs": 17060
+    },
+    {
+     "text": "sem",
+     "startMs": 17060,
+     "endMs": 17228
+    },
+    {
+     "text": "valor",
+     "startMs": 17228,
+     "endMs": 17602
+    },
+    {
+     "text": "que",
+     "startMs": 17602,
+     "endMs": 17718
+    },
+    {
+     "text": "não",
+     "startMs": 17718,
+     "endMs": 17872
+    },
+    {
+     "text": "movimentam",
+     "startMs": 17872,
+     "endMs": 18478
+    },
+    {
+     "text": "a",
+     "startMs": 18478,
+     "endMs": 18504
+    },
+    {
+     "text": "sua",
+     "startMs": 18504,
+     "endMs": 18697
+    },
+    {
+     "text": "carteira",
+     "startMs": 18697,
+     "endMs": 19290
+    }
+   ]
+  },
+  {
+   "id": "m0l6-05",
+   "audio": "narration/academy-m0l6/m0l6-05-97670bc01ceb979f.wav",
+   "durationMs": 18968,
+   "words": [
+    {
+     "text": "Há",
+     "startMs": 50,
+     "endMs": 218
+    },
+    {
+     "text": "três",
+     "startMs": 218,
+     "endMs": 643
+    },
+    {
+     "text": "modos",
+     "startMs": 643,
+     "endMs": 1158
+    },
+    {
+     "text": "de",
+     "startMs": 1158,
+     "endMs": 1287
+    },
+    {
+     "text": "praticar",
+     "startMs": 1287,
+     "endMs": 1957
+    },
+    {
+     "text": "No",
+     "startMs": 2305,
+     "endMs": 2511
+    },
+    {
+     "text": "treino",
+     "startMs": 2511,
+     "endMs": 2795
+    },
+    {
+     "text": "guiado",
+     "startMs": 2795,
+     "endMs": 3297
+    },
+    {
+     "text": "leia",
+     "startMs": 3645,
+     "endMs": 3916
+    },
+    {
+     "text": "o",
+     "startMs": 3916,
+     "endMs": 3942
+    },
+    {
+     "text": "objetivo",
+     "startMs": 3942,
+     "endMs": 4689
+    },
+    {
+     "text": "e",
+     "startMs": 4689,
+     "endMs": 4754
+    },
+    {
+     "text": "a",
+     "startMs": 4754,
+     "endMs": 4844
+    },
+    {
+     "text": "dica",
+     "startMs": 4844,
+     "endMs": 5230
+    },
+    {
+     "text": "antes",
+     "startMs": 5230,
+     "endMs": 5591
+    },
+    {
+     "text": "de",
+     "startMs": 5591,
+     "endMs": 5681
+    },
+    {
+     "text": "agir",
+     "startMs": 5681,
+     "endMs": 6081
+    },
+    {
+     "text": "No",
+     "startMs": 6429,
+     "endMs": 6609
+    },
+    {
+     "text": "desafio",
+     "startMs": 6609,
+     "endMs": 7331
+    },
+    {
+     "text": "as",
+     "startMs": 7614,
+     "endMs": 7795
+    },
+    {
+     "text": "dicas",
+     "startMs": 7795,
+     "endMs": 8181
+    },
+    {
+     "text": "ficam",
+     "startMs": 8181,
+     "endMs": 8452
+    },
+    {
+     "text": "escondidas",
+     "startMs": 8452,
+     "endMs": 9238
+    },
+    {
+     "text": "e",
+     "startMs": 9599,
+     "endMs": 9650
+    },
+    {
+     "text": "você",
+     "startMs": 9651,
+     "endMs": 9908
+    },
+    {
+     "text": "responde",
+     "startMs": 9908,
+     "endMs": 10398
+    },
+    {
+     "text": "à",
+     "startMs": 10398,
+     "endMs": 10424
+    },
+    {
+     "text": "pergunta",
+     "startMs": 10424,
+     "endMs": 10875
+    },
+    {
+     "text": "objetiva",
+     "startMs": 10875,
+     "endMs": 11519
+    },
+    {
+     "text": "com",
+     "startMs": 11519,
+     "endMs": 11674
+    },
+    {
+     "text": "as",
+     "startMs": 11674,
+     "endMs": 11751
+    },
+    {
+     "text": "suas",
+     "startMs": 11751,
+     "endMs": 12022
+    },
+    {
+     "text": "contas",
+     "startMs": 12022,
+     "endMs": 12743
+    },
+    {
+     "text": "Na",
+     "startMs": 13091,
+     "endMs": 13297
+    },
+    {
+     "text": "prática",
+     "startMs": 13297,
+     "endMs": 13736
+    },
+    {
+     "text": "variada",
+     "startMs": 13736,
+     "endMs": 14303
+    },
+    {
+     "text": "você",
+     "startMs": 14676,
+     "endMs": 14908
+    },
+    {
+     "text": "circula",
+     "startMs": 14908,
+     "endMs": 15449
+    },
+    {
+     "text": "pelas",
+     "startMs": 15449,
+     "endMs": 15656
+    },
+    {
+     "text": "situações",
+     "startMs": 15656,
+     "endMs": 16184
+    },
+    {
+     "text": "do",
+     "startMs": 16184,
+     "endMs": 16274
+    },
+    {
+     "text": "módulo",
+     "startMs": 16274,
+     "endMs": 16790
+    },
+    {
+     "text": "e",
+     "startMs": 16790,
+     "endMs": 16828
+    },
+    {
+     "text": "se",
+     "startMs": 16828,
+     "endMs": 16957
+    },
+    {
+     "text": "concentra",
+     "startMs": 16957,
+     "endMs": 17563
+    },
+    {
+     "text": "no",
+     "startMs": 17563,
+     "endMs": 17705
+    },
+    {
+     "text": "plano",
+     "startMs": 17705,
+     "endMs": 18014
+    },
+    {
+     "text": "de",
+     "startMs": 18014,
+     "endMs": 18117
+    },
+    {
+     "text": "jogo",
+     "startMs": 18117,
+     "endMs": 18658
+    }
+   ]
+  },
+  {
+   "id": "m0l6-06",
+   "audio": "narration/academy-m0l6/m0l6-06-534bcf7a2349238e.wav",
+   "durationMs": 26174,
+   "words": [
+    {
+     "text": "Os",
+     "startMs": 50,
+     "endMs": 269
+    },
+    {
+     "text": "bots",
+     "startMs": 269,
+     "endMs": 656
+    },
+    {
+     "text": "respondem",
+     "startMs": 656,
+     "endMs": 1326
+    },
+    {
+     "text": "a",
+     "startMs": 1326,
+     "endMs": 1390
+    },
+    {
+     "text": "ações",
+     "startMs": 1390,
+     "endMs": 1790
+    },
+    {
+     "text": "reais",
+     "startMs": 1790,
+     "endMs": 2498
+    },
+    {
+     "text": "Veja",
+     "startMs": 2846,
+     "endMs": 3375
+    },
+    {
+     "text": "uma",
+     "startMs": 3375,
+     "endMs": 3555
+    },
+    {
+     "text": "mão",
+     "startMs": 3555,
+     "endMs": 3877
+    },
+    {
+     "text": "até",
+     "startMs": 3877,
+     "endMs": 4122
+    },
+    {
+     "text": "o",
+     "startMs": 4122,
+     "endMs": 4187
+    },
+    {
+     "text": "fim",
+     "startMs": 4187,
+     "endMs": 4638
+    },
+    {
+     "text": "No",
+     "startMs": 4986,
+     "endMs": 5166
+    },
+    {
+     "text": "flop",
+     "startMs": 5166,
+     "endMs": 5578
+    },
+    {
+     "text": "o",
+     "startMs": 5926,
+     "endMs": 5991
+    },
+    {
+     "text": "pote",
+     "startMs": 5991,
+     "endMs": 6364
+    },
+    {
+     "text": "tem",
+     "startMs": 6364,
+     "endMs": 6545
+    },
+    {
+     "text": "cinco",
+     "startMs": 6545,
+     "endMs": 6957
+    },
+    {
+     "text": "big",
+     "startMs": 6957,
+     "endMs": 7163
+    },
+    {
+     "text": "blinds",
+     "startMs": 7163,
+     "endMs": 7743
+    },
+    {
+     "text": "e",
+     "startMs": 8053,
+     "endMs": 8143
+    },
+    {
+     "text": "o",
+     "startMs": 8143,
+     "endMs": 8207
+    },
+    {
+     "text": "bot",
+     "startMs": 8207,
+     "endMs": 8568
+    },
+    {
+     "text": "aposta",
+     "startMs": 8568,
+     "endMs": 8980
+    },
+    {
+     "text": "dois",
+     "startMs": 8980,
+     "endMs": 9560
+    },
+    {
+     "text": "Pagar",
+     "startMs": 9908,
+     "endMs": 10334
+    },
+    {
+     "text": "custa",
+     "startMs": 10334,
+     "endMs": 10694
+    },
+    {
+     "text": "dois",
+     "startMs": 10694,
+     "endMs": 11197
+    },
+    {
+     "text": "porque",
+     "startMs": 11493,
+     "endMs": 11738
+    },
+    {
+     "text": "o",
+     "startMs": 11738,
+     "endMs": 11815
+    },
+    {
+     "text": "call",
+     "startMs": 11815,
+     "endMs": 12060
+    },
+    {
+     "text": "cobre",
+     "startMs": 12060,
+     "endMs": 12382
+    },
+    {
+     "text": "a",
+     "startMs": 12382,
+     "endMs": 12421
+    },
+    {
+     "text": "aposta",
+     "startMs": 12421,
+     "endMs": 12962
+    },
+    {
+     "text": "você",
+     "startMs": 13297,
+     "endMs": 13568
+    },
+    {
+     "text": "paga",
+     "startMs": 13568,
+     "endMs": 14109
+    },
+    {
+     "text": "No",
+     "startMs": 14457,
+     "endMs": 14650
+    },
+    {
+     "text": "turn",
+     "startMs": 14651,
+     "endMs": 15063
+    },
+    {
+     "text": "o",
+     "startMs": 15308,
+     "endMs": 15372
+    },
+    {
+     "text": "bot",
+     "startMs": 15372,
+     "endMs": 15733
+    },
+    {
+     "text": "dá",
+     "startMs": 15733,
+     "endMs": 15862
+    },
+    {
+     "text": "check",
+     "startMs": 15862,
+     "endMs": 16274
+    },
+    {
+     "text": "e",
+     "startMs": 16622,
+     "endMs": 16674
+    },
+    {
+     "text": "você",
+     "startMs": 16674,
+     "endMs": 16957
+    },
+    {
+     "text": "também",
+     "startMs": 16957,
+     "endMs": 17292
+    },
+    {
+     "text": "dá",
+     "startMs": 17292,
+     "endMs": 17408
+    },
+    {
+     "text": "check",
+     "startMs": 17408,
+     "endMs": 17846
+    },
+    {
+     "text": "que",
+     "startMs": 18130,
+     "endMs": 18220
+    },
+    {
+     "text": "não",
+     "startMs": 18220,
+     "endMs": 18413
+    },
+    {
+     "text": "custa",
+     "startMs": 18413,
+     "endMs": 18774
+    },
+    {
+     "text": "fichas",
+     "startMs": 18774,
+     "endMs": 19483
+    },
+    {
+     "text": "No",
+     "startMs": 19831,
+     "endMs": 20024
+    },
+    {
+     "text": "river",
+     "startMs": 20024,
+     "endMs": 20475
+    },
+    {
+     "text": "os",
+     "startMs": 20733,
+     "endMs": 20836
+    },
+    {
+     "text": "dois",
+     "startMs": 20836,
+     "endMs": 21094
+    },
+    {
+     "text": "dão",
+     "startMs": 21094,
+     "endMs": 21287
+    },
+    {
+     "text": "check",
+     "startMs": 21287,
+     "endMs": 21661
+    },
+    {
+     "text": "e",
+     "startMs": 21944,
+     "endMs": 22009
+    },
+    {
+     "text": "o",
+     "startMs": 22009,
+     "endMs": 22047
+    },
+    {
+     "text": "showdown",
+     "startMs": 22047,
+     "endMs": 22576
+    },
+    {
+     "text": "mostra",
+     "startMs": 22576,
+     "endMs": 22949
+    },
+    {
+     "text": "as",
+     "startMs": 22949,
+     "endMs": 23040
+    },
+    {
+     "text": "cartas",
+     "startMs": 23040,
+     "endMs": 23645
+    },
+    {
+     "text": "o",
+     "startMs": 24019,
+     "endMs": 24058
+    },
+    {
+     "text": "seu",
+     "startMs": 24058,
+     "endMs": 24238
+    },
+    {
+     "text": "par",
+     "startMs": 24238,
+     "endMs": 24431
+    },
+    {
+     "text": "de",
+     "startMs": 24431,
+     "endMs": 24547
+    },
+    {
+     "text": "damas",
+     "startMs": 24547,
+     "endMs": 24960
+    },
+    {
+     "text": "leva",
+     "startMs": 24960,
+     "endMs": 25256
+    },
+    {
+     "text": "o",
+     "startMs": 25256,
+     "endMs": 25308
+    },
+    {
+     "text": "pote",
+     "startMs": 25308,
+     "endMs": 25862
+    }
+   ]
+  },
+  {
+   "id": "m0l6-07",
+   "audio": "narration/academy-m0l6/m0l6-07-7fe3d0c400c09a72.wav",
+   "durationMs": 17426,
+   "words": [
+    {
+     "text": "O",
+     "startMs": 50,
+     "endMs": 205
+    },
+    {
+     "text": "caderno",
+     "startMs": 205,
+     "endMs": 746
+    },
+    {
+     "text": "registra",
+     "startMs": 746,
+     "endMs": 1339
+    },
+    {
+     "text": "as",
+     "startMs": 1339,
+     "endMs": 1403
+    },
+    {
+     "text": "suas",
+     "startMs": 1403,
+     "endMs": 1622
+    },
+    {
+     "text": "observações",
+     "startMs": 1622,
+     "endMs": 2576
+    },
+    {
+     "text": "neste",
+     "startMs": 2576,
+     "endMs": 2911
+    },
+    {
+     "text": "navegador",
+     "startMs": 2911,
+     "endMs": 3568
+    },
+    {
+     "text": "Anote",
+     "startMs": 3916,
+     "endMs": 4406
+    },
+    {
+     "text": "a",
+     "startMs": 4406,
+     "endMs": 4431
+    },
+    {
+     "text": "hipótese",
+     "startMs": 4431,
+     "endMs": 5024
+    },
+    {
+     "text": "sobre",
+     "startMs": 5024,
+     "endMs": 5308
+    },
+    {
+     "text": "o",
+     "startMs": 5308,
+     "endMs": 5333
+    },
+    {
+     "text": "rival",
+     "startMs": 5334,
+     "endMs": 5862
+    },
+    {
+     "text": "a",
+     "startMs": 6236,
+     "endMs": 6313
+    },
+    {
+     "text": "ação",
+     "startMs": 6313,
+     "endMs": 6596
+    },
+    {
+     "text": "escolhida",
+     "startMs": 6596,
+     "endMs": 7254
+    },
+    {
+     "text": "e",
+     "startMs": 7254,
+     "endMs": 7357
+    },
+    {
+     "text": "uma",
+     "startMs": 7357,
+     "endMs": 7473
+    },
+    {
+     "text": "alternativa",
+     "startMs": 7473,
+     "endMs": 8388
+    },
+    {
+     "text": "Use",
+     "startMs": 8736,
+     "endMs": 9083
+    },
+    {
+     "text": "o",
+     "startMs": 9084,
+     "endMs": 9148
+    },
+    {
+     "text": "replay",
+     "startMs": 9148,
+     "endMs": 9638
+    },
+    {
+     "text": "para",
+     "startMs": 9638,
+     "endMs": 9831
+    },
+    {
+     "text": "rever",
+     "startMs": 9831,
+     "endMs": 10230
+    },
+    {
+     "text": "o",
+     "startMs": 10230,
+     "endMs": 10282
+    },
+    {
+     "text": "que",
+     "startMs": 10282,
+     "endMs": 10359
+    },
+    {
+     "text": "estava",
+     "startMs": 10359,
+     "endMs": 10694
+    },
+    {
+     "text": "visível",
+     "startMs": 10694,
+     "endMs": 11300
+    },
+    {
+     "text": "em",
+     "startMs": 11300,
+     "endMs": 11390
+    },
+    {
+     "text": "cada",
+     "startMs": 11390,
+     "endMs": 11674
+    },
+    {
+     "text": "instante",
+     "startMs": 11674,
+     "endMs": 12395
+    },
+    {
+     "text": "E",
+     "startMs": 12743,
+     "endMs": 12885
+    },
+    {
+     "text": "lembre",
+     "startMs": 12885,
+     "endMs": 13310
+    },
+    {
+     "text": "que",
+     "startMs": 13310,
+     "endMs": 13413
+    },
+    {
+     "text": "o",
+     "startMs": 13413,
+     "endMs": 13452
+    },
+    {
+     "text": "resultado",
+     "startMs": 13452,
+     "endMs": 14071
+    },
+    {
+     "text": "do",
+     "startMs": 14071,
+     "endMs": 14199
+    },
+    {
+     "text": "treino",
+     "startMs": 14199,
+     "endMs": 14586
+    },
+    {
+     "text": "não",
+     "startMs": 14586,
+     "endMs": 14805
+    },
+    {
+     "text": "é",
+     "startMs": 14805,
+     "endMs": 14857
+    },
+    {
+     "text": "promessa",
+     "startMs": 14857,
+     "endMs": 15372
+    },
+    {
+     "text": "de",
+     "startMs": 15372,
+     "endMs": 15462
+    },
+    {
+     "text": "retorno",
+     "startMs": 15462,
+     "endMs": 15978
+    },
+    {
+     "text": "em",
+     "startMs": 15978,
+     "endMs": 16042
+    },
+    {
+     "text": "mesas",
+     "startMs": 16042,
+     "endMs": 16442
+    },
+    {
+     "text": "reais",
+     "startMs": 16442,
+     "endMs": 17125
+    }
+   ]
+  },
+  {
+   "id": "m0l6-quiz",
+   "audio": "narration/academy-m0l6/m0l6-quiz-754579553f2fa391.wav",
+   "durationMs": 15427,
+   "words": [
+    {
+     "text": "Exercício",
+     "startMs": 50,
+     "endMs": 1158
+    },
+    {
+     "text": "Onde",
+     "startMs": 1506,
+     "endMs": 1880
+    },
+    {
+     "text": "ficam",
+     "startMs": 1880,
+     "endMs": 2344
+    },
+    {
+     "text": "as",
+     "startMs": 2344,
+     "endMs": 2382
+    },
+    {
+     "text": "anotações",
+     "startMs": 2382,
+     "endMs": 3181
+    },
+    {
+     "text": "que",
+     "startMs": 3181,
+     "endMs": 3272
+    },
+    {
+     "text": "você",
+     "startMs": 3272,
+     "endMs": 3542
+    },
+    {
+     "text": "faz",
+     "startMs": 3542,
+     "endMs": 3929
+    },
+    {
+     "text": "no",
+     "startMs": 3929,
+     "endMs": 4045
+    },
+    {
+     "text": "caderno",
+     "startMs": 4045,
+     "endMs": 4573
+    },
+    {
+     "text": "da",
+     "startMs": 4573,
+     "endMs": 4702
+    },
+    {
+     "text": "Academy",
+     "startMs": 4702,
+     "endMs": 5411
+    },
+    {
+     "text": "A",
+     "startMs": 5759,
+     "endMs": 6068
+    },
+    {
+     "text": "na",
+     "startMs": 6403,
+     "endMs": 6571
+    },
+    {
+     "text": "sua",
+     "startMs": 6571,
+     "endMs": 6931
+    },
+    {
+     "text": "carteira",
+     "startMs": 6931,
+     "endMs": 7692
+    },
+    {
+     "text": "B",
+     "startMs": 8040,
+     "endMs": 8426
+    },
+    {
+     "text": "neste",
+     "startMs": 8826,
+     "endMs": 9277
+    },
+    {
+     "text": "navegador",
+     "startMs": 9277,
+     "endMs": 10050
+    },
+    {
+     "text": "C",
+     "startMs": 10398,
+     "endMs": 10823
+    },
+    {
+     "text": "no",
+     "startMs": 11145,
+     "endMs": 11287
+    },
+    {
+     "text": "replay",
+     "startMs": 11287,
+     "endMs": 11815
+    },
+    {
+     "text": "que",
+     "startMs": 11815,
+     "endMs": 11919
+    },
+    {
+     "text": "a",
+     "startMs": 11919,
+     "endMs": 11970
+    },
+    {
+     "text": "mesa",
+     "startMs": 11970,
+     "endMs": 12357
+    },
+    {
+     "text": "guarda",
+     "startMs": 12357,
+     "endMs": 12937
+    },
+    {
+     "text": "Pause",
+     "startMs": 13285,
+     "endMs": 13748
+    },
+    {
+     "text": "o",
+     "startMs": 13748,
+     "endMs": 13813
+    },
+    {
+     "text": "vídeo",
+     "startMs": 13813,
+     "endMs": 14315
+    },
+    {
+     "text": "e",
+     "startMs": 14315,
+     "endMs": 14367
+    },
+    {
+     "text": "responda",
+     "startMs": 14367,
+     "endMs": 15127
+    }
+   ]
+  },
+  {
+   "id": "m0l6-answer",
+   "audio": "narration/academy-m0l6/m0l6-answer-db2fa5bbf20b5b88.wav",
+   "durationMs": 13025,
+   "words": [
+    {
+     "text": "Resposta",
+     "startMs": 50,
+     "endMs": 952
+    },
+    {
+     "text": "B",
+     "startMs": 1339,
+     "endMs": 1725
+    },
+    {
+     "text": "O",
+     "startMs": 2073,
+     "endMs": 2228
+    },
+    {
+     "text": "caderno",
+     "startMs": 2228,
+     "endMs": 2795
+    },
+    {
+     "text": "registra",
+     "startMs": 2795,
+     "endMs": 3401
+    },
+    {
+     "text": "as",
+     "startMs": 3401,
+     "endMs": 3426
+    },
+    {
+     "text": "observações",
+     "startMs": 3426,
+     "endMs": 4431
+    },
+    {
+     "text": "neste",
+     "startMs": 4431,
+     "endMs": 4805
+    },
+    {
+     "text": "navegador",
+     "startMs": 4805,
+     "endMs": 5488
+    },
+    {
+     "text": "O",
+     "startMs": 5836,
+     "endMs": 5978
+    },
+    {
+     "text": "replay",
+     "startMs": 5978,
+     "endMs": 6313
+    },
+    {
+     "text": "mostra",
+     "startMs": 6313,
+     "endMs": 6764
+    },
+    {
+     "text": "o",
+     "startMs": 6764,
+     "endMs": 6803
+    },
+    {
+     "text": "que",
+     "startMs": 6803,
+     "endMs": 6867
+    },
+    {
+     "text": "estava",
+     "startMs": 6867,
+     "endMs": 7189
+    },
+    {
+     "text": "visível",
+     "startMs": 7189,
+     "endMs": 7705
+    },
+    {
+     "text": "em",
+     "startMs": 7705,
+     "endMs": 7782
+    },
+    {
+     "text": "cada",
+     "startMs": 7782,
+     "endMs": 8027
+    },
+    {
+     "text": "instante",
+     "startMs": 8027,
+     "endMs": 8645
+    },
+    {
+     "text": "e",
+     "startMs": 9006,
+     "endMs": 9083
+    },
+    {
+     "text": "a",
+     "startMs": 9084,
+     "endMs": 9135
+    },
+    {
+     "text": "carteira",
+     "startMs": 9135,
+     "endMs": 9573
+    },
+    {
+     "text": "não",
+     "startMs": 9573,
+     "endMs": 9754
+    },
+    {
+     "text": "tem",
+     "startMs": 9754,
+     "endMs": 9908
+    },
+    {
+     "text": "relação",
+     "startMs": 9908,
+     "endMs": 10411
+    },
+    {
+     "text": "com",
+     "startMs": 10411,
+     "endMs": 10540
+    },
+    {
+     "text": "as",
+     "startMs": 10540,
+     "endMs": 10656
+    },
+    {
+     "text": "fichas",
+     "startMs": 10656,
+     "endMs": 11029
+    },
+    {
+     "text": "sem",
+     "startMs": 11029,
+     "endMs": 11210
+    },
+    {
+     "text": "valor",
+     "startMs": 11210,
+     "endMs": 11558
+    },
+    {
+     "text": "das",
+     "startMs": 11558,
+     "endMs": 11738
+    },
+    {
+     "text": "mesas",
+     "startMs": 11738,
+     "endMs": 12086
+    },
+    {
+     "text": "de",
+     "startMs": 12086,
+     "endMs": 12163
+    },
+    {
+     "text": "estudo",
+     "startMs": 12163,
+     "endMs": 12718
+    }
+   ]
+  },
+  {
+   "id": "m0l6-30",
+   "audio": "narration/academy-m0l6/m0l6-30-2c606632ad60a25d.wav",
+   "durationMs": 20213,
+   "words": [
+    {
+     "text": "Agora",
+     "startMs": 50,
+     "endMs": 553
+    },
+    {
+     "text": "leve",
+     "startMs": 553,
+     "endMs": 875
+    },
+    {
+     "text": "a",
+     "startMs": 875,
+     "endMs": 926
+    },
+    {
+     "text": "aula",
+     "startMs": 926,
+     "endMs": 1339
+    },
+    {
+     "text": "para",
+     "startMs": 1339,
+     "endMs": 1532
+    },
+    {
+     "text": "a",
+     "startMs": 1532,
+     "endMs": 1558
+    },
+    {
+     "text": "mesa",
+     "startMs": 1558,
+     "endMs": 1957
+    },
+    {
+     "text": "de",
+     "startMs": 1957,
+     "endMs": 2099
+    },
+    {
+     "text": "treino",
+     "startMs": 2099,
+     "endMs": 2627
+    },
+    {
+     "text": "Percorra",
+     "startMs": 2975,
+     "endMs": 3504
+    },
+    {
+     "text": "o",
+     "startMs": 3504,
+     "endMs": 3568
+    },
+    {
+     "text": "pré-flop",
+     "startMs": 3568,
+     "endMs": 4161
+    },
+    {
+     "text": "o",
+     "startMs": 4483,
+     "endMs": 4535
+    },
+    {
+     "text": "flop",
+     "startMs": 4535,
+     "endMs": 4960
+    },
+    {
+     "text": "o",
+     "startMs": 5346,
+     "endMs": 5437
+    },
+    {
+     "text": "turn",
+     "startMs": 5437,
+     "endMs": 5746
+    },
+    {
+     "text": "e",
+     "startMs": 5746,
+     "endMs": 5810
+    },
+    {
+     "text": "o",
+     "startMs": 5810,
+     "endMs": 5875
+    },
+    {
+     "text": "river",
+     "startMs": 5875,
+     "endMs": 6274
+    },
+    {
+     "text": "com",
+     "startMs": 6274,
+     "endMs": 6429
+    },
+    {
+     "text": "ações",
+     "startMs": 6429,
+     "endMs": 6777
+    },
+    {
+     "text": "legais",
+     "startMs": 6777,
+     "endMs": 7498
+    },
+    {
+     "text": "Leia",
+     "startMs": 7846,
+     "endMs": 8233
+    },
+    {
+     "text": "quanto",
+     "startMs": 8233,
+     "endMs": 8504
+    },
+    {
+     "text": "falta",
+     "startMs": 8504,
+     "endMs": 8826
+    },
+    {
+     "text": "pagar",
+     "startMs": 8826,
+     "endMs": 9251
+    },
+    {
+     "text": "check",
+     "startMs": 9599,
+     "endMs": 9857
+    },
+    {
+     "text": "não",
+     "startMs": 9857,
+     "endMs": 10037
+    },
+    {
+     "text": "custa",
+     "startMs": 10037,
+     "endMs": 10372
+    },
+    {
+     "text": "fichas",
+     "startMs": 10372,
+     "endMs": 10965
+    },
+    {
+     "text": "e",
+     "startMs": 11300,
+     "endMs": 11364
+    },
+    {
+     "text": "call",
+     "startMs": 11364,
+     "endMs": 11609
+    },
+    {
+     "text": "cobre",
+     "startMs": 11609,
+     "endMs": 11957
+    },
+    {
+     "text": "uma",
+     "startMs": 11957,
+     "endMs": 12073
+    },
+    {
+     "text": "aposta",
+     "startMs": 12073,
+     "endMs": 12705
+    },
+    {
+     "text": "Comece",
+     "startMs": 13053,
+     "endMs": 13568
+    },
+    {
+     "text": "pelo",
+     "startMs": 13568,
+     "endMs": 13800
+    },
+    {
+     "text": "treino",
+     "startMs": 13800,
+     "endMs": 14058
+    },
+    {
+     "text": "guiado",
+     "startMs": 14058,
+     "endMs": 14560
+    },
+    {
+     "text": "repita",
+     "startMs": 14947,
+     "endMs": 15346
+    },
+    {
+     "text": "no",
+     "startMs": 15346,
+     "endMs": 15437
+    },
+    {
+     "text": "modo",
+     "startMs": 15437,
+     "endMs": 15746
+    },
+    {
+     "text": "desafio",
+     "startMs": 15746,
+     "endMs": 16416
+    },
+    {
+     "text": "e",
+     "startMs": 16416,
+     "endMs": 16532
+    },
+    {
+     "text": "use",
+     "startMs": 16532,
+     "endMs": 16777
+    },
+    {
+     "text": "o",
+     "startMs": 16777,
+     "endMs": 16828
+    },
+    {
+     "text": "replay",
+     "startMs": 16828,
+     "endMs": 17266
+    },
+    {
+     "text": "para",
+     "startMs": 17266,
+     "endMs": 17460
+    },
+    {
+     "text": "comparar",
+     "startMs": 17460,
+     "endMs": 17911
+    },
+    {
+     "text": "a",
+     "startMs": 17911,
+     "endMs": 17988
+    },
+    {
+     "text": "outra",
+     "startMs": 17988,
+     "endMs": 18272
+    },
+    {
+     "text": "linha",
+     "startMs": 18272,
+     "endMs": 18568
+    },
+    {
+     "text": "na",
+     "startMs": 18568,
+     "endMs": 18684
+    },
+    {
+     "text": "mesma",
+     "startMs": 18684,
+     "endMs": 19083
+    },
+    {
+     "text": "distribuição",
+     "startMs": 19084,
+     "endMs": 19908
+    }
+   ]
+  },
+  {
+   "id": "m0l6-99",
+   "audio": "narration/academy-m0l6/m0l6-99-8abc350c296b8f6e.wav",
+   "durationMs": 11591,
+   "words": [
+    {
+     "text": "Registre",
+     "startMs": 50,
+     "endMs": 643
+    },
+    {
+     "text": "sua",
+     "startMs": 643,
+     "endMs": 849
+    },
+    {
+     "text": "justificativa",
+     "startMs": 849,
+     "endMs": 1712
+    },
+    {
+     "text": "no",
+     "startMs": 1712,
+     "endMs": 1803
+    },
+    {
+     "text": "caderno",
+     "startMs": 1803,
+     "endMs": 2382
+    },
+    {
+     "text": "acertar",
+     "startMs": 2730,
+     "endMs": 3181
+    },
+    {
+     "text": "a",
+     "startMs": 3181,
+     "endMs": 3207
+    },
+    {
+     "text": "leitura",
+     "startMs": 3207,
+     "endMs": 3736
+    },
+    {
+     "text": "e",
+     "startMs": 3736,
+     "endMs": 3774
+    },
+    {
+     "text": "respeitar",
+     "startMs": 3774,
+     "endMs": 4277
+    },
+    {
+     "text": "as",
+     "startMs": 4277,
+     "endMs": 4303
+    },
+    {
+     "text": "hipóteses",
+     "startMs": 4303,
+     "endMs": 4934
+    },
+    {
+     "text": "importa",
+     "startMs": 4934,
+     "endMs": 5449
+    },
+    {
+     "text": "mais",
+     "startMs": 5449,
+     "endMs": 5772
+    },
+    {
+     "text": "do",
+     "startMs": 5772,
+     "endMs": 5888
+    },
+    {
+     "text": "que",
+     "startMs": 5888,
+     "endMs": 5991
+    },
+    {
+     "text": "ganhar",
+     "startMs": 5991,
+     "endMs": 6326
+    },
+    {
+     "text": "a",
+     "startMs": 6326,
+     "endMs": 6377
+    },
+    {
+     "text": "mão",
+     "startMs": 6377,
+     "endMs": 6725
+    },
+    {
+     "text": "O",
+     "startMs": 7073,
+     "endMs": 7241
+    },
+    {
+     "text": "treino",
+     "startMs": 7241,
+     "endMs": 7614
+    },
+    {
+     "text": "usa",
+     "startMs": 7614,
+     "endMs": 7846
+    },
+    {
+     "text": "fichas",
+     "startMs": 7846,
+     "endMs": 8272
+    },
+    {
+     "text": "sem",
+     "startMs": 8272,
+     "endMs": 8452
+    },
+    {
+     "text": "valor",
+     "startMs": 8452,
+     "endMs": 8864
+    },
+    {
+     "text": "e",
+     "startMs": 9406,
+     "endMs": 9496
+    },
+    {
+     "text": "este",
+     "startMs": 9496,
+     "endMs": 9741
+    },
+    {
+     "text": "curso",
+     "startMs": 9741,
+     "endMs": 10179
+    },
+    {
+     "text": "não",
+     "startMs": 10179,
+     "endMs": 10334
+    },
+    {
+     "text": "promete",
+     "startMs": 10334,
+     "endMs": 10772
+    },
+    {
+     "text": "lucro",
+     "startMs": 10772,
+     "endMs": 11287
+    }
+   ]
+  }
+ ]
+}

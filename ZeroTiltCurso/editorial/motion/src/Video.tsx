@@ -1,6 +1,7 @@
 import React from "react";
-import { AbsoluteFill, Audio, interpolate, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, interpolate, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { Background, Chrome, CornerMark } from "./components/Frame";
+import { Som } from "./components/Som";
 import { Stage3D } from "./components/Stage3D";
 import { CLAMP } from "./lib/anim";
 import { Cue, makeCue, OVERLAP, plan, PlannedScene, Script, ScriptScene, Timings } from "./lib/timeline";
@@ -60,7 +61,7 @@ export const Video: React.FC<{ script: Script; timings: Timings; scenes: SceneMa
   return (
     <AbsoluteFill style={{ backgroundColor: "#050e09" }}>
       <Background />
-      <Audio src={staticFile("sfx/music.wav")} volume={musicVolume} />
+      <Som src={staticFile("sfx/music.wav")} volume={musicVolume} />
       {planned.map((scene, index) => {
         const data = script.scenes[index];
         const mode = typeof data.visual?.mode === "string" ? data.visual.mode : undefined;
@@ -76,7 +77,7 @@ export const Video: React.FC<{ script: Script; timings: Timings; scenes: SceneMa
               </Stage3D>
             </SceneShell>
             <Sequence from={scene.audioAt} layout="none">
-              <Audio src={staticFile(scene.timing.audio)} />
+              <Som src={staticFile(scene.timing.audio)} />
             </Sequence>
           </Sequence>
         );
