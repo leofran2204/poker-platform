@@ -13,9 +13,6 @@ on:
         description: 'Número de partes (1 a 20)'
         required: true
         default: '12'
-  # Só para o teste no ramo, antes do merge.
-  push:
-    branches: [render-nuvem]
 
 permissions:
   contents: read
