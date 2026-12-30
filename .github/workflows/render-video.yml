@@ -1,0 +1,130 @@
+# Desenha um vídeo do curso em partes, sem som, e junta tudo num MP4.
+# O guia de uso fica em ZeroTiltCurso/editorial/motion/estilo.md.
+name: Render de vídeo
+
+on:
+  workflow_dispatch:
+    inputs:
+      roteiro:
+        description: 'Nome do roteiro em src/data, sem .json'
+        required: true
+        default: loss-deflator-teaser
+      partes:
+        description: 'Número de partes (1 a 20)'
+        required: true
+        default: '12'
+  # Só para o teste no ramo, antes do merge.
+  push:
+    branches: [render-nuvem]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: render-${{ inputs.roteiro || 'loss-deflator-teaser' }}
+  cancel-in-progress: true
+
+env:
+  ROTEIRO: ${{ inputs.roteiro || 'loss-deflator-teaser' }}
+  PARTES: ${{ inputs.partes || '12' }}
+
+defaults:
+  run:
+    shell: bash
+    working-directory: ZeroTiltCurso/editorial/motion
+
+jobs:
+  preparar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      lista: ${{ steps.dividir.outputs.lista }}
+      quadros: ${{ steps.dividir.outputs.quadros }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: ZeroTiltCurso/editorial/motion
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - id: dividir
+        run: |
+          [[ "$PARTES" =~ ^([1-9]|1[0-9]|20)$ ]] || { echo "Partes deve ir de 1 a 20"; exit 1; }
+          quadros=$(node tools/render-parte.mjs "$ROTEIRO" 0 0)
+          echo "quadros=$quadros" >> "$GITHUB_OUTPUT"
+          echo "lista=[$(seq -s, 0 $((PARTES - 1)))]" >> "$GITHUB_OUTPUT"
+
+  parte:
+    name: Parte ${{ matrix.parte }}
+    needs: preparar
+    # Windows, porque as cartas da mesa 3D usam a fonte Segoe UI.
+    runs-on: windows-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: ${{ fromJSON(needs.preparar.outputs.lista) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            ZeroTiltCurso/editorial/motion
+            Frontend-Web/src
+            Frontend-Web/public/brand
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: |
+            ZeroTiltCurso/editorial/motion/package-lock.json
+            Frontend-Web/package-lock.json
+      - name: Instalar dependências
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm ci --ignore-scripts --no-audit --no-fund --omit=dev --prefix ../../../Frontend-Web
+          node node_modules/@remotion/cli/remotion-cli.js browser ensure
+      - name: Desenhar a parte
+        env:
+          PARTE: ${{ matrix.parte }}
+        run: node tools/render-parte.mjs "$ROTEIRO" "$PARTE" "$PARTES"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: parte-${{ matrix.parte }}
+          path: ZeroTiltCurso/editorial/motion/out/partes/*.mp4
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 3
+
+  juntar:
+    needs: [preparar, parte]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: parte-*
+          path: partes
+          merge-multiple: true
+      - name: Juntar e conferir
+        env:
+          QUADROS: ${{ needs.preparar.outputs.quadros }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg > /dev/null
+          [ "$(ls partes/*.mp4 | wc -l)" = "$PARTES" ] || { echo "Faltam partes"; exit 1; }
+          for f in partes/*.mp4; do echo "file '$f'"; done > lista.txt
+          ffmpeg -hide_banner -loglevel warning -f concat -safe 0 -i lista.txt -c copy -movflags +faststart "$ROTEIRO-mudo.mp4"
+          total=$(ffprobe -v error -select_streams v -count_packets -show_entries stream=nb_read_packets -of csv=p=0 "$ROTEIRO-mudo.mp4" | tr -d ',')
+          echo "Quadros: $total de $QUADROS"
+          [ "$total" = "$QUADROS" ]
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: video-mudo
+          path: '*-mudo.mp4'
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 3

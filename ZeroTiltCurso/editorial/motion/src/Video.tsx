@@ -17,6 +17,9 @@ export type SceneProps = {
   data: ScriptScene;
 };
 
+/** Só o som, sem desenhar as cenas: usado por nuvem.py para juntar o áudio ao vídeo da nuvem. */
+const AUDIO_ONLY = process.env.REMOTION_SO_SOM === "1";
+
 export type SceneMap = Record<string, React.FC<SceneProps>>;
 
 const SceneShell: React.FC<{ scene: PlannedScene; first: boolean; last: boolean; children: React.ReactNode }> = ({
@@ -69,12 +72,14 @@ export const Video: React.FC<{ script: Script; timings: Timings; scenes: SceneMa
         const last = index === planned.length - 1;
         return (
           <Sequence key={scene.id} from={scene.from} durationInFrames={scene.duration + (last ? 0 : OVERLAP)} name={scene.id}>
-            <SceneShell scene={scene} first={index === 0} last={last}>
-              {/* Padrão de 15/12/2026: toda cena com mesa usa a mesa 3D da home; sem mesa, nada muda. */}
-              <Stage3D>
-                <Scene cue={makeCue(scene, fps)} duration={scene.duration} speechEnd={scene.speechEnd} audioAt={scene.audioAt} data={data} />
-              </Stage3D>
-            </SceneShell>
+            {AUDIO_ONLY ? null : (
+              <SceneShell scene={scene} first={index === 0} last={last}>
+                {/* Padrão de 15/12/2026: toda cena com mesa usa a mesa 3D da home; sem mesa, nada muda. */}
+                <Stage3D>
+                  <Scene cue={makeCue(scene, fps)} duration={scene.duration} speechEnd={scene.speechEnd} audioAt={scene.audioAt} data={data} />
+                </Stage3D>
+              </SceneShell>
+            )}
             <Sequence from={scene.audioAt} layout="none">
               <Audio src={staticFile(scene.timing.audio)} />
             </Sequence>

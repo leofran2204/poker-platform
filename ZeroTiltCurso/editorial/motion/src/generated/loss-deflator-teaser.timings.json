@@ -1,0 +1,1498 @@
+{
+ "voice": "pt-BR-MacerioMultilingualNeural",
+ "rate": "-3%",
+ "engine": "azure",
+ "scenes": [
+  {
+   "id": "d01",
+   "audio": "narration/loss-deflator-teaser/d01-358aae1f06266e8a.wav",
+   "durationMs": 11764,
+   "words": [
+    {
+     "text": "Você",
+     "startMs": 50,
+     "endMs": 424
+    },
+    {
+     "text": "já",
+     "startMs": 424,
+     "endMs": 578
+    },
+    {
+     "text": "perdeu",
+     "startMs": 578,
+     "endMs": 1004
+    },
+    {
+     "text": "uma",
+     "startMs": 1004,
+     "endMs": 1158
+    },
+    {
+     "text": "mão",
+     "startMs": 1158,
+     "endMs": 1480
+    },
+    {
+     "text": "que",
+     "startMs": 1480,
+     "endMs": 1571
+    },
+    {
+     "text": "estava",
+     "startMs": 1571,
+     "endMs": 1983
+    },
+    {
+     "text": "ganha",
+     "startMs": 1983,
+     "endMs": 2460
+    },
+    {
+     "text": "Você",
+     "startMs": 2808,
+     "endMs": 3181
+    },
+    {
+     "text": "joga",
+     "startMs": 3181,
+     "endMs": 3465
+    },
+    {
+     "text": "certo",
+     "startMs": 3465,
+     "endMs": 3980
+    },
+    {
+     "text": "vai",
+     "startMs": 4277,
+     "endMs": 4470
+    },
+    {
+     "text": "ao",
+     "startMs": 4470,
+     "endMs": 4625
+    },
+    {
+     "text": "all-in",
+     "startMs": 4625,
+     "endMs": 4986
+    },
+    {
+     "text": "como",
+     "startMs": 4986,
+     "endMs": 5192
+    },
+    {
+     "text": "favorito",
+     "startMs": 5192,
+     "endMs": 5913
+    },
+    {
+     "text": "e",
+     "startMs": 6236,
+     "endMs": 6313
+    },
+    {
+     "text": "a",
+     "startMs": 6313,
+     "endMs": 6377
+    },
+    {
+     "text": "sorte",
+     "startMs": 6377,
+     "endMs": 6815
+    },
+    {
+     "text": "leva",
+     "startMs": 6815,
+     "endMs": 7112
+    },
+    {
+     "text": "o",
+     "startMs": 7112,
+     "endMs": 7163
+    },
+    {
+     "text": "pote",
+     "startMs": 7163,
+     "endMs": 7718
+    },
+    {
+     "text": "Na",
+     "startMs": 8065,
+     "endMs": 8297
+    },
+    {
+     "text": "Zero",
+     "startMs": 8297,
+     "endMs": 8658
+    },
+    {
+     "text": "Tilt",
+     "startMs": 8658,
+     "endMs": 9096
+    },
+    {
+     "text": "essa",
+     "startMs": 9483,
+     "endMs": 9689
+    },
+    {
+     "text": "história",
+     "startMs": 9689,
+     "endMs": 10140
+    },
+    {
+     "text": "termina",
+     "startMs": 10140,
+     "endMs": 10604
+    },
+    {
+     "text": "diferente",
+     "startMs": 10604,
+     "endMs": 11455
+    }
+   ]
+  },
+  {
+   "id": "d02",
+   "audio": "narration/loss-deflator-teaser/d02-3acde8f932392820.wav",
+   "durationMs": 8532,
+   "words": [
+    {
+     "text": "Numa",
+     "startMs": 50,
+     "endMs": 346
+    },
+    {
+     "text": "mesa",
+     "startMs": 346,
+     "endMs": 681
+    },
+    {
+     "text": "de",
+     "startMs": 681,
+     "endMs": 772
+    },
+    {
+     "text": "Hold’em",
+     "startMs": 772,
+     "endMs": 1261
+    },
+    {
+     "text": "Ana",
+     "startMs": 1674,
+     "endMs": 1893
+    },
+    {
+     "text": "recebe",
+     "startMs": 1893,
+     "endMs": 2331
+    },
+    {
+     "text": "um",
+     "startMs": 2331,
+     "endMs": 2421
+    },
+    {
+     "text": "Par",
+     "startMs": 2421,
+     "endMs": 2627
+    },
+    {
+     "text": "de",
+     "startMs": 2627,
+     "endMs": 2795
+    },
+    {
+     "text": "Ases",
+     "startMs": 2795,
+     "endMs": 3181
+    },
+    {
+     "text": "e",
+     "startMs": 3181,
+     "endMs": 3323
+    },
+    {
+     "text": "aumenta",
+     "startMs": 3323,
+     "endMs": 3968
+    },
+    {
+     "text": "Caio",
+     "startMs": 4315,
+     "endMs": 4650
+    },
+    {
+     "text": "vai",
+     "startMs": 4651,
+     "endMs": 4844
+    },
+    {
+     "text": "all-in",
+     "startMs": 4844,
+     "endMs": 5230
+    },
+    {
+     "text": "com",
+     "startMs": 5230,
+     "endMs": 5437
+    },
+    {
+     "text": "cento",
+     "startMs": 5437,
+     "endMs": 5772
+    },
+    {
+     "text": "e",
+     "startMs": 5772,
+     "endMs": 5797
+    },
+    {
+     "text": "cinquenta",
+     "startMs": 5797,
+     "endMs": 6261
+    },
+    {
+     "text": "fichas",
+     "startMs": 6261,
+     "endMs": 6893
+    },
+    {
+     "text": "e",
+     "startMs": 7357,
+     "endMs": 7473
+    },
+    {
+     "text": "Ana",
+     "startMs": 7473,
+     "endMs": 7705
+    },
+    {
+     "text": "paga",
+     "startMs": 7705,
+     "endMs": 8233
+    }
+   ]
+  },
+  {
+   "id": "d03",
+   "audio": "narration/loss-deflator-teaser/d03-169ca66f40e9236c.wav",
+   "durationMs": 7348,
+   "words": [
+    {
+     "text": "Cartas",
+     "startMs": 50,
+     "endMs": 411
+    },
+    {
+     "text": "abertas",
+     "startMs": 411,
+     "endMs": 1223
+    },
+    {
+     "text": "Par",
+     "startMs": 1545,
+     "endMs": 1751
+    },
+    {
+     "text": "de",
+     "startMs": 1751,
+     "endMs": 1906
+    },
+    {
+     "text": "Ases",
+     "startMs": 1906,
+     "endMs": 2331
+    },
+    {
+     "text": "contra",
+     "startMs": 2331,
+     "endMs": 2692
+    },
+    {
+     "text": "Par",
+     "startMs": 2692,
+     "endMs": 2924
+    },
+    {
+     "text": "de",
+     "startMs": 2924,
+     "endMs": 3053
+    },
+    {
+     "text": "Reis",
+     "startMs": 3053,
+     "endMs": 3658
+    },
+    {
+     "text": "Ana",
+     "startMs": 4006,
+     "endMs": 4393
+    },
+    {
+     "text": "tem",
+     "startMs": 4393,
+     "endMs": 4663
+    },
+    {
+     "text": "oitenta",
+     "startMs": 4663,
+     "endMs": 5089
+    },
+    {
+     "text": "e",
+     "startMs": 5089,
+     "endMs": 5140
+    },
+    {
+     "text": "um",
+     "startMs": 5140,
+     "endMs": 5282
+    },
+    {
+     "text": "por",
+     "startMs": 5282,
+     "endMs": 5424
+    },
+    {
+     "text": "cento",
+     "startMs": 5424,
+     "endMs": 5862
+    },
+    {
+     "text": "de",
+     "startMs": 5862,
+     "endMs": 5965
+    },
+    {
+     "text": "chance",
+     "startMs": 5965,
+     "endMs": 6429
+    },
+    {
+     "text": "de",
+     "startMs": 6429,
+     "endMs": 6532
+    },
+    {
+     "text": "vencer",
+     "startMs": 6532,
+     "endMs": 7047
+    }
+   ]
+  },
+  {
+   "id": "d04",
+   "audio": "narration/loss-deflator-teaser/d04-98b0c7bdb3c46bc2.wav",
+   "durationMs": 12206,
+   "words": [
+    {
+     "text": "Vem",
+     "startMs": 50,
+     "endMs": 359
+    },
+    {
+     "text": "o",
+     "startMs": 359,
+     "endMs": 411
+    },
+    {
+     "text": "flop",
+     "startMs": 411,
+     "endMs": 862
+    },
+    {
+     "text": "vem",
+     "startMs": 1171,
+     "endMs": 1416
+    },
+    {
+     "text": "o",
+     "startMs": 1416,
+     "endMs": 1493
+    },
+    {
+     "text": "turn",
+     "startMs": 1493,
+     "endMs": 1919
+    },
+    {
+     "text": "e",
+     "startMs": 2241,
+     "endMs": 2305
+    },
+    {
+     "text": "nada",
+     "startMs": 2305,
+     "endMs": 2640
+    },
+    {
+     "text": "muda",
+     "startMs": 2640,
+     "endMs": 3143
+    },
+    {
+     "text": "Até",
+     "startMs": 3491,
+     "endMs": 3852
+    },
+    {
+     "text": "o",
+     "startMs": 3852,
+     "endMs": 3942
+    },
+    {
+     "text": "river",
+     "startMs": 3942,
+     "endMs": 4431
+    },
+    {
+     "text": "um",
+     "startMs": 4831,
+     "endMs": 5011
+    },
+    {
+     "text": "rei",
+     "startMs": 5011,
+     "endMs": 5411
+    },
+    {
+     "text": "Caio",
+     "startMs": 5759,
+     "endMs": 6145
+    },
+    {
+     "text": "faz",
+     "startMs": 6145,
+     "endMs": 6493
+    },
+    {
+     "text": "trinca",
+     "startMs": 6493,
+     "endMs": 7138
+    },
+    {
+     "text": "Numa",
+     "startMs": 7486,
+     "endMs": 7782
+    },
+    {
+     "text": "mesa",
+     "startMs": 7782,
+     "endMs": 8104
+    },
+    {
+     "text": "comum",
+     "startMs": 8104,
+     "endMs": 8529
+    },
+    {
+     "text": "Ana",
+     "startMs": 8980,
+     "endMs": 9199
+    },
+    {
+     "text": "perderia",
+     "startMs": 9199,
+     "endMs": 9702
+    },
+    {
+     "text": "as",
+     "startMs": 9702,
+     "endMs": 9805
+    },
+    {
+     "text": "cento",
+     "startMs": 9805,
+     "endMs": 10114
+    },
+    {
+     "text": "e",
+     "startMs": 10114,
+     "endMs": 10140
+    },
+    {
+     "text": "cinquenta",
+     "startMs": 10140,
+     "endMs": 10669
+    },
+    {
+     "text": "fichas",
+     "startMs": 10669,
+     "endMs": 11016
+    },
+    {
+     "text": "inteiras",
+     "startMs": 11016,
+     "endMs": 11893
+    }
+   ]
+  },
+  {
+   "id": "d05",
+   "audio": "narration/loss-deflator-teaser/d05-4b6a92d57411e2e8.wav",
+   "durationMs": 20230,
+   "words": [
+    {
+     "text": "É",
+     "startMs": 50,
+     "endMs": 243
+    },
+    {
+     "text": "aqui",
+     "startMs": 243,
+     "endMs": 578
+    },
+    {
+     "text": "que",
+     "startMs": 578,
+     "endMs": 733
+    },
+    {
+     "text": "entra",
+     "startMs": 733,
+     "endMs": 991
+    },
+    {
+     "text": "o",
+     "startMs": 991,
+     "endMs": 1016
+    },
+    {
+     "text": "Loss",
+     "startMs": 1016,
+     "endMs": 1274
+    },
+    {
+     "text": "Deflator",
+     "startMs": 1274,
+     "endMs": 1906
+    },
+    {
+     "text": "a",
+     "startMs": 2395,
+     "endMs": 2447
+    },
+    {
+     "text": "proteção",
+     "startMs": 2447,
+     "endMs": 3001
+    },
+    {
+     "text": "que",
+     "startMs": 3001,
+     "endMs": 3091
+    },
+    {
+     "text": "a",
+     "startMs": 3091,
+     "endMs": 3156
+    },
+    {
+     "text": "Zero",
+     "startMs": 3156,
+     "endMs": 3478
+    },
+    {
+     "text": "Tilt",
+     "startMs": 3478,
+     "endMs": 3761
+    },
+    {
+     "text": "criou",
+     "startMs": 3761,
+     "endMs": 4148
+    },
+    {
+     "text": "para",
+     "startMs": 4148,
+     "endMs": 4354
+    },
+    {
+     "text": "esse",
+     "startMs": 4354,
+     "endMs": 4573
+    },
+    {
+     "text": "momento",
+     "startMs": 4573,
+     "endMs": 5179
+    },
+    {
+     "text": "O",
+     "startMs": 5527,
+     "endMs": 5681
+    },
+    {
+     "text": "pote",
+     "startMs": 5681,
+     "endMs": 6132
+    },
+    {
+     "text": "tem",
+     "startMs": 6132,
+     "endMs": 6364
+    },
+    {
+     "text": "trezentas",
+     "startMs": 6364,
+     "endMs": 6957
+    },
+    {
+     "text": "e",
+     "startMs": 6957,
+     "endMs": 7112
+    },
+    {
+     "text": "uma",
+     "startMs": 7112,
+     "endMs": 7318
+    },
+    {
+     "text": "fichas",
+     "startMs": 7318,
+     "endMs": 7756
+    },
+    {
+     "text": "e",
+     "startMs": 7756,
+     "endMs": 7898
+    },
+    {
+     "text": "meia",
+     "startMs": 7898,
+     "endMs": 8388
+    },
+    {
+     "text": "Primeiro",
+     "startMs": 8736,
+     "endMs": 9187
+    },
+    {
+     "text": "sai",
+     "startMs": 9187,
+     "endMs": 9483
+    },
+    {
+     "text": "o",
+     "startMs": 9483,
+     "endMs": 9535
+    },
+    {
+     "text": "rake",
+     "startMs": 9535,
+     "endMs": 9921
+    },
+    {
+     "text": "a",
+     "startMs": 10346,
+     "endMs": 10437
+    },
+    {
+     "text": "taxa",
+     "startMs": 10437,
+     "endMs": 10772
+    },
+    {
+     "text": "da",
+     "startMs": 10772,
+     "endMs": 10888
+    },
+    {
+     "text": "mesa",
+     "startMs": 10888,
+     "endMs": 11352
+    },
+    {
+     "text": "de",
+     "startMs": 11648,
+     "endMs": 11738
+    },
+    {
+     "text": "uma",
+     "startMs": 11738,
+     "endMs": 11906
+    },
+    {
+     "text": "ficha",
+     "startMs": 11906,
+     "endMs": 12279
+    },
+    {
+     "text": "e",
+     "startMs": 12279,
+     "endMs": 12318
+    },
+    {
+     "text": "meia",
+     "startMs": 12318,
+     "endMs": 12795
+    },
+    {
+     "text": "Sobram",
+     "startMs": 13143,
+     "endMs": 13658
+    },
+    {
+     "text": "trezentas",
+     "startMs": 13658,
+     "endMs": 14212
+    },
+    {
+     "text": "fichas",
+     "startMs": 14212,
+     "endMs": 14612
+    },
+    {
+     "text": "de",
+     "startMs": 14612,
+     "endMs": 14728
+    },
+    {
+     "text": "pote",
+     "startMs": 14728,
+     "endMs": 15063
+    },
+    {
+     "text": "líquido",
+     "startMs": 15063,
+     "endMs": 15578
+    },
+    {
+     "text": "e",
+     "startMs": 15888,
+     "endMs": 15978
+    },
+    {
+     "text": "vinte",
+     "startMs": 15978,
+     "endMs": 16210
+    },
+    {
+     "text": "e",
+     "startMs": 16210,
+     "endMs": 16223
+    },
+    {
+     "text": "cinco",
+     "startMs": 16223,
+     "endMs": 16468
+    },
+    {
+     "text": "por",
+     "startMs": 16468,
+     "endMs": 16583
+    },
+    {
+     "text": "cento",
+     "startMs": 16584,
+     "endMs": 16880
+    },
+    {
+     "text": "dele",
+     "startMs": 16880,
+     "endMs": 17189
+    },
+    {
+     "text": "voltam",
+     "startMs": 17189,
+     "endMs": 17576
+    },
+    {
+     "text": "para",
+     "startMs": 17576,
+     "endMs": 17769
+    },
+    {
+     "text": "Ana",
+     "startMs": 17769,
+     "endMs": 18091
+    },
+    {
+     "text": "setenta",
+     "startMs": 18452,
+     "endMs": 18852
+    },
+    {
+     "text": "e",
+     "startMs": 18852,
+     "endMs": 18890
+    },
+    {
+     "text": "cinco",
+     "startMs": 18890,
+     "endMs": 19212
+    },
+    {
+     "text": "fichas",
+     "startMs": 19212,
+     "endMs": 19921
+    }
+   ]
+  },
+  {
+   "id": "d06",
+   "audio": "narration/loss-deflator-teaser/d06-5cb0bb4d01c56e77.wav",
+   "durationMs": 11224,
+   "words": [
+    {
+     "text": "Caio",
+     "startMs": 50,
+     "endMs": 359
+    },
+    {
+     "text": "leva",
+     "startMs": 359,
+     "endMs": 733
+    },
+    {
+     "text": "duzentas",
+     "startMs": 733,
+     "endMs": 1210
+    },
+    {
+     "text": "e",
+     "startMs": 1210,
+     "endMs": 1326
+    },
+    {
+     "text": "vinte",
+     "startMs": 1326,
+     "endMs": 1532
+    },
+    {
+     "text": "e",
+     "startMs": 1532,
+     "endMs": 1545
+    },
+    {
+     "text": "cinco",
+     "startMs": 1545,
+     "endMs": 1841
+    },
+    {
+     "text": "fichas",
+     "startMs": 1841,
+     "endMs": 2447
+    },
+    {
+     "text": "e",
+     "startMs": 2872,
+     "endMs": 2988
+    },
+    {
+     "text": "Ana",
+     "startMs": 2988,
+     "endMs": 3181
+    },
+    {
+     "text": "recebe",
+     "startMs": 3181,
+     "endMs": 3671
+    },
+    {
+     "text": "setenta",
+     "startMs": 3671,
+     "endMs": 4096
+    },
+    {
+     "text": "e",
+     "startMs": 4096,
+     "endMs": 4135
+    },
+    {
+     "text": "cinco",
+     "startMs": 4135,
+     "endMs": 4444
+    },
+    {
+     "text": "de",
+     "startMs": 4444,
+     "endMs": 4535
+    },
+    {
+     "text": "volta",
+     "startMs": 4535,
+     "endMs": 5024
+    },
+    {
+     "text": "na",
+     "startMs": 5346,
+     "endMs": 5501
+    },
+    {
+     "text": "hora",
+     "startMs": 5501,
+     "endMs": 5926
+    },
+    {
+     "text": "O",
+     "startMs": 6274,
+     "endMs": 6403
+    },
+    {
+     "text": "valor",
+     "startMs": 6403,
+     "endMs": 6764
+    },
+    {
+     "text": "sai",
+     "startMs": 6764,
+     "endMs": 7047
+    },
+    {
+     "text": "do",
+     "startMs": 7047,
+     "endMs": 7163
+    },
+    {
+     "text": "próprio",
+     "startMs": 7163,
+     "endMs": 7498
+    },
+    {
+     "text": "pote",
+     "startMs": 7498,
+     "endMs": 8027
+    },
+    {
+     "text": "quem",
+     "startMs": 8349,
+     "endMs": 8504
+    },
+    {
+     "text": "ganhou",
+     "startMs": 8504,
+     "endMs": 8877
+    },
+    {
+     "text": "com",
+     "startMs": 8877,
+     "endMs": 9019
+    },
+    {
+     "text": "a",
+     "startMs": 9019,
+     "endMs": 9058
+    },
+    {
+     "text": "sorte",
+     "startMs": 9058,
+     "endMs": 9522
+    },
+    {
+     "text": "leva",
+     "startMs": 9522,
+     "endMs": 9831
+    },
+    {
+     "text": "um",
+     "startMs": 9831,
+     "endMs": 9947
+    },
+    {
+     "text": "pouco",
+     "startMs": 9947,
+     "endMs": 10269
+    },
+    {
+     "text": "menos",
+     "startMs": 10269,
+     "endMs": 10913
+    }
+   ]
+  },
+  {
+   "id": "d07",
+   "audio": "narration/loss-deflator-teaser/d07-45502c0ded5a08f9.wav",
+   "durationMs": 11947,
+   "words": [
+    {
+     "text": "A",
+     "startMs": 50,
+     "endMs": 192
+    },
+    {
+     "text": "parte",
+     "startMs": 192,
+     "endMs": 488
+    },
+    {
+     "text": "que",
+     "startMs": 488,
+     "endMs": 578
+    },
+    {
+     "text": "volta",
+     "startMs": 578,
+     "endMs": 952
+    },
+    {
+     "text": "depende",
+     "startMs": 952,
+     "endMs": 1339
+    },
+    {
+     "text": "da",
+     "startMs": 1339,
+     "endMs": 1429
+    },
+    {
+     "text": "sua",
+     "startMs": 1429,
+     "endMs": 1622
+    },
+    {
+     "text": "chance",
+     "startMs": 1622,
+     "endMs": 2009
+    },
+    {
+     "text": "no",
+     "startMs": 2009,
+     "endMs": 2125
+    },
+    {
+     "text": "all-in",
+     "startMs": 2125,
+     "endMs": 2511
+    },
+    {
+     "text": "sete",
+     "startMs": 2808,
+     "endMs": 3091
+    },
+    {
+     "text": "por",
+     "startMs": 3091,
+     "endMs": 3207
+    },
+    {
+     "text": "cento",
+     "startMs": 3207,
+     "endMs": 3529
+    },
+    {
+     "text": "a",
+     "startMs": 3529,
+     "endMs": 3568
+    },
+    {
+     "text": "partir",
+     "startMs": 3568,
+     "endMs": 3890
+    },
+    {
+     "text": "de",
+     "startMs": 3890,
+     "endMs": 3980
+    },
+    {
+     "text": "cinquenta",
+     "startMs": 3980,
+     "endMs": 4328
+    },
+    {
+     "text": "e",
+     "startMs": 4328,
+     "endMs": 4367
+    },
+    {
+     "text": "seis",
+     "startMs": 4367,
+     "endMs": 4831
+    },
+    {
+     "text": "quinze",
+     "startMs": 5153,
+     "endMs": 5437
+    },
+    {
+     "text": "a",
+     "startMs": 5437,
+     "endMs": 5475
+    },
+    {
+     "text": "partir",
+     "startMs": 5475,
+     "endMs": 5823
+    },
+    {
+     "text": "de",
+     "startMs": 5823,
+     "endMs": 5926
+    },
+    {
+     "text": "sessenta",
+     "startMs": 5926,
+     "endMs": 6300
+    },
+    {
+     "text": "e",
+     "startMs": 6300,
+     "endMs": 6339
+    },
+    {
+     "text": "seis",
+     "startMs": 6339,
+     "endMs": 6803
+    },
+    {
+     "text": "vinte",
+     "startMs": 7086,
+     "endMs": 7305
+    },
+    {
+     "text": "e",
+     "startMs": 7305,
+     "endMs": 7318
+    },
+    {
+     "text": "cinco",
+     "startMs": 7318,
+     "endMs": 7627
+    },
+    {
+     "text": "a",
+     "startMs": 7627,
+     "endMs": 7666
+    },
+    {
+     "text": "partir",
+     "startMs": 7666,
+     "endMs": 8001
+    },
+    {
+     "text": "de",
+     "startMs": 8001,
+     "endMs": 8091
+    },
+    {
+     "text": "setenta",
+     "startMs": 8091,
+     "endMs": 8439
+    },
+    {
+     "text": "e",
+     "startMs": 8439,
+     "endMs": 8478
+    },
+    {
+     "text": "seis",
+     "startMs": 8478,
+     "endMs": 8903
+    },
+    {
+     "text": "e",
+     "startMs": 9290,
+     "endMs": 9380
+    },
+    {
+     "text": "trinta",
+     "startMs": 9380,
+     "endMs": 9625
+    },
+    {
+     "text": "e",
+     "startMs": 9625,
+     "endMs": 9663
+    },
+    {
+     "text": "cinco",
+     "startMs": 9663,
+     "endMs": 9973
+    },
+    {
+     "text": "a",
+     "startMs": 9973,
+     "endMs": 10011
+    },
+    {
+     "text": "partir",
+     "startMs": 10011,
+     "endMs": 10372
+    },
+    {
+     "text": "de",
+     "startMs": 10372,
+     "endMs": 10437
+    },
+    {
+     "text": "oitenta",
+     "startMs": 10437,
+     "endMs": 10759
+    },
+    {
+     "text": "e",
+     "startMs": 10759,
+     "endMs": 10797
+    },
+    {
+     "text": "seis",
+     "startMs": 10797,
+     "endMs": 11016
+    },
+    {
+     "text": "por",
+     "startMs": 11016,
+     "endMs": 11145
+    },
+    {
+     "text": "cento",
+     "startMs": 11145,
+     "endMs": 11648
+    }
+   ]
+  },
+  {
+   "id": "d99",
+   "audio": "narration/loss-deflator-teaser/d99-edab144956f85b1d.wav",
+   "durationMs": 19395,
+   "words": [
+    {
+     "text": "O",
+     "startMs": 50,
+     "endMs": 179
+    },
+    {
+     "text": "Loss",
+     "startMs": 179,
+     "endMs": 462
+    },
+    {
+     "text": "Deflator",
+     "startMs": 462,
+     "endMs": 991
+    },
+    {
+     "text": "vale",
+     "startMs": 991,
+     "endMs": 1352
+    },
+    {
+     "text": "em",
+     "startMs": 1352,
+     "endMs": 1468
+    },
+    {
+     "text": "todas",
+     "startMs": 1468,
+     "endMs": 1764
+    },
+    {
+     "text": "as",
+     "startMs": 1764,
+     "endMs": 1931
+    },
+    {
+     "text": "modalidades",
+     "startMs": 1931,
+     "endMs": 2859
+    },
+    {
+     "text": "no",
+     "startMs": 3156,
+     "endMs": 3285
+    },
+    {
+     "text": "cash",
+     "startMs": 3285,
+     "endMs": 3620
+    },
+    {
+     "text": "e",
+     "startMs": 3620,
+     "endMs": 3658
+    },
+    {
+     "text": "nos",
+     "startMs": 3658,
+     "endMs": 3787
+    },
+    {
+     "text": "torneios",
+     "startMs": 3787,
+     "endMs": 4457
+    },
+    {
+     "text": "no",
+     "startMs": 4766,
+     "endMs": 4870
+    },
+    {
+     "text": "Play",
+     "startMs": 4870,
+     "endMs": 5050
+    },
+    {
+     "text": "Money",
+     "startMs": 5050,
+     "endMs": 5437
+    },
+    {
+     "text": "e",
+     "startMs": 5437,
+     "endMs": 5488
+    },
+    {
+     "text": "no",
+     "startMs": 5488,
+     "endMs": 5604
+    },
+    {
+     "text": "Jogo",
+     "startMs": 5604,
+     "endMs": 5939
+    },
+    {
+     "text": "Real",
+     "startMs": 5939,
+     "endMs": 6390
+    },
+    {
+     "text": "A",
+     "startMs": 6738,
+     "endMs": 6867
+    },
+    {
+     "text": "sorte",
+     "startMs": 6867,
+     "endMs": 7357
+    },
+    {
+     "text": "pesa",
+     "startMs": 7357,
+     "endMs": 7666
+    },
+    {
+     "text": "menos",
+     "startMs": 7666,
+     "endMs": 8233
+    },
+    {
+     "text": "e",
+     "startMs": 8581,
+     "endMs": 8658
+    },
+    {
+     "text": "a",
+     "startMs": 8658,
+     "endMs": 8710
+    },
+    {
+     "text": "decisão",
+     "startMs": 8710,
+     "endMs": 9290
+    },
+    {
+     "text": "pesa",
+     "startMs": 9290,
+     "endMs": 9612
+    },
+    {
+     "text": "mais",
+     "startMs": 9612,
+     "endMs": 10218
+    },
+    {
+     "text": "O",
+     "startMs": 10565,
+     "endMs": 10694
+    },
+    {
+     "text": "Loss",
+     "startMs": 10694,
+     "endMs": 11016
+    },
+    {
+     "text": "Deflator",
+     "startMs": 11016,
+     "endMs": 11635
+    },
+    {
+     "text": "diminui",
+     "startMs": 11635,
+     "endMs": 12035
+    },
+    {
+     "text": "a",
+     "startMs": 12035,
+     "endMs": 12112
+    },
+    {
+     "text": "perda",
+     "startMs": 12112,
+     "endMs": 12589
+    },
+    {
+     "text": "mas",
+     "startMs": 13078,
+     "endMs": 13297
+    },
+    {
+     "text": "não",
+     "startMs": 13297,
+     "endMs": 13542
+    },
+    {
+     "text": "a",
+     "startMs": 13542,
+     "endMs": 13658
+    },
+    {
+     "text": "elimina",
+     "startMs": 13658,
+     "endMs": 14303
+    },
+    {
+     "text": "Poker",
+     "startMs": 14651,
+     "endMs": 15102
+    },
+    {
+     "text": "envolve",
+     "startMs": 15102,
+     "endMs": 15707
+    },
+    {
+     "text": "risco",
+     "startMs": 15707,
+     "endMs": 16339
+    },
+    {
+     "text": "Só",
+     "startMs": 16687,
+     "endMs": 16983
+    },
+    {
+     "text": "para",
+     "startMs": 16983,
+     "endMs": 17202
+    },
+    {
+     "text": "maiores",
+     "startMs": 17202,
+     "endMs": 17782
+    },
+    {
+     "text": "de",
+     "startMs": 17782,
+     "endMs": 17924
+    },
+    {
+     "text": "dezoito",
+     "startMs": 17924,
+     "endMs": 18491
+    },
+    {
+     "text": "anos",
+     "startMs": 18491,
+     "endMs": 19083
+    }
+   ]
+  }
+ ]
+}
