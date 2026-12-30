@@ -1313,3 +1313,19 @@ Saída: `DEPLOY_OK`, migrations 82 (máximo 82), 1 «Migrations applied», 0 lin
 - **Não conferido:** o tempo do cálculo na VPS e uma mão com all-in em produção.
 - **Disco da VPS:** 86% usado (14 GB livres) depois da publicação; antes estava em 84%.
 - **Voltar:** publicar `19168ede90f633d1fd10c55e8e879ec7eb13e485` com o mesmo script.
+
+## Limpeza do disco da VPS — 30/12/2026
+
+Feita por ordem do proprietário, com o site no ar e sem publicação em andamento.
+O disco caiu de **86% para 25%**: 24 GB usados e 73 GB livres.
+
+- **Saiu:** 52 imagens Docker antigas (104 etiquetas), das versões de `b3b5e025` para trás.
+  - Antes de apagar, cada uma foi conferida no GHCR pelo digest; para voltar a uma delas, basta baixar de novo.
+- **Saiu também:** o teste de 07/08 `poker-engine-100k-v1` (100 mil mãos simuladas, 1 teste ok, sem dados de jogadores) e a imagem dele.
+  - O log ficou guardado com as listas.
+- **Ficou:** a versão no ar (`18744679`) e as 2 anteriores (`19168ede` e `091170c3`), os volumes e os backups do banco.
+  - Também ficaram o par `before-e91f803a21f9`, que tem cópia no GHCR mas estava sem etiqueta dele no servidor.
+- **Conferido:** 4 serviços saudáveis; início, lobby, Termos, `/health` e `/api/health` responderam 200.
+- **Cuidado:** `docker image prune -a --filter "until=72h"`, usado em 10/12, apagaria também a versão anterior, se ela tivesse mais de 72 h.
+- **Daqui em diante:** o script de publicação guarda só as 3 últimas versões e para com menos de 10 GB livres (#146).
+- **Listas:** `/root/limpeza-2026-12-30` na VPS.
