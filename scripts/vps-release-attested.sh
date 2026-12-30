@@ -21,7 +21,10 @@
 #      pendentes), conferida antes e depois de parar a API;
 #   5. dois dumps validados (o segundo com a API parada) e imagens anteriores
 #      retidas como before-<commit12>; rollback automático se a troca falhar;
-#   6. serviços saudáveis, migrations, boot sem ERROR, health HTTPS, .env intacto.
+#   6. serviços saudáveis, migrations, boot sem ERROR, health HTTPS, .env intacto;
+#   7. disco: aborta antes de baixar imagens com menos de MIN_FREE_GB livres e,
+#      depois do DEPLOY_OK, guarda só as KEEP_RELEASES últimas versões publicadas
+#      (a do ar e as anteriores). Só apaga imagem que ainda existe no GHCR.
 
 set -euo pipefail
 
@@ -38,6 +41,8 @@ ISSUER="https://token.actions.githubusercontent.com"
 DOMAIN="${DEPLOY_DOMAIN:-zerotiltpoker.net}"
 SHORT="${SHA:0:12}"
 B="${POKER_ROOT}/backups/release-${SHORT}"
+MIN_FREE_GB=10
+KEEP_RELEASES=3
 
 ts(){ date -u +%Y-%m-%dT%H:%M:%SZ; }
 log(){ echo "[$(ts)] $*"; }
@@ -49,6 +54,46 @@ busy(){ psqlc "select (select count(*) from cash_game_seats where status='ACTIVE
        where t.status in ('registering','running','paused'))
   + (select count(*) from wallet_transactions where status='PENDING')"; }
 
+# Apaga as imagens de versões antigas, por lista: nunca `prune` nem `-f`. Na
+# dúvida (registro incompleto, GHCR fora do ar), não apaga.
+prune_old_images(){
+  local recent commit ids keep="" ref id name comp
+  local -A in_ghcr=()
+  recent=$(cat "$POKER_ROOT"/backups/release-*/published.json \
+    | sed -nE 's/.*"commit":"([0-9a-f]{40})".*"switched_at":"([^"]+)".*/\2 \1/p' \
+    | sort -r | awk -v n="$KEEP_RELEASES" '!seen[$2]++ && ++k <= n {print $2}') || return 1
+  [[ "$(wc -l <<<"$recent")" == "$KEEP_RELEASES" && "$(sed -n 1p <<<"$recent")" == "$SHA" ]] \
+    || { log "limpeza: registros de publicação incompletos"; return 1; }
+  for commit in $recent; do
+    ids=$(grep -oE 'sha256:[0-9a-f]{64}' "$POKER_ROOT/backups/release-${commit:0:12}/published.json") || return 1
+    [[ "$(wc -l <<<"$ids")" == 2 ]] || return 1
+    keep+=" $ids"
+  done
+  # As imagens de volta desta publicação e as de qualquer contêiner também ficam.
+  ids=$(docker image inspect "poker-api:before-${SHORT}" "poker-frontend:before-${SHORT}" --format '{{.Id}}') || return 1
+  keep+=" $ids"
+  ids=$(docker ps -aq | xargs docker inspect --format '{{.Image}}') || return 1
+  keep+=" $ids"
+
+  while read -r ref id; do
+    [[ "$ref" =~ ^(ghcr\.io/leofran2204/poker-(api|web):sha-|poker-(api|frontend):before-)[0-9a-f]+$ ]] || continue
+    [[ "$id" =~ ^sha256:[0-9a-f]{64}$ && "$keep" != *"$id"* ]] || continue
+    if [[ -z "${in_ghcr[$id]:-}" ]]; then
+      name="${ref%%:*}"; comp="${name##*poker-}"; [[ "$comp" == frontend ]] && comp=web
+      if timeout 40 docker manifest inspect "${REGISTRY}/poker-${comp}@${id}" >/dev/null 2>&1; then
+        in_ghcr[$id]=yes
+      else
+        in_ghcr[$id]=no
+        log "limpeza: ${ref} fica, sem cópia confirmada no GHCR"
+      fi
+    fi
+    [[ "${in_ghcr[$id]}" == yes ]] || continue
+    docker image rm "$ref" >/dev/null && log "limpeza: ${ref} apagada"
+  done < <(docker images --no-trunc --format '{{.Repository}}:{{.Tag}} {{.ID}}')
+  log "limpeza: $(free_gb) GB livres"
+}
+free_gb(){ df --output=avail -BG /var/lib | tail -1 | tr -dc '0-9'; }
+
 command -v cosign >/dev/null || fail "cosign ausente (instalar a versão fixa; ver DEPLOYMENT_VALIDATION.md)"
 
 cd "$POKER_ROOT"
@@ -58,6 +103,9 @@ git merge-base --is-ancestor "$SHA" HEAD || fail "commit $SHA não é ancestral 
 # Documentação (*.md) pode avançar sem novas imagens; código, Compose e Caddyfile não.
 git diff --quiet "$SHA" HEAD -- API-Axum Motor-Rust Frontend-Web Infraestrutura-Docker Cargo.toml Cargo.lock ':(exclude)*.md' \
   || fail "há mudanças de código/infra entre $SHORT e o HEAD; publique as imagens do HEAD"
+
+FREE=$(free_gb)
+(( FREE >= MIN_FREE_GB )) || fail "só ${FREE} GB livres no disco (mínimo ${MIN_FREE_GB}); limpe imagens antigas antes de publicar"
 
 declare -A REF
 for comp in api web; do
@@ -134,3 +182,6 @@ log "boot: $(docker logs poker_api 2>&1 | grep -c 'Migrations applied' || true)x
 printf '{"commit":"%s","api":"%s","web":"%s","switched_at":"%s","backup":"%s","signature":"cosign verified: %s"}\n' \
   "$SHA" "${REF[api]}" "${REF[web]}" "$SWITCH_AT" "$B" "$IDENTITY" > "$B/published.json"
 log "DEPLOY_OK switched_at=${SWITCH_AT}"
+
+# O site já está no ar: falha na limpeza só vira aviso.
+prune_old_images || log "AVISO: limpeza de imagens não concluída; confira o disco"

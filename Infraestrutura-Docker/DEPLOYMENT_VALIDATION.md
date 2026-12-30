@@ -17,6 +17,10 @@ bash scripts/vps-release-attested.sh <commit-40-hex> --verify-only   # só confe
 bash scripts/vps-release-attested.sh <commit-40-hex>                 # publica
 ```
 
+**Disco:** o script para antes de baixar imagens se houver menos de 10 GB livres.
+Depois do `DEPLOY_OK`, ele guarda só as 3 últimas versões publicadas (a do ar e as 2 anteriores) e apaga as mais antigas, uma a uma.
+Imagem sem cópia confirmada no GHCR fica no servidor; falha na limpeza vira aviso e não desfaz a publicação.
+
 O script aborta sem tocar em nada se a assinatura `cosign` não for do `supply-chain.yml` deste repositório, na `master` e naquele commit, ou se o label de revisão divergir. Requer `cosign` (instalado em `/usr/local/bin/cosign`, v3.1.4, checksum conferido em 08/11/2026); ao atualizar, fixar a versão e conferir `cosign_checksums.txt` do release. `vps-redeploy-frontend.sh` (build na VPS) fica como alternativa sem atestação.
 
 | Caminho | Guia | HTTPS |
