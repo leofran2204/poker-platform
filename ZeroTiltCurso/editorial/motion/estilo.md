@@ -153,5 +153,6 @@ python produce.py LossDeflatorTeaser src/data/loss-deflator-teaser.json --reuse-
 
 - Use o Python do ambiente editorial (`C:\tmp\zt-editorial-venv`), que tem o `imageio_ffmpeg`.
 - Teste de 29/12/2026: 3.393 quadros em 12 partes levaram 7 min 12 s.
+- Assista ao vídeo da nuvem inteiro antes de publicar: contar os quadros não mostra defeito de desenho.
 - O repositório é público: o vídeo mudo fica disponível por 3 dias a quem tem conta no GitHub.
 - Se a narração mudar, envie também o `src/generated`, que guarda os tempos da fala.

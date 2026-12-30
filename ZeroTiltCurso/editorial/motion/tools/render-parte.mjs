@@ -1,12 +1,14 @@
 // Desenha uma parte do vídeo, sem som (workflow «Render de vídeo»; guia em estilo.md).
 // Uso: node tools/render-parte.mjs <roteiro> <parte, a partir de 0> <total de partes> [gl]
 // Com total 0, só mostra o número de quadros do vídeo.
+// O desenho é por software, porque a nuvem não tem placa de vídeo. O swangle duplicava o brasão em 3 quadros
+// do trailer (30/12/2026); o swiftshader não, e é mais rápido.
 import { spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { plan } from "../src/lib/timeline.ts";
 
-const [id, partText, totalText, gl = "swangle"] = process.argv.slice(2);
+const [id, partText, totalText, gl = "swiftshader"] = process.argv.slice(2);
 if (!/^[a-z0-9-]+$/.test(id ?? "")) throw new Error("Roteiro inválido");
 const json = (path) => JSON.parse(readFileSync(new URL(`../src/${path}`, import.meta.url), "utf8"));
 const script = json(`data/${id}.json`);
