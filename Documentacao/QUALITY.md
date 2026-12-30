@@ -1300,3 +1300,16 @@ Saída: `DEPLOY_OK`, migrations 82 (máximo 82), 1 «Migrations applied», 0 lin
 - **Não conferido:** a página não foi aberta num navegador.
 - **Disco da VPS:** 84% usado (16 GB livres) depois da publicação; antes estava em 82%.
 - **Voltar:** publicar `091170c3833b3495ce599db1a1e97915d124355e` com o mesmo script.
+
+## Publicação: Loss Deflator exato em todas as modalidades — 30/12/2026
+
+Publicado `1874467997996c631b4fab815348bf208f247dd6` (merge do #144) às **18:24:08 UTC de 30/12 (15:24 em São Paulo)**, por ordem do proprietário («pode fazer o merge e o deploy quando o CI passar»).
+O `vps-release-attested.sh` foi rodado por esta sessão via SSH, antes com `--verify-only`; a janela ociosa é conferida pelo próprio script.
+O Rust CI e o Container Supply Chain ficaram verdes no próprio `18744679`.
+Saída: `DEPLOY_OK`, migrations 82 (máximo 82), 1 «Migrations applied», 0 linhas ERROR no boot e `.env` preservado.
+
+- **O que mudou:** a equity do all-in percorre todas as mesas possíveis, sem sorteio ([registro](DEVELOPMENT_LOG.md#2026-12-30--loss-deflator-exato-em-todas-as-modalidades)).
+- **Conferido no ar:** início, lobby, Termos, `/health` e `/api/health` responderam 200.
+- **Não conferido:** o tempo do cálculo na VPS e uma mão com all-in em produção.
+- **Disco da VPS:** 86% usado (14 GB livres) depois da publicação; antes estava em 84%.
+- **Voltar:** publicar `19168ede90f633d1fd10c55e8e879ec7eb13e485` com o mesmo script.
