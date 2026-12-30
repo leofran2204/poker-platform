@@ -348,7 +348,7 @@ O arquivo **`side_pots.rs`** resolve essa matemática:
 
 Poker pode ser um jogo cruel para iniciantes que perdem suas fichas rapidamente em All-ins infelizes. Para incentivar o jogo responsável e reter jogadores casuais, criamos um sistema inédito de **Cashback Progressivo (Loss Deflator)**.
 
-*   **Como funciona?** O algoritmo calcula a **equity** do perdedor no instante em que o all-in é pago. A função heads-up é determinística, usando enumeração quando viável e Monte Carlo determinístico nos espaços maiores (`get_heads_up_win_probability()`). A fase apenas define quais cartas compõem o snapshot.
+*   **Como funciona?** O algoritmo calcula a **equity** do perdedor no instante em que o all-in é pago. A conta é exata: percorre todas as mesas possíveis, sem sorteio (`get_multiway_win_probability_for_variant()`). A fase apenas define quais cartas compõem o snapshot.
 *   Se um jogador vai All-in com uma mão favorita mas sofre uma derrota de azar (um "bad beat"), o sistema devolve parte do valor perdido em saldo promocional, de acordo com a equity:
 
 | Equity do Perdedor | Tier | Cashback |

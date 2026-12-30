@@ -562,7 +562,6 @@ pub fn pineapple_draw_turn_discard(hole_cards: &[Card], community_cards: &[Card]
     }
     let mut seven = [community_cards[0]; 7];
     seven[..4].copy_from_slice(community_cards);
-    let pairs = [(0, 1, 2), (0, 2, 1), (1, 2, 0)];
     let mut points = [0_u32; 3];
     for &suit in &ALL_SUITS {
         for &rank in &ALL_RANKS {
@@ -572,27 +571,35 @@ pub fn pineapple_draw_turn_discard(hole_cards: &[Card], community_cards: &[Card]
             }
             seven[4] = river;
             let mut scores = [0_u32; 3];
-            for (slot, (i, j, _)) in scores.iter_mut().zip(pairs) {
+            for (slot, (i, j, _)) in scores.iter_mut().zip(PINEAPPLE_PAIRS) {
                 seven[5] = hole_cards[i];
                 seven[6] = hole_cards[j];
                 *slot = crate::loss_deflator::seven_card_score(&seven);
             }
-            for a in 0..3 {
-                for b in 0..3 {
-                    if a != b {
-                        points[a] += match scores[a].cmp(&scores[b]) {
-                            Ordering::Greater => 2,
-                            Ordering::Equal => 1,
-                            Ordering::Less => 0,
-                        };
-                    }
-                }
-            }
+            add_pineapple_discard_points(&mut points, &scores);
         }
     }
+    Some(PINEAPPLE_PAIRS[pineapple_pair_to_keep(hole_cards, &points)].2)
+}
+
+/// Pares possíveis com 3 privadas: as duas que ficam e a que sai.
+const PINEAPPLE_PAIRS: [(usize, usize, usize); 3] = [(0, 1, 2), (0, 2, 1), (1, 2, 0)];
+
+/// Um river da regra do turn: 2 pontos por par superado e 1 por empate.
+#[inline]
+pub(crate) fn add_pineapple_discard_points(points: &mut [u32; 3], scores: &[u32; 3]) {
+    for (a, b) in [(0, 1), (0, 2), (1, 2)] {
+        points[a] += u32::from(scores[a] > scores[b]) + u32::from(scores[a] >= scores[b]);
+        points[b] += u32::from(scores[b] > scores[a]) + u32::from(scores[b] >= scores[a]);
+    }
+}
+
+/// Posição em [`PINEAPPLE_PAIRS`] do par com mais pontos. Em empate, sai a carta
+/// mais baixa e, entre cartas do mesmo valor, a de menor posição.
+pub(crate) fn pineapple_pair_to_keep(hole_cards: &[Card], points: &[u32; 3]) -> usize {
     let mut best = 0;
     for candidate in 1..3 {
-        let (spare, best_spare) = (pairs[candidate].2, pairs[best].2);
+        let (spare, best_spare) = (PINEAPPLE_PAIRS[candidate].2, PINEAPPLE_PAIRS[best].2);
         let better = match points[candidate].cmp(&points[best]) {
             Ordering::Greater => true,
             Ordering::Equal => {
@@ -604,7 +611,7 @@ pub fn pineapple_draw_turn_discard(hole_cards: &[Card], community_cards: &[Card]
             best = candidate;
         }
     }
-    Some(pairs[best].2)
+    best
 }
 
 /// Brazilian Pineapple: descarte automático (tempo esgotado, all-in e bots).

@@ -134,7 +134,7 @@ fn equity_accuracy_and_uncertainty() {
         if let Some(expected) = known {
             assert!((reference - expected).abs() < 1e-12);
         }
-        let samples = population.min(500_000);
+        let samples = population;
         // Two-sided Hoeffding bound for bounded [0,1] pot shares, also valid
         // for sampling without replacement. Conservative 99%, no normal approximation.
         let radius = if samples == population {

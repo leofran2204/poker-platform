@@ -77,7 +77,8 @@ Pote líquido: 30.000. Um perdedor elegível tem faixa de 25%, recebendo 7.500. 
 
 ## 5. Limites da análise
 
-Uma estimativa Monte Carlo não é uma garantia exata, sobretudo perto dos limites de faixa. Short Deck usa enumeração exata no código local corrigido. Em Hold’em, espaços maiores mantêm amostragem determinística. A auditoria de snapshots e de mãos históricas exige os registros reais de cada mão; esta documentação não recalcula nem movimenta saldos.
+A equity é exata em todas as modalidades: o motor percorre todas as mesas possíveis, sem sorteio.
+A auditoria de snapshots e de mãos históricas exige os registros reais de cada mão; esta documentação não recalcula nem movimenta saldos.
 
 <!-- DOCUMENTATION_SYNC:START -->
 > **S28** (2026-11-23) — demo `zerotiltpoker.net` · sem certificação de produção · PIX automático ligado (DePix reconciliado).

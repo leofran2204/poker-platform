@@ -197,7 +197,7 @@ curl -fsS https://zerotiltpoker.net/api/lobby/tables
 
 Navegador: `https://zerotiltpoker.net/login`
 
-Smoke de mesa: register/login → lobby → join → WS (all-in pode demorar no preflop por Monte Carlo de equity).
+Smoke de mesa: register/login → lobby → join → WS.
 
 ---
 
