@@ -7,11 +7,11 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@remotion/cli": "4.0.538",
-    "@remotion/google-fonts": "4.0.538",
+    "@remotion/cli": "4.0.553",
+    "@remotion/google-fonts": "4.0.553",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "remotion": "4.0.538"
+    "remotion": "4.0.553"
   },
   "devDependencies": {
     "@types/react": "19.3.0",
