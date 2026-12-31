@@ -201,7 +201,7 @@ export function AdminClubsPage() {
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="zt-panel p-4">
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-felt-400">{label}</p>
+      <p className="text-[12px] font-semibold uppercase tracking-wide text-felt-400">{label}</p>
       <p className="mt-1 font-mono text-xl font-bold text-gold-bright">{value}</p>
     </div>
   );

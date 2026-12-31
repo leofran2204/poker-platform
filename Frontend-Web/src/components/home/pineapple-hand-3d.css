@@ -79,11 +79,11 @@
   .ph3d-frame { aspect-ratio: 7 / 6; }
   .ph3d-seat { --zt-av-size: 32px; }
   .ph3d-seat .zt-seat-info { min-width: 58px; }
-  .ph3d-pot { padding: 1px 8px; font-size: 10.5px; }
-  .ph3d-bet { padding: 0 6px; font-size: 10px; }
-  .ph3d-act { font-size: 9.5px; padding: 0 6px; }
+  .ph3d-pot { padding: 1px 8px; font-size: 12px; }
+  .ph3d-bet { padding: 0 6px; font-size: 11px; }
+  .ph3d-act { font-size: 11px; padding: 0 6px; }
   .ph3d-actions { gap: 4px; min-height: 42px; padding: 5px 6px; }
-  .ph3d-actions-who { font-size: 11px; }
+  .ph3d-actions-who { font-size: 12px; }
   .ph3d-actions .hp-live-btn { min-width: 0; padding: 5px 8px; font-size: 11.5px; }
   .ph3d-bar { flex-direction: column; }
   .ph3d-controls { align-self: flex-end; }

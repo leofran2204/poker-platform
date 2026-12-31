@@ -104,7 +104,7 @@ function RebuyAddonFields({ item, real = false }: { item?: AdminTournamentItem; 
           <input name="addon_max_level" type="number" min={0} max={26} placeholder="= rebuy" defaultValue={item?.addon_max_level} className="zt-input w-20" />
         </label>
       </div>
-      <p className="text-[11px] text-felt-400">
+      <p className="text-[12px] text-felt-400">
         Sem taxa em rebuy e add-on: o valor vai inteiro para a premiação. As fichas de quem está na mesa entram no começo da mão seguinte.
       </p>
     </div>
@@ -344,26 +344,26 @@ export function AdminTournamentsPage() {
                 <td className="space-x-1">
                   <input
                     type="datetime-local"
-                    className="zt-input px-1! py-0.5! text-[10px]!"
+                    className="zt-input px-1! py-0.5! text-[12px]!"
                     aria-label="Agendar início"
                     defaultValue={scheduleInputValue(t.scheduled_start_at)}
                     onChange={(e) => void reschedule(t.id, e.currentTarget.value)}
                   />
-                  <button type="button" className="zt-btn-secondary px-2! py-0.5! text-[10px]!" onClick={() => void openPlayers(t.id)}>
+                  <button type="button" className="zt-btn-secondary px-2! py-0.5! text-[12px]!" onClick={() => void openPlayers(t.id)}>
                     Inscritos
                   </button>
                   {t.status === "registering" ? (
-                    <button type="button" className="zt-btn-secondary px-2! py-0.5! text-[10px]!" onClick={() => setEditing(t)}>
+                    <button type="button" className="zt-btn-secondary px-2! py-0.5! text-[12px]!" onClick={() => setEditing(t)}>
                       Rebuy/Add-on
                     </button>
                   ) : null}
-                  <button type="button" className="zt-btn-secondary px-2! py-0.5! text-[10px]!" onClick={() => void setStatus(t.id, "registering")}>
+                  <button type="button" className="zt-btn-secondary px-2! py-0.5! text-[12px]!" onClick={() => void setStatus(t.id, "registering")}>
                     Open
                   </button>
-                  <button type="button" className="zt-btn-secondary px-2! py-0.5! text-[10px]!" onClick={() => void setStatus(t.id, "paused")}>
+                  <button type="button" className="zt-btn-secondary px-2! py-0.5! text-[12px]!" onClick={() => void setStatus(t.id, "paused")}>
                     Pause
                   </button>
-                  <button type="button" className="zt-btn-danger px-2! py-0.5! text-[10px]!" onClick={() => void setStatus(t.id, "cancelled")}>
+                  <button type="button" className="zt-btn-danger px-2! py-0.5! text-[12px]!" onClick={() => void setStatus(t.id, "cancelled")}>
                     Cancel
                   </button>
                 </td>
@@ -413,7 +413,7 @@ export function AdminTournamentsPage() {
                   players.map((p) => (
                     <tr key={p.player_id} className="cursor-default!">
                       <td className="text-cream">{p.player_name}</td>
-                      <td className="text-[11px] text-felt-300">{p.email ?? "—"}</td>
+                      <td className="text-[12px] text-felt-300">{p.email ?? "—"}</td>
                       <td className="font-mono">{p.stack.toLocaleString("pt-BR")}</td>
                       <td className="font-mono">{p.rebuys}</td>
                       <td className="text-xs text-felt-400">

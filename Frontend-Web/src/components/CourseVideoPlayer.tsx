@@ -46,7 +46,7 @@ export function CourseVideoPlayer({ video, lessonTitle, playerRef, children, hid
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-felt-800 bg-felt-900/90 px-4 py-2.5">
         <div>
           <span className="text-xs font-bold text-cream">{lessonTitle}</span>
-          <p className="text-[11px] text-felt-400">Aula em vídeo · Zero Tilt Academy</p>
+          <p className="text-[12px] text-felt-400">Aula em vídeo · Zero Tilt Academy</p>
         </div>
         {durationLabel && (
           <span className="flex items-center gap-1 rounded-sm bg-felt-800 px-2 py-1 text-xs font-mono text-gold-bright">

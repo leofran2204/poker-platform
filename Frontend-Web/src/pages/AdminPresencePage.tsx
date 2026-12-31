@@ -49,7 +49,7 @@ export function AdminPresencePage() {
               data.users.map((u) => (
                 <tr key={u.user_id} className="cursor-default!">
                   <td className="font-semibold text-cream">{u.username}</td>
-                  <td className="font-mono text-[11px] text-felt-400">{u.user_id}</td>
+                  <td className="font-mono text-[12px] text-felt-400">{u.user_id}</td>
                   <td className="text-xs text-felt-300">
                     {new Date(u.last_seen * 1000).toLocaleString("pt-BR")}
                   </td>

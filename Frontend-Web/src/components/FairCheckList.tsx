@@ -31,7 +31,7 @@ export function FairCheckList({ result }: { result: FairResult }) {
       {result.status === "fail" ? (
         <p className="mt-1 text-red-200">Avise o suporte com o horário da mão. A mão fica gravada com a assinatura.</p>
       ) : null}
-      <p className="mt-1 break-all font-mono text-[10px] text-felt-400">Lacre: {result.hash}</p>
+      <p className="mt-1 break-all font-mono text-[12px] text-felt-400">Lacre: {result.hash}</p>
       <Link to="/bots#conferir" className="mt-1 inline-block text-gold-soft underline">
         Como funciona
       </Link>

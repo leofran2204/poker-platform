@@ -152,7 +152,7 @@ export function Layout() {
       {/* Jogo Real primeiro e em evidência; Play Money vira «Treino grátis» (proprietário, 07/12/2026). */}
       <button
         type="button"
-        className={mode === "real" ? "zt-tab zt-tab-active px-2! py-1! text-[11px]!" : "zt-tab px-2! py-1! text-[11px]!"}
+        className={mode === "real" ? "zt-tab zt-tab-active px-2! py-1! text-[12px]!" : "zt-tab px-2! py-1! text-[12px]!"}
         aria-pressed={mode === "real"}
         onClick={() => void switchMode("real")}
       >
@@ -160,7 +160,7 @@ export function Layout() {
       </button>
       <button
         type="button"
-        className={mode === "play" ? "zt-tab zt-tab-active px-2! py-1! text-[10px]!" : "zt-tab px-2! py-1! text-[10px]! opacity-75"}
+        className={mode === "play" ? "zt-tab zt-tab-active px-2! py-1! text-[12px]!" : "zt-tab px-2! py-1! text-[12px]!"}
         aria-pressed={mode === "play"}
         onClick={() => void switchMode("play")}
       >

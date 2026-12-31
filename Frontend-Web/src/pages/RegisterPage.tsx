@@ -201,7 +201,7 @@ export function RegisterPage() {
               />
               <span>
                 Li, compreendi e concordo integralmente com os{" "}
-                <Link to="/termos" target="_blank" className="font-semibold text-gold-bright underline">
+                <Link to="/termos" target="_blank" className="font-semibold text-gold-soft underline">
                   Termos de Uso, Política de Privacidade (LGPD) e Regulamento da Rede
                 </Link>
                 . Declaro ter mais de 18 anos de idade.
@@ -219,7 +219,7 @@ export function RegisterPage() {
           </button>
           <p className="text-center text-sm text-felt-300">
             Já tem conta?{" "}
-            <Link to="/login" className="font-semibold text-gold-bright hover:underline">
+            <Link to="/login" className="font-semibold text-gold-soft hover:underline">
               Entrar
             </Link>
             {" · "}

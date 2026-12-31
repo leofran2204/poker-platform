@@ -1015,7 +1015,7 @@ export function NewsTips({ className, tab, compact, previewLimit = 3 }: NewsTips
 
                   <div className="p-4">
                     <div className="mb-1 flex items-center gap-2 text-xs text-felt-400">
-                      <span className="zt-chip text-[10px]">
+                      <span className="zt-chip text-[12px]">
                         {item.source}
                         {item.translated ? " · PT" : item.needsTranslation ? " · traduzindo…" : ""}
                       </span>

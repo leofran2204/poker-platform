@@ -398,7 +398,7 @@ export function WalletPage() {
         ))}
       </div>
 
-      <p className="text-[11px] text-felt-500">
+      <p className="text-[12px] text-felt-500">
         Play Money renova todo dia à meia-noite (Brasília): 150 fichas para cash e 150 para torneio.
         Sem rebuy — zerou, espera virar o dia. Entradas e reentradas são ilimitadas enquanto houver
         saldo (freerolls grátis; rebuy de torneio até o nível 6).
@@ -450,7 +450,7 @@ export function WalletPage() {
                       Ao pagar o Pix, você compra DePix, um ativo digital que vale sempre 1 real. O DePix comprado
                       vira saldo na sua carteira Zero Tilt.
                     </p>
-                    <p className="mt-1 text-[11px] text-felt-400">
+                    <p className="mt-1 text-[12px] text-felt-400">
                       O CPF/CNPJ é enviado somente à DePix para gerar a cobrança e não é salvo pela plataforma.
                     </p>
                   </div>
@@ -508,7 +508,7 @@ export function WalletPage() {
                     <div className="space-y-3 rounded-sm border border-rail/60 bg-felt-950 p-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                          <div className="text-[10px] uppercase text-felt-400">Cobrança</div>
+                          <div className="text-[12px] uppercase text-felt-400">Cobrança</div>
                           <div className="font-mono text-sm text-gold-soft">{formatBrlFromCents(pixCharge.amount)}</div>
                           {pixStatus?.status === "PENDING" && pixStatus.credited_amount_cents != null && (
                             <div className="font-mono text-xs text-felt-300">
@@ -553,7 +553,7 @@ export function WalletPage() {
                           </button>
                         )}
                       </div>
-                      <p className="text-[11px] text-felt-400">
+                      <p className="text-[12px] text-felt-400">
                         Expira em {formatDateTime(pixCharge.expires_at)}.
                         {info.automated_mode === "production"
                           ? " Até R$ 50 as fichas entram ao confirmar o PIX; o saque fica travado até a liquidação final. Acima disso o crédito espera a liquidação. Valor creditado é o líquido (descontada a taxa DePix)."
@@ -569,9 +569,9 @@ export function WalletPage() {
                 <>
                   <p className="text-xs text-felt-300">{info.instructions}</p>
                   <div className="rounded-sm border border-rail/60 bg-felt-950 p-3">
-                    <div className="text-[10px] uppercase text-felt-400">Recebedor</div>
+                    <div className="text-[12px] uppercase text-felt-400">Recebedor</div>
                     <div className="font-semibold text-cream">{info.receiver_name}</div>
-                    <div className="mt-2 text-[10px] uppercase text-felt-400">Chave PIX</div>
+                    <div className="mt-2 text-[12px] uppercase text-felt-400">Chave PIX</div>
                     <div className="break-all font-mono text-sm text-gold-soft">
                       {revealPix ? info.pix_key : maskedKey}
                     </div>

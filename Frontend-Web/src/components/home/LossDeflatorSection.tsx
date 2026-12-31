@@ -53,12 +53,12 @@ export function LossDeflatorSection() {
                   <p className="text-xs font-semibold text-cream">
                     {t.label} <span className="font-mono font-normal text-felt-400">· {t.range}</span>
                   </p>
-                  <p className="truncate text-[11px] text-felt-400">{t.example}</p>
+                  <p className="truncate text-[12px] text-felt-400">{t.example}</p>
                 </div>
               </li>
             ))}
           </ul>
-          <p className="border-t border-felt-600 bg-felt-900/50 px-4 py-2 text-[11px] text-felt-400">
+          <p className="border-t border-felt-600 bg-felt-900/50 px-4 py-2 text-[12px] text-felt-400">
             Abaixo de 56% não há devolução. Esse é o limiar de elegibilidade, mesmo quando o jogador era favorito.
           </p>
         </div>

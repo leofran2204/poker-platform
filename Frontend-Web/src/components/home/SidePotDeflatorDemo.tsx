@@ -85,14 +85,14 @@ export function SidePotDeflatorDemo() {
 
         <div className="grid grid-cols-2 gap-2">
           <div className={`rounded-sm border p-3 text-center ${mainShared ? "border-emerald-500/60 bg-emerald-950/30" : "border-felt-600 bg-felt-950/60"}`}>
-            <p className="text-[11px] uppercase tracking-wider text-felt-300">Pote principal · A, B e C</p>
+            <p className="text-[12px] uppercase tracking-wider text-felt-300">Pote principal · A, B e C</p>
             <strong className="font-mono text-base text-cream">{formatTableAmount(30000)}</strong>
-            {mainShared && <p className="mt-1 text-[11px] text-emerald-200">25% = 75 fichas · A 37,50 + B 37,50</p>}
+            {mainShared && <p className="mt-1 text-[12px] text-emerald-200">25% = 75 fichas · A 37,50 + B 37,50</p>}
           </div>
           <div className={`rounded-sm border p-3 text-center ${settled ? "border-emerald-500/60 bg-emerald-950/30" : "border-felt-600 bg-felt-950/60"}`}>
-            <p className="text-[11px] uppercase tracking-wider text-felt-300">Side pot · só B e C</p>
+            <p className="text-[12px] uppercase tracking-wider text-felt-300">Side pot · só B e C</p>
             <strong className="font-mono text-base text-cream">{formatTableAmount(20000)}</strong>
-            {settled && <p className="mt-1 text-[11px] text-emerald-200">25% = 50 fichas · só B recebe</p>}
+            {settled && <p className="mt-1 text-[12px] text-emerald-200">25% = 50 fichas · só B recebe</p>}
           </div>
         </div>
 

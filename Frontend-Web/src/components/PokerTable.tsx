@@ -698,7 +698,7 @@ export function PokerTable({
             {/* Sem cartas na mesa, o feltro fica limpo (02/12/2026): só avisa quando falta jogador. */}
             {communityCards.length === 0 ? (
               players.filter((p) => p.is_sitting !== false).length < 2 ? (
-                <span className="text-[13px] font-semibold text-felt-200">Precisa de 2 na mesa</span>
+                <span className="text-[13px] font-semibold text-white">Precisa de 2 na mesa</span>
               ) : null
             ) : (
               communityCards.map((c, i) => (
