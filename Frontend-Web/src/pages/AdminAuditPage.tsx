@@ -34,8 +34,8 @@ export function AdminAuditPage() {
                   {new Date(r.created_at).toLocaleString("pt-BR")}
                 </td>
                 <td className="font-mono text-gold-soft text-xs">{r.action}</td>
-                <td className="font-mono text-[11px] text-felt-400">{r.user_id}</td>
-                <td className="max-w-md truncate font-mono text-[11px] text-felt-200">
+                <td className="font-mono text-[12px] text-felt-400">{r.user_id}</td>
+                <td className="max-w-md truncate font-mono text-[12px] text-felt-200">
                   {JSON.stringify(r.metadata)}
                 </td>
               </tr>

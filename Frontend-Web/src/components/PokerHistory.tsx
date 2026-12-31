@@ -20,7 +20,7 @@ export function PokerHistory({ variant }: { variant: Variant }) {
         <h2 className="text-sm font-bold uppercase tracking-wide text-gold-bright">{data.title}</h2>
         <p className="text-xs text-felt-300">{data.subtitle}</p>
         {(data as { disclaimer?: string }).disclaimer && (
-          <p className="mt-1.5 text-[11px] leading-relaxed text-felt-400">
+          <p className="mt-1.5 text-[12px] leading-relaxed text-felt-400">
             {(data as { disclaimer?: string }).disclaimer}
           </p>
         )}
@@ -51,7 +51,7 @@ export function PokerHistory({ variant }: { variant: Variant }) {
                       href={href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="rounded-sm border border-felt-600 bg-felt-800 px-1.5 py-0.5 text-[10px] leading-none text-felt-400 hover:border-gold/40 hover:text-gold-soft"
+                      className="rounded-sm border border-felt-600 bg-felt-800 px-1.5 py-0.5 text-[12px] leading-none text-felt-400 hover:border-gold/40 hover:text-gold-soft"
                       title={s.url}
                     >
                       Fonte: {s.label}
@@ -65,7 +65,7 @@ export function PokerHistory({ variant }: { variant: Variant }) {
         </div>
       </div>
       <div className="border-t border-felt-600 bg-felt-900/40 px-4 py-2 text-center">
-        <p className="text-[11px] text-felt-400">História curta — o essencial para começar com contexto · Fontes ao final de cada bloco</p>
+        <p className="text-[12px] text-felt-400">História curta — o essencial para começar com contexto · Fontes ao final de cada bloco</p>
       </div>
     </div>
   );

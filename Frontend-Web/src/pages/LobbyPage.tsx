@@ -440,7 +440,7 @@ export function LobbyPage() {
               })}
             </div>
           )}
-          <p className="mt-3 text-[11px] text-felt-400">
+          <p className="mt-3 text-[12px] text-felt-400">
             A mão começa com pelo menos 2 jogadores na mesma mesa. Ação automática em 15 segundos. No computador, duplo clique no cartão
             também entra.
           </p>

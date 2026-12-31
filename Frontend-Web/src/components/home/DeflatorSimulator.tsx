@@ -40,7 +40,7 @@ export function DeflatorSimulator() {
             onChange={(e) => setEquity(Number(e.target.value))}
             className="w-full accent-gold"
           />
-          <div className="flex justify-between text-[11px] text-felt-400">
+          <div className="flex justify-between text-[12px] text-felt-400">
             <span>56% (mínimo)</span>
             <span>66%</span>
             <span>76%</span>

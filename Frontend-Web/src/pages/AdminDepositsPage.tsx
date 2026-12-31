@@ -220,7 +220,7 @@ export function AdminDepositsPage() {
                 <p className="text-xs text-felt-300">Nota: {r.player_note}</p>
               )}
               <div>
-                <div className="text-[10px] uppercase text-felt-500">Comprovante</div>
+                <div className="text-[12px] uppercase text-felt-500">Comprovante</div>
                 <pre className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap wrap-break-word rounded-sm border border-felt-600 bg-felt-950 p-2 text-xs text-felt-200">
                   {r.proof_text}
                 </pre>

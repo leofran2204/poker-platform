@@ -9,7 +9,7 @@ function LiabilityRow({ label, cents, hint }: { label: string; cents: number; hi
     <li className="flex items-baseline justify-between gap-3 border-b border-felt-700/50 py-1.5">
       <span className="text-felt-300">
         {label}
-        {hint ? <span className="block text-[11px] text-felt-400">{hint}</span> : null}
+        {hint ? <span className="block text-[12px] text-felt-400">{hint}</span> : null}
       </span>
       <span className="font-mono text-cream">{formatBrlFromCents(cents)}</span>
     </li>
@@ -87,7 +87,7 @@ function LiabilitiesPanel() {
               value={balanceInput}
               onChange={(e) => setBalanceInput(e.target.value)}
             />
-            <p className="mt-1 text-[11px] text-felt-400">Só para conferência nesta tela; não é salvo nem enviado.</p>
+            <p className="mt-1 text-[12px] text-felt-400">Só para conferência nesta tela; não é salvo nem enviado.</p>
           </div>
           {coverage && (
             <p
@@ -110,7 +110,7 @@ function LiabilitiesPanel() {
               )}
             </p>
           )}
-          <p className="mt-3 text-[11px] text-felt-400">
+          <p className="mt-3 text-[12px] text-felt-400">
             Gerado em {new Date(data.generated_at).toLocaleString("pt-BR")}.
           </p>
         </>
@@ -122,7 +122,7 @@ function LiabilitiesPanel() {
 function StatCard({ label, value }: { label: string; value: string | number }) {
   return (
     <div className="zt-card p-4">
-      <div className="text-[10px] font-bold uppercase tracking-wider text-felt-400">{label}</div>
+      <div className="text-[12px] font-bold uppercase tracking-wider text-felt-400">{label}</div>
       <div className="mt-1 font-mono text-xl text-gold-bright">{value}</div>
     </div>
   );

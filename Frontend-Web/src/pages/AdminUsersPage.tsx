@@ -395,7 +395,7 @@ export function AdminUsersPage() {
               <tr key={u.id} className="cursor-default! align-top">
                 <td>
                   <div className="font-semibold text-cream">{u.username}</div>
-                  <div className="text-[11px] text-felt-400">{u.email}</div>
+                  <div className="text-[12px] text-felt-400">{u.email}</div>
                 </td>
                 <td>
                   <select
@@ -411,13 +411,13 @@ export function AdminUsersPage() {
                 <td className="text-xs">
                   <div className="font-mono text-cream">{u.status}</div>
                   <div className="mt-1 flex flex-wrap gap-1">
-                    <button type="button" className="zt-btn-secondary px-2! py-0.5! text-[10px]!" onClick={() => void onStatus(u.id, "active")}>
+                    <button type="button" className="zt-btn-secondary px-2! py-0.5! text-[12px]!" onClick={() => void onStatus(u.id, "active")}>
                       active
                     </button>
-                    <button type="button" className="zt-btn-secondary px-2! py-0.5! text-[10px]!" onClick={() => void onStatus(u.id, "suspended")}>
+                    <button type="button" className="zt-btn-secondary px-2! py-0.5! text-[12px]!" onClick={() => void onStatus(u.id, "suspended")}>
                       suspend
                     </button>
-                    <button type="button" className="zt-btn-danger px-2! py-0.5! text-[10px]!" onClick={() => void onStatus(u.id, "banned")}>
+                    <button type="button" className="zt-btn-danger px-2! py-0.5! text-[12px]!" onClick={() => void onStatus(u.id, "banned")}>
                       ban
                     </button>
                   </div>
@@ -453,7 +453,7 @@ export function AdminUsersPage() {
                     </select>
                     <input aria-label="Mês da meta" name="agent_month" type="month" className="zt-input w-32! py-1! text-xs" defaultValue={monthInput(1)} min={monthInput(1)} required />
                     <input aria-label="Meta em pontos Play ou reais" name="agent_target" type="number" min="0" step="1" placeholder="Meta" className="zt-input w-24! py-1! text-xs" required />
-                    <button type="submit" className="zt-btn-secondary px-2! py-1! text-[10px]!">Definir meta</button>
+                    <button type="submit" className="zt-btn-secondary px-2! py-1! text-[12px]!">Definir meta</button>
                   </form>
                   <p className="mt-1 text-felt-400">Valores: pontos inteiros no Play; reais no Jogo Real. Metas somente para meses futuros.</p>
 
@@ -481,7 +481,7 @@ export function AdminUsersPage() {
                       </select>
                       <input name="adjustment_amount" type="number" min="1" step="1" placeholder="Valor" className="zt-input w-20! py-1! text-xs" required />
                       <input name="adjustment_note" maxLength={240} placeholder="Motivo da dedução" className="zt-input w-36! py-1! text-xs" required />
-                      <button type="submit" disabled={agentBusy} className="zt-btn-secondary px-2! py-1! text-[10px]!">Deduzir</button>
+                      <button type="submit" disabled={agentBusy} className="zt-btn-secondary px-2! py-1! text-[12px]!">Deduzir</button>
                     </form>
                     <form className="mt-2 flex flex-wrap items-end gap-1" onSubmit={(e) => void onAgentClose(e, u.id)}>
                       <select name="close_mode" className="zt-input w-20! py-1! text-xs" defaultValue="play">
@@ -489,7 +489,7 @@ export function AdminUsersPage() {
                         <option value="real">Real</option>
                       </select>
                       <input name="close_month" type="month" className="zt-input w-32! py-1! text-xs" defaultValue={previousMonthInput()} required />
-                      <button type="submit" disabled={agentBusy} className="zt-btn-primary px-2! py-1! text-[10px]!">Conferir mês</button>
+                      <button type="submit" disabled={agentBusy} className="zt-btn-primary px-2! py-1! text-[12px]!">Conferir mês</button>
                       <span className="text-felt-400">Saldo real: {formatBrlFromCents(u.agent_commission_balance_cents)}</span>
                     </form>
                   </details>
@@ -503,7 +503,7 @@ export function AdminUsersPage() {
                     </select>
                     <input name="reais" type="number" step="0.01" placeholder="± valor" className="zt-input w-20! py-1! text-xs" required />
                     <input name="reason" placeholder="motivo" className="zt-input w-28! py-1! text-xs" required maxLength={200} />
-                    <button type="submit" className="zt-btn-primary px-2! py-1! text-[10px]!">
+                    <button type="submit" className="zt-btn-primary px-2! py-1! text-[12px]!">
                       Ajustar
                     </button>
                   </form>

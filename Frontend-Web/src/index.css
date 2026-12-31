@@ -505,7 +505,7 @@
     font-size: 22px;
     font-weight: 800;
     line-height: 1;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
   }
   .zt-seat-plate.local .zt-avatar {
     border-color: #fff0b8;
@@ -567,9 +567,9 @@
     border: 2px dashed rgba(247, 241, 227, 0.8);
     background: rgba(247, 241, 227, 0.2);
     box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
-    color: #f7f1e3;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
-    font-size: 11px;
+    color: #fff;
+    text-shadow: 0 0 3px #000, 0 1px 3px #000;
+    font-size: 12px;
     font-weight: 800;
   }
   /* As cartas saem de trás do avatar, em cima dele (20/11/2026). Adversários com cartas pequenas
@@ -624,7 +624,7 @@
     box-shadow: 0 0 0 1px rgba(232, 195, 90, 0.5), 0 0 16px rgba(232, 195, 90, 0.45);
   }
   .zt-seat-plate.folded {
-    opacity: 0.5;
+    opacity: 0.78;
     filter: grayscale(0.8);
   }
   .zt-seat-plate.winner .zt-avatar,
@@ -656,10 +656,10 @@
     top: -4px;
     padding: 1px 6px;
     border-radius: 9999px;
-    background: #23744a;
+    background: #1a5a39;
     border: 1px solid rgba(236, 217, 154, 0.4);
     color: #f7f1e3;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 800;
     letter-spacing: 0.04em;
   }
@@ -669,7 +669,7 @@
     background: rgba(5, 14, 9, 0.85);
     border: 1px solid rgba(236, 217, 154, 0.3);
     color: #ecd99a;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     white-space: nowrap;
   }
@@ -695,7 +695,7 @@
     background: rgba(5, 14, 9, 0.85);
     border: 1px solid rgba(110, 196, 150, 0.55);
     color: #bfe8cf;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     white-space: nowrap;
   }
@@ -729,11 +729,11 @@
     font-weight: 700;
   }
   .zt-profile-provisional {
-    color: #c9c2ad;
+    color: #ddd7c5;
     font-weight: 500;
   }
   .zt-profile-help {
-    color: #c9c2ad;
+    color: #ddd7c5;
   }
   .zt-profile-hands {
     margin-top: 6px;
@@ -747,7 +747,7 @@
     padding: 6px 8px;
     border-radius: 8px;
     background: rgba(236, 217, 154, 0.08);
-    color: #c9c2ad;
+    color: #ddd7c5;
   }
   .zt-profile-bot strong {
     color: #f7f1e3;
@@ -771,8 +771,8 @@
     color: #ecd99a;
   }
   .zt-profile-stats dd {
-    color: #c9c2ad;
-    font-size: 11px;
+    color: #ddd7c5;
+    font-size: 12px;
   }
   .zt-profile-traits {
     display: flex;
@@ -785,7 +785,7 @@
     border-radius: 9999px;
     border: 1px solid rgba(236, 217, 154, 0.35);
     color: #ecd99a;
-    font-size: 11px;
+    font-size: 12px;
   }
   /* Relógio de quem está na vez (02/12/2026): o anel em volta do avatar esvazia com o tempo.
      Verde no tempo normal, âmbar nos últimos 5 s e vermelho no tempo extra. */
@@ -827,7 +827,7 @@
     border: 1px solid #ff8a7f;
     background: rgba(60, 8, 6, 0.92);
     color: #fff;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 800;
     letter-spacing: 0.06em;
     white-space: nowrap;
@@ -971,9 +971,17 @@
     .zt-seat-you {
       display: none;
     }
+    /* 11 px: em 12 px, «Vencedor» passa da borda da tela nos lugares das laterais. */
+    .zt-seat-status {
+      padding: 1px 6px;
+      font-size: 11px;
+    }
+    .zt-seat-status.winner {
+      letter-spacing: 0.02em;
+    }
     .zt-seat-selo {
       padding: 0 6px;
-      font-size: 10px;
+      font-size: 11px;
     }
     .zt-seat-selo .full {
       display: none;
@@ -982,7 +990,7 @@
       display: inline;
     }
     .zt-seat-plate.empty {
-      font-size: 10px;
+      font-size: 11px;
     }
     .zt-seat-timer {
       inset: -5px;
@@ -996,7 +1004,7 @@
     .zt-blind-tag {
       left: -14px;
       padding: 0 5px;
-      font-size: 9px;
+      font-size: 11px;
     }
     /* Legibilidade (02/12/2026): nome, stack e aposta com 13 px no mínimo. */
     .zt-seat-name {
@@ -1174,7 +1182,7 @@
     background: rgba(5, 14, 9, 0.88);
     border: 1px solid #d4a843;
     color: #ffe27a;
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 800;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -1390,7 +1398,7 @@
     background: color-mix(in srgb, var(--accent) 14%, transparent);
     font-size: 12px;
     font-weight: 700;
-    color: var(--accent);
+    color: color-mix(in srgb, var(--accent) 65%, #fff);
   }
   .zt-live-dot {
     display: inline-flex;
@@ -1415,15 +1423,15 @@
   .zt-full-tag {
     font-size: 12px;
     font-weight: 700;
-    color: #ef6a5f;
+    color: #ff9a90;
   }
   .zt-full-tag.ok {
     color: #e8c35a;
   }
   .zt-bot-tag {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
-    color: #c9c2ad;
+    color: #ddd7c5;
     white-space: nowrap;
   }
   .zt-mini-table {
@@ -1461,7 +1469,8 @@
     font-size: 15px;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
-    color: rgba(255, 255, 255, 0.88);
+    color: #fff;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
   }
   /* Dados do cartão em linhas "nome ... valor": cabem em qualquer largura sem cortar. */
   .zt-table-card-facts {
@@ -1735,7 +1744,7 @@
     color: #ecd99a;
   }
   .zt-academy-progress span {
-    font-size: 11px;
+    font-size: 12px;
     color: #a9bfb2;
   }
   .zt-lesson-title {
@@ -1806,7 +1815,6 @@
     box-shadow: 0 16px 32px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--accent);
   }
   .zt-lesson-card.locked {
-    opacity: 0.55;
     cursor: not-allowed;
   }
   .zt-lesson-cover {
@@ -1851,8 +1859,8 @@
     bottom: 8px;
     padding: 2px 8px;
     border-radius: 6px;
-    background: rgba(0, 0, 0, 0.72);
-    font-size: 11px;
+    background: rgba(0, 0, 0, 0.82);
+    font-size: 12px;
     font-weight: 700;
     color: #f7f1e3;
   }
@@ -2370,8 +2378,8 @@
   --dk-line: rgba(255, 255, 255, 0.09);
   --dk-line-strong: rgba(255, 255, 255, 0.18);
   --dk-ink: #f3f6f4;
-  --dk-text: #dfe6e2;
-  --dk-muted: #9fada6;
+  --dk-text: #e4eae7;
+  --dk-muted: #b9c5bf;
   --dk-accent: #4cc28c;
   --dk-accent-hover: #66d0a0;
   --dk-accent-soft: rgba(76, 194, 140, 0.14);
@@ -2382,11 +2390,11 @@
    mesas dentro das páginas claras (`zt-dark-island`) seguem o theme-light.css. */
 .zt-shell:not(.zt-shell--light) {
   --color-cream: #eef2ef;
-  --color-cream-muted: #b9c3bd;
-  --color-felt-200: #c9d2cd;
-  --color-felt-300: #9fada6;
-  --color-felt-400: #7d8a84;
-  --color-felt-500: #4a5751;
+  --color-cream-muted: #c6d0cb;
+  --color-felt-200: #d3dbd7;
+  --color-felt-300: #b9c5bf;
+  --color-felt-400: #b4c0ba;
+  --color-felt-500: #b0bcb6;
   --color-felt-600: #34403a;
   --color-felt-700: #29332e;
   --color-felt-800: #212a25;

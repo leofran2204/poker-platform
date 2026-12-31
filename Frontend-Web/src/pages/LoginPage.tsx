@@ -159,7 +159,7 @@ export function LoginPage() {
           </button>
           <p className="text-center text-sm text-felt-300">
             Novo por aqui?{" "}
-            <Link to="/register" className="font-semibold text-gold-bright hover:underline">
+            <Link to="/register" className="font-semibold text-gold-soft hover:underline">
               Criar conta
             </Link>
             {" · "}

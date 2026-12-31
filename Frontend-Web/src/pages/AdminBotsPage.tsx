@@ -156,7 +156,7 @@ export function AdminBotsPage() {
         <button
           key={label}
           type="button"
-          className="zt-btn-secondary px-2! py-0.5! text-[10px]!"
+          className="zt-btn-secondary px-2! py-0.5! text-[12px]!"
           onClick={(e) => fillMix(e.currentTarget.closest("form"), mix)}
         >
           {label}
@@ -164,7 +164,7 @@ export function AdminBotsPage() {
       ))}
       <button
         type="button"
-        className="zt-btn-secondary px-2! py-0.5! text-[10px]!"
+        className="zt-btn-secondary px-2! py-0.5! text-[12px]!"
         onClick={(e) => fillMix(e.currentTarget.closest("form"), EMPTY_MIX)}
       >
         Limpar
@@ -500,7 +500,7 @@ export function AdminBotsPage() {
             {t.players.map((p) => (
               <span
                 key={p.username}
-                className="rounded-sm border border-felt-600 bg-felt-900 px-2 py-0.5 font-mono text-[11px] text-cream"
+                className="rounded-sm border border-felt-600 bg-felt-900 px-2 py-0.5 font-mono text-[12px] text-cream"
                 title={`Bot da casa${p.personality ? ` · perfil ${p.personality}` : ""}`}
               >
                 🤖 {p.username}{p.personality ? ` · ${p.personality}` : ""}

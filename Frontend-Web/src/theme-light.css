@@ -15,7 +15,7 @@
   --lt-subtle: #e1ebe4;
   --lt-ink: #161c19;
   --lt-text: #2b332f;
-  --lt-muted: #59635e;
+  --lt-muted: #3f4944;
   --lt-line: #d2dfd6;
   --lt-line-strong: #b9c9be;
   --lt-accent: #0d6b4b;
@@ -56,7 +56,7 @@ body:has(.zt-shell--light) {
   color: var(--lt-ink);
 }
 .zt-shell--light .zt-nav-link-active {
-  color: var(--lt-accent);
+  color: var(--lt-accent-hover);
 }
 .zt-shell--light .zt-nav-link-active::after {
   background: var(--lt-accent);
@@ -158,11 +158,11 @@ body:has(.zt-shell--light) {
    --------------------------------------------------------------------------- */
 .zt-shell--light {
   --color-cream: #161c19;
-  --color-cream-muted: #59635e;
+  --color-cream-muted: #3f4944;
   --color-felt-200: #2b332f;
-  --color-felt-300: #4f5953;
-  --color-felt-400: #626b66;
-  --color-felt-500: #7d857f;
+  --color-felt-300: #3f4944;
+  --color-felt-400: #434d48;
+  --color-felt-500: #465049;
   --color-felt-600: #b9c9be;
   --color-felt-700: #d2dfd6;
   --color-felt-800: #e1ebe4;
@@ -171,12 +171,12 @@ body:has(.zt-shell--light) {
   --color-felt-950: #ffffff;
   --color-gold: #a8841f;
   --color-gold-dim: #7a5f12;
-  --color-gold-soft: #0d6b4b;
+  --color-gold-soft: #09573c;
   --color-gold-bright: #0d6b4b;
-  --color-emerald-300: #0f7a4f;
-  --color-amber-300: #94580a;
-  --color-amber-400: #94580a;
-  --color-red-200: #b42318;
+  --color-emerald-300: #09573c;
+  --color-amber-300: #6b4006;
+  --color-amber-400: #6b4006;
+  --color-red-200: #8f1a10;
 }
 /* Caixas verdes (08/12/2026). Dentro delas o texto fica claro e os tons do Tailwind voltam
    a ser os do fundo escuro, ajustados ao verde da caixa (contraste mínimo de 4,5:1).
@@ -187,19 +187,19 @@ body:has(.zt-shell--light) {
   --lt-surface: var(--zt-box);
   --lt-subtle: var(--zt-box-sub);
   --lt-ink: #f5efe2;
-  --lt-text: #e2eae4;
-  --lt-muted: #bccbc1;
+  --lt-text: #e6eee8;
+  --lt-muted: #dbe5de;
   --lt-line: rgba(255, 255, 255, 0.16);
   --lt-line-strong: rgba(255, 255, 255, 0.3);
   --lt-accent: #93dcb6;
-  --lt-accent-hover: #b3eacd;
+  --lt-accent-hover: #c0f1d8;
   --lt-accent-soft: rgba(147, 220, 182, 0.22);
   --color-cream: #f5efe2;
-  --color-cream-muted: #cdd8d0;
-  --color-felt-200: #d8e5dc;
-  --color-felt-300: #bccbc1;
-  --color-felt-400: #a9bdb0;
-  --color-felt-500: #93ab9c;
+  --color-cream-muted: #dbe5de;
+  --color-felt-200: #e0eae3;
+  --color-felt-300: #dbe5de;
+  --color-felt-400: #dbe5de;
+  --color-felt-500: #dbe5de;
   --color-felt-600: #4a7a65;
   --color-felt-700: #3a6a55;
   --color-felt-800: #2c5a47;
@@ -208,12 +208,12 @@ body:has(.zt-shell--light) {
   --color-felt-950: #1a4233;
   --color-gold: #d9b13a;
   --color-gold-dim: #b8952e;
-  --color-gold-soft: #ecd896;
+  --color-gold-soft: #f5e6b4;
   --color-gold-bright: #e8c76c;
-  --color-emerald-300: #8fe3b9;
+  --color-emerald-300: #c9f3dc;
   --color-amber-300: #f5cf6b;
   --color-amber-400: #f2c04d;
-  --color-red-200: #ffc9c2;
+  --color-red-200: #ffdcd7;
   color-scheme: dark;
 }
 /* Texto claro herdado. Na camada components para que text-* do Tailwind no mesmo elemento vença. */
@@ -239,10 +239,10 @@ body:has(.zt-shell--light) {
 .zt-shell--light :is(.zt-panel, .zt-card, .zt-lesson-card, .zt-academy-head, .zt-lobby-head, .zt-balance-card, .zt-dark-island, .hp-lesson, .hp-variant, .hp-challenge, [class*=" bg-felt-950"], [class^="bg-felt-950"]) :is(.zt-btn-primary, .zt-tab-active, .hp-button, .hp-answers button[aria-pressed=true]) {
   color: #0f2a20;
 }
-.zt-shell--light .hp-variant.pineapple { --tone: #5fd3ad; }
-.zt-shell--light .hp-variant.shortdeck { --tone: #86b7f2; }
-.zt-shell--light .hp-variant.omaha { --tone: #bba2f2; }
-.zt-shell--light .hp-variant.holdem { --tone: #e6be5a; }
+.zt-shell--light .hp-variant.pineapple { --tone: #b9f0dc; }
+.zt-shell--light .hp-variant.shortdeck { --tone: #d3e5fb; }
+.zt-shell--light .hp-variant.omaha { --tone: #e4daf9; }
+.zt-shell--light .hp-variant.holdem { --tone: #f5e0a0; }
 
 /* Painéis, campos, etiquetas e tabelas fora da ilha escura. */
 .zt-shell--light :is(.zt-panel, .zt-card):not(.zt-dark-island, .zt-dark-island *) {
@@ -309,7 +309,7 @@ body:has(.zt-shell--light) {
   font-weight: 700;
   letter-spacing: 0;
   text-transform: none;
-  color: var(--lt-accent);
+  color: var(--lt-accent-hover);
 }
 .zt-shell--light .zt-lobby-sub {
   font-size: 15px;
@@ -337,10 +337,10 @@ body:has(.zt-shell--light) {
 }
 
 /* Trilhas e cartões das aulas. As capas continuam escuras (são quadros do vídeo). */
-.zt-shell--light .zt-track { --accent: #8a6a12; }
-.zt-shell--light .zt-track.pineapple { --accent: #0d7a5a; }
-.zt-shell--light .zt-track.shortdeck { --accent: #2463a8; }
-.zt-shell--light .zt-track.omaha { --accent: #6e46b0; }
+.zt-shell--light .zt-track { --accent: #5f470a; }
+.zt-shell--light .zt-track.pineapple { --accent: #09573c; }
+.zt-shell--light .zt-track.shortdeck { --accent: #1c4f88; }
+.zt-shell--light .zt-track.omaha { --accent: #58359a; }
 .zt-shell--light .zt-track-head h2 {
   font-size: 22px;
   font-weight: 800;
@@ -367,15 +367,15 @@ body:has(.zt-shell--light) {
   border-color: var(--accent);
   box-shadow: 0 6px 18px rgba(22, 28, 25, 0.1), 0 0 0 1px var(--accent);
 }
-/* Aula bloqueada: a caixa continua verde inteira; só a capa e o texto apagam. */
-.zt-shell--light .zt-lesson-card.locked > * {
+/* Aula bloqueada: só a capa apaga; o texto continua legível (contraste, 31/12/2026). */
+.zt-shell--light .zt-lesson-card.locked > .zt-lesson-cover {
   opacity: 0.55;
 }
 /* Status e borda da aula em tons claros, legíveis no verde da caixa. */
-.zt-shell--light .zt-track .zt-lesson-card { --accent: #e6be5a; }
-.zt-shell--light .zt-track.pineapple .zt-lesson-card { --accent: #5fd3ad; }
-.zt-shell--light .zt-track.shortdeck .zt-lesson-card { --accent: #86b7f2; }
-.zt-shell--light .zt-track.omaha .zt-lesson-card { --accent: #bba2f2; }
+.zt-shell--light .zt-track .zt-lesson-card { --accent: #f5e0a0; }
+.zt-shell--light .zt-track.pineapple .zt-lesson-card { --accent: #b9f0dc; }
+.zt-shell--light .zt-track.shortdeck .zt-lesson-card { --accent: #d3e5fb; }
+.zt-shell--light .zt-track.omaha .zt-lesson-card { --accent: #e4daf9; }
 .zt-shell--light .zt-lesson-cover {
   background: var(--lt-felt);
 }
@@ -389,8 +389,8 @@ body:has(.zt-shell--light) {
 .zt-shell--light .zt-lesson-status {
   font-size: 13px;
 }
-.zt-shell--light .zt-lesson-status.done { color: #8fe3b9; }
-.zt-shell--light .zt-lesson-status.retry { color: #f2c04d; }
+.zt-shell--light .zt-lesson-status.done { color: #c0f1d8; }
+.zt-shell--light .zt-lesson-status.retry { color: #f9dfa0; }
 .zt-shell--light .zt-lesson-status.locked { color: var(--lt-muted); }
 
 /* Cabeçalho de quem está logado: seletor Play Money / Jogo Real e saldos. */
@@ -414,13 +414,13 @@ body:has(.zt-shell--light) {
    inverte: tons 50–300 viram texto escuro e 700–950 viram fundo e borda claros.
    --------------------------------------------------------------------------- */
 .zt-shell--light {
-  --color-red-50: #8f1d14;
+  --color-red-50: #7d160e;
   --color-red-100: #8f1d14;
-  --color-red-300: #b42318;
+  --color-red-300: #8f1a10;
   --color-red-700: #e3a39b;
   --color-red-800: #ecbcb5;
   --color-red-950: #f9d7d3;
-  --color-amber-50: #6b4106;
+  --color-amber-50: #5a3604;
   --color-amber-100: #6b4106;
   --color-amber-200: #7a4a06;
   --color-amber-600: #d9a441;
@@ -483,13 +483,13 @@ body:has(.zt-shell--light) {
   color: var(--lt-ink);
 }
 .zt-shell--light .zt-balance-card {
-  --accent: var(--lt-accent);
+  --accent: var(--lt-accent-hover);
   border-color: var(--lt-line);
   background: var(--lt-surface);
   box-shadow: 0 1px 2px rgba(22, 28, 25, 0.04);
 }
 .zt-shell--light .zt-balance-card.real {
-  --accent: #e8c76c;
+  --accent: #f5e6b4;
 }
 .zt-shell--light .zt-balance-label {
   font-size: 13px;
@@ -512,7 +512,7 @@ body:has(.zt-shell--light) {
   font-weight: 700;
   letter-spacing: 0;
   text-transform: none;
-  color: var(--lt-accent);
+  color: var(--lt-accent-hover);
 }
 .zt-shell--light .zt-wallet-title {
   font-family: var(--font-ui);
@@ -523,7 +523,7 @@ body:has(.zt-shell--light) {
 
 /* Capas escuras das notícias e dicas: rótulo dourado original. */
 .zt-shell--light .zt-news-theme-cover {
-  --color-gold-soft: #e8d48b;
+  --color-gold-soft: #f5e6b4;
 }
 
 /* Barra de rolagem da página. */
