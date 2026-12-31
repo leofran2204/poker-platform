@@ -690,6 +690,7 @@ export function PokerTable({
 
       <div className="zt-felt-table" ref={tableRef}>
         <TableRail />
+        <span className="zt-felt-logo" aria-hidden="true" />
         {/* Center: pot + board */}
         <div className="zt-table-center">
           {/* Pote (03/12/2026): três pilhas de fichas com o valor logo acima, sem texto. Com side pot,

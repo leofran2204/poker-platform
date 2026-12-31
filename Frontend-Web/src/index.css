@@ -1040,6 +1040,29 @@
     border: 1px solid rgba(236, 205, 120, 0.3);
   }
 
+  /* Logomarca estampada no feltro, apagada, atrás do pote e das cartas (15/12/2026, como na mesa 3D). */
+  .zt-felt-logo,
+  .zt-mini-table::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    aspect-ratio: 3.4 / 1;
+    transform: translate(-50%, -50%);
+    background: url("/brand/logomarca.svg") center / contain no-repeat;
+    pointer-events: none;
+  }
+  .zt-felt-logo {
+    top: 27%;
+    width: 26%;
+    min-width: 116px;
+    opacity: 0.3;
+  }
+  .zt-mini-table::before {
+    top: 27%;
+    width: 34%;
+    opacity: 0.4;
+  }
+
   .zt-seat {
     @apply absolute z-10 flex w-[120px] -translate-x-1/2 -translate-y-1/2 flex-col items-center;
   }
@@ -3065,6 +3088,10 @@ body {
   }
   .zt-live .zt-table-center {
     top: 46%;
+  }
+  /* No celular o pote fica alto: a marca vai para baixo das cartas comunitárias. */
+  .zt-live .zt-felt-logo {
+    top: 79%;
   }
   /* Cartas abertas no showdown: com 3 ou 4, mais sobrepostas, para não sair pela lateral. */
   .zt-live .zt-seat-cards.open-hand:has(> :nth-child(3)) > * + * {

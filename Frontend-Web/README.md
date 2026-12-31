@@ -127,6 +127,8 @@ Interface do jogador e painel B2B em **TypeScript + React + Vite + Tailwind CSS*
 - Saque na Carteira: saque Real só com verificação aprovada e para chave PIX do mesmo CPF do KYC; o formulário mostra o final do CPF verificado, valida o CPF antes do envio, envia `tax_number` quando a chave não é CPF e traduz os erros da API (`src/lib/pixWithdraw.ts`)
 - Admin, visão geral: passivo com jogadores no Jogo Real (carteiras, fichas em cash, prêmios de MTT abertos, saques pendentes, total devido e crédito provisório à parte), comparado só na tela com o saldo informado da conta recebedora (`src/lib/liabilities.ts`, `GET /api/admin/liabilities`)
 - Home pública: hero editorial e presença no header (GET público)
+- Embaralhamento verificável (31/12/2026): a semente do navegador fica guardada por lacre (`fairDeck.ts`), porque o servidor só aceita a primeira.
+  - Quem ficou fora da mão ou abriu a mesa com ela encerrada lê «conferido em parte», e não «não confere».
 - Mesa de jogo (`.zt-felt-table`, desde 02/12/2026): borda de couro dourado com capitonê e pesponto (`TableRail`, geometria em `src/lib/tableRail.ts`) e feltro aveludado.
   - Feltro (03/12/2026): verde esmeralda, brilho suave no centro, sombra funda junto à borda e grão fino de veludo.
     Saiu a trama de linhas cruzadas; os vídeos da Academy ainda mostram o feltro antigo.

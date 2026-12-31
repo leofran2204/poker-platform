@@ -85,6 +85,8 @@ export interface FairHandInput {
   mySeed: { seed: string; leadMs: number } | null;
   /** Quem recebeu cartas, com o assento, no começo da mão. */
   dealt: { id: string; seat: number }[];
+  /** `false`: abri a mesa com a mão já encerrada, e quem saiu não aparece em `dealt`. */
+  dealtComplete?: boolean;
   /** Minhas cartas no primeiro estado da mão (antes de qualquer troca). */
   myInitial: string[] | null;
   /** Todas as cartas que passaram pela minha mão. */
@@ -113,12 +115,16 @@ export async function verifyFairHand(input: FairHandInput): Promise<FairResult> 
   else partial = true;
 
   const mix = reveal.client_seed === "" ? [] : reveal.client_seed.split("|");
-  const dealtIds = input.dealt.map((p) => p.id);
+  // Sem a lista inteira, vale a ordem da primeira volta do registro, conferida com os assentos que vi.
+  if (input.dealtComplete === false) partial = true;
+  const dealt = input.dealtComplete === false ? dealtFromLog(reveal.deal_log, input.dealt) : input.dealt;
+  const dealtIds = dealt.map((p) => p.id);
   checks.push({
     label: "A mistura só tem sementes de quem recebeu cartas",
     ok: mix.every((entry) => dealtIds.includes(entry.split(":")[0] ?? "")),
   });
-  if (input.mySeed && input.myId) {
+  // Quem não recebeu cartas não entra na mistura, mesmo tendo mandado a semente.
+  if (input.mySeed && input.myId && dealtIds.includes(input.myId)) {
     const included = mix.includes(`${input.myId}:${input.mySeed.seed}`);
     if (included) checks.push({ label: "A sua semente entrou na mistura", ok: true });
     else if (input.mySeed.leadMs >= SEED_GRACE_MS) checks.push({ label: "A sua semente entrou na mistura", ok: false });
@@ -134,7 +140,7 @@ export async function verifyFairHand(input: FairHandInput): Promise<FairResult> 
     deck = [];
   }
   const log = reveal.deal_log;
-  const orderOk = deck.length > 0 && log.length <= deck.length && checkDealOrder(log, input.dealt);
+  const orderOk = deck.length > 0 && log.length <= deck.length && checkDealOrder(log, dealt);
   checks.push({ label: "As cartas saíram do topo do baralho, na ordem da regra", ok: orderOk });
 
   const cardsOf = (id: string, kinds: string[]) =>
@@ -161,6 +167,17 @@ export async function verifyFairHand(input: FairHandInput): Promise<FairResult> 
 
   const status = checks.some((c) => !c.ok) ? "fail" : partial ? "partial" : "ok";
   return { status, hash: input.hash, checks, input };
+}
+
+/**
+ * Quem recebeu cartas segundo o registro, na ordem dele. Se dois assentos que
+ * vi aparecem fora da ordem, devolve vazio, e a conferência da ordem falha.
+ */
+function dealtFromLog(log: string[], known: { id: string; seat: number }[]): { id: string; seat: number }[] {
+  const ids = [...new Set(log.filter((code) => code.startsWith("h:")).map((code) => code.slice(2)))];
+  const seats = ids.flatMap((id) => known.find((p) => p.id === id)?.seat ?? []);
+  if (seats.some((seat, i) => i > 0 && seat < seats[i - 1])) return [];
+  return ids.map((id, seat) => ({ id, seat }));
 }
 
 /**
@@ -197,11 +214,23 @@ interface HandWatch {
   startedAt: number;
   seenBefore: boolean;
   dealt: { id: string; seat: number }[];
+  dealtComplete: boolean;
   myInitial: string[] | null;
   myHeld: Set<string>;
 }
 
 const MAX_REMEMBERED = 24;
+
+type SeedStore = Pick<Storage, "getItem" | "setItem">;
+const SEED_STORE_KEY = "zt_fair_seeds";
+
+function browserStore(): SeedStore | null {
+  try {
+    return typeof localStorage === "undefined" ? null : localStorage;
+  } catch {
+    return null; // Navegador sem armazenamento: vale só a memória da página.
+  }
+}
 
 function randomSeedHex(): string {
   const bytes = new Uint8Array(16);
@@ -219,9 +248,29 @@ export class FairTracker {
   private verified = new Set<string>();
   private hand: HandWatch | null = null;
   private readonly sendSeed: (commit: string, seed: string) => void;
+  private readonly store: SeedStore | null;
 
-  constructor(sendSeed: (commit: string, seed: string) => void) {
+  constructor(sendSeed: (commit: string, seed: string) => void, store: SeedStore | null = browserStore()) {
     this.sendSeed = sendSeed;
+    this.store = store;
+  }
+
+  /**
+   * Semente deste navegador para o lacre. O servidor só aceita a primeira de
+   * cada jogador: página recarregada e outra aba precisam repetir a mesma.
+   */
+  private seedFor(commit: string, playerId: string, now: number): { seed: string; sentAt: number } {
+    const key = `${playerId}:${commit}`;
+    try {
+      const saved = JSON.parse(this.store?.getItem(SEED_STORE_KEY) ?? "[]") as [string, string, number][];
+      const mine = saved.find(([k]) => k === key);
+      if (mine) return { seed: mine[1], sentAt: mine[2] };
+      const seed = randomSeedHex();
+      this.store?.setItem(SEED_STORE_KEY, JSON.stringify([...saved, [key, seed, now]].slice(-MAX_REMEMBERED)));
+      return { seed, sentAt: now };
+    } catch {
+      return { seed: randomSeedHex(), sentAt: now };
+    }
   }
 
   onState(
@@ -237,10 +286,10 @@ export class FairTracker {
     if (fair.next_hash) {
       this.remember(this.seen, fair.next_hash);
       if (me && !this.seeds.has(fair.next_hash)) {
-        const seed = randomSeedHex();
-        this.seeds.set(fair.next_hash, { seed, sentAt: now });
+        const mine = this.seedFor(fair.next_hash, me.id, now);
+        this.seeds.set(fair.next_hash, mine);
         if (this.seeds.size > MAX_REMEMBERED) this.seeds.delete(this.seeds.keys().next().value as string);
-        this.sendSeed(fair.next_hash, seed);
+        this.sendSeed(fair.next_hash, mine.seed);
       }
     }
 
@@ -254,6 +303,8 @@ export class FairTracker {
         startedAt: now,
         seenBefore: this.seen.has(hash) && atStart,
         dealt: players.map((p) => ({ id: p.id, seat: p.seat })),
+        // Durante a mão, ninguém sai da lista; no fim, quem saiu some dela.
+        dealtComplete: !msg.is_finished,
         myInitial: atStart && myCards.length > 0 ? [...myCards] : null,
         myHeld: new Set(myCards),
       };
@@ -273,6 +324,7 @@ export class FairTracker {
       myId,
       mySeed: sent ? { seed: sent.seed, leadMs: hand.startedAt - sent.sentAt } : null,
       dealt: hand.dealt,
+      dealtComplete: hand.dealtComplete,
       myInitial: hand.myInitial,
       myHeld: [...hand.myHeld],
       board: msg.community_cards ?? [],

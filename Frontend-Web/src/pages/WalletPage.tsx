@@ -466,7 +466,7 @@ export function WalletPage() {
         ) : (
           <>
             No Jogo Real você tem <strong>{me ? formatAmountForMode(me.balance_real ?? 0, "real") : "…"}</strong>. Para
-            depositar ou sacar, escolha Jogo Real no topo da página. O Treino grátis (o «Play Money» das aulas e dos Termos)
+            depositar ou sacar, escolha Jogo Real no topo da página. O Treino grátis (o «Play Money» das aulas)
             volta a 150 fichas em cada saldo todo dia, à meia-noite de Brasília.
           </>
         )}{" "}

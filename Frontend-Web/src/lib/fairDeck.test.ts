@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
-import { checkDealOrder, fairShuffle, initialDeck, sha256Hex, verifyFairHand, type FairHandInput } from "./fairDeck";
+import { describe, expect, it, vi } from "vitest";
+import type { FairReveal } from "@/api/types";
+import { checkDealOrder, fairShuffle, FairTracker, initialDeck, sha256Hex, verifyFairHand, type FairHandInput } from "./fairDeck";
 
 const SEED = Uint8Array.from({ length: 32 }, (_, i) => i);
 const SEED_HEX = Array.from(SEED, (b) => b.toString(16).padStart(2, "0")).join("");
@@ -74,5 +75,87 @@ describe("embaralhamento verificável", () => {
 
     const lateSeed = await verifyFairHand({ ...input, mySeed: { seed: "bbbbbbbbbbbbbbbb", leadMs: 300 } });
     expect(lateSeed.status).toBe("partial");
+  });
+});
+
+// Alarmes falsos corrigidos em 31/12/2026: a mão é honesta e a tela não pode dizer que não confere.
+describe("mão honesta vista por quem chega, volta ou fica de fora", () => {
+  const memory = () => {
+    const data = new Map<string, string>();
+    return { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v) };
+  };
+  const seat = (id: string, n: number, cards: string[] = []) => ({ id, seat: n, cards });
+
+  /** Estados de uma mão honesta de três jogadores, com a semente já no lacre. */
+  async function honestHand(clientSeed: string) {
+    const deck = await fairShuffle(initialDeck("full"), SEED, clientSeed, 0);
+    const ids = ["ana", "bia", "caio"];
+    const log = [...ids, ...ids].map((id) => `h:${id}`).concat(["b", "c", "c", "c", "b", "c", "b", "c"]);
+    const cards = (i: number) => [deck[i], deck[i + 3]];
+    const reveal: FairReveal = { seed: SEED_HEX, client_seed: clientSeed, nonce: 0, deck: "full", deal_log: log };
+    return {
+      cards,
+      start: { fair: { hash: HASH, next_hash: "n2" }, stage: "preflop", is_finished: false, community_cards: [] },
+      end: {
+        fair: { hash: HASH, next_hash: "n2", reveal },
+        stage: "showdown",
+        is_finished: true,
+        community_cards: [deck[7], deck[8], deck[9], deck[11], deck[13]],
+      },
+    };
+  }
+
+  it("quem abre a mesa com a mão encerrada e um jogador já fora", async () => {
+    const hand = await honestHand("ana:aaaaaaaaaaaaaaaa|bia:bbbbbbbbbbbbbbbb");
+    const tracker = new FairTracker(() => {}, memory());
+    const result = await tracker.onState({ ...hand.end, players: [seat("bia", 2), seat("caio", 3)] }, "novo");
+    expect(result?.status).toBe("partial");
+  });
+
+  it("quem mandou a semente e ficou de fora da mão", async () => {
+    const hand = await honestHand("ana:aaaaaaaaaaaaaaaa");
+    const tracker = new FairTracker(() => {}, memory());
+    const input = { ...hand.start, players: [seat("ana", 1), seat("bia", 2), seat("caio", 3)] };
+    const now = vi.spyOn(Date, "now").mockReturnValue(0);
+    await tracker.onState({ fair: { hash: null, next_hash: HASH }, players: [seat("eu", 5)], is_finished: true }, "eu");
+    now.mockReturnValue(10_000);
+    await tracker.onState(input, "eu");
+    const result = await tracker.onState({ ...hand.end, players: input.players }, "eu");
+    now.mockRestore();
+    expect(result?.status).toBe("partial");
+  });
+
+  it("quem recarrega a página ou abre outra aba antes da mão manda a mesma semente", async () => {
+    const storage = memory();
+    const sent: string[] = [];
+    const waiting = { fair: { hash: null, next_hash: HASH }, players: [seat("ana", 1)], is_finished: true };
+    const now = vi.spyOn(Date, "now").mockReturnValue(0);
+    await new FairTracker((_, seed) => sent.push(seed), storage).onState(waiting, "ana");
+    const reloaded = new FairTracker((_, seed) => sent.push(seed), storage);
+    await reloaded.onState(waiting, "ana");
+    expect(sent[1]).toBe(sent[0]);
+    // O servidor fica com a primeira semente; a mão confere depois da recarga.
+    const hand = await honestHand(`ana:${sent[0]}`);
+    const players = [seat("ana", 1, hand.cards(0)), seat("bia", 2), seat("caio", 3)];
+    now.mockReturnValue(10_000);
+    await reloaded.onState({ ...hand.start, players }, "ana");
+    const result = await reloaded.onState({ ...hand.end, players }, "ana");
+    now.mockRestore();
+    expect(result?.status).toBe("ok");
+  });
+
+  it("continua acusando semente ignorada e assento fora da ordem", async () => {
+    const hand = await honestHand("bia:bbbbbbbbbbbbbbbb");
+    const now = vi.spyOn(Date, "now").mockReturnValue(0);
+    const tracker = new FairTracker(() => {}, memory());
+    await tracker.onState({ fair: { hash: null, next_hash: HASH }, players: [seat("ana", 1)], is_finished: true }, "ana");
+    now.mockReturnValue(10_000);
+    const players = [seat("ana", 1, hand.cards(0)), seat("bia", 2), seat("caio", 3)];
+    await tracker.onState({ ...hand.start, players }, "ana");
+    expect((await tracker.onState({ ...hand.end, players }, "ana"))?.status).toBe("fail");
+    now.mockRestore();
+    const late = new FairTracker(() => {}, memory());
+    const swapped = await late.onState({ ...hand.end, players: [seat("bia", 3), seat("caio", 2)] }, "novo");
+    expect(swapped?.status).toBe("fail");
   });
 });
