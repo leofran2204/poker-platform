@@ -106,12 +106,20 @@ Interface do jogador e painel B2B em **TypeScript + React + Vite + Tailwind CSS*
   - `tableNameLabel` troca a sigla do cadastro da mesa («PM ·», «Real ·») pelo nome do modo.
   - Mensagem em inglês do servidor vira texto do jogador em `src/api/errors.ts`.
 - Peças únicas: `Notice` (aviso), `Loading` (espera), `zt-page-title` (título) e `askConfirm` (`src/lib/confirm.ts`).
-  - Nas telas do jogador, não use `window.confirm`: ele congela a mesa enquanto espera a resposta.
+  - Não use `window.confirm` nem `window.prompt`: eles congelam a página enquanto esperam a resposta.
+    Pergunta com campo de texto usa `askNote`, do mesmo arquivo.
+- Lobby (31/12/2026): no celular, a primeira mesa aparece sem rolar.
+  O jogo vira um seletor, «Com vaga» e «Sem bot» são botões, e a mesa em miniatura fica ao lado dos dados.
 - Topo: botões **Jogo Real** e **Treino grátis** (`walletMode`); no treino, mostra os saldos de Mesas e Torneios
 - Cash: filtros alinhados ao catálogo em [`../Documentacao/STATUS_OPERACIONAL.md`](../Documentacao/STATUS_OPERACIONAL.md)
 - Badges: Tradicional / Short Deck + X-max
 - Torneios: lista por modo; buy-in + taxa 15%; cancelar inscrição
-- Carteira (`/wallet`): saque Real só com verificação aprovada e para chave PIX do mesmo CPF do KYC; o formulário mostra o final do CPF verificado, valida o CPF antes do envio, envia `tax_number` quando a chave não é CPF e traduz os erros da API (`src/lib/pixWithdraw.ts`)
+- Carteira (`/wallet`, 31/12/2026): mostra primeiro o saldo do modo em uso; «Depositar» e «Sacar» abrem um formulário por vez.
+  - O valor começa vazio, e o botão repete quanto vai ser pago ou sacado; «1.000» digitado vale mil (`parseBrlToCents`).
+  - Sem verificação aprovada, o passo da verificação aparece no lugar do formulário.
+- Admin (31/12/2026): estados em português em `src/lib/adminLabels.ts`; em «Contas», só a conta aberta mostra ações.
+  Bots da casa ficam escondidos da lista até marcar «Mostrar bots da casa».
+- Saque na Carteira: saque Real só com verificação aprovada e para chave PIX do mesmo CPF do KYC; o formulário mostra o final do CPF verificado, valida o CPF antes do envio, envia `tax_number` quando a chave não é CPF e traduz os erros da API (`src/lib/pixWithdraw.ts`)
 - Admin, visão geral: passivo com jogadores no Jogo Real (carteiras, fichas em cash, prêmios de MTT abertos, saques pendentes, total devido e crédito provisório à parte), comparado só na tela com o saldo informado da conta recebedora (`src/lib/liabilities.ts`, `GET /api/admin/liabilities`)
 - Home pública: hero editorial e presença no header (GET público)
 - Mesa de jogo (`.zt-felt-table`, desde 02/12/2026): borda de couro dourado com capitonê e pesponto (`TableRail`, geometria em `src/lib/tableRail.ts`) e feltro aveludado.

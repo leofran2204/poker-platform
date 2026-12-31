@@ -14,27 +14,17 @@ const REASON_LABELS: Record<string, string> = {
   tournament_rebuy: "Rebuy",
   tournament_addon: "Add-on",
   tournament_prize: "Prêmio de torneio",
-  pix_deposit: "Depósito PIX",
-  pix_deposit_reversal: "Estorno de depósito PIX",
-  pix_withdraw: "Saque PIX",
+  pix_deposit: "Depósito Pix",
+  pix_deposit_reversal: "Estorno de depósito Pix",
+  pix_withdraw: "Saque Pix",
   pix_withdraw_reversal: "Saque devolvido",
   manual_deposit: "Depósito aprovado",
   admin_adjustment: "Ajuste da plataforma",
   bot_top_up: "Banca da casa",
 };
 
-const WALLET_LABELS: Record<WalletLedgerEntry["wallet"], string> = {
-  pm_cash: "Treino grátis · mesa",
-  pm_mtt: "Treino grátis · torneio",
-  real: "Jogo Real",
-};
-
 export function ledgerReasonLabel(reason: string): string {
   return REASON_LABELS[reason] ?? "Movimento";
-}
-
-export function ledgerWalletLabel(wallet: WalletLedgerEntry["wallet"]): string {
-  return WALLET_LABELS[wallet] ?? wallet;
 }
 
 /** Linhas da carteira em uso: Jogo Real só a `real`; Play Money as duas de fichas. */

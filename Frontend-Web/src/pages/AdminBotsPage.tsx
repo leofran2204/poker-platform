@@ -20,6 +20,7 @@ import { BOT_MIX_PRESETS, BOT_STYLES, EMPTY_MIX, mixTotal } from "@/lib/botMix";
 import type { BotMix } from "@/lib/botMix";
 import { Notice } from "@/components/Notice";
 import { tableNameLabel } from "@/lib/gameLabels";
+import { askConfirm } from "@/lib/confirm";
 
 /** Motivo do extrato em português. */
 const LEDGER_REASON: Record<string, string> = {
@@ -82,7 +83,12 @@ export function AdminBotsPage() {
     }
     const verb = direction === "fund" ? "Repassar" : "Recolher";
     const path = direction === "fund" ? `do seu saldo real para ${bot.username}` : `de ${bot.username} para o seu saldo real`;
-    if (!window.confirm(`${verb} ${formatBrlFromCents(cents)} ${path}?`)) return;
+    const ok = await askConfirm({
+      title: `${verb} ${formatBrlFromCents(cents)}?`,
+      text: `O dinheiro vai ${path}.`,
+      action: verb,
+    });
+    if (!ok) return;
     setBusy(true);
     setError(null);
     try {
@@ -206,7 +212,13 @@ export function AdminBotsPage() {
   }
 
   async function onStop(tableId: string, tableName: string) {
-    if (!window.confirm(`Desligar bots de ${tableNameLabel(tableName)}?`)) return;
+    const ok = await askConfirm({
+      title: "Desligar os bots da mesa?",
+      text: `${tableNameLabel(tableName)}: os bots saem e as fichas voltam para a carteira deles.`,
+      action: "Desligar bots",
+      danger: true,
+    });
+    if (!ok) return;
     setBusy(true);
     setError(null);
     try {
@@ -247,12 +259,18 @@ export function AdminBotsPage() {
   }
 
   async function onStopTournament(tournamentId: string, tournamentName: string) {
-    if (!window.confirm(`Desligar bots de ${tableNameLabel(tournamentName)}? (fichas seguem no torneio)`)) return;
+    const ok = await askConfirm({
+      title: "Desligar os bots do torneio?",
+      text: `${tableNameLabel(tournamentName)}: os bots param de agir, e as fichas deles seguem no torneio.`,
+      action: "Desligar bots",
+      danger: true,
+    });
+    if (!ok) return;
     setBusy(true);
     setError(null);
     try {
       const r = await stopTournamentBots(tournamentId);
-      setMsg(`${r.bots_stopped} bots desligados (sit-out; sem cash-out em MTT)`);
+      setMsg(`${r.bots_stopped} bots desligados. As fichas deles seguem no torneio.`);
       await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Erro");
@@ -285,6 +303,8 @@ export function AdminBotsPage() {
         {wallets.length === 0 ? (
           <p className="text-felt-400">Nenhum bot no elenco. Prepare o elenco primeiro.</p>
         ) : (
+          <details className="zt-admin-fold">
+          <summary className="zt-btn-secondary">Ver os {wallets.length} bots e repassar saldo</summary>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="text-felt-400">
@@ -336,6 +356,7 @@ export function AdminBotsPage() {
               </tbody>
             </table>
           </div>
+          </details>
         )}
         {ledger && (
           <div className="rounded-sm border border-felt-700 p-2">
@@ -397,7 +418,7 @@ export function AdminBotsPage() {
           </label>
         </div>
         <div className="flex flex-wrap items-end gap-2 text-sm">
-          <span className="text-felt-300">Mix (vazio = tudo LAG):</span>
+          <span className="text-felt-300">Estilos (vazio = todos LAG):</span>
           {BOT_STYLES.map(({ id, label }) => (
             <label key={id} className="flex flex-col gap-1 text-xs">
               {label}
@@ -420,7 +441,7 @@ export function AdminBotsPage() {
         <div key={t.table_id} className="zt-panel overflow-hidden">
           <div className="zt-panel-title flex flex-wrap items-center justify-between gap-2">
             <span>
-              {tableNameLabel(t.table_name)} · {t.variant} · {t.bots_alive}/{t.bots_total} vivos · {t.hands_played} mãos
+              {tableNameLabel(t.table_name)} · {t.variant} · {t.bots_alive} de {t.bots_total} jogando · {t.hands_played} mãos
               {t.leader ? ` · líder ${t.leader.username} (${formatTableAmount(t.leader.chips)})` : ""}
             </span>
             <button className="zt-btn-secondary text-xs!" disabled={busy} onClick={() => onStop(t.table_id, t.table_name)}>
@@ -441,7 +462,7 @@ export function AdminBotsPage() {
                 <tr key={s.username} className="border-t border-felt-700">
                   <td className="px-3 py-2 font-mono" title="Bot da casa">🤖 {s.username}</td>
                   <td className="px-3 py-2 font-mono">{formatTableAmount(s.chips)}</td>
-                  <td className="px-3 py-2">{s.chips > 0 ? "vivo" : "quebrado"}</td>
+                  <td className="px-3 py-2">{s.chips > 0 ? "jogando" : "sem fichas"}</td>
                   <td className="px-3 py-2 font-mono text-xs text-gold-soft">{s.personality ?? "—"}</td>
                 </tr>
               ))}
@@ -450,11 +471,11 @@ export function AdminBotsPage() {
         </div>
       ))}
       {(status?.tables.length ?? 0) === 0 ? (
-        <p className="text-sm text-felt-400">Nenhum deploy ativo.</p>
+        <p className="text-sm text-felt-400">Nenhum bot ligado em mesa.</p>
       ) : null}
 
       <form onSubmit={onStartTournament} className="zt-panel space-y-3 p-4">
-        <div className="zt-panel-title">Ligar bots em torneio (lag_v2)</div>
+        <div className="zt-panel-title">Ligar bots em torneio</div>
         <div className="flex flex-wrap gap-3">
           <label className="flex flex-col gap-1 text-sm">
             Torneio
@@ -474,7 +495,7 @@ export function AdminBotsPage() {
           </label>
         </div>
         <div className="flex flex-wrap items-end gap-2 text-sm">
-          <span className="text-felt-300">Mix (vazio = tudo LAG):</span>
+          <span className="text-felt-300">Estilos (vazio = todos LAG):</span>
           {BOT_STYLES.map(({ id, label }) => (
             <label key={id} className="flex flex-col gap-1 text-xs">
               {label}
@@ -495,7 +516,7 @@ export function AdminBotsPage() {
               {tableNameLabel(t.tournament_name)} · {t.strategy} · {t.bots_total} bots
             </span>
             <button className="zt-btn-secondary text-xs!" disabled={busy} onClick={() => onStopTournament(t.tournament_id, t.tournament_name)}>
-              Desligar (sit-out)
+              Desligar
             </button>
           </div>
           <div className="flex flex-wrap gap-1.5 p-3">

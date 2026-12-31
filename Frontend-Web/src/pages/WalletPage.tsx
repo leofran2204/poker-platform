@@ -1,4 +1,3 @@
-import { motion } from "motion/react";
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 import {
@@ -28,7 +27,7 @@ import type {
 import { NoIndex } from "@/components/NoIndex";
 import { isAuthenticated } from "@/lib/auth";
 import { clearMeCache } from "@/lib/me";
-import { formatAmountForMode, formatBrlFromCents } from "@/lib/money";
+import { formatAmountForMode, formatBrlFromCents, parseBrlToCents } from "@/lib/money";
 import { depositRequestStatusLabel, providerStatusLabel, walletTxStatusLabel } from "@/lib/requestStatus";
 import {
   buildWithdrawPayload,
@@ -38,9 +37,14 @@ import {
   translateWithdrawCodeError,
   type PixKeyType,
 } from "@/lib/pixWithdraw";
-import { ledgerForMode, ledgerReasonLabel, ledgerWalletLabel } from "@/lib/walletLedger";
+import { ledgerForMode, ledgerReasonLabel } from "@/lib/walletLedger";
 import { getWalletMode } from "@/lib/walletMode";
+import { TrainingButton } from "@/components/TrainingButton";
 import { Notice } from "@/components/Notice";
+
+/** Mínimo da cobrança Pix automática, o mesmo do servidor. */
+const MIN_PIX_DEPOSIT_CENTS = 500;
+const STATEMENT_PAGE = 10;
 
 function maskPixKey(key: string): string {
   const k = key.trim();
@@ -64,15 +68,18 @@ export function WalletPage() {
   const [requests, setRequests] = useState<DepositRequestResponse[]>([]);
   const [ledger, setLedger] = useState<WalletTransactionItem[]>([]);
   const [movements, setMovements] = useState<WalletLedgerEntry[]>([]);
-  const [openForm, setOpenForm] = useState(false);
+  const [panel, setPanel] = useState<"deposit" | "withdraw" | null>(null);
   const [revealPix, setRevealPix] = useState(false);
-  const [amountCents, setAmountCents] = useState(100_000);
+  // Texto livre, sem valor pronto: quem decide quanto é o jogador (31/12/2026).
+  const [amountText, setAmountText] = useState("");
+  const amountCents = parseBrlToCents(amountText) ?? 0;
   const [proof, setProof] = useState("");
   const [note, setNote] = useState("");
   const [taxNumber, setTaxNumber] = useState("");
   const [pixCharge, setPixCharge] = useState<PixDepositResponse | null>(null);
   const [pixStatus, setPixStatus] = useState<PixDepositStatusResponse | null>(null);
-  const [withdrawAmount, setWithdrawAmount] = useState(100_000);
+  const [withdrawText, setWithdrawText] = useState("");
+  const withdrawAmount = parseBrlToCents(withdrawText) ?? 0;
   const [withdrawPixKey, setWithdrawPixKey] = useState("");
   const [withdrawPixKeyType, setWithdrawPixKeyType] = useState<PixKeyType>("cpf");
   const [withdrawHolderCpf, setWithdrawHolderCpf] = useState("");
@@ -85,7 +92,14 @@ export function WalletPage() {
   const [error, setError] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [shown, setShown] = useState(STATEMENT_PAGE);
   const mode = getWalletMode();
+  const noticeRef = useRef<HTMLDivElement>(null);
+
+  // O botão fica no fim do formulário: o aviso precisa vir para a tela.
+  useEffect(() => {
+    if (error || msg) noticeRef.current?.scrollIntoView({ block: "nearest" });
+  }, [error, msg]);
 
   const maskedKey = useMemo(
     () => (info?.pix_key ? maskPixKey(info.pix_key) : ""),
@@ -97,11 +111,12 @@ export function WalletPage() {
       key: `manual-${r.id}`,
       date: r.created_at,
       settled: null as string | null,
-      kind: "Pedido manual",
+      kind: "Pedido de depósito",
       amount: r.amount_cents,
       credited: null as number | null,
       status: depositRequestStatusLabel(r.status),
-      info: r.admin_note || "Aguardando revisão",
+      // «approved» é a nota que o servidor grava sozinho; só interessa o texto escrito por alguém.
+      info: r.admin_note && r.admin_note !== "approved" ? r.admin_note : "",
     }));
     const auto = ledger.map((t) => {
       const fee =
@@ -112,7 +127,7 @@ export function WalletPage() {
         key: `auto-${t.tx_id}`,
         date: t.created_at,
         settled: t.settled_at ?? null,
-        kind: t.kind === "WITHDRAW" ? "Saque DePix" : "Depósito DePix",
+        kind: t.kind === "WITHDRAW" ? "Saque Pix" : "Depósito Pix",
         amount: t.amount_cents,
         credited: t.credited_amount_cents ?? null,
         status: walletTxStatusLabel(t.status),
@@ -120,7 +135,7 @@ export function WalletPage() {
           fee > 0 && t.credited_amount_cents != null
             ? `Creditado ${formatBrlFromCents(t.credited_amount_cents)} (taxa ${formatBrlFromCents(fee)})`
             : t.status === "PENDING" && t.credited_amount_cents != null
-              ? "Creditado (provisório)"
+              ? "Creditado, ainda em confirmação"
             : t.status === "COMPLETED"
               ? "Liquidado"
               : providerStatusLabel(t.provider_status ?? t.status),
@@ -175,8 +190,8 @@ export function WalletPage() {
         if (status.status === "COMPLETED") {
           setMsg(
             info.automated_mode === "production"
-              ? "Pagamento liquidado pela DePix e saldo de Jogo Real creditado uma única vez."
-              : "Pagamento de teste concluído e saldo de Jogo Real creditado uma única vez.",
+              ? "Pagamento confirmado. O valor já está no seu saldo de Jogo Real."
+              : "Pagamento de teste concluído. O valor já está no seu saldo de Jogo Real.",
           );
           await load();
         }
@@ -212,9 +227,18 @@ export function WalletPage() {
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    setBusy(true);
     setError(null);
     setMsg(null);
+    const min = info?.automated_available ? MIN_PIX_DEPOSIT_CENTS : 100;
+    if (amountCents < min || (info?.automated_available && amountCents > info.max_cents)) {
+      setError(
+        info?.automated_available
+          ? `Digite um valor entre ${formatBrlFromCents(min)} e ${formatBrlFromCents(info.max_cents)}.`
+          : `Digite um valor de pelo menos ${formatBrlFromCents(min)}.`,
+      );
+      return;
+    }
+    setBusy(true);
     try {
       if (info?.automated_available) {
         const charge = await createPixDeposit(
@@ -232,8 +256,8 @@ export function WalletPage() {
         setTaxNumber("");
         setMsg(
           info.automated_mode === "production"
-            ? "Cobrança PIX criada. Até R$ 50 o saldo entra ao confirmar o pagamento; o saque fica travado até liquidar."
-            : "Cobrança de teste criada. Use o link ou simule o pagamento no sandbox.",
+            ? "Cobrança Pix criada. Copie o código e pague no app do seu banco."
+            : "Cobrança de teste criada. Use o link ou simule o pagamento.",
         );
       } else {
         await createDepositRequest({
@@ -244,7 +268,8 @@ export function WalletPage() {
         setMsg("Pedido enviado. Aguarde a verificação do comprovante.");
         setProof("");
         setNote("");
-        setOpenForm(false);
+        setPanel(null);
+        setAmountText("");
         await load();
       }
     } catch (err) {
@@ -257,7 +282,7 @@ export function WalletPage() {
   async function copyChargePix() {
     if (!pixCharge?.pix_copy_paste) return;
     await navigator.clipboard.writeText(pixCharge.pix_copy_paste);
-    setMsg("PIX copia e cola copiado.");
+    setMsg("Código Pix copiado.");
   }
 
   async function refreshChargeStatus(simulate = false) {
@@ -272,8 +297,8 @@ export function WalletPage() {
       if (status.status === "COMPLETED") {
         setMsg(
           info?.automated_mode === "production"
-            ? "Pagamento liquidado pela DePix e saldo de Jogo Real creditado uma única vez."
-            : "Pagamento de teste concluído e saldo de Jogo Real creditado uma única vez.",
+            ? "Pagamento confirmado. O valor já está no seu saldo de Jogo Real."
+            : "Pagamento de teste concluído. O valor já está no seu saldo de Jogo Real.",
         );
         await load();
       } else {
@@ -328,7 +353,9 @@ export function WalletPage() {
     }
     try {
       await createPixWithdraw(built.payload);
-      setMsg(`Recebimento em até 24h.`);
+      setMsg(`Saque de ${formatBrlFromCents(withdrawAmount)} pedido. Você recebe em até 24 horas.`);
+      setWithdrawText("");
+      setPanel(null);
       setWithdrawPixKey("");
       setWithdrawHolderCpf("");
       setWithdrawCode("");
@@ -345,493 +372,483 @@ export function WalletPage() {
     if (!info?.pix_key) return;
     try {
       await navigator.clipboard.writeText(info.pix_key);
-      setMsg("Chave PIX copiada.");
+      setMsg("Chave Pix copiada.");
     } catch {
       setMsg(`Chave: ${info.pix_key}`);
     }
   }
 
+  const movementRows = ledgerForMode(movements, mode);
+  const needsKyc = kyc != null && kyc.status !== "verified";
+  const kycStep = (
+    <div className="space-y-3">
+      <p className="text-sm">
+        {kyc?.status === "pending"
+          ? "Sua verificação de identidade está em análise. Depósito e saque abrem quando ela for aprovada."
+          : "Antes de depositar ou sacar, verifique sua identidade. É uma vez só."}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        {kyc?.status !== "pending" && (
+          <Link to="/verificacao" className="zt-btn-primary">
+            Verificar identidade
+          </Link>
+        )}
+        <TrainingButton className="zt-btn-secondary" />
+      </div>
+    </div>
+  );
+
+  function openPanel(next: "deposit" | "withdraw") {
+    setPanel((current) => (current === next ? null : next));
+    setRevealPix(false);
+    setError(null);
+    setMsg(null);
+  }
+
   return (
     <div className="space-y-4">
       <NoIndex />
-      <header className="zt-lobby-head">
-        <div>
-          <p className="zt-lobby-eyebrow">
-            <span className={mode === "real" ? "zt-mode-dot real" : "zt-mode-dot"} aria-hidden />
-            {mode === "real" ? "Jogo Real" : "Treino grátis"}
-          </p>
-          <h1>Carteira</h1>
-          <p className="zt-lobby-sub">
-            Treino grátis e Jogo Real são saldos separados e nunca se misturam. O modo ativo é escolhido no topo da página.
-          </p>
-        </div>
+      <header>
+        <h1 className="zt-page-title">Carteira</h1>
       </header>
 
-      {error && (
-        <Notice tone="error">{error}</Notice>
-      )}
-      {msg && (
-        <Notice tone="ok">{msg}</Notice>
-      )}
-
-      <div className="zt-balance-grid">
-        {(
-          [
-            ["play", "Treino grátis · Mesas", me ? (me.balance_pm_cash ?? me.balance) : null, "Fichas de diversão para as mesas cash."],
-            ["play", "Treino grátis · Torneios", me ? (me.balance_pm_mtt ?? 0) : null, "Freerolls são grátis. Reentradas ilimitadas com saldo até o nível 6."],
-            ["real", "Jogo Real", me ? (me.balance_real ?? 0) : null, "Saldo em reais, usado só nas mesas e torneios de Jogo Real."],
-          ] as [string, string, number | null, string][]
-        ).map(([kind, label, value, note], index) => (
-          <motion.div
-            key={label}
-            className={`zt-balance-card ${kind} ${kind === mode ? "active" : ""}`}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3, delay: index * 0.06 }}
-          >
-            <span className="zt-balance-label">{label}</span>
-            {/* «R$» só no saldo do Jogo Real; o Play Money mostra só o número (02/12/2026). */}
-            <strong className="zt-balance-value">{value === null ? "…" : formatAmountForMode(value, kind)}</strong>
-            <span className="zt-balance-note">
-              {kind === "play" && value === 0 ? "Zerou. Aguarde a renovação diária à 00:00 (Brasília) para 150 fichas." : note}
-            </span>
-          </motion.div>
-        ))}
-      </div>
-
-      <p className="text-[12px] text-felt-500">
-        O Treino grátis (o «Play Money» das aulas e dos Termos) renova todo dia à meia-noite de Brasília: 150
-        fichas para as mesas e 150 para torneios.
-        Sem rebuy — zerou, espera virar o dia. Entradas e reentradas são ilimitadas enquanto houver
-        saldo (freerolls grátis; rebuy de torneio até o nível 6).
-      </p>
-
       {mode === "real" ? (
-        <div className="zt-wallet-real">
-          <section className="zt-panel zt-wallet-card">
-          <div>
-            <p className="zt-wallet-step">Entrada</p>
-            <h2 className="zt-wallet-title">Depositar via Pix</h2>
-            <p className="mt-1 max-w-3xl text-xs leading-relaxed text-felt-200">
-              O depósito entra no saldo de Jogo Real. A cobrança informa o status e o valor
-              efetivamente creditado; quando houver taxa do provedor, ela aparece no extrato.{" "}
-              <Link to="/jogo-responsavel" className="font-semibold text-gold-soft underline">
-                Jogue com limites definidos
-              </Link>
-              . Para depositar ou jogar com saldo real, conclua antes a{" "}
-              <Link to="/verificacao" className="font-semibold text-gold-soft underline">
-                verificação de identidade
-              </Link>
-              ; o Treino grátis continua disponível enquanto a análise estiver pendente.
-            </p>
-          </div>
-          <button
-            type="button"
-            className="zt-btn-primary"
-            disabled={!info}
-            onClick={() => {
-              setOpenForm((v) => !v);
-              setRevealPix(false);
-            }}
-          >
-            {openForm ? "Fechar depósito" : "Iniciar depósito Pix"}
-          </button>
-
-          {openForm && info && (
-            <div className="space-y-3 border-t border-felt-600 pt-3">
-              {!info.available && !info.automated_available ? (
-                <p className="text-sm text-amber-100">{info.instructions}</p>
-              ) : info.automated_available ? (
-                <>
-                  <div className="rounded-sm border border-sky-800 bg-sky-950/30 p-3">
-                    <div className="text-xs font-semibold uppercase text-sky-200">
-                      {info.automated_mode === "production" ? "DePix · Pagamento real" : "DePix Sandbox"}
-                    </div>
-                    <p className="mt-1 text-xs text-felt-300">{info.instructions}</p>
-                    <p className="mt-2 text-sm font-semibold text-cream" data-testid="depix-purchase-notice">
-                      Ao pagar o Pix, você compra DePix, um ativo digital que vale sempre 1 real. O DePix comprado
-                      vira saldo na sua carteira Zero Tilt.
-                    </p>
-                    <p className="mt-1 text-[12px] text-felt-400">
-                      O CPF/CNPJ é enviado somente à DePix para gerar a cobrança e não é salvo pela plataforma.
-                    </p>
-                  </div>
-
-                  {!pixCharge ? (
-                    <form className="space-y-3" onSubmit={(e) => void onSubmit(e)}>
-                      <div>
-                        <div className="zt-label">Valor</div>
-                        <div className="mb-2 flex flex-wrap gap-1">
-                          {info.presets_cents.map((preset) => (
-                            <button
-                              key={preset}
-                              type="button"
-                              className={amountCents === preset ? "zt-tab zt-tab-active flex-none!" : "zt-tab flex-none!"}
-                              onClick={() => setAmountCents(preset)}
-                            >
-                              {formatBrlFromCents(preset)}
-                            </button>
-                          ))}
-                        </div>
-                        <input
-                          type="number"
-                          min={5}
-                          max={info.max_cents / 100}
-                          step={0.01}
-                          className="zt-input max-w-xs"
-                          value={(amountCents / 100).toFixed(2)}
-                          onChange={(e) => setAmountCents(Math.round(Number(e.target.value || 0) * 100))}
-                        />
-                      </div>
-                      <div>
-                        <label className="zt-label" htmlFor="payer-tax-number">CPF ou CNPJ do pagador</label>
-                        <input
-                          id="payer-tax-number"
-                          className="zt-input max-w-sm"
-                          value={taxNumber}
-                          onChange={(e) => setTaxNumber(e.target.value)}
-                          autoComplete="off"
-                          inputMode="text"
-                          minLength={11}
-                          maxLength={18}
-                          required
-                          placeholder="Somente para gerar a cobrança PIX"
-                        />
-                      </div>
-                      <button type="submit" className="zt-btn-primary" disabled={busy}>
-                        {busy
-                          ? "Gerando…"
-                          : info.automated_mode === "production"
-                            ? "Gerar cobrança PIX"
-                            : "Gerar cobrança PIX de teste"}
-                      </button>
-                    </form>
-                  ) : (
-                    <div className="space-y-3 rounded-sm border border-rail/60 bg-felt-950 p-3">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                          <div className="text-[12px] uppercase text-felt-400">Cobrança</div>
-                          <div className="font-mono text-sm text-gold-soft">{formatBrlFromCents(pixCharge.amount)}</div>
-                          {pixStatus?.status === "PENDING" && pixStatus.credited_amount_cents != null && (
-                            <div className="font-mono text-xs text-felt-300">
-                              Creditado {formatBrlFromCents(pixStatus.credited_amount_cents)} (provisório; saque
-                              travado até liquidar)
-                            </div>
-                          )}
-                          {pixStatus?.status === "COMPLETED" &&
-                            pixStatus.credited_amount_cents != null &&
-                            pixStatus.credited_amount_cents < pixCharge.amount && (
-                              <div className="font-mono text-xs text-felt-300">
-                                Creditado {formatBrlFromCents(pixStatus.credited_amount_cents)} (taxa DePix{" "}
-                                {formatBrlFromCents(pixCharge.amount - pixStatus.credited_amount_cents)})
-                              </div>
-                            )}
-                        </div>
-                        <div className="font-mono text-xs text-sky-200">
-                          {pixStatus?.provider_status ?? "PENDING"}
-                        </div>
-                      </div>
-                      <textarea
-                        className="zt-input min-h-[90px] break-all font-mono text-xs"
-                        value={pixCharge.pix_copy_paste}
-                        readOnly
-                        aria-label="PIX copia e cola"
-                      />
-                      <div className="flex flex-wrap gap-2">
-                        <button type="button" className="zt-btn-secondary py-1! text-xs!" onClick={() => void copyChargePix()}>
-                          Copiar PIX
-                        </button>
-                        {pixCharge.payment_url && (
-                          <a className="zt-btn-secondary py-1! text-xs!" href={pixCharge.payment_url} target="_blank" rel="noreferrer">
-                            Abrir pagamento
-                          </a>
-                        )}
-                        <button type="button" className="zt-btn-secondary py-1! text-xs!" disabled={busy} onClick={() => void refreshChargeStatus(false)}>
-                          Atualizar status
-                        </button>
-                        {info.automated_mode === "sandbox" && pixStatus?.status !== "COMPLETED" && (
-                          <button type="button" className="zt-btn-primary py-1! text-xs!" disabled={busy} onClick={() => void refreshChargeStatus(true)}>
-                            Simular pagamento
-                          </button>
-                        )}
-                      </div>
-                      <p className="text-[12px] text-felt-400">
-                        Expira em {formatDateTime(pixCharge.expires_at)}.
-                        {info.automated_mode === "production"
-                          ? " Até R$ 50 as fichas entram ao confirmar o PIX; o saque fica travado até a liquidação final. Acima disso o crédito espera a liquidação. Valor creditado é o líquido (descontada a taxa DePix)."
-                          : " A simulação não movimenta dinheiro real."}
-                      </p>
-                      <button type="button" className="text-xs text-gold-soft underline" onClick={resetPixCharge}>
-                        Criar nova cobrança
-                      </button>
-                    </div>
-                  )}
-                </>
-              ) : (
-                <>
-                  <p className="text-xs text-felt-300">{info.instructions}</p>
-                  <div className="rounded-sm border border-rail/60 bg-felt-950 p-3">
-                    <div className="text-[12px] uppercase text-felt-400">Recebedor</div>
-                    <div className="font-semibold text-cream">{info.receiver_name}</div>
-                    <div className="mt-2 text-[12px] uppercase text-felt-400">Chave PIX</div>
-                    <div className="break-all font-mono text-sm text-gold-soft">
-                      {revealPix ? info.pix_key : maskedKey}
-                    </div>
-                    <div className="mt-2 flex flex-wrap gap-1">
-                      <button type="button" className="zt-btn-secondary py-1! text-xs!" onClick={() => setRevealPix((value) => !value)}>
-                        {revealPix ? "Ocultar" : "Mostrar chave"}
-                      </button>
-                      <button type="button" className="zt-btn-secondary py-1! text-xs!" onClick={() => void copyPix()}>
-                        Copiar chave
-                      </button>
-                    </div>
-                  </div>
-                  <form className="space-y-3" onSubmit={(e) => void onSubmit(e)}>
-                    <div>
-                      <div className="zt-label">Valor</div>
-                      <input
-                        type="number"
-                        min={1}
-                        step={1}
-                        className="zt-input max-w-xs"
-                        value={(amountCents / 100).toFixed(2)}
-                        onChange={(e) => setAmountCents(Math.round(Number(e.target.value || 0) * 100))}
-                      />
-                    </div>
-                    <div>
-                      <label className="zt-label" htmlFor="proof">Comprovante (obrigatório)</label>
-                      <textarea
-                        id="proof"
-                        className="zt-input min-h-[100px]"
-                        placeholder="Cole protocolo E2E / texto do comprovante PIX"
-                        value={proof}
-                        onChange={(e) => setProof(e.target.value)}
-                        required
-                        minLength={8}
-                        maxLength={4000}
-                      />
-                    </div>
-                    <div>
-                      <label className="zt-label" htmlFor="note">Observação (opcional)</label>
-                      <input id="note" className="zt-input" value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} />
-                    </div>
-                    <button type="submit" className="zt-btn-primary" disabled={busy}>
-                      {busy ? "Enviando…" : "Enviar pedido para verificação"}
-                    </button>
-                  </form>
-                </>
-              )}
-            </div>
-          )}
-          </section>
-          {mode === "real" && (
-            <section className="zt-panel zt-wallet-card">
-              <div>
-                <p className="zt-wallet-step">Saída</p>
-                <h2 className="zt-wallet-title">Saque Pix</h2>
-              </div>
-              <Notice tone="warn">
-                O saque só pode ir para uma chave Pix <strong>do mesmo CPF do seu cadastro</strong>
-                {kyc?.tax_id_last4 ? <> (final {kyc.tax_id_last4})</> : null}. Chaves de outra pessoa ou de
-                CNPJ são recusadas. Recebimento em até 24h.
-              </Notice>
-              {kyc && kyc.status !== "verified" && (
-                <Notice tone="error">
-                  Para sacar, conclua a verificação de identidade.{" "}
-                  <Link to="/verificacao" className="underline">
-                    Ir para a verificação
-                  </Link>
-                </Notice>
-              )}
-              <form className="space-y-3" onSubmit={(e) => void onWithdraw(e)}>
-                <div>
-                  <label className="zt-label" htmlFor="withdraw-amount">Valor do saque</label>
-                  <input
-                    id="withdraw-amount"
-                    type="number"
-                    min={1}
-                    step={1}
-                    className="zt-input max-w-xs"
-                    value={(withdrawAmount / 100).toFixed(2)}
-                    onChange={(e) => setWithdrawAmount(Math.round(Number(e.target.value || 0) * 100))}
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="zt-label" htmlFor="withdraw-pix-type">Tipo da chave Pix</label>
-                  <select
-                    id="withdraw-pix-type"
-                    className="zt-input max-w-xs"
-                    value={withdrawPixKeyType}
-                    onChange={(e) => setWithdrawPixKeyType(e.target.value as PixKeyType)}
-                  >
-                    {PIX_KEY_TYPES.map((t) => (
-                      <option key={t.value} value={t.value}>
-                        {t.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="zt-label" htmlFor="withdraw-pix-key">
-                    {withdrawPixKeyType === "cpf" ? "Seu CPF (chave Pix)" : "Sua chave Pix (para receber)"}
-                  </label>
-                  <input
-                    id="withdraw-pix-key"
-                    className="zt-input max-w-sm"
-                    value={withdrawPixKey}
-                    onChange={(e) => setWithdrawPixKey(e.target.value)}
-                    placeholder={withdrawPixKeyType === "cpf" ? "000.000.000-00" : "Cole sua chave Pix"}
-                    inputMode={withdrawPixKeyType === "cpf" ? "numeric" : undefined}
-                    required
-                    minLength={5}
-                  />
-                </div>
-                {withdrawPixKeyType !== "cpf" && (
-                  <div>
-                    <label className="zt-label" htmlFor="withdraw-holder-cpf">CPF do titular da chave</label>
-                    <input
-                      id="withdraw-holder-cpf"
-                      className="zt-input max-w-xs"
-                      value={withdrawHolderCpf}
-                      onChange={(e) => setWithdrawHolderCpf(e.target.value)}
-                      placeholder="000.000.000-00"
-                      inputMode="numeric"
-                      required
-                    />
-                    <p className="mt-1 text-xs text-felt-300">
-                      Precisa ser o CPF do seu cadastro; é enviado somente à DePix para o pagamento.
-                    </p>
-                  </div>
-                )}
-                <div>
-                  <label className="zt-label" htmlFor="withdraw-code">Código de confirmação (e-mail)</label>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <input
-                      id="withdraw-code"
-                      className="zt-input max-w-[10rem] font-mono tracking-[0.3em]"
-                      value={withdrawCode}
-                      onChange={(e) => setWithdrawCode(normalizeWithdrawCode(e.target.value))}
-                      placeholder="000000"
-                      inputMode="numeric"
-                      autoComplete="one-time-code"
-                      maxLength={6}
-                      required
-                    />
-                    <button
-                      type="button"
-                      className="zt-btn-secondary"
-                      onClick={() => void onSendWithdrawCode()}
-                      disabled={sendingCode || codeWait > 0}
-                    >
-                      {sendingCode
-                        ? "Enviando…"
-                        : codeWait > 0
-                          ? `Reenviar em ${codeWait} s`
-                          : codeHint
-                            ? "Reenviar código"
-                            : "Enviar código para o e-mail"}
-                    </button>
-                  </div>
-                  <p className="mt-1 text-xs text-felt-300" aria-live="polite">
-                    {codeHint ??
-                      "Por segurança, todo saque pede um código enviado ao e-mail da sua conta. Nunca passe esse código a ninguém."}
-                  </p>
-                </div>
-                <button type="submit" className="zt-btn-primary" disabled={busy}>
-                  {busy ? "Enviando…" : "Solicitar saque"}
-                </button>
-              </form>
-            </section>
-          )}
-
-          <div className="zt-panel zt-wallet-statement overflow-hidden">
-            <div className="zt-panel-title">Extrato (Jogo Real)</div>
-            <div className="zt-table-wrap">
-              <table className="zt-lobby-table">
-                <thead>
-                  <tr>
-                    <th>Pedido em</th>
-                    <th>Tipo</th>
-                    <th>Valor</th>
-                    <th>Situação</th>
-                    <th>Creditado em</th>
-                    <th>Detalhes</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {statement.length === 0 ? (
-                    <tr className="cursor-default!">
-                      <td colSpan={6} className="text-felt-400">Nenhuma movimentação ainda</td>
-                    </tr>
-                  ) : (
-                    statement.map((r) => (
-                      <tr key={r.key} className="cursor-default!">
-                        <td className="text-xs text-felt-300">{formatDateTime(r.date)}</td>
-                        <td className="text-xs">{r.kind}</td>
-                        <td className="font-mono text-gold-soft">{formatBrlFromCents(r.amount)}</td>
-                        <td className="text-xs">{r.status}</td>
-                        <td className="text-xs text-felt-300">
-                          {r.settled ? formatDateTime(r.settled) : "—"}
-                        </td>
-                        <td className="text-xs text-felt-400">{r.info}</td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
+        <div className="zt-balance-card real active">
+          <span className="zt-balance-label">Saldo do Jogo Real</span>
+          <strong className="zt-balance-value">{me ? formatAmountForMode(me.balance_real ?? 0, "real") : "…"}</strong>
+          <span className="zt-balance-note">Usado só nas mesas e nos torneios de Jogo Real.</span>
+          <div className="zt-balance-actions">
+            <button
+              type="button"
+              className={panel === "withdraw" ? "zt-btn-secondary" : "zt-btn-primary"}
+              aria-expanded={panel === "deposit"}
+              disabled={!info}
+              onClick={() => openPanel("deposit")}
+            >
+              Depositar
+            </button>
+            <button
+              type="button"
+              className={panel === "withdraw" ? "zt-btn-primary" : "zt-btn-secondary"}
+              aria-expanded={panel === "withdraw"}
+              onClick={() => openPanel("withdraw")}
+            >
+              Sacar
+            </button>
           </div>
         </div>
       ) : (
-        <div className="zt-panel p-4 text-sm text-felt-300">
-          No <strong className="text-cream">Treino grátis</strong> não há compra. As fichas renovam diariamente.
-          Para depositar via PIX, mude o topo da página para <strong className="text-cream">Jogo Real</strong>.
+        <div className="zt-balance-grid">
+          {(
+            [
+              ["Mesas", me ? (me.balance_pm_cash ?? me.balance) : null, "Fichas para as mesas cash."],
+              ["Torneios", me ? (me.balance_pm_mtt ?? 0) : null, "Freeroll é grátis. Reentrada até o nível 6."],
+            ] as [string, number | null, string][]
+          ).map(([label, value, hint]) => (
+            <div key={label} className="zt-balance-card play active">
+              <span className="zt-balance-label">Treino grátis · {label}</span>
+              <strong className="zt-balance-value">{value === null ? "…" : formatAmountForMode(value, "play")}</strong>
+              <span className="zt-balance-note">
+                {value === 0 ? "Acabou. Volta a 150 fichas à meia-noite (Brasília)." : hint}
+              </span>
+            </div>
+          ))}
         </div>
       )}
 
-      <div className="zt-panel zt-wallet-statement overflow-hidden">
-        <div className="zt-panel-title">Extrato completo</div>
-        <p className="px-4 pt-2 text-xs text-felt-400">
-          Toda mudança de saldo, com o saldo depois de cada uma: mesa, torneio, PIX, depósitos,
-          ajustes e a renovação diária do Treino grátis.
-        </p>
-        <div className="zt-table-wrap">
-          <table className="zt-lobby-table">
-            <thead>
-              <tr>
-                <th>Data</th>
-                <th>Carteira</th>
-                <th>Movimento</th>
-                <th>Valor</th>
-                <th>Saldo depois</th>
-              </tr>
-            </thead>
-            <tbody>
-              {ledgerForMode(movements, mode).length === 0 ? (
-                <tr className="cursor-default!">
-                  <td colSpan={5} className="text-felt-400">Nenhuma movimentação ainda</td>
-                </tr>
-              ) : (
-                ledgerForMode(movements, mode).map((row) => (
-                  <tr key={row.id} className="cursor-default!">
-                    <td className="text-xs text-felt-300">{formatDateTime(row.created_at)}</td>
-                    <td className="text-xs">{ledgerWalletLabel(row.wallet)}</td>
-                    <td className="text-xs">{ledgerReasonLabel(row.reason)}</td>
-                    <td className={`font-mono ${row.amount_cents < 0 ? "text-red-300" : "text-gold-soft"}`}>
-                      {row.amount_cents > 0 ? "+" : "−"}
-                      {formatAmountForMode(Math.abs(row.amount_cents), row.wallet)}
-                    </td>
-                    <td className="font-mono text-xs text-felt-300">
-                      {formatAmountForMode(row.balance_after_cents, row.wallet)}
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+      <p className="zt-wallet-other">
+        {mode === "real" ? (
+          <>
+            No Treino grátis você tem{" "}
+            <strong>{me ? formatAmountForMode(me.balance_pm_cash ?? me.balance, "play") : "…"}</strong> fichas para mesas e{" "}
+            <strong>{me ? formatAmountForMode(me.balance_pm_mtt ?? 0, "play") : "…"}</strong> para torneios.
+          </>
+        ) : (
+          <>
+            No Jogo Real você tem <strong>{me ? formatAmountForMode(me.balance_real ?? 0, "real") : "…"}</strong>. Para
+            depositar ou sacar, escolha Jogo Real no topo da página. O Treino grátis (o «Play Money» das aulas e dos Termos)
+            volta a 150 fichas em cada saldo todo dia, à meia-noite de Brasília.
+          </>
+        )}{" "}
+        Os saldos nunca se misturam.
+      </p>
+
+      <div ref={noticeRef} className="scroll-mt-24 empty:hidden">
+        {error && <Notice tone="error">{error}</Notice>}
+        {msg && <Notice tone="ok">{msg}</Notice>}
       </div>
+
+      {mode === "real" && panel === "deposit" && info && (
+        <section className="zt-panel zt-wallet-card" aria-labelledby="deposit-title">
+          <h2 id="deposit-title" className="zt-wallet-title">
+            Depositar por Pix
+          </h2>
+          {info.automated_available && needsKyc ? (
+            kycStep
+          ) : !info.available && !info.automated_available ? (
+            <p className="text-sm text-amber-100">{info.instructions}</p>
+          ) : info.automated_available ? (
+            !pixCharge ? (
+              <form className="space-y-4" onSubmit={(e) => void onSubmit(e)}>
+                <p className="text-sm font-semibold text-cream" data-testid="depix-purchase-notice">
+                  Ao pagar o Pix, você compra DePix, um ativo digital que vale sempre 1 real. O DePix comprado vira saldo na
+                  sua carteira Zero Tilt.
+                </p>
+                <div>
+                  <label className="zt-label" htmlFor="deposit-amount">
+                    Quanto depositar
+                  </label>
+                  <div className="mb-2 flex flex-wrap gap-2">
+                    {info.presets_cents.map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        aria-pressed={amountCents === preset}
+                        className={amountCents === preset ? "zt-btn-primary" : "zt-btn-secondary"}
+                        onClick={() => setAmountText(formatBrlFromCents(preset).replace("R$ ", ""))}
+                      >
+                        {formatBrlFromCents(preset)}
+                      </button>
+                    ))}
+                  </div>
+                  <input
+                    id="deposit-amount"
+                    inputMode="decimal"
+                    placeholder="Outro valor, em reais"
+                    className="zt-input max-w-xs"
+                    value={amountText}
+                    onChange={(e) => setAmountText(e.target.value)}
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="zt-label" htmlFor="payer-tax-number">
+                    CPF ou CNPJ de quem paga
+                  </label>
+                  <input
+                    id="payer-tax-number"
+                    className="zt-input max-w-xs"
+                    value={taxNumber}
+                    onChange={(e) => setTaxNumber(e.target.value)}
+                    autoComplete="off"
+                    inputMode="text"
+                    minLength={11}
+                    maxLength={18}
+                    required
+                  />
+                  <p className="mt-1 text-[13px] text-felt-300">
+                    Vai só para a DePix, para gerar a cobrança. A plataforma não guarda.
+                  </p>
+                </div>
+                <button type="submit" className="zt-btn-primary" disabled={busy}>
+                  {busy
+                    ? "Gerando…"
+                    : `Gerar Pix${info.automated_mode === "production" ? "" : " de teste"}${amountCents > 0 ? ` de ${formatBrlFromCents(amountCents)}` : ""}`}
+                </button>
+                <p className="text-[13px] text-felt-300">
+                  {info.automated_mode === "production"
+                    ? "Até R$ 50 o saldo entra assim que o Pix é confirmado, e o saque desse valor espera a liquidação final. Acima disso, o saldo entra na liquidação. A taxa da DePix é descontada do valor."
+                    : "Ambiente de teste: não movimenta dinheiro real."}{" "}
+                  <Link to="/jogo-responsavel" className="font-semibold text-gold-soft underline">
+                    Defina seus limites
+                  </Link>
+                  .
+                </p>
+              </form>
+            ) : (
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <strong className="text-2xl text-cream">{formatBrlFromCents(pixCharge.amount)}</strong>
+                  <span className="text-sm font-semibold text-gold-soft">
+                    {providerStatusLabel(pixStatus?.provider_status ?? "PENDING")}
+                  </span>
+                </div>
+                {pixStatus?.credited_amount_cents != null &&
+                  (pixStatus.status === "PENDING" ? (
+                    <p className="text-sm">
+                      Creditado {formatBrlFromCents(pixStatus.credited_amount_cents)}, ainda em confirmação. O saque desse
+                      valor abre quando o Pix for liquidado.
+                    </p>
+                  ) : pixStatus.status === "COMPLETED" && pixStatus.credited_amount_cents < pixCharge.amount ? (
+                    <p className="text-sm">
+                      Creditado {formatBrlFromCents(pixStatus.credited_amount_cents)} (taxa DePix de{" "}
+                      {formatBrlFromCents(pixCharge.amount - pixStatus.credited_amount_cents)}).
+                    </p>
+                  ) : null)}
+                <textarea
+                  className="zt-input min-h-[90px] break-all font-mono text-[13px]"
+                  value={pixCharge.pix_copy_paste}
+                  readOnly
+                  aria-label="Código Pix copia e cola"
+                />
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" className="zt-btn-primary" onClick={() => void copyChargePix()}>
+                    Copiar código Pix
+                  </button>
+                  {pixCharge.payment_url && (
+                    <a className="zt-btn-secondary" href={pixCharge.payment_url} target="_blank" rel="noreferrer">
+                      Abrir pagamento
+                    </a>
+                  )}
+                  <button type="button" className="zt-btn-secondary" disabled={busy} onClick={() => void refreshChargeStatus(false)}>
+                    Já paguei, conferir
+                  </button>
+                  {info.automated_mode === "sandbox" && pixStatus?.status !== "COMPLETED" && (
+                    <button type="button" className="zt-btn-secondary" disabled={busy} onClick={() => void refreshChargeStatus(true)}>
+                      Simular pagamento
+                    </button>
+                  )}
+                </div>
+                <p className="text-[13px] text-felt-300">
+                  Vale até {formatDateTime(pixCharge.expires_at)}. A tela confere sozinha a cada 10 segundos.
+                </p>
+                <button type="button" className="text-sm text-gold-soft underline" onClick={resetPixCharge}>
+                  Fazer outra cobrança
+                </button>
+              </div>
+            )
+          ) : (
+            <>
+              <p className="text-sm">{info.instructions}</p>
+              <dl className="space-y-2 text-sm">
+                <div>
+                  <dt className="text-[13px] text-felt-300">Quem recebe</dt>
+                  <dd className="font-semibold text-cream">{info.receiver_name}</dd>
+                </div>
+                <div>
+                  <dt className="text-[13px] text-felt-300">Chave Pix</dt>
+                  <dd className="break-all font-mono text-gold-soft">{revealPix ? info.pix_key : maskedKey}</dd>
+                </div>
+              </dl>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" className="zt-btn-primary" onClick={() => void copyPix()}>
+                  Copiar chave
+                </button>
+                <button type="button" className="zt-btn-secondary" onClick={() => setRevealPix((value) => !value)}>
+                  {revealPix ? "Ocultar chave" : "Mostrar chave"}
+                </button>
+              </div>
+              <form className="space-y-4" onSubmit={(e) => void onSubmit(e)}>
+                <div>
+                  <label className="zt-label" htmlFor="deposit-amount">
+                    Valor que você pagou
+                  </label>
+                  <input
+                    id="deposit-amount"
+                    inputMode="decimal"
+                    placeholder="Em reais, ex.: 50,00"
+                    className="zt-input max-w-xs"
+                    value={amountText}
+                    onChange={(e) => setAmountText(e.target.value)}
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="zt-label" htmlFor="proof">
+                    Comprovante
+                  </label>
+                  <textarea
+                    id="proof"
+                    className="zt-input min-h-[100px]"
+                    placeholder="Cole aqui o texto do comprovante Pix"
+                    value={proof}
+                    onChange={(e) => setProof(e.target.value)}
+                    required
+                    minLength={8}
+                    maxLength={4000}
+                  />
+                </div>
+                <div>
+                  <label className="zt-label" htmlFor="note">
+                    Observação (opcional)
+                  </label>
+                  <input id="note" className="zt-input" value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} />
+                </div>
+                <button type="submit" className="zt-btn-primary" disabled={busy}>
+                  {busy ? "Enviando…" : "Enviar para conferência"}
+                </button>
+              </form>
+            </>
+          )}
+        </section>
+      )}
+
+      {mode === "real" && panel === "withdraw" && (
+        <section className="zt-panel zt-wallet-card" aria-labelledby="withdraw-title">
+          <h2 id="withdraw-title" className="zt-wallet-title">
+            Sacar por Pix
+          </h2>
+          {needsKyc ? (
+            kycStep
+          ) : (
+            <form className="space-y-4" onSubmit={(e) => void onWithdraw(e)}>
+              <p className="text-sm">
+                Só para uma chave Pix <strong>do mesmo CPF do seu cadastro</strong>
+                {kyc?.tax_id_last4 ? <> (final {kyc.tax_id_last4})</> : null}. Você recebe em até 24 horas.
+              </p>
+              <div>
+                <label className="zt-label" htmlFor="withdraw-amount">
+                  Quanto sacar
+                </label>
+                <input
+                  id="withdraw-amount"
+                  inputMode="decimal"
+                  placeholder="Em reais, ex.: 50,00"
+                  className="zt-input max-w-xs"
+                  value={withdrawText}
+                  onChange={(e) => setWithdrawText(e.target.value)}
+                  required
+                />
+              </div>
+              <div>
+                <label className="zt-label" htmlFor="withdraw-pix-type">
+                  Tipo da chave Pix
+                </label>
+                <select
+                  id="withdraw-pix-type"
+                  className="zt-input max-w-xs"
+                  value={withdrawPixKeyType}
+                  onChange={(e) => setWithdrawPixKeyType(e.target.value as PixKeyType)}
+                >
+                  {PIX_KEY_TYPES.map((t) => (
+                    <option key={t.value} value={t.value}>
+                      {t.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="zt-label" htmlFor="withdraw-pix-key">
+                  {withdrawPixKeyType === "cpf" ? "Seu CPF (chave Pix)" : "Sua chave Pix"}
+                </label>
+                <input
+                  id="withdraw-pix-key"
+                  className="zt-input max-w-xs"
+                  value={withdrawPixKey}
+                  onChange={(e) => setWithdrawPixKey(e.target.value)}
+                  placeholder={withdrawPixKeyType === "cpf" ? "000.000.000-00" : "Cole sua chave Pix"}
+                  inputMode={withdrawPixKeyType === "cpf" ? "numeric" : undefined}
+                  required
+                  minLength={5}
+                />
+              </div>
+              {withdrawPixKeyType !== "cpf" && (
+                <div>
+                  <label className="zt-label" htmlFor="withdraw-holder-cpf">
+                    CPF do titular da chave
+                  </label>
+                  <input
+                    id="withdraw-holder-cpf"
+                    className="zt-input max-w-xs"
+                    value={withdrawHolderCpf}
+                    onChange={(e) => setWithdrawHolderCpf(e.target.value)}
+                    placeholder="000.000.000-00"
+                    inputMode="numeric"
+                    required
+                  />
+                  <p className="mt-1 text-[13px] text-felt-300">
+                    O mesmo do seu cadastro. Vai só para a DePix, para fazer o pagamento.
+                  </p>
+                </div>
+              )}
+              <div>
+                <label className="zt-label" htmlFor="withdraw-code">
+                  Código enviado ao seu e-mail
+                </label>
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    id="withdraw-code"
+                    className="zt-input max-w-[9rem] font-mono tracking-[0.2em]"
+                    value={withdrawCode}
+                    onChange={(e) => setWithdrawCode(normalizeWithdrawCode(e.target.value))}
+                    placeholder="000000"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    maxLength={6}
+                    required
+                  />
+                  <button
+                    type="button"
+                    className="zt-btn-secondary"
+                    onClick={() => void onSendWithdrawCode()}
+                    disabled={sendingCode || codeWait > 0}
+                  >
+                    {sendingCode
+                      ? "Enviando…"
+                      : codeWait > 0
+                        ? `Reenviar em ${codeWait} s`
+                        : codeHint
+                          ? "Reenviar código"
+                          : "Enviar código"}
+                  </button>
+                </div>
+                <p className="mt-1 text-[13px] text-felt-300" aria-live="polite">
+                  {codeHint ?? "Todo saque pede esse código. Nunca passe para ninguém."}
+                </p>
+              </div>
+              <button type="submit" className="zt-btn-primary" disabled={busy}>
+                {busy ? "Enviando…" : withdrawAmount > 0 ? `Sacar ${formatBrlFromCents(withdrawAmount)}` : "Sacar"}
+              </button>
+            </form>
+          )}
+        </section>
+      )}
+
+      {mode === "real" && statement.length > 0 && (
+        <section className="zt-panel overflow-hidden">
+          <h2 className="zt-panel-title">Depósitos e saques</h2>
+          <ul className="zt-statement">
+            {statement.slice(0, shown).map((r) => (
+              <li key={r.key}>
+                <div>
+                  {r.kind}
+                  <small>
+                    {formatDateTime(r.date)}
+                    {r.settled ? `, concluído em ${formatDateTime(r.settled)}` : ""}
+                  </small>
+                </div>
+                <div>
+                  <strong className="text-gold-soft">{formatBrlFromCents(r.amount)}</strong>
+                  <small>{!r.info || r.info === r.status || r.info === "Liquidado" ? r.status : `${r.status} · ${r.info}`}</small>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section className="zt-panel overflow-hidden">
+        <h2 className="zt-panel-title">Extrato {mode === "real" ? "do Jogo Real" : "do Treino grátis"}</h2>
+        {movementRows.length === 0 ? (
+          <p className="p-4 text-sm text-felt-300">Nenhuma movimentação ainda.</p>
+        ) : (
+          <ul className="zt-statement">
+            {movementRows.slice(0, shown).map((row) => (
+              <li key={row.id}>
+                <div>
+                  {ledgerReasonLabel(row.reason)}
+                  <small>
+                    {formatDateTime(row.created_at)}
+                    {mode === "play" ? ` · ${row.wallet === "pm_mtt" ? "torneios" : "mesas"}` : ""}
+                  </small>
+                </div>
+                <div>
+                  <strong className={row.amount_cents < 0 ? "text-red-200" : "text-gold-soft"}>
+                    {row.amount_cents < 0 ? "−" : "+"}
+                    {formatAmountForMode(Math.abs(row.amount_cents), row.wallet)}
+                  </strong>
+                  <small>saldo {formatAmountForMode(row.balance_after_cents, row.wallet)}</small>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      {Math.max(movementRows.length, mode === "real" ? statement.length : 0) > shown && (
+        <button type="button" className="zt-btn-secondary" onClick={() => setShown((n) => n + 20)}>
+          Mostrar mais
+        </button>
+      )}
     </div>
   );
 }

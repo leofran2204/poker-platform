@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { WalletLedgerEntry } from "@/api/types";
-import { ledgerForMode, ledgerReasonLabel, ledgerWalletLabel } from "./walletLedger";
+import { ledgerForMode, ledgerReasonLabel } from "./walletLedger";
 
 const entry = (id: number, wallet: WalletLedgerEntry["wallet"], reason: string): WalletLedgerEntry => ({
   id,
@@ -12,11 +12,10 @@ const entry = (id: number, wallet: WalletLedgerEntry["wallet"], reason: string):
 });
 
 describe("extrato do livro único", () => {
-  it("nomeia os movimentos e as carteiras em português", () => {
+  it("nomeia os movimentos em português", () => {
     expect(ledgerReasonLabel("tournament_prize")).toBe("Prêmio de torneio");
     expect(ledgerReasonLabel("pix_withdraw_reversal")).toBe("Saque devolvido");
     expect(ledgerReasonLabel("algo_novo")).toBe("Movimento");
-    expect(ledgerWalletLabel("pm_mtt")).toBe("Treino grátis · torneio");
   });
 
   it("mostra só as carteiras do modo em uso", () => {

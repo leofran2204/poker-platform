@@ -10,7 +10,9 @@ import {
 } from "@/api/client";
 import type { AdminTournamentItem, AdminTournamentPlayer } from "@/api/types";
 import { formatTableAmount } from "@/lib/money";
-import { tableNameLabel } from "@/lib/gameLabels";
+import { tableNameLabel, tournamentStatusLabel } from "@/lib/gameLabels";
+import { askConfirm } from "@/lib/confirm";
+import { Notice } from "@/components/Notice";
 // Valores da lista sem «R$» (02/12/2026): a lista do admin não traz o modo do torneio, e o Play Money fica só com o número.
 
 function maxSeatsForVariant(variant: string): number {
@@ -52,10 +54,10 @@ export function readRebuyAddon(fd: FormData): RebuyAddonInput {
 
 function rebuyAddonSummary(t: AdminTournamentItem): string {
   const rebuy = t.allow_rebuy
-    ? `R ${t.rebuy_max_count > 0 ? `${t.rebuy_max_count}×` : "∞"} nív.${t.rebuy_max_level}`
-    : "R —";
-  const addon = t.allow_addon ? `A nív.${t.addon_max_level}` : "A —";
-  return `${rebuy} · ${addon}`;
+    ? `Rebuy ${t.rebuy_max_count > 0 ? `${t.rebuy_max_count}×` : "sem limite"}, até o nível ${t.rebuy_max_level}`
+    : "Sem rebuy";
+  const addon = t.allow_addon ? `add-on até o nível ${t.addon_max_level}` : "sem add-on";
+  return `${rebuy}; ${addon}`;
 }
 
 function RebuyAddonFields({ item, real = false }: { item?: AdminTournamentItem; real?: boolean }) {
@@ -72,7 +74,7 @@ function RebuyAddonFields({ item, real = false }: { item?: AdminTournamentItem; 
         </label>
         <label className="flex flex-col gap-1 text-sm">
           Fichas
-          <input name="rebuy_chips" type="number" min={0} step={100} placeholder="= stack" defaultValue={item?.rebuy_chips} className="zt-input w-24" />
+          <input name="rebuy_chips" type="number" min={0} step={100} placeholder="= iniciais" defaultValue={item?.rebuy_chips} className="zt-input w-24" />
         </label>
         <label className="flex flex-col gap-1 text-sm">
           Vezes (0 = sem limite)
@@ -83,7 +85,7 @@ function RebuyAddonFields({ item, real = false }: { item?: AdminTournamentItem; 
           <input name="rebuy_max_level" type="number" min={0} max={26} defaultValue={item?.rebuy_max_level ?? 6} className="zt-input w-20" />
         </label>
         <label className="flex flex-col gap-1 text-sm">
-          Stack-limite (0 = só eliminado)
+          Fichas até (0 = só eliminado)
           <input name="rebuy_stack_threshold" type="number" min={0} step={100} defaultValue={item?.rebuy_stack_threshold ?? 0} className="zt-input w-28" />
         </label>
       </div>
@@ -98,7 +100,7 @@ function RebuyAddonFields({ item, real = false }: { item?: AdminTournamentItem; 
         </label>
         <label className="flex flex-col gap-1 text-sm">
           Fichas
-          <input name="addon_chips" type="number" min={0} step={100} placeholder="= stack" defaultValue={item?.addon_chips} className="zt-input w-24" />
+          <input name="addon_chips" type="number" min={0} step={100} placeholder="= iniciais" defaultValue={item?.addon_chips} className="zt-input w-24" />
         </label>
         <label className="flex flex-col gap-1 text-sm">
           Até o nível
@@ -162,10 +164,25 @@ export function AdminTournamentsPage() {
     }
   }
 
-  async function setStatus(id: string, status: string) {
-    if (!window.confirm(`Torneio → ${status}? (cancelamento sem reembolso auto nesta versão)`)) return;
+  async function setStatus(item: AdminTournamentItem, status: "registering" | "paused" | "cancelled") {
+    const verb = { registering: "Abrir as inscrições de", paused: "Pausar", cancelled: "Cancelar" }[status];
+    const name = tableNameLabel(item.name);
+    const ok = await askConfirm({
+      title: `${verb} ${name}?`,
+      text:
+        status === "cancelled"
+          ? `${item.registered_players} inscrito(s). O valor da inscrição NÃO volta sozinho: devolva pela tela Contas.`
+          : `${item.registered_players} inscrito(s) agora.`,
+      action: { registering: "Abrir inscrições", paused: "Pausar torneio", cancelled: "Cancelar torneio" }[status],
+      cancel: "Voltar",
+      danger: status === "cancelled",
+    });
+    if (!ok) return;
+    setError(null);
+    setMsg(null);
     try {
-      await patchAdminTournament(id, status);
+      await patchAdminTournament(item.id, status);
+      setMsg(`${name}: ${tournamentStatusLabel(status).toLowerCase()}.`);
       await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Erro");
@@ -241,7 +258,7 @@ export function AdminTournamentsPage() {
         scheduled_start_at: scheduledStartAt,
         ...readRebuyAddon(fd),
       });
-      setMsg("Torneio criado (max = 3x por mesa).");
+      setMsg("Torneio criado, com até 3 mesas.");
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erro ao criar");
@@ -252,10 +269,12 @@ export function AdminTournamentsPage() {
 
   return (
     <div className="space-y-4">
-      {error && <p className="text-sm text-red-200">{error}</p>}
-      {msg && <p className="text-sm text-emerald-200">{msg}</p>}
+      {error && <Notice tone="error">{error}</Notice>}
+      {msg && <Notice tone="ok">{msg}</Notice>}
+      <details className="zt-admin-fold">
+        <summary className="zt-btn-secondary">Criar torneio</summary>
       <form onSubmit={onCreate} className="zt-panel space-y-3 p-4">
-        <div className="zt-panel-title">Novo torneio (3 mesas, blinds 26 BBA)</div>
+        <div className="zt-panel-title">Novo torneio (3 mesas, 26 níveis com Big Blind Ante)</div>
         <div className="flex flex-wrap gap-3">
           <label className="flex flex-col gap-1 text-sm">
             Nome
@@ -266,7 +285,7 @@ export function AdminTournamentsPage() {
             <input name="buyin" type="number" min={0} step="0.01" defaultValue={10} className="zt-input w-24" />
           </label>
           <label className="flex flex-col gap-1 text-sm">
-            Stack
+            Fichas iniciais
             <input name="stack" type="number" min={100} step={100} defaultValue={10000} className="zt-input w-24" />
           </label>
           <label className="flex flex-col gap-1 text-sm">
@@ -294,7 +313,7 @@ export function AdminTournamentsPage() {
             </select>
           </label>
           <label className="flex flex-col gap-1 text-sm">
-            GTD{newMode === "real" ? " R$" : ""}
+            Garantido{newMode === "real" ? " R$" : ""}
             <input name="gtd" type="number" min={0} step="0.01" defaultValue={100} className="zt-input w-24" />
           </label>
           <label className="flex flex-col gap-1 text-sm">
@@ -307,15 +326,16 @@ export function AdminTournamentsPage() {
           Criar torneio
         </button>
       </form>
+      </details>
       <div className="zt-table-wrap zt-panel overflow-hidden">
         <table className="zt-lobby-table">
           <thead>
             <tr>
               <th>Nome</th>
               <th>Buy-in</th>
-              <th>GTD</th>
+              <th>Garantido</th>
               <th>Inscritos</th>
-              <th>Status</th>
+              <th>Situação</th>
               <th>Rebuy · Add-on</th>
               <th>Início (São Paulo)</th>
               <th>Ações</th>
@@ -330,10 +350,11 @@ export function AdminTournamentsPage() {
                 </td>
                 <td className="font-mono">{formatTableAmount(t.guaranteed_prize)}</td>
                 <td className="font-mono">
-                  {t.registered_players}/{t.max_players} · {t.table_max_players}-max
+                  {t.registered_players}/{t.max_players}
+                  <span className="block text-[12px] text-felt-400">{t.table_max_players} por mesa</span>
                 </td>
-                <td className="font-mono text-xs">{t.status}</td>
-                <td className="font-mono text-xs">
+                <td>{tournamentStatusLabel(t.status)}</td>
+                <td className="text-[13px]">
                   {rebuyAddonSummary(t)}
                   {t.total_rebuys + t.total_addons > 0 ? (
                     <span className="block text-felt-400">
@@ -342,31 +363,39 @@ export function AdminTournamentsPage() {
                   ) : null}
                 </td>
                 <td className="font-mono text-xs">{formatAdminSchedule(t.scheduled_start_at)}</td>
-                <td className="space-x-1">
-                  <input
-                    type="datetime-local"
-                    className="zt-input px-1! py-0.5! text-[12px]!"
-                    aria-label="Agendar início"
-                    defaultValue={scheduleInputValue(t.scheduled_start_at)}
-                    onChange={(e) => void reschedule(t.id, e.currentTarget.value)}
-                  />
-                  <button type="button" className="zt-btn-secondary px-2! py-0.5! text-[12px]!" onClick={() => void openPlayers(t.id)}>
-                    Inscritos
-                  </button>
-                  {t.status === "registering" ? (
-                    <button type="button" className="zt-btn-secondary px-2! py-0.5! text-[12px]!" onClick={() => setEditing(t)}>
-                      Rebuy/Add-on
+                <td className="min-w-[17rem]">
+                  <div className="flex flex-wrap gap-2">
+                    <input
+                      type="datetime-local"
+                      className="zt-input w-auto!"
+                      aria-label={`Início de ${tableNameLabel(t.name)}`}
+                      defaultValue={scheduleInputValue(t.scheduled_start_at)}
+                      onChange={(e) => void reschedule(t.id, e.currentTarget.value)}
+                    />
+                    <button type="button" className="zt-btn-secondary" onClick={() => void openPlayers(t.id)}>
+                      Inscritos
                     </button>
-                  ) : null}
-                  <button type="button" className="zt-btn-secondary px-2! py-0.5! text-[12px]!" onClick={() => void setStatus(t.id, "registering")}>
-                    Open
-                  </button>
-                  <button type="button" className="zt-btn-secondary px-2! py-0.5! text-[12px]!" onClick={() => void setStatus(t.id, "paused")}>
-                    Pause
-                  </button>
-                  <button type="button" className="zt-btn-danger px-2! py-0.5! text-[12px]!" onClick={() => void setStatus(t.id, "cancelled")}>
-                    Cancel
-                  </button>
+                    {t.status === "registering" ? (
+                      <button type="button" className="zt-btn-secondary" onClick={() => setEditing(t)}>
+                        Rebuy e add-on
+                      </button>
+                    ) : null}
+                    {t.status !== "registering" ? (
+                      <button type="button" className="zt-btn-secondary" onClick={() => void setStatus(t, "registering")}>
+                        Abrir inscrições
+                      </button>
+                    ) : null}
+                    {t.status !== "paused" ? (
+                      <button type="button" className="zt-btn-secondary" onClick={() => void setStatus(t, "paused")}>
+                        Pausar
+                      </button>
+                    ) : null}
+                    {t.status !== "cancelled" ? (
+                      <button type="button" className="zt-btn-danger" onClick={() => void setStatus(t, "cancelled")}>
+                        Cancelar
+                      </button>
+                    ) : null}
+                  </div>
                 </td>
               </tr>
             ))}
@@ -391,16 +420,16 @@ export function AdminTournamentsPage() {
 
       {selected && (
         <div className="zt-panel overflow-hidden">
-          <div className="zt-panel-title">Inscritos · {selected}</div>
+          <div className="zt-panel-title">Inscritos · {tableNameLabel(items.find((t) => t.id === selected)?.name ?? "")}</div>
           <div className="zt-table-wrap">
             <table className="zt-lobby-table">
               <thead>
                 <tr>
                   <th>Nome</th>
                   <th>E-mail</th>
-                  <th>Stack</th>
+                  <th>Fichas</th>
                   <th>Rebuys</th>
-                  <th>Registrado</th>
+                  <th>Inscrito em</th>
                 </tr>
               </thead>
               <tbody>

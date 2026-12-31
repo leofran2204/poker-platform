@@ -7,7 +7,10 @@ export class ApiError extends Error {
 }
 
 /** Respostas do servidor que ainda vêm em inglês ou com sigla, no texto que o jogador lê. */
+export const SERVER_ERROR_MESSAGE = "Algo deu errado no servidor. Tente de novo em instantes.";
+
 const PLAYER_MESSAGES: Record<string, string> = {
+  "Internal server error": SERVER_ERROR_MESSAGE,
   "Invalid credentials": "E-mail ou senha incorretos.",
   "Invalid MFA credentials": "Código do autenticador incorreto. Confira o aplicativo e tente de novo.",
   "Account suspended": "Esta conta está suspensa. Fale com o suporte.",

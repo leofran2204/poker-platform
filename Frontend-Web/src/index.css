@@ -1257,25 +1257,21 @@
     font-size: 14px;
     color: var(--dk-muted);
   }
-  .zt-lobby-stats {
-    display: flex;
-    gap: 22px;
+  .zt-lobby-now {
+    font-size: 14px;
+    color: var(--dk-muted);
   }
-  .zt-lobby-stats div {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    line-height: 1.1;
-  }
-  .zt-lobby-stats strong {
-    font-size: 26px;
+  .zt-lobby-now strong {
+    font-size: 22px;
     font-weight: 800;
     color: var(--dk-ink);
     font-variant-numeric: tabular-nums;
   }
-  .zt-lobby-stats span {
+  .zt-lobby-tab-count {
     font-size: 13px;
+    font-weight: 600;
     color: var(--dk-muted);
+    font-variant-numeric: tabular-nums;
   }
   .zt-lobby-tabs {
     display: flex;
@@ -1428,11 +1424,15 @@
   .zt-full-tag.ok {
     color: #e8c35a;
   }
-  .zt-bot-tag {
-    font-size: 12px;
-    font-weight: 600;
-    color: #ddd7c5;
-    white-space: nowrap;
+  .zt-card-who {
+    margin-top: -8px;
+    font-size: 13px;
+    color: var(--dk-text);
+  }
+  .zt-table-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
   }
   .zt-mini-table {
     position: relative;
@@ -1568,11 +1568,108 @@
     .zt-lobby-head {
       padding: 16px;
     }
-    .zt-lobby-stats strong {
-      font-size: 22px;
-    }
     .zt-lobby-grid {
       grid-template-columns: 1fr;
+    }
+    /* Celular (31/12/2026): a primeira mesa aparece sem rolar. Cabeçalho baixo, filtro numa
+       linha e a mesa em miniatura ao lado dos dados. */
+    .zt-lobby {
+      gap: 10px;
+    }
+    .zt-lobby > .zt-lobby-head {
+      gap: 4px 12px;
+      padding: 12px 14px;
+    }
+    .zt-lobby > .zt-lobby-head h1 {
+      font-size: 22px;
+    }
+    .zt-lobby > .zt-lobby-head .zt-lobby-sub {
+      margin-top: 2px;
+      font-size: 13px;
+    }
+    .zt-lobby-now strong {
+      font-size: 15px;
+    }
+    .zt-lobby-tab {
+      min-height: 44px;
+      padding-inline: 12px;
+    }
+    .zt-lobby-filters {
+      flex-wrap: nowrap;
+      gap: 6px;
+    }
+    .zt-lobby-filters .zt-lobby-chips {
+      flex-wrap: nowrap;
+    }
+    .zt-lobby-filters .zt-filter-chip {
+      min-height: 44px;
+      padding-inline: 10px;
+      white-space: nowrap;
+    }
+    .zt-lobby-select {
+      min-height: 44px;
+      min-width: 0;
+      flex: 1;
+    }
+    .zt-table-card {
+      gap: 10px;
+      padding: 14px;
+    }
+    .zt-table-card-body {
+      display: grid;
+      grid-template-columns: 42% minmax(0, 1fr);
+      align-items: center;
+      gap: 14px;
+    }
+    .zt-table-card-body .zt-mini-table {
+      border-width: 4px;
+    }
+    .zt-table-card-body .zt-mini-seat {
+      width: 10px;
+      height: 10px;
+    }
+    .zt-table-card-body .zt-table-card-facts > div {
+      gap: 8px;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .zt-lobby-chips-game {
+      display: none;
+    }
+  }
+  @media (min-width: 640px) {
+    .zt-lobby-select {
+      display: none;
+    }
+  }
+
+  /* ── Página do torneio ── */
+  .zt-tourney-back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    font-size: 14px;
+    color: var(--dk-muted);
+  }
+  .zt-tourney-clock {
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.25;
+    color: var(--dk-ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .zt-tourney-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .zt-tourney-actions > * {
+    min-height: 44px;
+  }
+  @media (max-width: 639px) {
+    .zt-tourney-actions > * {
+      flex: 1 1 100%;
     }
   }
 
@@ -1673,45 +1770,85 @@
     color: #8fa598;
   }
 
-  /* ── Carteira (Jogo Real): depósito e saque lado a lado, extrato embaixo ── */
-  .zt-wallet-real {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
-    align-items: start;
+  /* ── Admin: criação e listas longas ficam fechadas, a lista de trabalho vem primeiro ── */
+  .zt-admin-fold > summary {
+    display: inline-flex;
+    cursor: pointer;
+    list-style: none;
   }
-  @media (min-width: 1000px) {
-    .zt-wallet-real {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    }
+  .zt-admin-fold > summary::-webkit-details-marker {
+    display: none;
+  }
+  .zt-admin-fold > summary::before {
+    content: "+";
+    margin-right: 8px;
+  }
+  .zt-admin-fold[open] > summary::before {
+    content: "−";
+  }
+  .zt-admin-fold[open] > summary {
+    margin-bottom: 12px;
+  }
+
+  /* ── Carteira: ações, formulário aberto e extrato em lista ── */
+  .zt-balance-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .zt-balance-actions > button {
+    min-width: 130px;
+    min-height: 44px;
+  }
+  .zt-wallet-other {
+    font-size: 14px;
   }
   .zt-wallet-card {
     display: flex;
     flex-direction: column;
     gap: 14px;
+    max-width: 720px;
     padding: 20px;
-    border-radius: 14px;
   }
-  .zt-wallet-card > button {
-    align-self: flex-start;
+  .zt-wallet-card :is(.zt-btn-primary, .zt-btn-secondary, .zt-input, .zt-tab) {
+    min-height: 44px;
   }
-  .zt-wallet-step {
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: #e8c35a;
+  .zt-wallet-card input.zt-input,
+  .zt-wallet-card select.zt-input {
+    font-size: 16px;
   }
   .zt-wallet-title {
-    font-family: "Fraunces", Georgia, serif;
-    font-size: 22px;
-    font-weight: 700;
+    font-size: 20px;
+    font-weight: 800;
     line-height: 1.2;
-    color: #f7f1e3;
   }
-  .zt-wallet-statement {
-    grid-column: 1 / -1;
-    border-radius: 14px;
+  .zt-statement {
+    padding: 0 16px;
+  }
+  .zt-statement li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 0;
+    border-top: 1px solid var(--lt-line);
+    font-size: 15px;
+  }
+  .zt-statement li:first-child {
+    border-top: 0;
+  }
+  .zt-statement small {
+    display: block;
+    margin-top: 2px;
+    font-size: 13px;
+    color: var(--lt-muted);
+  }
+  .zt-statement li > div:last-child {
+    flex: none;
+    max-width: 50%;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
   }
 
   /* ── Academy: trilhas e cartões de aula ── */

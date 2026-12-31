@@ -22,11 +22,12 @@ export function formatAmountForMode(cents: number | bigint, mode: string | null 
   return mode === "real" ? formatBrlFromCents(cents) : formatTableAmount(cents);
 }
 
+/** Lê valor digitado em português: «1.000» é mil, «1.000,50» e «10.50» têm centavos. */
 export function parseBrlToCents(input: string): number | null {
   const cleaned = input.replace(/\s/g, "").replace(/R\$/gi, "").trim();
   if (!cleaned) return null;
   const hasComma = cleaned.includes(",");
-  const normalized = hasComma
+  const normalized = hasComma || /^\d{1,3}(\.\d{3})+$/.test(cleaned)
     ? cleaned.replace(/\./g, "").replace(",", ".")
     : cleaned;
   const value = Number(normalized);

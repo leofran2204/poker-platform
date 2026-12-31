@@ -1,3 +1,4 @@
+import { SERVER_ERROR_MESSAGE } from "@/api/errors";
 // Regras do saque Pix no Jogo Real, espelhando a API (payments_routes.rs):
 // o saque só vai para uma chave do MESMO CPF do KYC do jogador. Para chaves
 // que não são CPF (aleatória, e-mail, telefone) o CPF do titular é enviado em
@@ -107,7 +108,7 @@ export function translateWithdrawError(message: string): string {
 
 /** Erro do pedido de código (E-05) em português claro. */
 export function translateWithdrawCodeError(message: string): string {
-  if (message.toLowerCase().includes("internal server error")) {
+  if (message === SERVER_ERROR_MESSAGE) {
     return "Não conseguimos enviar o e-mail agora. Tente de novo em alguns minutos.";
   }
   return message;

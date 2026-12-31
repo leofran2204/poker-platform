@@ -100,7 +100,7 @@ export function AdminClubsPage() {
         <Loading />
       ) : clubs.length === 0 ? (
         <div className="zt-panel p-6 text-sm text-felt-300">
-          Nenhum clube retornado pela API. Verifique permissão admin e migration 014.
+          Nenhum clube cadastrado.
         </div>
       ) : (
         <>
@@ -124,14 +124,14 @@ export function AdminClubsPage() {
 
           {financials && (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <Stat label="Saldo clube" value={formatBrlFromCents(financials.balance)} />
+              <Stat label="Saldo do clube" value={formatBrlFromCents(financials.balance)} />
               <Stat
                 label="Rake bruto"
                 value={formatBrlFromCents(financials.total_rake_generated)}
               />
-              <Stat label="Lucro clube (85%)" value={formatBrlFromCents(financials.net_club_rake)} />
+              <Stat label="Parte do clube (85%)" value={formatBrlFromCents(financials.net_club_rake)} />
               <Stat
-                label="Fee plataforma (15%)"
+                label="Parte da plataforma (15%)"
                 value={formatBrlFromCents(financials.platform_fee_paid)}
               />
             </div>
