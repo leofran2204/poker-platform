@@ -1329,3 +1329,19 @@ O disco caiu de **86% para 25%**: 24 GB usados e 73 GB livres.
 - **Cuidado:** `docker image prune -a --filter "until=72h"`, usado em 10/12, apagaria também a versão anterior, se ela tivesse mais de 72 h.
 - **Daqui em diante:** o script de publicação guarda só as 3 últimas versões e para com menos de 10 GB livres (#146).
 - **Listas:** `/root/limpeza-2026-12-30` na VPS.
+
+## Publicação: textos de apoio mais legíveis — 31/12/2026
+
+Publicado `0e108f8c849ce6c815cb859ceaf52ed891269843` (merge do #148) às **16:48:01 UTC de 31/12 (13:48 em São Paulo)**, por ordem do proprietário («se passar, pode publicar no site também»).
+O `vps-release-attested.sh` foi rodado por esta sessão via SSH, antes com `--verify-only`; a janela ociosa é conferida pelo próprio script.
+O Rust CI e o Container Supply Chain ficaram verdes no próprio `0e108f8c`.
+Saída: `DEPLOY_OK`, migrations 82 (máximo 82), 1 «Migrations applied», 0 linhas ERROR no boot e `.env` preservado.
+
+- **O que mudou:** cor e tamanho dos textos de apoio no site, no lobby e nas mesas (#148).
+  - Entraram também as correções de alertas do npm (#149), em bibliotecas só de desenvolvimento e do gerador de vídeos.
+- **Conferido no ar:** início, lobby, Termos, Academy, `/health` e `/api/health` responderam 200.
+  - O CSS servido traz o tom novo e não traz o antigo.
+- **Não conferido:** mesa e torneio em produção, com login.
+- **Pendente:** `zod` com alerta alto no gerador de vídeos; o Remotion 4.0.538 exige a versão 4.5.4, então a correção é subir o Remotion.
+- **Disco da VPS:** 75 GB livres depois da limpeza automática do script.
+- **Voltar:** publicar `1874467997996c631b4fab815348bf208f247dd6` com o mesmo script.
