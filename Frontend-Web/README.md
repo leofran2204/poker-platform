@@ -138,7 +138,13 @@ Interface do jogador e painel B2B em **TypeScript + React + Vite + Tailwind CSS*
   - O topo não repete o que o jogador já sabe: sem «Mesa ao vivo», sem a linha da modalidade e sem «Sem board» no feltro.
   - A conexão só aparece quando cai, numa etiqueta amarela («reconectando») ou vermelha («desconectada», «com problema»).
   - Blinds sem «R$», etiquetas do topo com 13 px e «Sua vez» com 16 px.
-  - No celular, Replay, Mãos, Sit-out e Sair ficam numa linha; o botão mostra «Sair», e o leitor de tela lê «Sair da mesa».
+  - Mesa no celular (`/table/:id`, abaixo de 640 px, desde 31/12/2026): a tela tem altura fixa e não rola.
+    A mesa ocupa o que sobra entre o topo de uma linha e a barra de ações (`.zt-play` e `.zt-live` em `index.css`).
+    - O topo e o rodapé do site saem (`zt-shell--play` no `Layout`); ficam o escudo, o nome da mesa, «Mais» e «Sair».
+    - «Mais» guarda Replay, Mãos, Sit-out, lacre, Denunciar e a regra do Brazilian Pineapple.
+    - Vencedor, distribuição, rodada de troca e ante dividem uma linha de altura fixa em cima da mesa.
+    - Conexão caída, baralho que não confere e «Voltar» do Sit-out continuam à vista.
+    - Abaixo de 520 px de altura, a mesa para de encolher e a página volta a rolar.
 
 ## Desenvolvimento local
 

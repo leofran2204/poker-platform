@@ -2701,6 +2701,216 @@ body {
   }
 }
 
+/* Mesa no celular (31/12/2026): a tela tem altura fixa e a mesa ocupa o que sobra entre o topo de
+   uma linha e a barra de ações. Antes a altura da mesa vinha da largura, e cada aviso em cima
+   empurrava as cartas do jogador para trás da barra. Vale só para `/table/:id`. */
+@media (max-width: 639px) {
+  .zt-shell--play {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+  }
+  .zt-shell--play > .zt-nav,
+  .zt-shell--play > .zt-footer {
+    display: none;
+  }
+  .zt-shell--play > main {
+    display: flex;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0;
+  }
+  .zt-play {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+    /* Tela muito baixa: a mesa para de encolher e a página volta a rolar. */
+    min-height: 520px;
+    padding: 6px 8px max(8px, env(safe-area-inset-bottom));
+  }
+  .zt-play > * {
+    margin-block: 0;
+  }
+  .zt-play-bar {
+    position: relative;
+    z-index: 45;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .zt-play-bar > .zt-btn-secondary,
+  .zt-play-bar > .zt-btn-primary {
+    min-height: 40px;
+    padding: 4px 12px;
+    font-size: 13px;
+  }
+  .zt-play-bar .zt-tool-long {
+    display: none;
+  }
+  #main-content .zt-play-title {
+    overflow: hidden;
+    color: var(--color-cream);
+    font-size: 15px;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .zt-play-sub {
+    color: var(--color-felt-200);
+    font-size: 12px;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+  }
+  .zt-play-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    background: rgba(0, 0, 0, 0.45);
+  }
+  .zt-play-more {
+    position: absolute;
+    inset: calc(100% + 6px) 0 auto;
+    z-index: 2;
+    display: grid;
+    gap: 12px;
+    max-height: 70vh;
+    overflow-y: auto;
+    padding: 12px;
+    border: 1px solid var(--dk-line);
+    border-radius: 12px;
+    background: #101512;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+  }
+  .zt-play-more .zt-table-tools {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .zt-play-more .zt-table-tools .zt-btn-secondary {
+    min-height: 44px;
+  }
+  .zt-play-more .zt-chip {
+    min-height: 32px;
+  }
+  .zt-play-conn:not(:has(.zt-chip)) {
+    display: none;
+  }
+  /* Avisos da página: compactos, na largura toda. */
+  .zt-play > .rounded-sm {
+    padding: 6px 8px;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  .zt-live {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .zt-live-status {
+    height: 36px;
+    margin: 0;
+    gap: 8px;
+  }
+  .zt-live-status .zt-sound-toggle {
+    width: 36px;
+    height: 36px;
+  }
+  .zt-live-note {
+    flex: 1;
+    min-width: 0;
+    color: var(--color-gold-soft);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.25;
+    text-align: center;
+  }
+  /* 48 px em cima para as cartas dos adversários; 62 px embaixo para a placa do herói e o status. */
+  .zt-live .zt-felt-table {
+    flex: 1;
+    min-height: 0;
+    width: calc(100% - 72px);
+    aspect-ratio: auto;
+    margin: 48px auto 62px;
+  }
+  /* As cinco comunitárias cabem entre as placas dos lados, também em 360 px. */
+  .zt-live .zt-felt-table .zt-board {
+    gap: 4px;
+  }
+  .zt-live .zt-felt-table .zt-board .zt-playing-card {
+    max-width: min(44px, (100vw - 164px) / 5);
+  }
+  .zt-live .zt-table-center {
+    top: 46%;
+  }
+  /* Cartas abertas no showdown: com 3 ou 4, mais sobrepostas, para não sair pela lateral. */
+  .zt-live .zt-seat-cards.open-hand:has(> :nth-child(3)) > * + * {
+    margin-left: -20px;
+  }
+  .zt-live .zt-seat-cards.open-hand:has(> :nth-child(4)) > * + * {
+    margin-left: -24px;
+  }
+  /* Altura reservada: a mesa não muda de tamanho quando a vez chega. */
+  .zt-live .zt-action-bar {
+    position: relative;
+    min-height: 104px;
+    margin-top: 0;
+  }
+  .zt-live .zt-action-bar--draw {
+    min-height: 124px;
+  }
+  .zt-live .zt-preaction {
+    min-height: 40px;
+  }
+  .zt-live .zt-preactions > span {
+    flex-basis: 100%;
+    text-align: center;
+  }
+  /* Troca e descarte: cartas à esquerda, botões à direita. */
+  .zt-live .zt-draw {
+    display: grid;
+    grid-template-columns: auto 1fr 1fr;
+    align-items: stretch;
+    gap: 6px;
+    width: 100%;
+  }
+  .zt-live .zt-draw > div {
+    grid-row: 1 / span 2;
+  }
+  .zt-live .zt-draw > div > div {
+    margin-top: 0;
+  }
+  .zt-live .zt-draw > div > p {
+    position: absolute;
+    inset: 6px 10px auto;
+    text-align: center;
+  }
+  .zt-live .zt-draw {
+    padding-top: 20px;
+  }
+  .zt-live .zt-draw .zt-btn-secondary,
+  .zt-live .zt-draw .zt-btn-primary {
+    min-height: 40px;
+    padding: 4px;
+    font-size: 13px;
+    line-height: 1.15;
+  }
+  .zt-live .zt-draw .zt-btn-primary {
+    grid-column: 2 / -1;
+    grid-row: 1;
+  }
+  /* Sem «Desistir» na rodada de troca, «Manter as três» ocupa a linha; no descarte há um botão só. */
+  .zt-live .zt-draw:not(:has(> .zt-btn-primary + .zt-btn-secondary)) > .zt-btn-secondary {
+    grid-column: 2 / -1;
+  }
+  .zt-live .zt-draw:not(:has(> .zt-btn-secondary)) > .zt-btn-primary {
+    grid-row: 1 / span 2;
+  }
+}
+
 /* Títulos de página (h1 dentro do conteúdo): a mesma fonte do resto da interface. */
 #main-content h1 {
   font-family: var(--font-ui);

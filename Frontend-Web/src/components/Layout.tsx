@@ -36,6 +36,8 @@ export function Layout() {
   const homeBleed = location.pathname === "/";
   // Tema por rota: claro em tudo, menos lobby, mesa, torneio, treino e admin (src/lib/theme.ts).
   const lightShell = !isDarkRoute(location.pathname);
+  // Celular: na mesa, o topo e o rodapé do site saem, e a tela inteira fica para o jogo (31/12/2026).
+  const playShell = authed && /^\/table\/./.test(location.pathname);
   const wideMain =
     location.pathname.startsWith("/admin") || location.pathname.startsWith("/table");
   const [isAdmin, setIsAdmin] = useState(false);
@@ -170,7 +172,7 @@ export function Layout() {
   ) : null;
 
   return (
-    <div className={`zt-shell${lightShell ? " zt-shell--light" : ""}${homeBleed && !authed ? " zt-shell--home" : ""}`}>
+    <div className={`zt-shell${lightShell ? " zt-shell--light" : ""}${homeBleed && !authed ? " zt-shell--home" : ""}${playShell ? " zt-shell--play" : ""}`}>
       <a
         href="#main-content"
         className="fixed left-3 top-3 z-100 -translate-y-24 rounded-sm bg-gold px-3 py-2 text-sm font-bold text-ink transition-transform focus:translate-y-0"
@@ -372,7 +374,7 @@ export function Layout() {
       >
         <Outlet />
       </main>
-      <footer className="border-t border-felt-700 px-4 py-4 text-center text-xs text-felt-300">
+      <footer className="zt-footer border-t border-felt-700 px-4 py-4 text-center text-xs text-felt-300">
         ZT Poker · Zero Tilt Academy
         {marketingShell ? " · Estude. Jogue. Sem tilt." : " · Demo / staging"}
         {" · "}

@@ -80,6 +80,18 @@ function potStackHeights(amount: number, chipsPerPlayer: number): number[] {
   return [tallest - 1, tallest, Math.max(1, tallest - 2)];
 }
 
+/** Regra da modalidade desta mesa. No computador fica embaixo da mesa; no celular, no menu «Mais». */
+export function pineappleRuleNote(bettingStructure: string | null | undefined): string | null {
+  if (!bettingStructure?.startsWith("pineapple_draw")) return null;
+  // v5 (08/12/2026): descarte aberto no turn e river sem troca; v4: descarte no river.
+  const cardRounds = bettingStructure === "pineapple_draw_v6" || bettingStructure === "pineapple_draw_v7";
+  const betLimitText = bettingStructure === "pineapple_draw_v7" ? "No Limit: aposte até todas as suas fichas" : "Todas as rodadas: aumento limitado ao pote antes do call";
+  if (cardRounds) return `Sem ante · Flop: primeiro todos trocam uma carta ou mantêm as três, um por vez; depois as apostas · Turn: todos trocam ou mantêm, depois todos descartam uma, aberta, e só então as apostas · River como no Hold'em, sem troca · ${betLimitText}`;
+  return bettingStructure === "pineapple_draw_v5"
+    ? `Sem ante · Na sua vez no flop e no turn, troque uma carta ou mantenha as três · No turn, depois da troca, descarte uma · Só então aposte · River como no Hold'em, sem troca · Dá para desistir sem trocar · ${betLimitText}`
+    : `Sem ante · Na sua vez no flop, no turn e no river, troque uma carta ou mantenha as três · No river, depois da troca, descarte uma · Só então aposte · Dá para desistir sem trocar · ${betLimitText}`;
+}
+
 export function PokerTable({
   players,
   communityCards,
@@ -119,7 +131,6 @@ export function PokerTable({
   // v6 (14/12/2026): troca e descarte em rodadas completas, um por vez, antes das apostas.
   // v6 e v7: rodadas de troca e de descarte antes das apostas. A v7 (20/12/2026) é No Limit; até a v6, aumento limitado ao pote.
   const cardRounds = bettingStructure === "pineapple_draw_v6" || bettingStructure === "pineapple_draw_v7";
-  const betLimitText = bettingStructure === "pineapple_draw_v7" ? "No Limit: aposte até todas as suas fichas" : "Todas as rodadas: aumento limitado ao pote antes do call";
   const discardStreet = cardRounds || bettingStructure === "pineapple_draw_v5" ? "turn" : "river";
   const wager = raiseAmount;
   const streetBase = pineapple ? (players.find(p => p.id === localPlayerId)?.bet ?? 0) + callAmount : 0;
@@ -608,11 +619,27 @@ export function PokerTable({
     };
   }, [heroTurn]);
 
+  const activeName = players.find((p) => p.is_active)?.name;
+  const cardRoundNote = drawing && !canDraw
+    ? (cardRounds ? `Rodada de troca: vez de ${activeName ?? "o jogador da vez"}.` : `${activeName ?? "O jogador da vez"} decide a troca antes de apostar.`)
+    : discarding && !canDiscard
+      ? (cardRounds ? `Rodada de descarte aberto: vez de ${activeName ?? "o jogador da vez"}.` : `${activeName ?? "O jogador da vez"} descarta uma carta antes de apostar.`)
+      : null;
+  const anteNote = ante > 0
+    ? `Ante do BB ${money(ante)} · pago ${money(antePaid)} por ${players.find((p) => p.id === antePlayerId)?.name ?? "big blind"}`
+    : null;
+  const winnerNote = winners.length > 0
+    ? `${winnerNames.join(" + ")} ${winners.length > 1 ? "venceram" : "venceu"} ${showdown.length > 0 ? `com ${handNamePt(winningHand)}` : "(todos foldaram)"}`
+    : null;
+  // Celular (31/12/2026): os avisos da mão dividem uma linha de altura fixa em cima da mesa.
+  // Em caixas separadas, cada um empurrava a mesa e escondia as cartas do jogador atrás da barra.
+  const liveNote = dealing ? "Embaralhando e distribuindo…" : winnerNote ?? cardRoundNote ?? anteNote;
+
   return (
-    <div>
+    <div className={showcase ? undefined : "zt-live"}>
       {!showcase && dealing && (
         <div
-          className="zt-deal-banner mb-3 rounded-sm border-2 border-gold-bright bg-gold/15 px-4 py-2 text-center text-sm font-bold text-gold-bright"
+          className="zt-deal-banner max-sm:hidden mb-3 rounded-sm border-2 border-gold-bright bg-gold/15 px-4 py-2 text-center text-sm font-bold text-gold-bright"
           role="status"
         >
           Embaralhando o baralho e distribuindo as cartas…
@@ -620,18 +647,13 @@ export function PokerTable({
       )}
       {!showcase && winners.length > 0 && (
         <div
-          className="zt-winner-banner mb-3 rounded-sm border-2 border-gold-bright bg-gold/15 px-4 py-2 text-center text-sm font-bold text-gold-bright"
+          className="zt-winner-banner max-sm:hidden mb-3 rounded-sm border-2 border-gold-bright bg-gold/15 px-4 py-2 text-center text-sm font-bold text-gold-bright"
           role="status"
         >
-          {winnerNames.join(" + ")} {winners.length > 1 ? "venceram" : "venceu"}{" "}
-          {showdown.length > 0 ? (
-            <>com {handNamePt(winningHand)}</>
-          ) : (
-            <>(todos foldaram)</>
-          )}
+          {winnerNote}
         </div>
       )}
-      <div className={showcase ? "hidden" : "mb-3 flex items-center justify-between text-sm"}>
+      <div className={showcase ? "hidden" : "zt-live-status mb-3 flex items-center justify-between text-sm"}>
         {/* Sem «Mesa ao vivo» (02/12/2026): o jogador sabe que está jogando. */}
         <span className="flex items-center gap-2 font-semibold text-gold-bright">
           <button
@@ -652,9 +674,10 @@ export function PokerTable({
         {/* A street não aparece (02/12/2026): o jogador vê pelas cartas na mesa, e o rótulo só
             tomava espaço. Fica escrita só para leitor de tela. */}
         <span className="sr-only">Street: {streetLabel(stage)}</span>
+        <span className="zt-live-note sm:hidden" role="status">{liveNote}</span>
         {clock && (
           <span
-            className={`text-base font-bold tabular-nums ${clock.urgent ? "text-red-300" : "text-gold-soft"}`}
+            className={`shrink-0 text-base font-bold tabular-nums ${clock.urgent ? "text-red-300" : "text-gold-soft"}`}
             aria-label={clock.aria}
           >
             {clock.text}
@@ -1010,19 +1033,18 @@ export function PokerTable({
         />
       )}
 
-      {!showcase && pineapple &&<p className="text-center text-xs text-felt-200 mt-3">{cardRounds
-        ? `Sem ante · Flop: primeiro todos trocam uma carta ou mantêm as três, um por vez; depois as apostas · Turn: todos trocam ou mantêm, depois todos descartam uma, aberta, e só então as apostas · River como no Hold'em, sem troca · ${betLimitText}`
-        : discardStreet === "turn"
-        ? `Sem ante · Na sua vez no flop e no turn, troque uma carta ou mantenha as três · No turn, depois da troca, descarte uma · Só então aposte · River como no Hold'em, sem troca · Dá para desistir sem trocar · ${betLimitText}`
-        : `Sem ante · Na sua vez no flop, no turn e no river, troque uma carta ou mantenha as três · No river, depois da troca, descarte uma · Só então aposte · Dá para desistir sem trocar · ${betLimitText}`}</p>}
-      {!showcase && drawing && !canDraw && <p className="text-center text-xs font-semibold text-gold-soft" role="status">{cardRounds ? `Rodada de troca: vez de ${players.find((p) => p.is_active)?.name ?? "o jogador da vez"}.` : `${players.find((p) => p.is_active)?.name ?? "O jogador da vez"} decide a troca antes de apostar.`}</p>}
-      {!showcase && discarding && !canDiscard && <p className="text-center text-xs font-semibold text-gold-soft" role="status">{cardRounds ? `Rodada de descarte aberto: vez de ${players.find((p) => p.is_active)?.name ?? "o jogador da vez"}.` : `${players.find((p) => p.is_active)?.name ?? "O jogador da vez"} descarta uma carta antes de apostar.`}</p>}
-      {!showcase && ante > 0 && <p className="text-center text-xs text-felt-200">Ante do BB {money(ante)} · pago {money(antePaid)} por {players.find(p => p.id === antePlayerId)?.name ?? "big blind"}</p>}
-      <div className={showcase ? "hidden" : "zt-action-bar"}>
+      {!showcase && pineapple && <p className="text-center text-xs text-felt-200 mt-3 max-sm:hidden">{pineappleRuleNote(bettingStructure)}</p>}
+      {!showcase && cardRoundNote && <p className="text-center text-xs font-semibold text-gold-soft max-sm:hidden" role="status">{cardRoundNote}</p>}
+      {!showcase && anteNote && <p className="text-center text-xs text-felt-200 max-sm:hidden">{anteNote}</p>}
+      <div className={showcase ? "hidden" : `zt-action-bar${pineapple ? " zt-action-bar--draw" : ""}`}>
         {canDraw || canDiscard ? (
-          <div className="flex flex-wrap items-end gap-3" aria-label={canDiscard ? `Descarte do ${discardStreet}` : "Troca antes da aposta"}>
+          <div className="zt-draw flex flex-wrap items-end gap-3" aria-label={canDiscard ? `Descarte do ${discardStreet}` : "Troca antes da aposta"}>
             <div>
-              <p className="text-xs font-semibold text-felt-200">
+              <p className="text-xs font-semibold text-felt-200 sm:hidden">
+                {canDiscard ? "Descarte: escolha a carta que sai, aberta." : "Troque uma carta ou mantenha as três."}
+                {callAmount > 0 && ` A pagar: ${money(callAmount)}.`}
+              </p>
+              <p className="text-xs font-semibold text-felt-200 max-sm:hidden">
                 {cardRounds
                   ? canDiscard
                     ? "Rodada de descarte aberto: escolha a carta que sai, aberta para a mesa. As apostas abrem quando todos descartarem."
