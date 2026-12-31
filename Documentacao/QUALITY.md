@@ -1345,3 +1345,23 @@ Saída: `DEPLOY_OK`, migrations 82 (máximo 82), 1 «Migrations applied», 0 lin
 - **Pendente:** `zod` com alerta alto no gerador de vídeos; o Remotion 4.0.538 exige a versão 4.5.4, então a correção é subir o Remotion.
 - **Disco da VPS:** 75 GB livres depois da limpeza automática do script.
 - **Voltar:** publicar `1874467997996c631b4fab815348bf208f247dd6` com o mesmo script.
+
+## Publicação: remodelagem do site e correções da mesa — 31/12/2026
+
+Publicado `cfa4ce1e521d22d46907029b41c40e50bcc0d21c` (merge do #152) às **21:35:32 UTC de 31/12 (18:35 em São Paulo)**, por ordem do proprietário («pode publicar, depois registre o deploy no QUALITY»).
+O `vps-release-attested.sh` foi rodado por esta sessão via SSH, antes com `--verify-only`; a janela ociosa é conferida pelo próprio script.
+O Rust CI e o Container Supply Chain ficaram verdes no próprio `cfa4ce1e`.
+Saída: `DEPLOY_OK`, migrations 82 (máximo 82), 1 «Migrations applied», 0 linhas ERROR no boot e `.env` preservado.
+
+- **O que mudou no site:** mesa inteira na tela do celular, caminho do jogador novo (`/comecar`), nomes e peças únicos, lobby, Carteira, torneio, admin, home, Academy e textos.
+- **O que mudou na mesa:** o bot senta no lugar gravado no banco, e a mesa cash não põe dois na mesma cadeira.
+  - «O baralho não confere» deixou de acusar mão honesta ao recarregar a página, ficar fora da mão ou abrir a mesa com ela encerrada.
+  - A logomarca aparece no feltro da mesa e nas mesinhas do lobby.
+- **Termos:** «Play Money» virou «Treino grátis», com data de 31/12/2026.
+- **Conferido no ar, sem login:** início, Academy, lobby, entrada e Termos abriram no navegador em 390 e 1280 px, sem erro e sem rolagem lateral.
+  - `/health` e `/api/health` responderam 200.
+- **Não conferido:** mesa e torneio em produção, com login; celular físico.
+- **Pendente:** o item 9.3 dos Termos prevê aviso prévio da nova versão, e não há registro desse aviso.
+- **Limite conhecido:** a mesma conta aberta em dois aparelhos ainda pode ver «O baralho não confere».
+- **Disco da VPS:** 75 GB livres depois da limpeza automática do script.
+- **Voltar:** publicar `0e108f8c849ce6c815cb859ceaf52ed891269843` com o mesmo script.
