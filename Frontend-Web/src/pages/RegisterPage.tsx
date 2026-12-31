@@ -80,10 +80,10 @@ export function RegisterPage() {
   return (
     <div className="zt-auth-split">
       <div className="zt-panel">
-        <div className="zt-panel-title flex items-center gap-2">
+        <h1 className="zt-panel-title flex items-center gap-2">
           <BrandMark size={28} className="h-7 w-7 shrink-0 object-contain" />
           Criar conta
-        </div>
+        </h1>
         <form className="space-y-4 p-5" onSubmit={onSubmit}>
           <p className="text-sm text-felt-200">
             Leva dois minutos. Você ganha <strong className="text-gold-soft">150 fichas</strong> de
@@ -91,7 +91,7 @@ export function RegisterPage() {
             torneios. Para treinar, não pedimos documento.
           </p>
           {inviteCode && (
-            <div className="rounded-sm border border-gold/60 bg-felt-950/70 px-3 py-2 text-xs text-felt-200">
+            <div className="rounded-sm border border-gold/60 bg-felt-950/70 px-3 py-2 text-sm text-felt-200">
               <strong className="text-gold-bright">Convite reconhecido:</strong>{" "}
               <span className="font-mono">{inviteCode}</span>. Seu patrocinador será vinculado no
               cadastro; trocar de mesa ou clube não altera essa relação.
@@ -143,7 +143,7 @@ export function RegisterPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
-            <p className="mt-1 text-xs text-felt-400">
+            <p className="mt-1 text-sm text-felt-300">
               Mín. 8 caracteres, com maiúscula, minúscula e número.
             </p>
           </div>
@@ -171,7 +171,7 @@ export function RegisterPage() {
               className="zt-input uppercase"
               value={inviteCode}
               onChange={(e) => setInviteCode(e.target.value.toUpperCase())}
-              placeholder="Se alguém te chamou, cola aqui"
+              placeholder="Se alguém te chamou, cole aqui"
               autoComplete="off"
             />
           </div>
@@ -189,13 +189,13 @@ export function RegisterPage() {
               value={dateOfBirth}
               onChange={(e) => setDateOfBirth(e.target.value)}
             />
-            <p className="mt-1 text-xs text-felt-300">
+            <p className="mt-1 text-sm text-felt-300">
               Confirma que você tem 18 anos ou mais. O Jogo Real pede também a verificação de identidade.
             </p>
           </div>
 
           <div className="rounded-sm border border-felt-700/80 bg-felt-950/60 p-3">
-            <label className="flex items-start gap-2.5 text-xs text-felt-200 cursor-pointer">
+            <label className="flex items-start gap-2.5 text-sm text-felt-200 cursor-pointer">
               <input
                 type="checkbox"
                 required

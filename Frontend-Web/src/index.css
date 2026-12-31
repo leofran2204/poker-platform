@@ -1954,10 +1954,13 @@
     color: #f7f1e3;
   }
   .zt-track-head p {
-    font-size: 13px;
+    font-size: 14px;
     color: #a9bfb2;
   }
   .zt-track-practice {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     padding: 7px 14px;
     border-radius: 9999px;
     border: 1px solid var(--accent);
@@ -2041,8 +2044,7 @@
     font-weight: 700;
     color: #f7f1e3;
   }
-  .zt-lesson-play,
-  .zt-lesson-lock {
+  .zt-lesson-play {
     position: absolute;
     left: 50%;
     top: 50%;
@@ -2080,14 +2082,14 @@
     color: #f7f1e3;
   }
   .zt-lesson-info p {
-    font-size: 12px;
+    font-size: 13px;
     color: #8fa598;
   }
   .zt-lesson-status {
     margin-top: auto;
     padding-top: 6px;
-    font-size: 12px;
-    font-weight: 800;
+    font-size: 13px;
+    font-weight: 700;
     color: var(--accent);
   }
   .zt-lesson-status.done { color: #5fd394; }
@@ -2097,19 +2099,60 @@
     .zt-academy-head {
       padding: 18px;
     }
+    /* No celular o anel vira uma linha: «0% 0/28 aulas». */
+    .zt-academy-head {
+      gap: 4px;
+    }
     .zt-academy-progress {
-      width: 88px;
-      height: 88px;
+      width: auto;
+      height: auto;
+    }
+    .zt-academy-progress svg {
+      display: none;
+    }
+    .zt-academy-progress > div {
+      position: static;
+      flex-direction: row;
+      align-items: baseline;
+      gap: 8px;
     }
     .zt-academy-progress strong {
       font-size: 20px;
     }
-    .zt-lesson-grid {
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+    .zt-academy-progress span {
+      font-size: 14px;
     }
-    .zt-lesson-info h3 {
-      font-size: 13px;
+    /* No celular cada aula é uma linha: capa pequena à esquerda e texto ao lado (31/12/2026). */
+    .zt-lesson-grid {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .zt-lesson-card {
+      flex-direction: row;
+    }
+    .zt-lesson-cover {
+      flex: 0 0 112px;
+      aspect-ratio: auto;
+      min-height: 84px;
+    }
+    .zt-lesson-cover img {
+      position: absolute;
+      inset: 0;
+    }
+    .zt-lesson-number {
+      left: 8px;
+      bottom: 4px;
+      font-size: 18px;
+    }
+    .zt-lesson-length {
+      right: 4px;
+      bottom: 4px;
+      padding: 1px 6px;
+    }
+    .zt-lesson-info {
+      min-width: 0;
+      gap: 2px;
+      padding: 9px 12px;
     }
   }
 
@@ -3096,6 +3139,28 @@ body {
 }
 .zt-shell--light .zt-page-title {
   color: var(--color-gold-bright);
+}
+/* Páginas de leitura: texto corrido em 16 px e apoio em 14 px, sem tocar nos botões. */
+.zt-reading .text-xs {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.zt-reading .text-sm {
+  font-size: 16px;
+  line-height: 1.6;
+}
+.zt-reading summary {
+  padding-block: 10px;
+}
+.zt-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+  color: var(--color-gold-soft);
+}
+.zt-back:hover {
+  text-decoration: underline;
 }
 .zt-page-eyebrow {
   margin-bottom: 4px;

@@ -54,7 +54,8 @@ export function EstruturaPage() {
   if (!isAuthenticated()) {
     return (
       <div className="zt-panel p-8 text-center">
-        <p className="text-felt-300">Entre na conta para acessar o painel do Agente ZT.</p>
+        <h1 className="zt-page-title">Meu painel</h1>
+        <p className="mt-2 text-felt-300">Entre na conta para acessar o painel do Agente ZT.</p>
         <Link to="/login" className="zt-btn-primary mt-4 inline-flex">Entrar</Link>
       </div>
     );
@@ -86,7 +87,7 @@ export function EstruturaPage() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="zt-reading space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="zt-page-eyebrow">Agente ZT Poker</p>
@@ -108,8 +109,8 @@ export function EstruturaPage() {
             <p className="text-xs text-felt-300">Ciclo consultado</p>
             <p className="font-semibold capitalize text-cream">{monthLabel(data.cycle_start)}</p>
             <div className="mt-2 flex items-center gap-2">
-              <input type="month" aria-label="Consultar mês" className="zt-input w-40! py-1! text-xs" value={selectedMonth || data.cycle_start.slice(0, 7)} onChange={(e) => setSelectedMonth(e.target.value)} />
-              <button className="zt-btn-secondary py-1! text-xs!" disabled={loading} onClick={() => { if (selectedMonth) setSelectedMonth(""); else void load(); }}>Mês atual</button>
+              <input type="month" aria-label="Consultar mês" className="zt-input w-44!" value={selectedMonth || data.cycle_start.slice(0, 7)} onChange={(e) => setSelectedMonth(e.target.value)} />
+              <button className="zt-btn-secondary min-h-11" disabled={loading} onClick={() => { if (selectedMonth) setSelectedMonth(""); else void load(); }}>Mês atual</button>
             </div>
             {loading && <p role="status" className="mt-1 text-xs text-felt-400">Atualizando…</p>}
           </div>
@@ -120,7 +121,7 @@ export function EstruturaPage() {
                 type="button"
                 role="tab"
                 aria-selected={mode === item}
-                className={mode === item ? "zt-btn-primary py-1.5! text-xs!" : "zt-btn-secondary py-1.5! text-xs!"}
+                className={mode === item ? "zt-btn-primary min-h-11" : "zt-btn-secondary min-h-11"}
                 onClick={() => setMode(item)}
               >
                 {item === "play" ? "Treino grátis" : "Jogo Real"}
@@ -190,7 +191,7 @@ export function EstruturaPage() {
             <span className="text-xs text-felt-300">Seu convite direto</span>
             <div className="mt-1 flex flex-col gap-2 sm:flex-row sm:items-center">
               <p className="min-w-0 flex-1 break-all rounded-sm border border-felt-800 bg-felt-900/80 p-2 font-mono text-xs text-felt-200">{invite}</p>
-              <button type="button" className="zt-btn-primary shrink-0 py-1.5! text-xs!" onClick={() => void copyInvite()}>
+              <button type="button" className="zt-btn-primary shrink-0 min-h-11" onClick={() => void copyInvite()}>
                 {copyStatus === "copied" ? "Link copiado ✓" : "Copiar convite"}
               </button>
             </div>

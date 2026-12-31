@@ -21,7 +21,7 @@ export function DeflatorSimulator() {
         Simulador: quanto voltaria para você?
       </h3>
       <p className="mt-1 text-xs text-felt-300">
-        Informe a equity e o pote líquido elegível (já sem rake). Exemplo com um único
+        Informe a equidade e o pote líquido elegível (já sem rake). Exemplo com um único
         perdedor elegível. Abaixo de 56% não há benefício; múltiplos perdedores dividem o teto do pote.
       </p>
 

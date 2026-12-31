@@ -4,9 +4,12 @@ import { Link } from "react-router";
 // Texto espelhado de Documentacao/TERMOS_DE_USO_E_SERVICO.md (dono do texto legal).
 // TermsPage.test.ts confere data e cláusulas contra o documento: altere os dois juntos.
 
+/** Índice para chegar à cláusula sem rolar tudo: número e assunto curto. */
+const INDEX = ["Quem pode jogar", "Conduta e bots", "Academy", "Agente ZT", "Privacidade", "Dinheiro e saldos", "Baralho", "Foro e aceite", "Torneios e quedas"];
+
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="space-y-2">
+    <section id={`item-${parseInt(title, 10)}`} className="scroll-mt-20 space-y-2">
       <h2 className="text-base font-bold text-gold-bright border-b border-felt-800 pb-1">{title}</h2>
       {children}
     </section>
@@ -15,9 +18,9 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 export function TermsPage() {
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-6 text-felt-100">
+    <div className="zt-reading mx-auto w-full max-w-4xl space-y-6 text-felt-100">
       <div className="border-b border-felt-800 pb-4">
-        <Link to="/" className="text-xs text-gold-soft hover:underline">
+        <Link to="/" className="zt-back">
           ← Voltar à página inicial
         </Link>
         <h1 className="zt-page-title">
@@ -45,6 +48,14 @@ export function TermsPage() {
             <li><strong>Tolerância zero com trapaça:</strong> robôs, assistência em tempo real, conluio ou contas múltiplas levam à suspensão.</li>
           </ul>
         </div>
+
+        <nav aria-label="Índice dos Termos" className="flex flex-wrap gap-x-5">
+          {INDEX.map((label, i) => (
+            <a key={label} href={`#item-${i + 1}`} className="inline-flex min-h-11 items-center text-gold-soft underline underline-offset-4">
+              {i + 1}. {label}
+            </a>
+          ))}
+        </nav>
 
         <p>
           Este contrato de Termos de Uso ("Contrato") rege o uso da plataforma de poker online ("Plataforma") por qualquer usuário cadastrado ("Jogador"). Ao criar uma conta ou utilizar os serviços da Plataforma, o Jogador aceita integralmente os termos aqui descritos.
@@ -115,7 +126,7 @@ export function TermsPage() {
         </Section>
 
         <div className="pt-4 border-t border-felt-800 text-center">
-          <Link to="/register" className="zt-btn-primary py-2! px-6! text-xs! inline-block">
+          <Link to="/register" className="zt-btn-primary min-h-11 px-6!">
             Entendido, ir para o Cadastro →
           </Link>
         </div>

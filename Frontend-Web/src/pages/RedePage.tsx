@@ -21,7 +21,7 @@ export function RedePage() {
   const authed = isAuthenticated();
 
   return (
-    <div className="space-y-8">
+    <div className="zt-reading space-y-8">
       <section className="zt-panel overflow-hidden">
         <div className="grid gap-6 p-6 sm:p-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
           <div>

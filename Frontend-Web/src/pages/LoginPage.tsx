@@ -67,10 +67,10 @@ export function LoginPage() {
   return (
     <div className="zt-auth-split">
       <div className="zt-panel">
-        <div className="zt-panel-title flex items-center gap-2">
+        <h1 className="zt-panel-title flex items-center gap-2">
           <BrandMark size={28} className="h-7 w-7 shrink-0 object-contain" />
           Entrar
-        </div>
+        </h1>
         <form className="space-y-4 p-5" onSubmit={onSubmit}>
           {sessionExpired && (
             <Notice tone="warn">

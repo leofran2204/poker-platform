@@ -97,7 +97,7 @@ export function ResponsibleGamingPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="zt-reading mx-auto max-w-4xl space-y-6">
       <header>
         <p className="zt-page-eyebrow">Proteção do jogador</p>
         <h1 className="zt-page-title">Jogo responsável</h1>

@@ -35,7 +35,7 @@ export function SupportPage() {
   useEffect(() => { void load(); }, [load]);
 
   if (!isAuthenticated()) {
-    return <div className="zt-panel p-8 text-center"><p className="text-felt-200">Entre para abrir e acompanhar chamados.</p><Link to={`/login?returnTo=${encodeURIComponent(`/suporte${search.size ? `?${search.toString()}` : ""}`)}`} className="zt-btn-primary mt-4 inline-flex">Entrar</Link></div>;
+    return <div className="zt-panel mx-auto max-w-2xl p-8 text-center"><h1 className="zt-page-title">Central de suporte</h1><p className="mt-2 text-felt-200">Entre para abrir e acompanhar chamados.</p><Link to={`/login?returnTo=${encodeURIComponent(`/suporte${search.size ? `?${search.toString()}` : ""}`)}`} className="zt-btn-primary mt-4 inline-flex">Entrar</Link></div>;
   }
 
   async function submit(e: FormEvent) {

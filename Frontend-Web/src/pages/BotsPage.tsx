@@ -15,9 +15,9 @@ function Block({ title, id, children }: { title: string; id?: string; children: 
 
 export function BotsPage() {
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6 text-felt-100">
+    <div className="zt-reading mx-auto w-full max-w-3xl space-y-6 text-felt-100">
       <div className="border-b border-felt-800 pb-4">
-        <Link to="/lobby" className="text-xs text-gold-soft hover:underline">
+        <Link to="/lobby" className="zt-back">
           ← Voltar ao lobby
         </Link>
         <h1 className="zt-page-title">🤖 Como funcionam os bots da casa</h1>

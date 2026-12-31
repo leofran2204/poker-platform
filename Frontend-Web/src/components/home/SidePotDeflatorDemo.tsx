@@ -8,7 +8,7 @@ const STEPS = [
   },
   {
     title: "2 · C vence no showdown",
-    detail: "A e B perdem. Suponha que os registros de equity nos respectivos all-ins coloquem ambos na faixa de 25%. A só disputou o pote principal; B disputou os dois.",
+    detail: "A e B perdem. Suponha que os registros de equidade nos respectivos all-ins coloquem ambos na faixa de 25%. A só disputou o pote principal; B disputou os dois.",
   },
   {
     title: "3 · Um teto no pote principal",
@@ -53,7 +53,7 @@ export function SidePotDeflatorDemo() {
             if (step === STEPS.length - 1) setStep(0);
             setPlaying((current) => !current || step === STEPS.length - 1);
           }}
-          className="zt-btn-secondary px-3! py-1! text-xs!"
+          className="zt-btn-secondary min-h-11 px-3! py-1! text-sm!"
         >
           {playing ? "⏸ Pausar" : step === STEPS.length - 1 ? "↺ Rever" : "▶ Assistir"}
         </button>
@@ -103,9 +103,9 @@ export function SidePotDeflatorDemo() {
         )}
 
         <div className="flex items-center justify-between gap-2">
-          <button type="button" disabled={step === 0} onClick={() => { setPlaying(false); setStep(step - 1); }} className="zt-btn-secondary px-3! py-1! text-xs!">← Anterior</button>
+          <button type="button" disabled={step === 0} onClick={() => { setPlaying(false); setStep(step - 1); }} className="zt-btn-secondary min-h-11 px-3! py-1! text-sm!">← Anterior</button>
           <span className="font-mono text-xs text-felt-300">{step + 1} / {STEPS.length}</span>
-          <button type="button" onClick={() => { setPlaying(false); setStep(step === STEPS.length - 1 ? 0 : step + 1); }} className="zt-btn-secondary px-3! py-1! text-xs!">{step === STEPS.length - 1 ? "↺ Rever" : "Próxima →"}</button>
+          <button type="button" onClick={() => { setPlaying(false); setStep(step === STEPS.length - 1 ? 0 : step + 1); }} className="zt-btn-secondary min-h-11 px-3! py-1! text-sm!">{step === STEPS.length - 1 ? "↺ Rever" : "Próxima →"}</button>
         </div>
       </div>
     </div>

@@ -37,7 +37,7 @@ export function CertificateVerifyPage() {
   const certificate = result?.certificate ?? null;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-4 px-4 py-6">
+    <div className="zt-reading mx-auto max-w-4xl space-y-4 px-4 py-6">
       <div className="zt-no-print space-y-3">
         <h1 className="zt-page-title">Verificar certificado</h1>
         <form

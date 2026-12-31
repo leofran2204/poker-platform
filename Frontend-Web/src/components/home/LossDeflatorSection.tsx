@@ -16,7 +16,7 @@ const TIER_STYLE: Record<number, string> = {
 /** Loss Deflator explicado para quem nunca ouviu falar — com simulador e replays. */
 export function LossDeflatorSection() {
   return (
-    <section aria-labelledby="home-deflator" className="space-y-4">
+    <section aria-labelledby="home-deflator" className="flex flex-col gap-4">
       <div>
         <p className="hp-kicker">
           Exclusivo Zero Tilt
@@ -50,10 +50,10 @@ export function LossDeflatorSection() {
                   {t.percent}%
                 </span>
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold text-cream">
+                  <p className="font-semibold text-cream">
                     {t.label} <span className="font-mono font-normal text-felt-400">· {t.range}</span>
                   </p>
-                  <p className="truncate text-[12px] text-felt-400">{t.example}</p>
+                  <p className="text-felt-400">{t.example}</p>
                 </div>
               </li>
             ))}

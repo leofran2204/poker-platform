@@ -96,7 +96,7 @@ export function CourseQuiz({
                 setResult(null);
                 setAttempt((a) => a + 1);
               }}
-              className="zt-btn-secondary text-xs! disabled:cursor-not-allowed disabled:opacity-50"
+              className="zt-btn-secondary min-h-11 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Tentar de novo
             </button>
@@ -172,7 +172,7 @@ function QuizAttempt({
                 aria-pressed={answers[q.id] === opt}
                 disabled={locked || sending}
                 onClick={() => setAnswers((a) => ({ ...a, [q.id]: opt }))}
-                className={answers[q.id] === opt ? "zt-btn-primary text-xs!" : "zt-btn-secondary text-xs!"}
+                className={answers[q.id] === opt ? "zt-btn-primary min-h-11" : "zt-btn-secondary min-h-11"}
               >
                 {opt}
               </button>

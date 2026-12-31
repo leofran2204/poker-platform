@@ -371,7 +371,7 @@ export function Layout() {
       </main>
       <footer className="zt-footer border-t border-felt-700 px-4 py-4 text-center text-xs text-felt-300">
         ZT Poker · Zero Tilt Academy
-        {marketingShell ? " · Estude. Jogue. Sem tilt." : " · Demo / staging"}
+        {marketingShell ? " · Estude. Jogue. Sem tilt." : " · Versão de demonstração"}
         {" · "}
         <NavLink to="/curso" className="text-gold-soft hover:underline">
           Academy

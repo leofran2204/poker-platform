@@ -1077,7 +1077,7 @@ export function NewsTips({ className, tab, compact, previewLimit = 3 }: NewsTips
                         <button
                           type="button"
                           onClick={() => toggleExpand(item)}
-                          className="mt-2 text-xs font-bold uppercase tracking-wide text-gold-soft hover:text-gold-bright"
+                          className="inline-flex min-h-11 items-center text-xs font-bold text-gold-soft hover:text-gold-bright"
                         >
                           {isExpanded ? "Recolher texto" : "Ver texto completo"}
                         </button>
@@ -1089,7 +1089,7 @@ export function NewsTips({ className, tab, compact, previewLimit = 3 }: NewsTips
                         href={safeHttpUrl(item.link)!}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-3 inline-flex items-center gap-1 text-xs text-gold-soft transition-colors hover:text-gold-bright"
+                        className="inline-flex min-h-11 items-center gap-1 text-xs text-gold-soft transition-colors hover:text-gold-bright"
                       >
                         <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path
@@ -1115,7 +1115,7 @@ export function NewsTips({ className, tab, compact, previewLimit = 3 }: NewsTips
                 type="button"
                 aria-label="Anterior"
                 onClick={() => carouselRef.current?.scrollBy({ left: -380, behavior: "smooth" })}
-                className="rounded-sm border border-felt-600 bg-felt-800 px-2 py-1 text-sm text-felt-300 hover:border-gold/40 hover:text-gold-soft"
+                className="min-h-11 min-w-11 rounded-sm border border-felt-600 bg-felt-800 px-2 py-1 text-lg text-felt-300 hover:border-gold/40 hover:text-gold-soft"
               >
                 ‹
               </button>
@@ -1123,7 +1123,7 @@ export function NewsTips({ className, tab, compact, previewLimit = 3 }: NewsTips
                 type="button"
                 aria-label="Próximo"
                 onClick={() => carouselRef.current?.scrollBy({ left: 380, behavior: "smooth" })}
-                className="rounded-sm border border-felt-600 bg-felt-800 px-2 py-1 text-sm text-felt-300 hover:border-gold/40 hover:text-gold-soft"
+                className="min-h-11 min-w-11 rounded-sm border border-felt-600 bg-felt-800 px-2 py-1 text-lg text-felt-300 hover:border-gold/40 hover:text-gold-soft"
               >
                 ›
               </button>
@@ -1132,7 +1132,7 @@ export function NewsTips({ className, tab, compact, previewLimit = 3 }: NewsTips
               <button
                 type="button"
                 onClick={() => setVisibleCount((v) => Math.min(v + 8, items.length))}
-                className="text-xs font-bold uppercase tracking-wide text-gold-soft hover:text-gold-bright"
+                className="inline-flex min-h-11 items-center text-xs font-bold text-gold-soft hover:text-gold-bright"
               >
                 Ver mais 8 ({items.length - visibleCount} restantes)
               </button>

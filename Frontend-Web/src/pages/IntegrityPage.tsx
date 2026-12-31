@@ -32,7 +32,7 @@ const GUARDS: { title: string; text: string; terms?: string }[] = [
 
 export function IntegrityPage() {
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="zt-reading mx-auto max-w-4xl space-y-6">
       <header>
         <p className="zt-page-eyebrow">Jogo limpo</p>
         <h1 className="zt-page-title">Integridade</h1>

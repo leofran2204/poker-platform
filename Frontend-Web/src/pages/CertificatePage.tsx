@@ -31,12 +31,10 @@ function LessonLink({ id }: { id: string }) {
 
 function Shell({ children }: { children: ReactNode }) {
   return (
-    <div className="mx-auto max-w-3xl space-y-4 px-4 py-6">
-      <p className="text-xs">
-        <Link to="/curso" className="text-gold-soft hover:underline">
-          ← Voltar à Academy
-        </Link>
-      </p>
+    <div className="zt-reading mx-auto max-w-3xl space-y-4 px-4 py-6">
+      <Link to="/curso" className="zt-back">
+        ← Academy
+      </Link>
       <h1 className="zt-page-title">Certificado Zero Tilt Academy</h1>
       {children}
     </div>
@@ -304,7 +302,7 @@ function ExamRunner({ exam, onDone }: { exam: CourseExam; onDone: (result: Cours
                 aria-pressed={answers[q.id] === opt}
                 disabled={sending}
                 onClick={() => setAnswers((a) => ({ ...a, [q.id]: opt }))}
-                className={answers[q.id] === opt ? "zt-btn-primary text-xs!" : "zt-btn-secondary text-xs!"}
+                className={answers[q.id] === opt ? "zt-btn-primary min-h-11" : "zt-btn-secondary min-h-11"}
               >
                 {opt}
               </button>

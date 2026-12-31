@@ -4,11 +4,13 @@ import { motion } from "motion/react";
 import { fetchCourseProgress, type CourseProgressItem } from "@/api/client";
 import { BrandMark } from "@/components/BrandMark";
 import { PineappleDrawFilm } from "@/components/PineappleDrawFilm";
-import { COURSE, isLessonUnlocked, lessonFormat, PASS_SCORE } from "@/lib/course";
+import { COURSE, findLesson, isLessonUnlocked, lessonFormat, lessonPrerequisites, nextLesson, PASS_SCORE } from "@/lib/course";
 import { isAuthenticated } from "@/lib/auth";
 
 export function CoursePage() {
   const [progress, setProgress] = useState<Record<string, CourseProgressItem>>({});
+  // Só oferece «Continuar» depois de saber onde o aluno parou.
+  const [loaded, setLoaded] = useState(false);
   const authed = isAuthenticated();
   const { hash } = useLocation();
 
@@ -24,14 +26,17 @@ export function CoursePage() {
         const map: Record<string, CourseProgressItem> = {};
         for (const it of items) map[it.lesson_id] = it;
         setProgress(map);
+        setLoaded(true);
       })
       .catch(() => {});
   }, [authed]);
 
+  const passed = (id: string) => progress[id]?.status === "completed" || (progress[id]?.best_score ?? 0) >= PASS_SCORE;
+  const next = loaded ? nextLesson(progress) : undefined;
   const total = COURSE.modules.flatMap((m) => m.lessons).length;
   const done = COURSE.modules
     .flatMap((m) => m.lessons)
-    .filter((l) => progress[l.id]?.status === "completed" || (progress[l.id]?.best_score ?? 0) >= PASS_SCORE).length;
+    .filter((l) => passed(l.id)).length;
   const pct = total === 0 ? 0 : Math.round((done / total) * 100);
 
   const tone = (id: string) =>
@@ -51,14 +56,30 @@ export function CoursePage() {
           <p className="zt-lobby-sub">
             Assista às aulas, resolva os exercícios e pratique na mesa de cada módulo. Nota mínima para avançar: {PASS_SCORE}%.
           </p>
-          <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs">
-            <Link to="/lobby" className="text-gold-soft hover:underline">
-              Ir ao lobby →
+          {!authed ? (
+            <p className="mt-4 flex flex-wrap gap-2">
+              <Link to="/register" className="zt-btn-primary min-h-11">Criar conta grátis</Link>
+              <Link to="/login" className="zt-btn-secondary min-h-11">Entrar</Link>
+            </p>
+          ) : next ? (
+            <p className="mt-4">
+              <Link to={`/curso/${next.id}`} className="zt-btn-primary min-h-11">
+                {Object.keys(progress).length > 0 ? "Continuar" : "Começar"}: {next.title} →
+              </Link>
+            </p>
+          ) : loaded ? (
+            <p className="mt-4">
+              <Link to="/curso/certificado" className="zt-btn-primary min-h-11">Ir para o certificado →</Link>
+            </p>
+          ) : null}
+          <p className="mt-2 flex flex-wrap gap-x-5 text-sm">
+            <Link to="/lobby" className="inline-flex min-h-11 items-center text-gold-soft hover:underline">
+              Lobby
             </Link>
-            <Link to="/noticias" className="text-gold-soft hover:underline">
+            <Link to="/noticias" className="inline-flex min-h-11 items-center text-gold-soft hover:underline">
               Notícias
             </Link>
-            <Link to="/dicas" className="text-gold-soft hover:underline">
+            <Link to="/dicas" className="inline-flex min-h-11 items-center text-gold-soft hover:underline">
               Dica do Pró
             </Link>
           </p>
@@ -84,14 +105,8 @@ export function CoursePage() {
         </div>
       </header>
 
-      {!authed && (
-        <p className="rounded-xl border border-felt-700 bg-felt-800/70 px-4 py-3 text-xs text-felt-200">
-          Você está navegando como visitante. <Link to="/login" className="text-gold-soft underline">Entre na sua conta</Link> para salvar
-          seu progresso. As trilhas por modalidade ficam disponíveis após a aula de regras; história é opcional.
-        </p>
-      )}
-
-      <p className="rounded-xl border border-gold/40 bg-felt-800/70 px-4 py-3 text-xs text-felt-200">
+      <p className="rounded-xl border border-gold/40 bg-felt-800/70 px-4 py-3 text-sm text-felt-200">
+        {!authed && <>Sem conta, o progresso não fica salvo. As trilhas por modalidade abrem depois da aula de regras. </>}
         <strong className="text-cream">Certificado Zero Tilt Academy:</strong> conclua as aulas obrigatórias (vídeo e quiz) e passe na
         prova final. A história do poker é opcional.{" "}
         <Link to="/curso/certificado" className="text-gold-soft underline">
@@ -115,8 +130,13 @@ export function CoursePage() {
           <div className="zt-lesson-grid">
             {m.lessons.map((l, i) => {
               const item = progress[l.id];
-              const isPassed = item?.status === "completed" || (item?.best_score ?? 0) >= PASS_SCORE;
+              const isPassed = passed(l.id);
               const unlocked = isLessonUnlocked(l.id, progress);
+              const missing = unlocked ? undefined : lessonPrerequisites(l.id).find((id) => !passed(id));
+              const missingHere = m.lessons.findIndex((x) => x.id === missing);
+              const lockReason = missingHere >= 0
+                ? `🔒 Abre depois da aula ${missingHere + 1}`
+                : `🔒 Abre depois de: ${(missing && findLesson(missing)?.title) ?? "aula anterior"}`;
               const poster = l.video?.posterUrl;
               const length = minutes(l.video?.durationSeconds);
               const body = (
@@ -125,7 +145,7 @@ export function CoursePage() {
                     {poster ? <img src={poster} alt="" loading="lazy" width={640} height={360} /> : <span className="zt-lesson-nocover">♠</span>}
                     <span className="zt-lesson-number">{String(i + 1).padStart(2, "0")}</span>
                     {length && <span className="zt-lesson-length">{length}</span>}
-                    {unlocked ? <span className="zt-lesson-play" aria-hidden="true">▶</span> : <span className="zt-lesson-lock" aria-hidden="true">🔒</span>}
+                    {unlocked ? <span className="zt-lesson-play" aria-hidden="true">▶</span> : null}
                   </div>
                   <div className="zt-lesson-info">
                     <h3>{l.title}</h3>
@@ -133,7 +153,7 @@ export function CoursePage() {
                       {lessonFormat(l)} · {l.quiz.length} {l.quiz.length === 1 ? "questão" : "questões"}
                     </p>
                     <span className={`zt-lesson-status ${!unlocked ? "locked" : isPassed ? "done" : item ? "retry" : ""}`}>
-                      {!unlocked ? "Bloqueada" : isPassed ? `✓ Concluída · ${item?.best_score ?? 100}%` : item ? `${item.best_score}% · refazer` : "Disponível"}
+                      {!unlocked ? lockReason : isPassed ? `✓ Concluída · ${item?.best_score ?? 100}%` : item ? `${item.best_score}% · refazer` : "Disponível"}
                     </span>
                   </div>
                 </>
@@ -145,7 +165,7 @@ export function CoursePage() {
                   </Link>
                 </motion.div>
               ) : (
-                <div key={l.id} className="zt-lesson-card locked" title={`Complete os pré-requisitos com nota mínima de ${PASS_SCORE}% para liberar`}>
+                <div key={l.id} className="zt-lesson-card locked">
                   {body}
                 </div>
               );

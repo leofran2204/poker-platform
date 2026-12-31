@@ -114,6 +114,11 @@ Interface do jogador e painel B2B em **TypeScript + React + Vite + Tailwind CSS*
 - Cash: filtros alinhados ao catálogo em [`../Documentacao/STATUS_OPERACIONAL.md`](../Documentacao/STATUS_OPERACIONAL.md)
 - Badges: Tradicional / Short Deck + X-max
 - Torneios: lista por modo; buy-in + taxa 15%; cancelar inscrição
+- Home no celular (31/12/2026): a mesma ordem e o mesmo conteúdo, com menos vão entre as seções (`home-premium.css`, até 560 px).
+- Academy (31/12/2026): o topo mostra «Começar» ou «Continuar» com a próxima aula (`nextLesson`, `src/lib/course.ts`).
+  - Aula bloqueada diz na própria linha qual aula a libera; no celular, cada aula é uma linha.
+- Páginas de texto usam `zt-reading`: 16 px no texto, 14 px no apoio; «voltar» é `zt-back`, com 44 px de toque.
+  - Nos Termos, o índice do topo leva a cada item e não altera o texto legal.
 - Carteira (`/wallet`, 31/12/2026): mostra primeiro o saldo do modo em uso; «Depositar» e «Sacar» abrem um formulário por vez.
   - O valor começa vazio, e o botão repete quanto vai ser pago ou sacado; «1.000» digitado vale mil (`parseBrlToCents`).
   - Sem verificação aprovada, o passo da verificação aparece no lugar do formulário.

@@ -119,6 +119,16 @@ export function isLessonUnlocked(
   return passed(lessonId) || lessonPrerequisites(lessonId).every(passed);
 }
 
+/** Primeira aula liberada e ainda não concluída, na ordem da Academy; a história, opcional, só vem no fim. */
+export function nextLesson(progress: Record<string, { status: string; best_score: number }>): CourseLesson | undefined {
+  return allLessons().find(
+    (l) =>
+      isLessonUnlocked(l.id, progress) &&
+      progress[l.id]?.status !== "completed" &&
+      (progress[l.id]?.best_score ?? 0) < PASS_SCORE,
+  );
+}
+
 export function lessonPrerequisites(lessonId: string): string[] {
   const lessons = allLessons();
   const idx = lessons.findIndex(l => l.id === lessonId);
