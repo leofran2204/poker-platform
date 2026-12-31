@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router";
 import { motion } from "motion/react";
 import {
+  fetchKyc,
   fetchTournamentRegistration,
   joinTable,
   joinWaitlist,
@@ -10,24 +11,30 @@ import {
   registerTournament,
   unregisterTournament,
 } from "@/api/client";
-import type { TableResponse, TournamentInfoResponse } from "@/api/types";
+import type { KycStatusResponse, TableResponse, TournamentInfoResponse } from "@/api/types";
+import { RealPlayDialog } from "@/components/RealPlayDialog";
+import { TrainingButton } from "@/components/TrainingButton";
 import { isAuthenticated } from "@/lib/auth";
 import { layoutForCap } from "@/lib/cards";
 import { formatCountdown, formatStartLabel, liveTableIds, nextStartEpoch } from "@/lib/countdown";
 import { deckTypeLabel, gameNameLabel } from "@/lib/gameLabels";
 import { formatAmountForMode, formatTableAmount } from "@/lib/money";
-import { getWalletMode } from "@/lib/walletMode";
+import { diagnoseRealRefusal, type RealPlayBlock } from "@/lib/newPlayer";
+import { getWalletMode, WALLET_MODE_EVENT } from "@/lib/walletMode";
+import { Notice } from "@/components/Notice";
+import { Loading } from "@/components/Loading";
+import { askConfirm } from "@/lib/confirm";
 
 type LobbyTab = "cash" | "tournaments";
 type StakeFilter = "all" | "nl025" | "nl075150" | "shortdeck050" | "omaha050" | "pineapple050";
 
 const STAKE_OPTIONS: { id: StakeFilter; label: string }[] = [
-  { id: "all", label: "Todos" },
-  { id: "nl025", label: "NL 0,25/0,25" },
-  { id: "nl075150", label: "NL 0,75/1,50" },
-  { id: "shortdeck050", label: "Short Deck 0,50/0,50" },
-  { id: "omaha050", label: "No Limit Omaha 0,50/0,50" },
-  { id: "pineapple050", label: "Brazilian Pineapple 0,50/0,50" },
+  { id: "all", label: "Todos os jogos" },
+  { id: "nl025", label: "Hold'em 0,25/0,25" },
+  { id: "nl075150", label: "Hold'em 0,75/1,50" },
+  { id: "shortdeck050", label: "Short Deck" },
+  { id: "omaha050", label: "No Limit Omaha" },
+  { id: "pineapple050", label: "Brazilian Pineapple" },
 ];
 
 // «R$» só na entrada, no buy-in e no garantido do Jogo Real (02/12/2026).
@@ -56,6 +63,15 @@ function variantTheme(variant?: string | null): { tone: string; suit: string; ta
   if (variant === "omaha" || variant === "short_deck_omaha") return { tone: "omaha", suit: "♣", tag: "4 cartas" };
   if (variant === "short_deck") return { tone: "shortdeck", suit: "♦", tag: "36 cartas" };
   return { tone: "holdem", suit: "♠", tag: "Clássico" };
+}
+
+/** Quem está na mesa; o bot da casa aparece sempre identificado. */
+function whoIsSeated(t: TableResponse): string {
+  if (t.players === 0) return "Ninguém sentado ainda";
+  const bots = t.bots ?? 0;
+  const people = t.players - bots;
+  const peopleText = `${people} ${people === 1 ? "pessoa" : "pessoas"}`;
+  return bots > 0 ? `🤖 ${peopleText} + ${bots} ${bots === 1 ? "bot" : "bots"}` : peopleText;
 }
 
 /** Mesa em miniatura: o oval com um ponto por lugar, aceso quando ocupado. */
@@ -91,6 +107,7 @@ export function LobbyPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+  const arrival = useLocation();
   const [registeredIds, setRegisteredIds] = useState<Set<string>>(new Set());
   const [hideFull, setHideFull] = useState(false);
   /** «Mesas sem bot»: quem não quer jogar contra bot não encontra bot (07/12/2026). */
@@ -100,6 +117,10 @@ export function LobbyPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [registeringId, setRegisteringId] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
+  /** Jogo Real recusado: o que falta e a mesa pedida, para sugerir o treino igual (31/12/2026). */
+  const [gate, setGate] = useState<{ block: RealPlayBlock; like?: TableResponse } | null>(null);
+  const [kyc, setKyc] = useState<KycStatusResponse["status"] | null>(null);
+  const noticeRef = useRef<HTMLDivElement>(null);
   const walletMode = getWalletMode();
   const walletModeLabel = walletMode === "real" ? "Jogo Real" : "Treino grátis";
 
@@ -143,12 +164,32 @@ export function LobbyPage() {
     void load();
     const t = window.setInterval(() => void load(), 15_000);
     const onMode = () => void load();
-    window.addEventListener("wallet-mode-changed", onMode);
+    window.addEventListener(WALLET_MODE_EVENT, onMode);
     return () => {
       window.clearInterval(t);
-      window.removeEventListener("wallet-mode-changed", onMode);
+      window.removeEventListener(WALLET_MODE_EVENT, onMode);
     };
   }, [load]);
+
+  useEffect(() => {
+    if (walletMode !== "real" || !isAuthenticated()) return;
+    fetchKyc()
+      .then((r) => setKyc(r.status))
+      .catch(() => setKyc(null));
+  }, [walletMode]);
+
+  // Recado de quem chegou pelo botão do treino; fecha também o aviso do Jogo Real.
+  useEffect(() => {
+    const notice = (arrival.state as { notice?: string } | null)?.notice;
+    if (!notice) return;
+    setInfo(notice);
+    setGate(null);
+  }, [arrival]);
+
+  // No celular o botão fica longe do topo: o aviso precisa vir para a tela.
+  useEffect(() => {
+    if (error || info) noticeRef.current?.scrollIntoView({ block: "nearest" });
+  }, [error, info]);
 
   const filtered = useMemo(() => {
     return tables.filter((t) => {
@@ -202,9 +243,11 @@ export function LobbyPage() {
     setInfo(null);
     try {
       await joinTable(table.id, table.min_buy_in, getWalletMode());
-      navigate(`/table/${table.id}`);
+      navigate(`/table/${table.id}`, { state: { joined: true } });
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Não foi possível entrar na mesa");
+      const block = await diagnoseRealRefusal(e, table.money_mode, table.min_buy_in);
+      if (block) setGate({ block, like: table });
+      else setError(e instanceof Error ? e.message : "Não foi possível entrar na mesa");
     } finally {
       setJoiningId(null);
     }
@@ -219,21 +262,32 @@ export function LobbyPage() {
       setInfo("Inscrição confirmada. Abra o torneio para ver a mesa quando começar.");
       await load();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Falha na inscrição");
+      const block = await diagnoseRealRefusal(e, t.money_mode, t.buy_in + (t.fee_cents ?? 0));
+      if (block) setGate({ block });
+      else setError(e instanceof Error ? e.message : "Falha na inscrição");
     } finally {
       setRegisteringId(null);
     }
   }
 
   async function handleUnregister(t: TournamentInfoResponse) {
-    if (!window.confirm("Cancelar inscrição? Devolve buy-in + taxa, só antes de começar.")) return;
+    const ok = await askConfirm({
+      title: "Cancelar a inscrição?",
+      text: "O buy-in e a taxa voltam para o seu saldo. Só vale antes de o torneio começar.",
+      action: "Cancelar inscrição",
+      cancel: "Manter inscrição",
+      danger: true,
+    });
+    if (!ok) return;
     setRegisteringId(t.id);
     setError(null);
     setInfo(null);
     try {
       const res = await unregisterTournament(t.id);
       setInfo(
-        `Inscrição cancelada. Devolvidos ${formatAmountForMode(res.refunded_buy_in_cents + res.refunded_fee_cents, t.money_mode)}.`,
+        res.refunded_buy_in_cents + res.refunded_fee_cents > 0
+          ? `Inscrição cancelada. Devolvidos ${formatAmountForMode(res.refunded_buy_in_cents + res.refunded_fee_cents, t.money_mode)}.`
+          : "Inscrição cancelada.",
       );
       await load();
     } catch (e) {
@@ -267,7 +321,13 @@ export function LobbyPage() {
           </p>
           <h1>Lobby</h1>
           <p className="zt-lobby-sub">
-            {walletMode === "real" ? (
+            {walletMode === "real" && kyc && kyc !== "verified" ? (
+              kyc === "pending" ? (
+                <>Sua verificação está em análise. O Jogo Real abre quando ela for aprovada.</>
+              ) : (
+                <>Para jogar aqui, primeiro verifique sua identidade. O Treino grátis já está liberado.</>
+              )
+            ) : walletMode === "real" ? (
               <>
                 Só saldo real nestas mesas. Sem saldo? Vá em{" "}
                 <Link to="/wallet" className="underline text-gold-soft">
@@ -279,25 +339,33 @@ export function LobbyPage() {
               <>Fichas de diversão, renovadas todo dia. Não têm valor real e não entram no Jogo Real.</>
             )}
           </p>
+          {walletMode === "real" && kyc && kyc !== "verified" && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {kyc !== "pending" && (
+                <Link to="/verificacao" className="zt-btn-primary">
+                  Verificar identidade
+                </Link>
+              )}
+              <TrainingButton className={kyc === "pending" ? "zt-btn-primary" : "zt-btn-secondary"}>Treino grátis</TrainingButton>
+            </div>
+          )}
+          {walletMode === "play" && !loading && !error && seated === 0 && (
+            <p className="zt-lobby-sub">
+              Ninguém nas mesas de treino agora. Sente e espere companhia, ou{" "}
+              <Link to="/curso/mesa/fundamentos" className="underline text-gold-soft">
+                pratique contra bots na Academy
+              </Link>
+              .
+            </p>
+          )}
         </div>
-        <div className="zt-lobby-stats" aria-label="Movimento agora">
-          <div>
-            <strong>{tables.length}</strong>
-            <span>mesas</span>
-          </div>
-          <div>
-            <strong>{seated}</strong>
-            <span>jogando</span>
-          </div>
-          <div>
-            <strong>{tournaments.length}</strong>
-            <span>torneios</span>
-          </div>
-        </div>
+        <p className="zt-lobby-now">
+          <strong>{seated}</strong> jogando agora
+        </p>
       </header>
 
       <div className="zt-lobby-tabs" role="tablist" aria-label="Tipo de jogo">
-        {([["cash", "Mesas cash"], ["tournaments", "Torneios"]] as [LobbyTab, string][]).map(([id, label]) => (
+        {([["cash", "Mesas cash", tables.length], ["tournaments", "Torneios", tournaments.length]] as [LobbyTab, string, number][]).map(([id, label, count]) => (
           <button
             key={id}
             type="button"
@@ -306,7 +374,7 @@ export function LobbyPage() {
             className={tab === id ? "zt-lobby-tab on" : "zt-lobby-tab"}
             onClick={() => setTab(id)}
           >
-            {label}
+            {label} <span className="zt-lobby-tab-count">{count}</span>
             {tab === id && <motion.span layoutId="lobby-tab-line" className="zt-lobby-tab-line" />}
           </button>
         ))}
@@ -315,27 +383,42 @@ export function LobbyPage() {
         </button>
       </div>
 
+      <RealPlayDialog block={gate?.block ?? null} like={gate?.like} onClose={() => setGate(null)} />
+
+      <div ref={noticeRef} className="scroll-mt-24 empty:hidden">
       {error && (
-        <p className="rounded-sm border border-red-800 bg-red-950/40 px-3 py-2 text-sm text-red-200" role="alert">
+        <Notice tone="error">
           {error}
-        </p>
+        </Notice>
       )}
       {info && (
-        <p className="rounded-sm border border-emerald-800 bg-emerald-950/30 px-3 py-2 text-sm text-emerald-100" role="status">
+        <Notice tone="ok">
           {info}
-        </p>
+        </Notice>
       )}
+      </div>
 
       {tab === "cash" ? (
         <section aria-label="Mesas cash">
           <div className="zt-lobby-filters">
-            <div className="zt-lobby-chips" role="tablist" aria-label="Filtro de jogo">
+            <select
+              className="zt-input zt-lobby-select"
+              aria-label="Filtro de jogo"
+              value={stake}
+              onChange={(e) => setStake(e.target.value as StakeFilter)}
+            >
+              {STAKE_OPTIONS.map((opt) => (
+                <option key={opt.id} value={opt.id}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+            <div className="zt-lobby-chips zt-lobby-chips-game" role="group" aria-label="Filtro de jogo">
               {STAKE_OPTIONS.map((opt) => (
                 <button
                   key={opt.id}
                   type="button"
-                  role="tab"
-                  aria-selected={stake === opt.id}
+                  aria-pressed={stake === opt.id}
                   className={stake === opt.id ? "zt-filter-chip on" : "zt-filter-chip"}
                   onClick={() => setStake(opt.id)}
                 >
@@ -343,23 +426,43 @@ export function LobbyPage() {
                 </button>
               ))}
             </div>
-            <label className="flex items-center gap-2 text-xs text-cream">
-              <input type="checkbox" className="accent-gold" checked={hideFull} onChange={(e) => setHideFull(e.target.checked)} />
-              Ocultar cheias
-            </label>
-            <label className="flex items-center gap-2 text-xs text-cream">
-              <input type="checkbox" className="accent-gold" checked={noBots} onChange={(e) => setNoBots(e.target.checked)} />
-              Mesas sem bot
-            </label>
+            <div className="zt-lobby-chips" role="group" aria-label="Mostrar só">
+              <button
+                type="button"
+                className={hideFull ? "zt-filter-chip on" : "zt-filter-chip"}
+                aria-pressed={hideFull}
+                onClick={() => setHideFull((v) => !v)}
+              >
+                Com vaga
+              </button>
+              <button
+                type="button"
+                className={noBots ? "zt-filter-chip on" : "zt-filter-chip"}
+                aria-pressed={noBots}
+                onClick={() => setNoBots((v) => !v)}
+              >
+                Sem bot
+              </button>
+            </div>
           </div>
 
           {loading && tables.length === 0 ? (
-            <div className="flex items-center justify-center gap-3 p-10 text-sm text-felt-300">
-              <span className="zt-spinner" aria-hidden />
-              Carregando mesas…
-            </div>
+            <Loading>Carregando mesas…</Loading>
           ) : filtered.length === 0 ? (
-            <p className="p-8 text-center text-sm text-felt-300">Nenhuma mesa com esses filtros.</p>
+            <div className="p-8 text-center text-sm text-felt-300">
+              <p>Nenhuma mesa com esses filtros.</p>
+              <button
+                type="button"
+                className="zt-btn-secondary mt-3"
+                onClick={() => {
+                  setStake("all");
+                  setHideFull(false);
+                  setNoBots(false);
+                }}
+              >
+                Limpar filtros
+              </button>
+            </div>
           ) : (
             <div className="zt-lobby-grid">
               {filtered.map((t, index) => {
@@ -386,13 +489,12 @@ export function LobbyPage() {
                       </span>
                       {t.players > 0 && !full && <span className="zt-live-dot">ao vivo</span>}
                       {full && <span className="zt-full-tag">cheia</span>}
-                      {(t.bots ?? 0) > 0 && (
-                        <span className="zt-bot-tag" title="Bot da casa: vê só as próprias cartas, como você">
-                          🤖 {t.players - (t.bots ?? 0)} {t.players - (t.bots ?? 0) === 1 ? "pessoa" : "pessoas"} + {t.bots} bot
-                        </span>
-                      )}
                     </div>
                     <h2>{gameNameLabel(t, "cash")}</h2>
+                    <p className="zt-card-who" title={(t.bots ?? 0) > 0 ? "Bot da casa: vê só as próprias cartas, como você" : undefined}>
+                      {whoIsSeated(t)}
+                    </p>
+                    <div className="zt-table-card-body">
                     <MiniTable players={t.players} max={t.max_players} />
                     <dl className="zt-table-card-facts">
                       <div>
@@ -410,6 +512,7 @@ export function LobbyPage() {
                         <dd>{deckTypeLabel(t)}</dd>
                       </div>
                     </dl>
+                    </div>
                     <div className="flex gap-2">
                       <button
                         type="button"
@@ -441,8 +544,7 @@ export function LobbyPage() {
             </div>
           )}
           <p className="mt-3 text-[12px] text-felt-400">
-            A mão começa com pelo menos 2 jogadores na mesma mesa. Ação automática em 15 segundos. No computador, duplo clique no cartão
-            também entra.
+            A mão começa com 2 jogadores na mesa. Você tem 15 segundos por jogada; depois disso, a mesa age por você.
           </p>
         </section>
       ) : (
@@ -450,14 +552,11 @@ export function LobbyPage() {
           <div className="zt-next-tourney">
             <span>Próximo torneio</span>
             <strong>{soonestStart ? formatCountdown(soonestStart, now) : "sem horário marcado"}</strong>
-            <small>Data e horário definidos pela casa · começa sozinho com 5 ou mais inscritos · taxa de 15% por cima do buy-in</small>
+            <small>Começa sozinho com 5 ou mais inscritos. Nos pagos, a taxa é de 15% por cima do buy-in.</small>
           </div>
 
           {loading && tournaments.length === 0 ? (
-            <div className="flex items-center justify-center gap-3 p-10 text-sm text-felt-300">
-              <span className="zt-spinner" aria-hidden />
-              Carregando torneios…
-            </div>
+            <Loading>Carregando torneios…</Loading>
           ) : tournaments.length === 0 ? (
             <p className="p-8 text-center text-sm text-felt-300">Nenhum torneio aberto.</p>
           ) : (
@@ -503,11 +602,12 @@ export function LobbyPage() {
                         <dd>{t.table_max_players} lugares</dd>
                       </div>
                       <div>
-                        <dt>Rebuy · Add-on</dt>
-                        <dd>
-                          {t.allow_rebuy ? `nív. ${t.rebuy_max_level}` : "não"} ·{" "}
-                          {t.allow_addon ? `nív. ${t.addon_max_level}` : "não"}
-                        </dd>
+                        <dt>Rebuy</dt>
+                        <dd>{t.allow_rebuy ? `até o nível ${t.rebuy_max_level}` : "não tem"}</dd>
+                      </div>
+                      <div>
+                        <dt>Add-on</dt>
+                        <dd>{t.allow_addon ? `até o nível ${t.addon_max_level}` : "não tem"}</dd>
                       </div>
                     </dl>
                     <div className="zt-tourney-fill" aria-label={`${t.registered_players} de ${t.max_players} inscritos`}>
@@ -521,11 +621,11 @@ export function LobbyPage() {
                     <div className="mt-auto flex gap-2">
                       {live && liveTables.length > 0 && registered ? (
                         <Link to={`/table/${liveTables[0]}`} className="zt-btn-primary flex-1 text-center">
-                          Sentar
+                          Ir para a mesa
                         </Link>
                       ) : registered && t.status === "registering" ? (
                         <button type="button" className="zt-btn-secondary flex-1" disabled={registeringId === t.id} onClick={() => void handleUnregister(t)}>
-                          {registeringId === t.id ? "…" : "Cancelar inscrição"}
+                          {registeringId === t.id ? "Cancelando…" : "Cancelar inscrição"}
                         </button>
                       ) : (
                         <button
@@ -534,7 +634,7 @@ export function LobbyPage() {
                           disabled={registeringId === t.id || registered || t.status === "finished" || t.status === "cancelled"}
                           onClick={() => void handleRegister(t)}
                         >
-                          {registeringId === t.id ? "…" : registered ? "Inscrito" : "Inscrever"}
+                          {registeringId === t.id ? "Inscrevendo…" : registered ? "Inscrito" : "Inscrever"}
                         </button>
                       )}
                       <Link to={`/tournament/${t.id}`} className="zt-btn-secondary">

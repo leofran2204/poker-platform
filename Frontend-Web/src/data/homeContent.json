@@ -1,14 +1,14 @@
 {
   "deflator": {
-    "intro": "Em todas as modalidades da ZT (Texas Hold’em, Short Deck, No Limit Omaha e Brazilian Pineapple), no cash e nos torneios, em Play Money e Jogo Real, o Loss Deflator pode redistribuir parte de potes líquidos para perdedores de all-in elegíveis, conforme a equity e as regras do mecanismo. Não elimina perdas e não usa saldo da casa.",
+    "intro": "Em todas as modalidades da ZT (Texas Hold’em, Short Deck, No Limit Omaha e Brazilian Pineapple), no cash e nos torneios, no Treino grátis e no Jogo Real, o Loss Deflator pode redistribuir parte de potes líquidos para perdedores de all-in elegíveis, conforme a equidade e as regras do mecanismo. Não elimina perdas e não usa saldo da casa.",
     "steps": [
       {
         "title": "1. All-in pago",
-        "body": "Um jogador fica all-in e há aposta correspondente. A elegibilidade depende da equity naquele estágio e dos potes disputados; ter a melhor mão feita não é o mesmo que ter a maior equity."
+        "body": "Um jogador fica all-in e há aposta correspondente. A elegibilidade depende da equidade naquele estágio e dos potes disputados; ter a melhor mão feita não é o mesmo que ter a maior equidade."
       },
       {
         "title": "2. Foto da sua chance",
-        "body": "O motor registra a sua probabilidade de vencer naquele instante (equity). Se era 56% ou mais, você está elegível. A fase da mão não escolhe nada — só diz quais cartas já estavam abertas."
+        "body": "O motor registra a sua probabilidade de vencer naquele instante, a equidade. Se era 56% ou mais, você está elegível. A fase da mão não escolhe nada — só diz quais cartas já estavam abertas."
       },
       {
         "title": "3. Volta parte do pote",
@@ -16,10 +16,10 @@
       }
     ],
     "tiers": [
-      { "range": "56% – 65,9%", "percent": 7, "label": "Favorito leve", "example": "Exemplo de faixa: equity de 60% no instante considerado. O resultado da mão ainda pode ser uma perda." },
-      { "range": "66% – 75,9%", "percent": 15, "label": "Favorito moderado", "example": "Exemplo de faixa: equity de 70% no instante considerado. O resultado da mão ainda pode ser uma perda." },
-      { "range": "76% – 85,9%", "percent": 25, "label": "Grande favorito", "example": "Exemplo de faixa: equity de 80% no instante considerado. O resultado da mão ainda pode ser uma perda." },
-      { "range": "86% – 99,9%", "percent": 35, "label": "Bad beat extrema", "example": "Exemplo de faixa: equity de 90% no instante considerado. O resultado da mão ainda pode ser uma perda." }
+      { "range": "56% – 65,9%", "percent": 7, "label": "Favorito leve", "example": "Exemplo: você tinha 60% de chance no all-in e perdeu a mão." },
+      { "range": "66% – 75,9%", "percent": 15, "label": "Favorito moderado", "example": "Exemplo: você tinha 70% de chance no all-in e perdeu a mão." },
+      { "range": "76% – 85,9%", "percent": 25, "label": "Grande favorito", "example": "Exemplo: você tinha 80% de chance no all-in e perdeu a mão." },
+      { "range": "86% – 99,9%", "percent": 35, "label": "Bad beat extrema", "example": "Exemplo: você tinha 90% de chance no all-in e perdeu a mão." }
     ],
     "faq": [
       {
@@ -50,15 +50,15 @@
           { "name": "Ana", "folded": true }
         ],
         "streets": [
-          { "label": "Pré-flóp: ALL-IN PAGO — sua equity de 82% trava aqui", "board": [] },
-          { "label": "Flóp: 7 2 5 — seu par de Ases segue na frente", "board": ["7c", "2d", "5h"] },
+          { "label": "Pré-flop: ALL-IN PAGO — sua equidade de 82% trava aqui", "board": [] },
+          { "label": "Flop: 7 2 5 — seu par de Ases segue na frente", "board": ["7c", "2d", "5h"] },
           { "label": "Turn: 9 — segue na frente", "board": ["7c", "2d", "5h", "9s"] },
-          { "label": "Ríver: K — trinca de Reis, o azar bateu", "board": ["7c", "2d", "5h", "9s", "Kh"] }
+          { "label": "River: K — trinca de Reis, o azar bateu", "board": ["7c", "2d", "5h", "9s", "Kh"] }
         ],
         "equity": 82,
         "potCents": 20000,
         "winningFive": { "hole": ["Ks", "Kd"], "board": ["Kh", "9s", "7c"] },
-        "result": "Trinca de Reis (K♠ K♦ + K♥ 9♠ 7♣ no board) do Leo vence seu par de Ases. O all-in foi no pré-flóp com 82% (faixa de 25%): R$ 50,00 dos R$ 200,00 voltam para você na hora. Pote líquido, já sem rake."
+        "result": "Trinca de Reis (K♠ K♦ + K♥ 9♠ 7♣ no board) do Leo vence seu par de Ases. O all-in foi no pré-flop com 82% (faixa de 25%): 50,00 das 200,00 fichas voltam para você na hora. Pote líquido, já sem rake."
       },
       {
         "id": "allin-flop-set-draw",
@@ -74,15 +74,15 @@
           { "name": "Leo", "folded": true }
         ],
         "streets": [
-          { "label": "Pré-flóp: você aumenta com JJ, Mari paga — sem all-in ainda", "board": [] },
-          { "label": "Flóp J 7 2: ALL-IN PAGO — sua trinca tem 68%", "board": ["Jc", "7h", "2h"] },
+          { "label": "Pré-flop: você aumenta com JJ, Mari paga — sem all-in ainda", "board": [] },
+          { "label": "Flop J 7 2: ALL-IN PAGO — sua trinca tem 68%", "board": ["Jc", "7h", "2h"] },
           { "label": "Turn: Q — trinca segue na frente", "board": ["Jc", "7h", "2h", "Qd"] },
-          { "label": "Ríver: 5 de copas — flush de As da Mari", "board": ["Jc", "7h", "2h", "Qd", "5h"] }
+          { "label": "River: 5 de copas — flush de Ás da Mari", "board": ["Jc", "7h", "2h", "Qd", "5h"] }
         ],
         "equity": 68,
         "potCents": 20000,
         "winningFive": { "hole": ["Ah", "Th"], "board": ["7h", "5h", "2h"] },
-        "result": "Flush de As (A♥ T♥ + 7♥ 5♥ 2♥ no board) da Mari vence sua trinca de Valetes. O all-in foi no flóp com 68% (faixa de 15%): R$ 30,00 dos R$ 200,00 voltam para você. Pote líquido, já sem rake."
+        "result": "Flush de Ás (A♥ T♥ + 7♥ 5♥ 2♥ no board) da Mari vence sua trinca de Valetes. O all-in foi no flop com 68% (faixa de 15%): 30,00 das 200,00 fichas voltam para você. Pote líquido, já sem rake."
       },
       {
         "id": "allin-turn-flush-set",
@@ -98,15 +98,15 @@
           { "name": "Ana", "folded": true }
         ],
         "streets": [
-          { "label": "Pré-flóp: você aumenta com A K suited, Leo paga", "board": [] },
-          { "label": "Flóp Q J 7 de espadas: seu flush já está pronto", "board": ["Qs", "Js", "7s"] },
+          { "label": "Pré-flop: você aumenta com A K suited, Leo paga", "board": [] },
+          { "label": "Flop Q J 7 de espadas: seu flush já está pronto", "board": ["Qs", "Js", "7s"] },
           { "label": "Turn 2: ALL-IN PAGO — seu flush tem 77%", "board": ["Qs", "Js", "7s", "2d"] },
-          { "label": "Ríver Q: quadra de Damas — bad beat", "board": ["Qs", "Js", "7s", "2d", "Qc"] }
+          { "label": "River Q: quadra de Damas — bad beat", "board": ["Qs", "Js", "7s", "2d", "Qc"] }
         ],
         "equity": 77,
         "potCents": 20000,
         "winningFive": { "hole": ["Qh", "Qd"], "board": ["Qs", "Qc", "Js"] },
-        "result": "Quadra de Damas (Q♥ Q♦ + Q♠ Q♣ J♠ no board) do Leo vence seu flush de As. O all-in foi no turn com 77% (faixa de 25%): R$ 50,00 dos R$ 200,00 voltam — igual ao do pré-flóp, porque a fase não muda a faixa. Pote líquido."
+        "result": "Quadra de Damas (Q♥ Q♦ + Q♠ Q♣ J♠ no board) do Leo vence seu flush de Ás. O all-in foi no turn com 77% (faixa de 25%): 50,00 das 200,00 fichas voltam — igual ao do pré-flop, porque a fase não muda a faixa. Pote líquido."
       }
     ]
   },
@@ -127,21 +127,21 @@
         "villainLabel": "Leo",
         "villainCards": ["Qh", "Qd"],
         "seats": [
-          { "name": "Você", "cards": ["As", "Ks"], "isHero": true, "isWinner": true, "showdownHand": "Royal flush", "stack": "R$ 200" },
-          { "name": "Leo", "cards": ["Qh", "Qd"], "showdownHand": "Trinca de Damas", "stack": "R$ 200" },
-          { "name": "Mari", "cards": ["Ac", "Ad"], "showdownHand": "Par de Ases", "stack": "R$ 200" }
+          { "name": "Você", "cards": ["As", "Ks"], "isHero": true, "isWinner": true, "showdownHand": "Royal flush", "stack": "200" },
+          { "name": "Leo", "cards": ["Qh", "Qd"], "showdownHand": "Trinca de Damas", "stack": "200" },
+          { "name": "Mari", "cards": ["Ac", "Ad"], "showdownHand": "Par de Ases", "stack": "200" }
         ],
         "streets": [
-          { "label": "Blinds: você põe R$ 1 e Leo, R$ 2. Mari, no botão, fala primeiro.", "board": [], "bets": [100, 200, 0], "stacks": [19900, 19800, 20000], "active": 2 },
-          { "label": "Mari aumenta para R$ 6.", "board": [], "bets": [100, 200, 600], "stacks": [19900, 19800, 19400], "active": 0 },
-          { "label": "Você paga R$ 6. Leo, no big blind, aumenta para R$ 20.", "board": [], "bets": [600, 2000, 600], "stacks": [19400, 18000, 19400], "active": 2 },
-          { "label": "Mari paga R$ 20, e você também.", "board": [], "bets": [2000, 2000, 2000], "stacks": [18000, 18000, 18000] },
+          { "label": "Blinds: você põe 1 e Leo, 2. Mari, no botão, fala primeiro.", "board": [], "bets": [100, 200, 0], "stacks": [19900, 19800, 20000], "active": 2 },
+          { "label": "Mari aumenta para 6.", "board": [], "bets": [100, 200, 600], "stacks": [19900, 19800, 19400], "active": 0 },
+          { "label": "Você paga 6. Leo, no big blind, aumenta para 20.", "board": [], "bets": [600, 2000, 600], "stacks": [19400, 18000, 19400], "active": 2 },
+          { "label": "Mari paga 20, e você também.", "board": [], "bets": [2000, 2000, 2000], "stacks": [18000, 18000, 18000] },
           { "label": "Flop Q♠ J♠ T♠: royal flush para você. As apostas vão para o pote.", "board": ["Qs", "Js", "Ts"], "bets": [0, 0, 0], "stacks": [18000, 18000, 18000], "active": 0 },
-          { "label": "Você passa para esconder o jogo. Leo, com trinca de Damas, aposta R$ 40.", "board": ["Qs", "Js", "Ts"], "bets": [0, 4000, 0], "stacks": [18000, 14000, 18000], "active": 2 },
-          { "label": "Mari paga R$ 40 com o par de Ases. Você só paga.", "board": ["Qs", "Js", "Ts"], "bets": [4000, 4000, 4000], "stacks": [14000, 14000, 14000] },
+          { "label": "Você passa para esconder o jogo. Leo, com trinca de Damas, aposta 40.", "board": ["Qs", "Js", "Ts"], "bets": [0, 4000, 0], "stacks": [18000, 14000, 18000], "active": 2 },
+          { "label": "Mari paga 40 com o par de Ases. Você só paga.", "board": ["Qs", "Js", "Ts"], "bets": [4000, 4000, 4000], "stacks": [14000, 14000, 14000] },
           { "label": "Turn 3♦: todos passam.", "board": ["Qs", "Js", "Ts", "3d"], "bets": [0, 0, 0], "stacks": [14000, 14000, 14000], "active": 0 },
-          { "label": "River 2♣. Você aposta R$ 60.", "board": ["Qs", "Js", "Ts", "3d", "2c"], "bets": [6000, 0, 0], "stacks": [8000, 14000, 14000], "active": 1 },
-          { "label": "Leo e Mari pagam R$ 60.", "board": ["Qs", "Js", "Ts", "3d", "2c"], "bets": [6000, 6000, 6000], "stacks": [8000, 8000, 8000] },
+          { "label": "River 2♣. Você aposta 60.", "board": ["Qs", "Js", "Ts", "3d", "2c"], "bets": [6000, 0, 0], "stacks": [8000, 14000, 14000], "active": 1 },
+          { "label": "Leo e Mari pagam 60.", "board": ["Qs", "Js", "Ts", "3d", "2c"], "bets": [6000, 6000, 6000], "stacks": [8000, 8000, 8000] },
           { "label": "Showdown: royal flush, o jogo imbatível.", "board": ["Qs", "Js", "Ts", "3d", "2c"], "bets": [0, 0, 0], "stacks": [8000, 8000, 8000], "phase": "SHOWDOWN" }
         ],
         "equity": 100,
@@ -166,21 +166,21 @@
         "villainLabel": "Leo",
         "villainCards": ["Ah", "Kc", "Qc", "Jc"],
         "seats": [
-          { "name": "Você", "cards": ["As", "Ks", "Qd", "Jd"], "isHero": true, "isWinner": true, "showdownHand": "Flush de Ás", "stack": "R$ 200" },
-          { "name": "Leo", "cards": ["Ah", "Kc", "Qc", "Jc"], "showdownHand": "Sequência", "stack": "R$ 200" },
-          { "name": "Mari", "cards": ["7d", "7h", "2d", "2c"], "showdownHand": "Trinca de Dois", "stack": "R$ 200" }
+          { "name": "Você", "cards": ["As", "Ks", "Qd", "Jd"], "isHero": true, "isWinner": true, "showdownHand": "Flush de Ás", "stack": "200" },
+          { "name": "Leo", "cards": ["Ah", "Kc", "Qc", "Jc"], "showdownHand": "Sequência", "stack": "200" },
+          { "name": "Mari", "cards": ["7d", "7h", "2d", "2c"], "showdownHand": "Trinca de Dois", "stack": "200" }
         ],
         "streets": [
-          { "label": "Blinds: você põe R$ 1 e Leo, R$ 2. Quatro cartas para cada um. Mari fala primeiro.", "board": [], "bets": [100, 200, 0], "stacks": [19900, 19800, 20000], "active": 2 },
-          { "label": "Mari aumenta para R$ 6.", "board": [], "bets": [100, 200, 600], "stacks": [19900, 19800, 19400], "active": 0 },
-          { "label": "Você e Leo pagam R$ 6.", "board": [], "bets": [600, 600, 600], "stacks": [19400, 19400, 19400] },
+          { "label": "Blinds: você põe 1 e Leo, 2. Quatro cartas para cada um. Mari fala primeiro.", "board": [], "bets": [100, 200, 0], "stacks": [19900, 19800, 20000], "active": 2 },
+          { "label": "Mari aumenta para 6.", "board": [], "bets": [100, 200, 600], "stacks": [19900, 19800, 19400], "active": 0 },
+          { "label": "Você e Leo pagam 6.", "board": [], "bets": [600, 600, 600], "stacks": [19400, 19400, 19400] },
           { "label": "Flop T♠ 9♠ 2♥: Mari faz trinca de 2; você tem projeto de flush e de sequência.", "board": ["Ts", "9s", "2h"], "bets": [0, 0, 0], "stacks": [19400, 19400, 19400], "active": 0 },
-          { "label": "Você passa. Leo, com projeto de sequência, aposta R$ 12.", "board": ["Ts", "9s", "2h"], "bets": [0, 1200, 0], "stacks": [19400, 18200, 19400], "active": 2 },
-          { "label": "Mari, com a trinca, aumenta para R$ 48.", "board": ["Ts", "9s", "2h"], "bets": [0, 1200, 4800], "stacks": [19400, 18200, 14600], "active": 0 },
+          { "label": "Você passa. Leo, com projeto de sequência, aposta 12.", "board": ["Ts", "9s", "2h"], "bets": [0, 1200, 0], "stacks": [19400, 18200, 19400], "active": 2 },
+          { "label": "Mari, com a trinca, aumenta para 48.", "board": ["Ts", "9s", "2h"], "bets": [0, 1200, 4800], "stacks": [19400, 18200, 14600], "active": 0 },
           { "label": "Você paga com os dois projetos. Leo também paga.", "board": ["Ts", "9s", "2h"], "bets": [4800, 4800, 4800], "stacks": [14600, 14600, 14600] },
           { "label": "Turn 3♣: todos passam.", "board": ["Ts", "9s", "2h", "3c"], "bets": [0, 0, 0], "stacks": [14600, 14600, 14600], "active": 0 },
           { "label": "River 8♠: você completa o flush de Ás; Leo, a sequência.", "board": ["Ts", "9s", "2h", "3c", "8s"], "bets": [0, 0, 0], "stacks": [14600, 14600, 14600], "active": 0 },
-          { "label": "Você aposta R$ 100.", "board": ["Ts", "9s", "2h", "3c", "8s"], "bets": [10000, 0, 0], "stacks": [4600, 14600, 14600], "active": 1 },
+          { "label": "Você aposta 100.", "board": ["Ts", "9s", "2h", "3c", "8s"], "bets": [10000, 0, 0], "stacks": [4600, 14600, 14600], "active": 1 },
           { "label": "Leo paga com a sequência. Mari paga com a trinca.", "board": ["Ts", "9s", "2h", "3c", "8s"], "bets": [10000, 10000, 10000], "stacks": [4600, 4600, 4600] },
           { "label": "Showdown: com 2 da mão e 3 da mesa, seu flush vence.", "board": ["Ts", "9s", "2h", "3c", "8s"], "bets": [0, 0, 0], "stacks": [4600, 4600, 4600], "phase": "SHOWDOWN" }
         ],
@@ -206,21 +206,21 @@
         "villainLabel": "Leo",
         "villainCards": ["Ks", "8c"],
         "seats": [
-          { "name": "Você", "cards": ["Ah", "Qh"], "isHero": true, "isWinner": true, "showdownHand": "Flush de Ás", "stack": "R$ 200" },
-          { "name": "Leo", "cards": ["Ks", "8c"], "showdownHand": "Full house de Reis", "stack": "R$ 200" },
-          { "name": "Mari", "folded": true, "stack": "R$ 200" }
+          { "name": "Você", "cards": ["Ah", "Qh"], "isHero": true, "isWinner": true, "showdownHand": "Flush de Ás", "stack": "200" },
+          { "name": "Leo", "cards": ["Ks", "8c"], "showdownHand": "Full house de Reis", "stack": "200" },
+          { "name": "Mari", "folded": true, "stack": "200" }
         ],
         "streets": [
-          { "label": "Blinds: você põe R$ 1 e Leo, R$ 2. Baralho de 36 cartas, sem 2 a 5. Mari fala primeiro.", "board": [], "bets": [100, 200, 0], "stacks": [19900, 19800, 20000], "active": 2 },
+          { "label": "Blinds: você põe 1 e Leo, 2. Baralho de 36 cartas, sem 2 a 5. Mari fala primeiro.", "board": [], "bets": [100, 200, 0], "stacks": [19900, 19800, 20000], "active": 2 },
           { "label": "Mari desiste.", "board": [], "bets": [100, 200, 0], "stacks": [19900, 19800, 20000], "active": 0, "folded": [2] },
-          { "label": "Você aumenta para R$ 6 com A♥ Q♥. Leo paga.", "board": [], "bets": [600, 600, 0], "stacks": [19400, 19400, 20000], "folded": [2] },
+          { "label": "Você aumenta para 6 com A♥ Q♥. Leo paga.", "board": [], "bets": [600, 600, 0], "stacks": [19400, 19400, 20000], "folded": [2] },
           { "label": "Flop 6♥ 7♥ 8♥: você completa um flush de copas.", "board": ["6h", "7h", "8h"], "bets": [0, 0, 0], "stacks": [19400, 19400, 20000], "active": 0, "folded": [2] },
-          { "label": "Você aposta R$ 8. Leo paga com o par de Oitos.", "board": ["6h", "7h", "8h"], "bets": [800, 800, 0], "stacks": [18600, 18600, 20000], "folded": [2] },
+          { "label": "Você aposta 8. Leo paga com o par de Oitos.", "board": ["6h", "7h", "8h"], "bets": [800, 800, 0], "stacks": [18600, 18600, 20000], "folded": [2] },
           { "label": "Turn K♣: Leo faz dois pares, Reis e Oitos.", "board": ["6h", "7h", "8h", "Kc"], "bets": [0, 0, 0], "stacks": [18600, 18600, 20000], "active": 0, "folded": [2] },
-          { "label": "Você aposta R$ 20. Leo aumenta para R$ 60.", "board": ["6h", "7h", "8h", "Kc"], "bets": [2000, 6000, 0], "stacks": [16600, 12600, 20000], "active": 0, "folded": [2] },
-          { "label": "Você paga R$ 60.", "board": ["6h", "7h", "8h", "Kc"], "bets": [6000, 6000, 0], "stacks": [12600, 12600, 20000], "folded": [2] },
+          { "label": "Você aposta 20. Leo aumenta para 60.", "board": ["6h", "7h", "8h", "Kc"], "bets": [2000, 6000, 0], "stacks": [16600, 12600, 20000], "active": 0, "folded": [2] },
+          { "label": "Você paga 60.", "board": ["6h", "7h", "8h", "Kc"], "bets": [6000, 6000, 0], "stacks": [12600, 12600, 20000], "folded": [2] },
           { "label": "River K♦: Leo faz full house de Reis com Oitos.", "board": ["6h", "7h", "8h", "Kc", "Kd"], "bets": [0, 0, 0], "stacks": [12600, 12600, 20000], "active": 0, "folded": [2] },
-          { "label": "Você aposta R$ 100. Leo paga, confiante no full house.", "board": ["6h", "7h", "8h", "Kc", "Kd"], "bets": [10000, 10000, 0], "stacks": [2600, 2600, 20000], "folded": [2] },
+          { "label": "Você aposta 100. Leo paga, confiante no full house.", "board": ["6h", "7h", "8h", "Kc", "Kd"], "bets": [10000, 10000, 0], "stacks": [2600, 2600, 20000], "folded": [2] },
           { "label": "Showdown: no Short Deck, flush vence full house.", "board": ["6h", "7h", "8h", "Kc", "Kd"], "bets": [0, 0, 0], "stacks": [2600, 2600, 20000], "folded": [2], "phase": "SHOWDOWN" }
         ],
         "equity": 0,
@@ -236,7 +236,7 @@
       "hole": "3 cartas só suas; depois do descarte do turn, ficam 2",
       "make": "No flop e no turn, na sua vez, troque uma carta ou mantenha as três antes de agir. No turn, depois da troca, vem o descarte: a carta descartada fica aberta para todos, e só então você age. O river é jogado como no Hold’em, sem troca. No showdown, as 2 cartas que ficaram e as 5 da mesa formam o jogo, como no Hold’em.",
       "twist": "Ranking clássico: sequência vence trinca e full house vence flush. A diferença está nas duas trocas e no descarte aberto do turn. Quem está all-in não troca.",
-      "cap": "Mesas até 6 jogadores · primeiro no Play Money",
+      "cap": "Mesas até 6 jogadores · primeiro no Treino grátis",
       "demoHand": {
         "id": "pineapple-demo",
         "title": "Troca, descarte aberto e só então a aposta",
@@ -245,24 +245,24 @@
         "villainLabel": "Leo",
         "villainCards": ["Kd", "Jd"],
         "seats": [
-          { "name": "Você", "cards": ["As", "Qh"], "isHero": true, "stack": "R$ 200", "showdownHand": "Trinca de Damas" },
-          { "name": "Leo", "cards": ["Kd", "Jd"], "stack": "R$ 200", "showdownHand": "Par de Damas" },
-          { "name": "Mari", "cards": ["Td", "8h"], "isWinner": true, "stack": "R$ 200", "showdownHand": "Sequência até Dez" }
+          { "name": "Você", "cards": ["As", "Qh"], "isHero": true, "stack": "200", "showdownHand": "Trinca de Damas" },
+          { "name": "Leo", "cards": ["Kd", "Jd"], "stack": "200", "showdownHand": "Par de Damas" },
+          { "name": "Mari", "cards": ["Td", "8h"], "isWinner": true, "stack": "200", "showdownHand": "Sequência até Dez" }
         ],
         "streets": [
-          { "label": "Três cartas para cada um. Blinds: você põe R$ 1 e Leo, R$ 2. Mari fala primeiro.", "board": [], "bets": [100, 200, 0], "stacks": [19900, 19800, 20000], "active": 2, "holes": [["As", "Ks", "4d"], ["Kd", "Jd", "2c"], ["Jh", "Td", "4c"]], "drew": [null, null, null] },
-          { "label": "Mari aumenta para R$ 6. Você e Leo pagam. No pré-flop não há troca.", "board": [], "bets": [600, 600, 600], "stacks": [19400, 19400, 19400], "holes": [["As", "Ks", "4d"], ["Kd", "Jd", "2c"], ["Jh", "Td", "4c"]], "drew": [null, null, null] },
+          { "label": "Três cartas para cada um. Blinds: você põe 1 e Leo, 2. Mari fala primeiro.", "board": [], "bets": [100, 200, 0], "stacks": [19900, 19800, 20000], "active": 2, "holes": [["As", "Ks", "4d"], ["Kd", "Jd", "2c"], ["Jh", "Td", "4c"]], "drew": [null, null, null] },
+          { "label": "Mari aumenta para 6. Você e Leo pagam. No pré-flop não há troca.", "board": [], "bets": [600, 600, 600], "stacks": [19400, 19400, 19400], "holes": [["As", "Ks", "4d"], ["Kd", "Jd", "2c"], ["Jh", "Td", "4c"]], "drew": [null, null, null] },
           { "label": "Flop Q♣ Q♠ 7♥. Na sua vez, cada um troca uma carta ou mantém as três, e só depois age.", "board": ["Qc", "Qs", "7h"], "bets": [0, 0, 0], "stacks": [19400, 19400, 19400], "active": 0, "holes": [["As", "Ks", "4d"], ["Kd", "Jd", "2c"], ["Jh", "Td", "4c"]], "drew": [null, null, null] },
           { "label": "Você troca o 4♦, recebe a Q♥ e faz trinca de Damas. Depois, passa.", "board": ["Qc", "Qs", "7h"], "bets": [0, 0, 0], "stacks": [19400, 19400, 19400], "active": 1, "holes": [["As", "Ks", "Qh"], ["Kd", "Jd", "2c"], ["Jh", "Td", "4c"]], "drew": [1, null, null] },
-          { "label": "Leo troca uma carta e aposta R$ 12.", "board": ["Qc", "Qs", "7h"], "bets": [0, 1200, 0], "stacks": [19400, 18200, 19400], "active": 2, "holes": [["As", "Ks", "Qh"], ["Kd", "Jd", "8d"], ["Jh", "Td", "4c"]], "drew": [1, 1, null] },
+          { "label": "Leo troca uma carta e aposta 12.", "board": ["Qc", "Qs", "7h"], "bets": [0, 1200, 0], "stacks": [19400, 18200, 19400], "active": 2, "holes": [["As", "Ks", "Qh"], ["Kd", "Jd", "8d"], ["Jh", "Td", "4c"]], "drew": [1, 1, null] },
           { "label": "Mari troca uma carta e paga. Você só paga: já trocou nesta rodada.", "board": ["Qc", "Qs", "7h"], "bets": [1200, 1200, 1200], "stacks": [18200, 18200, 18200], "holes": [["As", "Ks", "Qh"], ["Kd", "Jd", "8d"], ["Jh", "Td", "8h"]], "drew": [1, 1, 1] },
           { "label": "Turn 9♠. Na sua vez, cada um troca ou mantém, descarta uma carta aberta para todos e só então age.", "board": ["Qc", "Qs", "7h", "9s"], "bets": [0, 0, 0], "stacks": [18200, 18200, 18200], "active": 0, "holes": [["As", "Ks", "Qh"], ["Kd", "Jd", "8d"], ["Jh", "Td", "8h"]], "drew": [null, null, null] },
           { "label": "1º a troca: você mantém as três. 2º o descarte: o K♠ fica aberto para todos. Você guarda A♠ Q♥.", "board": ["Qc", "Qs", "7h", "9s"], "bets": [0, 0, 0], "stacks": [18200, 18200, 18200], "active": 0, "holes": [["As", "Qh"], ["Kd", "Jd", "8d"], ["Jh", "Td", "8h"]], "drew": [0, null, null], "discards": ["Ks", null, null] },
-          { "label": "3º a ação: só agora você aposta R$ 30.", "board": ["Qc", "Qs", "7h", "9s"], "bets": [3000, 0, 0], "stacks": [15200, 18200, 18200], "active": 1, "holes": [["As", "Qh"], ["Kd", "Jd", "8d"], ["Jh", "Td", "8h"]], "drew": [0, null, null], "discards": ["Ks", null, null] },
+          { "label": "3º a ação: só agora você aposta 30.", "board": ["Qc", "Qs", "7h", "9s"], "bets": [3000, 0, 0], "stacks": [15200, 18200, 18200], "active": 1, "holes": [["As", "Qh"], ["Kd", "Jd", "8d"], ["Jh", "Td", "8h"]], "drew": [0, null, null], "discards": ["Ks", null, null] },
           { "label": "Vez de Leo: ele mantém as três, descarta o 8♦, aberto, e só então paga.", "board": ["Qc", "Qs", "7h", "9s"], "bets": [3000, 3000, 0], "stacks": [15200, 15200, 18200], "active": 2, "holes": [["As", "Qh"], ["Kd", "Jd"], ["Jh", "Td", "8h"]], "drew": [0, 1, null], "discards": ["Ks", "8d", null] },
           { "label": "Vez de Mari: ela mantém, descarta o J♥, aberto, guarda T♦ 8♥ e paga.", "board": ["Qc", "Qs", "7h", "9s"], "bets": [3000, 3000, 3000], "stacks": [15200, 15200, 15200], "holes": [["As", "Qh"], ["Kd", "Jd"], ["Td", "8h"]], "drew": [0, 1, 0], "discards": ["Ks", "8d", "Jh"] },
-          { "label": "River 6♦: sem troca nem descarte, como no Hold’em. Você aposta R$ 50.", "board": ["Qc", "Qs", "7h", "9s", "6d"], "bets": [5000, 0, 0], "stacks": [10200, 15200, 15200], "active": 1, "holes": [["As", "Qh"], ["Kd", "Jd"], ["Td", "8h"]], "drew": [null, null, null], "discards": ["Ks", "8d", "Jh"] },
-          { "label": "Leo e Mari pagam R$ 50.", "board": ["Qc", "Qs", "7h", "9s", "6d"], "bets": [5000, 5000, 5000], "stacks": [10200, 10200, 10200], "holes": [["As", "Qh"], ["Kd", "Jd"], ["Td", "8h"]], "drew": [null, null, null], "discards": ["Ks", "8d", "Jh"] },
+          { "label": "River 6♦: sem troca nem descarte, como no Hold’em. Você aposta 50.", "board": ["Qc", "Qs", "7h", "9s", "6d"], "bets": [5000, 0, 0], "stacks": [10200, 15200, 15200], "active": 1, "holes": [["As", "Qh"], ["Kd", "Jd"], ["Td", "8h"]], "drew": [null, null, null], "discards": ["Ks", "8d", "Jh"] },
+          { "label": "Leo e Mari pagam 50.", "board": ["Qc", "Qs", "7h", "9s", "6d"], "bets": [5000, 5000, 5000], "stacks": [10200, 10200, 10200], "holes": [["As", "Qh"], ["Kd", "Jd"], ["Td", "8h"]], "drew": [null, null, null], "discards": ["Ks", "8d", "Jh"] },
           { "label": "Showdown: sequência vence trinca.", "board": ["Qc", "Qs", "7h", "9s", "6d"], "bets": [0, 0, 0], "stacks": [10200, 10200, 10200], "holes": [["As", "Qh"], ["Kd", "Jd"], ["Td", "8h"]], "drew": [null, null, null], "discards": ["Ks", "8d", "Jh"], "phase": "SHOWDOWN" }
         ],
         "equity": 84,

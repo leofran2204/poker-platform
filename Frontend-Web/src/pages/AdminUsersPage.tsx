@@ -12,6 +12,9 @@ import {
 } from "@/api/client";
 import type { AdminUserResponse, AgentModeSummary, EstruturaBackfillPreview } from "@/api/types";
 import { formatAmountForMode, formatBrlFromCents, formatTableAmount } from "@/lib/money";
+import { askConfirm } from "@/lib/confirm";
+import { agentStatusLabel, isBotAccount, roleLabel, userStatusLabel } from "@/lib/adminLabels";
+import { Notice } from "@/components/Notice";
 
 type AgentMoneyMode = "play" | "real";
 
@@ -42,11 +45,17 @@ function parseAgentAmount(value: FormDataEntryValue | null, mode: AgentMoneyMode
   return Number.isSafeInteger(amount) ? amount : null;
 }
 
+const WALLET_NAME = { pm_cash: "Treino · mesas", pm_mtt: "Treino · torneios", real: "Jogo Real" } as const;
+
 export function AdminUsersPage() {
   const [users, setUsers] = useState<AdminUserResponse[]>([]);
   const [total, setTotal] = useState(0);
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("");
+  /** Só a conta aberta mostra ações: menos toque errado e lista leve (31/12/2026). */
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [showBots, setShowBots] = useState(false);
+  const visible = showBots ? users : users.filter((u) => !isBotAccount(u.email));
   const [error, setError] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [backfill, setBackfill] = useState<EstruturaBackfillPreview | null>(null);
@@ -64,7 +73,7 @@ export function AdminUsersPage() {
       const res = await listAdminUsers({
         q: q || undefined,
         status: status || undefined,
-        limit: 100,
+        limit: 200,
       });
       setUsers(res.users);
       setTotal(res.total);
@@ -91,13 +100,12 @@ export function AdminUsersPage() {
 
   async function onBackfill() {
     if (!backfill || backfill.unlinked_accounts === 0 || backfill.root_has_sponsor) return;
-    if (
-      !window.confirm(
-        `Vincular ${backfill.unlinked_accounts} conta(s) sem patrocinador a ${backfill.root_username}?`,
-      )
-    ) {
-      return;
-    }
+    const ok = await askConfirm({
+      title: "Vincular contas antigas?",
+      text: `${backfill.unlinked_accounts} conta(s) sem patrocinador passam para a rede de ${backfill.root_username}.`,
+      action: "Vincular",
+    });
+    if (!ok) return;
     setBackfillBusy(true);
     setError(null);
     setMsg(null);
@@ -106,37 +114,52 @@ export function AdminUsersPage() {
       setMsg(`${result.updated_accounts} conta(s) vinculada(s) a ${result.root_username}.`);
       await Promise.all([load(), loadBackfill()]);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Erro ao executar backfill da rede");
+      setError(e instanceof Error ? e.message : "Erro ao vincular as contas");
     } finally {
       setBackfillBusy(false);
     }
   }
 
-  async function onStatus(id: string, next: string) {
-    if (!window.confirm(`Alterar status para ${next}?`)) return;
+  async function onStatus(user: AdminUserResponse, next: "active" | "suspended" | "banned") {
+    const verb = { active: "Ativar", suspended: "Suspender", banned: "Banir" }[next];
+    const ok = await askConfirm({
+      title: `${verb} a conta de ${user.username}?`,
+      text: `Situação hoje: ${userStatusLabel(user.status)}. Depois: ${userStatusLabel(next)}.`,
+      action: `${verb} conta`,
+      danger: next !== "active",
+    });
+    if (!ok) return;
+    setError(null);
     setMsg(null);
     try {
-      await patchAdminUser(id, { status: next });
-      setMsg(`Status → ${next}`);
+      await patchAdminUser(user.id, { status: next });
+      setMsg(`${user.username}: conta ${userStatusLabel(next).toLowerCase()}.`);
       await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Erro");
     }
   }
 
-  async function onRole(id: string, next: string) {
-    if (!window.confirm(`Alterar role para ${next}?`)) return;
+  async function onRole(user: AdminUserResponse, next: string) {
+    const ok = await askConfirm({
+      title: `Mudar o papel de ${user.username}?`,
+      text: `De ${roleLabel(user.role)} para ${roleLabel(next)}.${next === "admin" ? " Administrador mexe em saldo, contas e mesas." : ""}`,
+      action: "Mudar papel",
+      danger: next === "admin",
+    });
+    if (!ok) return;
+    setError(null);
     setMsg(null);
     try {
-      await patchAdminUser(id, { role: next });
-      setMsg(`Role → ${next}`);
+      await patchAdminUser(user.id, { role: next });
+      setMsg(`${user.username} agora é ${roleLabel(next).toLowerCase()}.`);
       await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Erro");
     }
   }
 
-  async function onAdjust(e: FormEvent<HTMLFormElement>, id: string) {
+  async function onAdjust(e: FormEvent<HTMLFormElement>, user: AdminUserResponse) {
     e.preventDefault();
     const form = e.currentTarget;
     const fd = new FormData(form);
@@ -145,14 +168,22 @@ export function AdminUsersPage() {
     const wallet = String(fd.get("wallet") || "") as "pm_cash" | "pm_mtt" | "real";
     if (!Number.isFinite(reais) || reais === 0) return;
     if (wallet !== "pm_cash" && wallet !== "pm_mtt" && wallet !== "real") {
-      setError("Escolha a carteira (PM cash, PM torneio ou Real).");
+      setError("Escolha a carteira (Treino · mesas, Treino · torneios ou Jogo Real).");
       return;
     }
-    if (!window.confirm(`Ajustar ${wallet} em ${formatAmountForMode(Math.round(reais * 100), wallet)}?`)) return;
+    const cents = Math.round(reais * 100);
+    const ok = await askConfirm({
+      title: `${cents > 0 ? "Colocar" : "Tirar"} ${formatAmountForMode(Math.abs(cents), wallet)}?`,
+      text: `Conta: ${user.username}. Carteira: ${WALLET_NAME[wallet]}. Motivo: ${reason}.`,
+      action: cents > 0 ? "Colocar saldo" : "Tirar saldo",
+      danger: cents < 0,
+    });
+    if (!ok) return;
+    setError(null);
     setMsg(null);
     try {
-      const res = await adjustUserBalance(id, Math.round(reais * 100), reason, wallet);
-      setMsg(`Novo saldo (${res.wallet}): ${formatAmountForMode(res.balance, res.wallet)}`);
+      const res = await adjustUserBalance(user.id, cents, reason, wallet);
+      setMsg(`${user.username}: ${WALLET_NAME[wallet]} agora tem ${formatAmountForMode(res.balance, res.wallet)}.`);
       form.reset();
       await load();
     } catch (err) {
@@ -160,13 +191,19 @@ export function AdminUsersPage() {
     }
   }
 
-  async function onAgentStatus(id: string, next: "inactive" | "active" | "suspended") {
-    if (!window.confirm(`Alterar Agente ZT para ${next}?`)) return;
+  async function onAgentStatus(user: AdminUserResponse, next: "inactive" | "active" | "suspended") {
+    const ok = await askConfirm({
+      title: `Mudar o Agente ZT de ${user.username}?`,
+      text: `De «${agentStatusLabel(user.agent_status)}» para «${agentStatusLabel(next)}».`,
+      action: "Mudar",
+      danger: next === "suspended",
+    });
+    if (!ok) return;
     setError(null);
     setMsg(null);
     try {
-      await configureAgent(id, { status: next });
-      setMsg(`Agente ZT → ${next}`);
+      await configureAgent(user.id, { status: next });
+      setMsg(`${user.username}: ${agentStatusLabel(next).toLowerCase()}.`);
       await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Erro ao alterar agente");
@@ -181,7 +218,7 @@ export function AdminUsersPage() {
     const amount = parseAgentAmount(fd.get("agent_target"), mode);
     if ((mode !== "play" && mode !== "real") || !/^\d{4}-\d{2}$/.test(month)) return;
     if (amount === null || amount < 0) {
-      setError("Informe pontos inteiros no Play ou reais com até duas casas decimais.");
+      setError("Informe pontos inteiros no Treino ou reais com até duas casas decimais.");
       return;
     }
     setError(null);
@@ -192,7 +229,7 @@ export function AdminUsersPage() {
         money_mode: mode,
         target_ngr_cents: amount,
       });
-      setMsg(`Meta ${mode} atualizada.`);
+      setMsg(`Meta do ${mode === "real" ? "Jogo Real" : "Treino"} atualizada.`);
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erro ao definir meta");
@@ -217,7 +254,7 @@ export function AdminUsersPage() {
     const note = String(fd.get("adjustment_note") || "");
     if ((mode !== "play" && mode !== "real") || !/^\d{4}-\d{2}$/.test(month)) return;
     if (amount === null || amount <= 0 || !note.trim()) {
-      setError("Informe uma dedução positiva e seu motivo: pontos inteiros no Play ou reais com até duas casas decimais.");
+      setError("Informe uma dedução positiva e seu motivo: pontos inteiros no Treino ou reais com até duas casas decimais.");
       return;
     }
     setError(null);
@@ -233,7 +270,7 @@ export function AdminUsersPage() {
         note,
       };
       if (payload.amount_cents <= 0 || !Number.isSafeInteger(payload.amount_cents)) {
-        throw new Error("Informe um valor válido: pontos inteiros no Play ou reais com até duas casas decimais.");
+        throw new Error("Informe um valor válido: pontos inteiros no Treino ou reais com até duas casas decimais.");
       }
       const storageKey = `zt-agent-adjustment-${id}`;
       const fingerprint = JSON.stringify(payload);
@@ -304,12 +341,12 @@ export function AdminUsersPage() {
       {closing && (
         <section className="zt-panel space-y-3 p-4" aria-label="Conferência do fechamento">
           <h2 className="font-semibold text-gold-bright">
-            Conferência · {users.find((u) => u.id === closing.id)?.username ?? closing.id} · {closing.month} · {closing.mode === "play" ? "Play Money" : "Jogo Real"}
+            Conferência · {users.find((u) => u.id === closing.id)?.username ?? closing.id} · {closing.month} · {closing.mode === "play" ? "Treino grátis" : "Jogo Real"}
           </h2>
           <div className="grid gap-3 text-sm sm:grid-cols-4">
             <p>Receita: <strong>{agentAmount(closing.summary.gross_revenue_cents, closing.mode)}</strong></p>
             <p>Deduções: <strong>{agentAmount(closing.summary.deductions_cents, closing.mode)}</strong></p>
-            <p>NGR: <strong>{agentAmount(closing.summary.ngr_cents, closing.mode)}</strong></p>
+            <p>Receita líquida (NGR): <strong>{agentAmount(closing.summary.ngr_cents, closing.mode)}</strong></p>
             <p>Comissão ({closing.summary.commission_percent}%): <strong>{agentAmount(closing.summary.projected_commission_cents, closing.mode)}</strong></p>
           </div>
           <p className="text-xs text-felt-300">Meta: {agentAmount(closing.summary.target_ngr_cents, closing.mode)}. Fechamento a partir do dia 25 do mês seguinte, em ordem cronológica.</p>
@@ -330,13 +367,13 @@ export function AdminUsersPage() {
           </div>
         </section>
       )}
-      {backfill && (
+      {backfill && backfill.unlinked_accounts > 0 && (
         <div className="zt-panel p-4 text-sm">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="font-semibold text-gold-bright">Backfill da rede</p>
+              <p className="font-semibold text-gold-bright">Contas antigas sem patrocinador</p>
               <p className="mt-1 text-xs text-felt-300">
-                Raiz: {backfill.root_username} · contas sem patrocinador: {backfill.unlinked_accounts}
+                {backfill.unlinked_accounts} conta(s) podem entrar na rede de {backfill.root_username}.
               </p>
               {backfill.root_has_sponsor && (
                 <p className="mt-1 text-xs text-red-200">
@@ -346,7 +383,7 @@ export function AdminUsersPage() {
             </div>
             <button
               type="button"
-              className="zt-btn-primary py-1.5! text-xs!"
+              className="zt-btn-primary"
               disabled={
                 backfillBusy || backfill.unlinked_accounts === 0 || backfill.root_has_sponsor
               }
@@ -357,162 +394,243 @@ export function AdminUsersPage() {
           </div>
         </div>
       )}
-      <div className="zt-lobby-toolbar">
-        <input
-          className="zt-input max-w-xs"
-          placeholder="Buscar user/email"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-        />
-        <select className="zt-input w-44" value={status} onChange={(e) => setStatus(e.target.value)}>
-          <option value="">Todos status</option>
-          <option value="active">active</option>
-          <option value="suspended">suspended</option>
-          <option value="banned">banned</option>
-          <option value="pending_email_verification">pending_email_verification</option>
-        </select>
-        <button type="button" className="zt-btn-secondary py-1! text-xs!" onClick={() => void load()}>
-          Filtrar ({total})
-        </button>
-      </div>
-      {error && <p className="text-sm text-red-200">{error}</p>}
-      {msg && <p className="text-sm text-emerald-200">{msg}</p>}
-      <div className="zt-table-wrap zt-panel overflow-hidden">
-        <table className="zt-lobby-table">
-          <thead>
-            <tr>
-              <th>User</th>
-              <th>Role</th>
-              <th>Status</th>
-              <th>Saldo</th>
-              <th>E-mail</th>
-              <th>Agente ZT</th>
-              <th>Ações</th>
-            </tr>
-          </thead>
-          <tbody>
-            {users.map((u) => (
-              <tr key={u.id} className="cursor-default! align-top">
-                <td>
-                  <div className="font-semibold text-cream">{u.username}</div>
-                  <div className="text-[12px] text-felt-400">{u.email}</div>
-                </td>
-                <td>
-                  <select
-                    className="zt-input py-1! text-xs"
-                    value={u.role}
-                    onChange={(e) => void onRole(u.id, e.target.value)}
-                  >
-                    <option value="player">player</option>
-                    <option value="moderator">moderator</option>
-                    <option value="admin">admin</option>
-                  </select>
-                </td>
-                <td className="text-xs">
-                  <div className="font-mono text-cream">{u.status}</div>
-                  <div className="mt-1 flex flex-wrap gap-1">
-                    <button type="button" className="zt-btn-secondary px-2! py-0.5! text-[12px]!" onClick={() => void onStatus(u.id, "active")}>
-                      active
-                    </button>
-                    <button type="button" className="zt-btn-secondary px-2! py-0.5! text-[12px]!" onClick={() => void onStatus(u.id, "suspended")}>
-                      suspend
-                    </button>
-                    <button type="button" className="zt-btn-danger px-2! py-0.5! text-[12px]!" onClick={() => void onStatus(u.id, "banned")}>
-                      ban
-                    </button>
-                  </div>
-                </td>
-                <td className="font-mono text-gold-soft">{formatTableAmount(u.balance)}</td>
-                <td className="text-xs text-felt-300">{u.email_verified ? "ok" : "não"}</td>
-                <td className="min-w-[20rem] text-xs">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <select
-                      className="zt-input w-28! py-1! text-xs"
-                      value={u.agent_status}
-                      onChange={(e) => void onAgentStatus(
-                        u.id,
-                        e.target.value as "inactive" | "active" | "suspended",
-                      )}
-                    >
-                      <option value="inactive">inactive</option>
-                      <option value="active">active</option>
-                      <option value="suspended">suspended</option>
-                    </select>
-                    <span className="text-felt-300">
-                      Meta atual · Play: {agentAmount(u.agent_play_target_cents, "play")} · Real: {formatBrlFromCents(u.agent_real_target_cents)}
-                    </span>
-                  </div>
-
-                  <form className="mt-2 flex flex-wrap items-end gap-1" onSubmit={(e) => void onAgentTarget(e, u.id)}>
-                    <select name="agent_mode" className="zt-input w-20! py-1! text-xs" defaultValue="play" onChange={(e) => {
-                      const input = e.currentTarget.form?.elements.namedItem("agent_target");
-                      if (input instanceof HTMLInputElement) input.step = e.target.value === "play" ? "1" : "0.01";
-                    }}>
-                      <option value="play">Play</option>
-                      <option value="real">Real</option>
-                    </select>
-                    <input aria-label="Mês da meta" name="agent_month" type="month" className="zt-input w-32! py-1! text-xs" defaultValue={monthInput(1)} min={monthInput(1)} required />
-                    <input aria-label="Meta em pontos Play ou reais" name="agent_target" type="number" min="0" step="1" placeholder="Meta" className="zt-input w-24! py-1! text-xs" required />
-                    <button type="submit" className="zt-btn-secondary px-2! py-1! text-[12px]!">Definir meta</button>
-                  </form>
-                  <p className="mt-1 text-felt-400">Valores: pontos inteiros no Play; reais no Jogo Real. Metas somente para meses futuros.</p>
-
-                  <details className="mt-2 rounded-sm border border-felt-800 p-2">
-                    <summary className="cursor-pointer text-gold-soft">Conciliação e fechamento</summary>
-                    <form className="mt-2 flex flex-wrap items-end gap-1" onSubmit={(e) => void onAgentAdjustment(e, u.id)}>
-                      <select name="adjustment_mode" className="zt-input w-20! py-1! text-xs" defaultValue="play" onChange={(e) => {
-                        const input = e.currentTarget.form?.elements.namedItem("adjustment_amount");
-                        if (input instanceof HTMLInputElement) {
-                          input.step = e.target.value === "play" ? "1" : "0.01";
-                          input.min = e.target.value === "play" ? "1" : "0.01";
-                        }
-                      }}>
-                        <option value="play">Play</option>
-                        <option value="real">Real</option>
-                      </select>
-                      <input name="adjustment_month" type="month" className="zt-input w-32! py-1! text-xs" defaultValue={previousMonthInput()} required />
-                      <select name="adjustment_category" className="zt-input w-28! py-1! text-xs" defaultValue="reward">
-                        <option value="reward">recompensa</option>
-                        <option value="refund">estorno</option>
-                        <option value="chargeback">chargeback</option>
-                        <option value="tax">tributo</option>
-                        <option value="payment_cost">pagamento</option>
-                        <option value="other">outro</option>
-                      </select>
-                      <input name="adjustment_amount" type="number" min="1" step="1" placeholder="Valor" className="zt-input w-20! py-1! text-xs" required />
-                      <input name="adjustment_note" maxLength={240} placeholder="Motivo da dedução" className="zt-input w-36! py-1! text-xs" required />
-                      <button type="submit" disabled={agentBusy} className="zt-btn-secondary px-2! py-1! text-[12px]!">Deduzir</button>
-                    </form>
-                    <form className="mt-2 flex flex-wrap items-end gap-1" onSubmit={(e) => void onAgentClose(e, u.id)}>
-                      <select name="close_mode" className="zt-input w-20! py-1! text-xs" defaultValue="play">
-                        <option value="play">Play</option>
-                        <option value="real">Real</option>
-                      </select>
-                      <input name="close_month" type="month" className="zt-input w-32! py-1! text-xs" defaultValue={previousMonthInput()} required />
-                      <button type="submit" disabled={agentBusy} className="zt-btn-primary px-2! py-1! text-[12px]!">Conferir mês</button>
-                      <span className="text-felt-400">Saldo real: {formatBrlFromCents(u.agent_commission_balance_cents)}</span>
-                    </form>
-                  </details>
-                </td>
-                <td>
-                  <form className="flex flex-wrap items-end gap-1" onSubmit={(e) => void onAdjust(e, u.id)}>
-                    <select name="wallet" className="zt-input w-28! py-1! text-xs" defaultValue="pm_cash" required>
-                      <option value="pm_cash">PM cash</option>
-                      <option value="pm_mtt">PM torneio</option>
-                      <option value="real">Jogo Real</option>
-                    </select>
-                    <input name="reais" type="number" step="0.01" placeholder="± valor" className="zt-input w-20! py-1! text-xs" required />
-                    <input name="reason" placeholder="motivo" className="zt-input w-28! py-1! text-xs" required maxLength={200} />
-                    <button type="submit" className="zt-btn-primary px-2! py-1! text-[12px]!">
-                      Ajustar
-                    </button>
-                  </form>
-                </td>
-              </tr>
+      <div className="flex flex-wrap items-end gap-3">
+        <label className="min-w-[14rem] flex-1 text-sm sm:max-w-xs">
+          Buscar por nome ou e-mail
+          <input className="zt-input mt-1" type="search" value={q} onChange={(e) => setQ(e.target.value)} />
+        </label>
+        <label className="text-sm">
+          Situação
+          <select className="zt-input mt-1" value={status} onChange={(e) => setStatus(e.target.value)}>
+            <option value="">Todas</option>
+            {["active", "suspended", "banned", "pending_email_verification"].map((s) => (
+              <option key={s} value={s}>
+                {userStatusLabel(s)}
+              </option>
             ))}
-          </tbody>
-        </table>
+          </select>
+        </label>
+        <label className="flex min-h-[44px] items-center gap-2 text-sm">
+          <input type="checkbox" checked={showBots} onChange={(e) => setShowBots(e.target.checked)} />
+          Mostrar bots da casa
+        </label>
       </div>
+      {error && <Notice tone="error">{error}</Notice>}
+      {msg && <Notice tone="ok">{msg}</Notice>}
+      <p className="text-sm text-felt-300">
+        {visible.length} {visible.length === 1 ? "conta" : "contas"} na lista
+        {users.length > visible.length ? `, ${users.length - visible.length} de bot escondidas` : ""}
+        {total > users.length ? `. Só as ${users.length} primeiras de ${total}: use a busca para achar as outras` : ""}.
+      </p>
+      <ul className="space-y-2">
+        {visible.map((u) => {
+          const open = openId === u.id;
+          return (
+            <li key={u.id} className="zt-panel p-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="font-semibold text-cream">{u.username}</p>
+                  <p className="break-all text-[13px] text-felt-300">{u.email}</p>
+                  <p className="mt-1 flex flex-wrap gap-1">
+                    <span className={u.status === "active" ? "zt-chip" : "zt-chip zt-chip-accent"}>{userStatusLabel(u.status)}</span>
+                    {u.role !== "player" && <span className="zt-chip">{roleLabel(u.role)}</span>}
+                    {u.agent_status !== "inactive" && <span className="zt-chip">{agentStatusLabel(u.agent_status)}</span>}
+                    {!u.email_verified && <span className="zt-chip">E-mail não confirmado</span>}
+                  </p>
+                </div>
+                <div className="flex items-center gap-4">
+                  <span className="text-right text-[13px] text-felt-300">
+                    Treino, mesas
+                    <strong className="block text-base text-gold-soft">{formatTableAmount(u.balance)}</strong>
+                  </span>
+                  <button
+                    type="button"
+                    className="zt-btn-secondary"
+                    aria-expanded={open}
+                    aria-label={open ? `Fechar ${u.username}` : `Gerenciar ${u.username}`}
+                    onClick={() => setOpenId(open ? null : u.id)}
+                  >
+                    {open ? "Fechar" : "Gerenciar"}
+                  </button>
+                </div>
+              </div>
+
+              {open && (
+                <div className="mt-4 grid gap-5 border-t border-felt-700 pt-4 lg:grid-cols-2">
+                  <section className="space-y-3">
+                    <h3 className="font-semibold text-gold-bright">Acesso</h3>
+                    <div className="flex flex-wrap gap-2">
+                      {u.status !== "active" && (
+                        <button type="button" className="zt-btn-primary" onClick={() => void onStatus(u, "active")}>
+                          Ativar conta
+                        </button>
+                      )}
+                      {u.status !== "suspended" && (
+                        <button type="button" className="zt-btn-secondary" onClick={() => void onStatus(u, "suspended")}>
+                          Suspender
+                        </button>
+                      )}
+                      {u.status !== "banned" && (
+                        <button type="button" className="zt-btn-danger" onClick={() => void onStatus(u, "banned")}>
+                          Banir
+                        </button>
+                      )}
+                    </div>
+                    <label className="block max-w-xs text-sm">
+                      Papel
+                      <select className="zt-input mt-1" value={u.role} onChange={(e) => void onRole(u, e.target.value)}>
+                        {["player", "moderator", "admin"].map((role) => (
+                          <option key={role} value={role}>
+                            {roleLabel(role)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </section>
+
+                  <section className="space-y-3">
+                    <h3 className="font-semibold text-gold-bright">Ajustar saldo</h3>
+                    <form className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => void onAdjust(e, u)}>
+                      <label className="text-sm">
+                        Carteira
+                        <select name="wallet" className="zt-input mt-1" defaultValue="pm_cash" required>
+                          <option value="pm_cash">Treino · mesas</option>
+                          <option value="pm_mtt">Treino · torneios</option>
+                          <option value="real">Jogo Real</option>
+                        </select>
+                      </label>
+                      <label className="text-sm">
+                        Valor (use − para tirar)
+                        <input name="reais" type="number" step="0.01" className="zt-input mt-1" required />
+                      </label>
+                      <label className="text-sm sm:col-span-2">
+                        Motivo
+                        <input name="reason" className="zt-input mt-1" required maxLength={200} />
+                      </label>
+                      <button type="submit" className="zt-btn-primary justify-self-start">
+                        Ajustar saldo
+                      </button>
+                    </form>
+                  </section>
+
+                  <section className="space-y-3 lg:col-span-2">
+                    <h3 className="font-semibold text-gold-bright">Agente ZT</h3>
+                    <div className="flex flex-wrap items-end gap-4">
+                      <label className="text-sm">
+                        Situação
+                        <select
+                          className="zt-input mt-1"
+                          value={u.agent_status}
+                          onChange={(e) => void onAgentStatus(u, e.target.value as "inactive" | "active" | "suspended")}
+                        >
+                          {["inactive", "active", "suspended"].map((s) => (
+                            <option key={s} value={s}>
+                              {agentStatusLabel(s)}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <p className="text-sm text-felt-300">
+                        Meta atual: {agentAmount(u.agent_play_target_cents, "play")} no Treino e{" "}
+                        {formatBrlFromCents(u.agent_real_target_cents)} no Jogo Real. Comissão a receber:{" "}
+                        {formatBrlFromCents(u.agent_commission_balance_cents)}.
+                      </p>
+                    </div>
+                    {u.agent_status !== "inactive" && (
+                      <div className="grid gap-5 lg:grid-cols-3">
+                        <form className="space-y-3" onSubmit={(e) => void onAgentTarget(e, u.id)}>
+                          <h4 className="text-sm font-semibold text-cream">Definir meta de um mês futuro</h4>
+                          <label className="block text-sm">
+                            Modo
+                            <select name="agent_mode" className="zt-input mt-1" defaultValue="play" onChange={(e) => {
+                              const input = e.currentTarget.form?.elements.namedItem("agent_target");
+                              if (input instanceof HTMLInputElement) input.step = e.target.value === "play" ? "1" : "0.01";
+                            }}>
+                              <option value="play">Treino (pontos inteiros)</option>
+                              <option value="real">Jogo Real (reais)</option>
+                            </select>
+                          </label>
+                          <label className="block text-sm">
+                            Mês
+                            <input name="agent_month" type="month" className="zt-input mt-1" defaultValue={monthInput(1)} min={monthInput(1)} required />
+                          </label>
+                          <label className="block text-sm">
+                            Meta
+                            <input name="agent_target" type="number" min="0" step="1" className="zt-input mt-1" required />
+                          </label>
+                          <button type="submit" className="zt-btn-secondary">
+                            Definir meta
+                          </button>
+                        </form>
+                        <form className="space-y-3" onSubmit={(e) => void onAgentAdjustment(e, u.id)}>
+                          <h4 className="text-sm font-semibold text-cream">Lançar dedução do mês</h4>
+                          <label className="block text-sm">
+                            Modo
+                            <select name="adjustment_mode" className="zt-input mt-1" defaultValue="play" onChange={(e) => {
+                              const input = e.currentTarget.form?.elements.namedItem("adjustment_amount");
+                              if (input instanceof HTMLInputElement) {
+                                input.step = e.target.value === "play" ? "1" : "0.01";
+                                input.min = e.target.value === "play" ? "1" : "0.01";
+                              }
+                            }}>
+                              <option value="play">Treino (pontos inteiros)</option>
+                              <option value="real">Jogo Real (reais)</option>
+                            </select>
+                          </label>
+                          <label className="block text-sm">
+                            Mês
+                            <input name="adjustment_month" type="month" className="zt-input mt-1" defaultValue={previousMonthInput()} required />
+                          </label>
+                          <label className="block text-sm">
+                            Tipo
+                            <select name="adjustment_category" className="zt-input mt-1" defaultValue="reward">
+                              <option value="reward">Recompensa</option>
+                              <option value="refund">Estorno</option>
+                              <option value="chargeback">Contestação de pagamento</option>
+                              <option value="tax">Tributo</option>
+                              <option value="payment_cost">Custo de pagamento</option>
+                              <option value="other">Outro</option>
+                            </select>
+                          </label>
+                          <label className="block text-sm">
+                            Valor
+                            <input name="adjustment_amount" type="number" min="1" step="1" className="zt-input mt-1" required />
+                          </label>
+                          <label className="block text-sm">
+                            Motivo
+                            <input name="adjustment_note" maxLength={240} className="zt-input mt-1" required />
+                          </label>
+                          <button type="submit" disabled={agentBusy} className="zt-btn-secondary">
+                            Lançar dedução
+                          </button>
+                        </form>
+                        <form className="space-y-3" onSubmit={(e) => void onAgentClose(e, u.id)}>
+                          <h4 className="text-sm font-semibold text-cream">Fechar um mês</h4>
+                          <label className="block text-sm">
+                            Modo
+                            <select name="close_mode" className="zt-input mt-1" defaultValue="play">
+                              <option value="play">Treino</option>
+                              <option value="real">Jogo Real</option>
+                            </select>
+                          </label>
+                          <label className="block text-sm">
+                            Mês
+                            <input name="close_month" type="month" className="zt-input mt-1" defaultValue={previousMonthInput()} required />
+                          </label>
+                          <button type="submit" disabled={agentBusy} className="zt-btn-primary">
+                            Conferir mês
+                          </button>
+                        </form>
+                      </div>
+                    )}
+                  </section>
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {visible.length === 0 && !error && <p className="text-sm text-felt-300">Nenhuma conta com essa busca.</p>}
     </div>
   );
 }

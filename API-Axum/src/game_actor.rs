@@ -4,7 +4,7 @@
 // e a transmissão das cartas e apostas via WebSockets.
 
 use tokio::sync::{broadcast, mpsc, oneshot};
-use tracing::{error, info};
+use tracing::{error, info, warn};
 
 use hmac::{Hmac, Mac};
 use sha2::Sha256;
@@ -640,6 +640,26 @@ impl TableActor {
         self.cash_out_expired_disconnects().await;
     }
 
+    /// O lugar pedido, se nenhum outro jogador está nele; senão, o primeiro
+    /// livre. Duas pessoas nunca dividem a mesma cadeira (31/12/2026).
+    fn free_seat(&self, player_id: &str, wanted: Option<usize>) -> usize {
+        let taken = |seat: usize| {
+            self.players
+                .iter()
+                .any(|player| player.seat == seat && player.id != player_id)
+        };
+        if let Some(wanted) = wanted {
+            if !taken(wanted) {
+                return wanted;
+            }
+            warn!(
+                "Seat {} at table {} is already taken; moving player {}",
+                wanted, self.table_id, player_id
+            );
+        }
+        (0..9).find(|seat| !taken(*seat)).unwrap_or(0)
+    }
+
     fn handle_sit(
         &mut self,
         player_id: String,
@@ -647,6 +667,7 @@ impl TableActor {
         seat: Option<usize>,
         chips: u64,
     ) -> usize {
+        let assigned_seat = self.free_seat(&player_id, seat);
         if let Some(existing) = self
             .players
             .iter_mut()
@@ -654,8 +675,8 @@ impl TableActor {
         {
             existing.name = username;
             existing.chips = chips;
-            if let Some(seat) = seat {
-                existing.seat = seat;
+            if seat.is_some() {
+                existing.seat = assigned_seat;
             }
             existing.is_sitting = true;
             existing.disconnected_since = None;
@@ -668,20 +689,6 @@ impl TableActor {
             self.broadcast_state();
             return assigned_seat;
         }
-
-        let assigned_seat = match seat {
-            Some(s) => s,
-            None => {
-                let mut found_seat = 0;
-                for s in 0..9 {
-                    if !self.players.iter().any(|p| p.seat == s) {
-                        found_seat = s;
-                        break;
-                    }
-                }
-                found_seat
-            }
-        };
 
         self.players.push(TablePlayer {
             id: player_id,
@@ -2247,6 +2254,27 @@ mod tests {
         assert!(again.disconnected_since.is_none());
         actor.tick().await;
         assert_eq!(actor.players.iter().filter(|p| p.id == "a").count(), 1);
+    }
+
+    /// Dois jogadores nunca ficam na mesma cadeira; quem volta mantém a sua.
+    #[tokio::test]
+    async fn two_players_never_share_a_seat() {
+        let (_tx_cmd, rx_cmd) = mpsc::channel(1);
+        let (tx_broadcast, _) = broadcast::channel(16);
+        let mut actor = TableActor::new(
+            "table".to_string(),
+            "Test".to_string(),
+            rx_cmd,
+            tx_broadcast,
+        );
+        let mut sit =
+            |id: &str, seat| actor.handle_sit(id.to_string(), id.to_string(), seat, 10_000);
+        assert_eq!(sit("a", Some(0)), 0);
+        assert_eq!(sit("b", Some(0)), 1);
+        assert_eq!(sit("c", Some(4)), 4);
+        assert_eq!(sit("d", None), 2);
+        assert_eq!(sit("c", Some(4)), 4);
+        assert_eq!(sit("c", Some(0)), 3);
     }
 
     /// Mesa aberta em 2 abas: fechar uma não tira o assento; fechar a última, sim.

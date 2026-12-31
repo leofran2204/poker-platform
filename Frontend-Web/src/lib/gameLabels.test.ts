@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { gameNameLabel, handNamePt, houseBotNotice, tournamentStatusLabel } from "./gameLabels";
+import { gameNameLabel, handNamePt, houseBotNotice, tableNameLabel, tournamentStatusLabel } from "./gameLabels";
 import { isAdminRole } from "./me";
 
 describe("gameNameLabel", () => {
@@ -51,6 +51,12 @@ describe("houseBotNotice", () => {
   it("fala de 1 bot no singular", () => {
     expect(houseBotNotice(1).title).toBe("🤖 Esta mesa tem 1 bot da casa.");
     expect(houseBotNotice(1).body).toMatch(/^Ele vê/);
+  });
+
+  it("troca a sigla do cadastro pelo nome do modo", () => {
+    expect(tableNameLabel("PM · NL 0,25")).toBe("Treino · NL 0,25");
+    expect(tableNameLabel("Real · SD 1/2")).toBe("Jogo Real · SD 1/2");
+    expect(tableNameLabel("Mesa dos amigos")).toBe("Mesa dos amigos");
   });
 
   it("conta os bots no plural (mesa de Play Money com 8 bots)", () => {

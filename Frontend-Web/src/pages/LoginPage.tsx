@@ -5,6 +5,7 @@ import { BrandMark } from "@/components/BrandMark";
 import { LiveHandShowcase } from "@/components/home/LiveHandShowcase";
 import { saveUsername } from "@/lib/auth";
 import { safeInternalPath } from "@/lib/safeUrl";
+import { Notice } from "@/components/Notice";
 
 export function LoginPage() {
   const navigate = useNavigate();
@@ -66,23 +67,20 @@ export function LoginPage() {
   return (
     <div className="zt-auth-split">
       <div className="zt-panel">
-        <div className="zt-panel-title flex items-center gap-2">
+        <h1 className="zt-panel-title flex items-center gap-2">
           <BrandMark size={28} className="h-7 w-7 shrink-0 object-contain" />
           Entrar
-        </div>
+        </h1>
         <form className="space-y-4 p-5" onSubmit={onSubmit}>
           {sessionExpired && (
-            <p
-              className="rounded-sm border border-amber-600 bg-amber-950/60 px-3 py-2 text-sm text-amber-100"
-              role="alert"
-            >
+            <Notice tone="warn">
               Sua sessão expirou ou foi encerrada. Entre novamente para continuar com segurança.
-            </p>
+            </Notice>
           )}
           {passwordReset && (
-            <p className="rounded-sm border border-emerald-700 bg-emerald-950/40 px-3 py-2 text-sm text-emerald-100" role="status">
+            <Notice tone="ok">
               Senha redefinida. Entre com a nova senha.
-            </p>
+            </Notice>
           )}
           {mfaChallenge ? (
             <div>
@@ -146,9 +144,9 @@ export function LoginPage() {
             </>
           )}
           {error && (
-            <p className="rounded-sm border border-red-800 bg-red-950/50 px-3 py-2 text-sm text-red-200">
+            <Notice tone="error">
               {error}
-            </p>
+            </Notice>
           )}
           <button type="submit" className="zt-btn-primary w-full" disabled={loading}>
             {loading

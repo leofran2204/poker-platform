@@ -183,7 +183,7 @@ body:has(.zt-shell--light) {
    Entram as caixas com classe própria e todo elemento com fundo bg-felt-800 a 950
    (o espaço antes do nome deixa de fora hover:bg-felt-800 e afins).
    Caixa nova com fundo var(--lt-surface)? Inclua a classe nas três listas desta etapa. */
-.zt-shell--light :is(.zt-panel, .zt-card, .zt-lesson-card, .zt-academy-head, .zt-lobby-head, .zt-balance-card, .zt-dark-island, .hp-lesson, .hp-variant, .hp-disclosure, .hp-challenge, .hp-agent-numbers > div, .hp-live, [class^="bg-felt-950"], [class*=" bg-felt-950"], [class^="bg-felt-900"], [class*=" bg-felt-900"], [class^="bg-felt-850"], [class*=" bg-felt-850"], [class^="bg-felt-800"], [class*=" bg-felt-800"]) {
+.zt-shell--light :is(.zt-panel, .zt-card, .zt-gate, .zt-lesson-card, .zt-academy-head, .zt-lobby-head, .zt-balance-card, .zt-dark-island, .hp-lesson, .hp-variant, .hp-disclosure, .hp-challenge, .hp-agent-numbers > div, .hp-live, [class^="bg-felt-950"], [class*=" bg-felt-950"], [class^="bg-felt-900"], [class*=" bg-felt-900"], [class^="bg-felt-850"], [class*=" bg-felt-850"], [class^="bg-felt-800"], [class*=" bg-felt-800"]) {
   --lt-surface: var(--zt-box);
   --lt-subtle: var(--zt-box-sub);
   --lt-ink: #f5efe2;
@@ -218,14 +218,14 @@ body:has(.zt-shell--light) {
 }
 /* Texto claro herdado. Na camada components para que text-* do Tailwind no mesmo elemento vença. */
 @layer components {
-  .zt-shell--light :is(.zt-panel, .zt-card, .zt-lesson-card, .zt-academy-head, .zt-lobby-head, .zt-balance-card, .zt-dark-island, .hp-lesson, .hp-variant, .hp-disclosure, .hp-challenge, .hp-agent-numbers > div, .hp-live, [class^="bg-felt-950"], [class*=" bg-felt-950"], [class^="bg-felt-900"], [class*=" bg-felt-900"], [class^="bg-felt-850"], [class*=" bg-felt-850"], [class^="bg-felt-800"], [class*=" bg-felt-800"]) {
+  .zt-shell--light :is(.zt-panel, .zt-card, .zt-gate, .zt-lesson-card, .zt-academy-head, .zt-lobby-head, .zt-balance-card, .zt-dark-island, .hp-lesson, .hp-variant, .hp-disclosure, .hp-challenge, .hp-agent-numbers > div, .hp-live, [class^="bg-felt-950"], [class*=" bg-felt-950"], [class^="bg-felt-900"], [class*=" bg-felt-900"], [class^="bg-felt-850"], [class*=" bg-felt-850"], [class^="bg-felt-800"], [class*=" bg-felt-800"]) {
     color: var(--lt-text);
   }
 }
 /* Caixa de classe Tailwind solta na página: fundo verde inteiro. Com transparência (/60, /80)
    o verde misturado ao fundo clarinho deixaria o texto claro ilegível. O <body> tem bg-felt-900:
    por isso o teste de caixa-mãe fica restrito ao shell. */
-.zt-shell--light :is([class^="bg-felt-950"], [class*=" bg-felt-950"], [class^="bg-felt-900"], [class*=" bg-felt-900"], [class^="bg-felt-850"], [class*=" bg-felt-850"], [class^="bg-felt-800"], [class*=" bg-felt-800"]):not(.zt-shell--light :is(.zt-panel, .zt-card, .zt-lesson-card, .zt-academy-head, .zt-lobby-head, .zt-balance-card, .zt-dark-island, .hp-lesson, .hp-variant, .hp-disclosure, .hp-challenge, .hp-agent-numbers > div, .hp-live, [class^="bg-felt-950"], [class*=" bg-felt-950"], [class^="bg-felt-900"], [class*=" bg-felt-900"], [class^="bg-felt-850"], [class*=" bg-felt-850"], [class^="bg-felt-800"], [class*=" bg-felt-800"]) *) {
+.zt-shell--light :is([class^="bg-felt-950"], [class*=" bg-felt-950"], [class^="bg-felt-900"], [class*=" bg-felt-900"], [class^="bg-felt-850"], [class*=" bg-felt-850"], [class^="bg-felt-800"], [class*=" bg-felt-800"]):not(.zt-shell--light :is(.zt-panel, .zt-card, .zt-gate, .zt-lesson-card, .zt-academy-head, .zt-lobby-head, .zt-balance-card, .zt-dark-island, .hp-lesson, .hp-variant, .hp-disclosure, .hp-challenge, .hp-agent-numbers > div, .hp-live, [class^="bg-felt-950"], [class*=" bg-felt-950"], [class^="bg-felt-900"], [class*=" bg-felt-900"], [class^="bg-felt-850"], [class*=" bg-felt-850"], [class^="bg-felt-800"], [class*=" bg-felt-800"]) *) {
   background-color: var(--zt-box);
 }
 .zt-shell--light .hp-live {
@@ -233,10 +233,10 @@ body:has(.zt-shell--light) {
   background: var(--zt-box);
 }
 /* Dentro da caixa: campos um tom abaixo; botão cheio com texto escuro sobre o verde-menta. */
-.zt-shell--light :is(.zt-panel, .zt-card, .hp-challenge) :is(.zt-input, select, textarea):not(.zt-dark-island *) {
+.zt-shell--light :is(.zt-panel, .zt-card, .zt-gate, .hp-challenge) :is(.zt-input, select, textarea):not(.zt-dark-island *) {
   background: var(--zt-box-sub);
 }
-.zt-shell--light :is(.zt-panel, .zt-card, .zt-lesson-card, .zt-academy-head, .zt-lobby-head, .zt-balance-card, .zt-dark-island, .hp-lesson, .hp-variant, .hp-challenge, [class*=" bg-felt-950"], [class^="bg-felt-950"]) :is(.zt-btn-primary, .zt-tab-active, .hp-button, .hp-answers button[aria-pressed=true]) {
+.zt-shell--light :is(.zt-panel, .zt-card, .zt-gate, .zt-lesson-card, .zt-academy-head, .zt-lobby-head, .zt-balance-card, .zt-dark-island, .hp-lesson, .hp-variant, .hp-challenge, [class*=" bg-felt-950"], [class^="bg-felt-950"]) :is(.zt-btn-primary, .zt-tab-active, .hp-button, .hp-answers button[aria-pressed=true]) {
   color: #0f2a20;
 }
 .zt-shell--light .hp-variant.pineapple { --tone: #b9f0dc; }
@@ -435,7 +435,7 @@ body:has(.zt-shell--light) {
   --color-sky-950: #dcebf8;
 }
 /* Avisos dentro das caixas verdes: o par original do fundo escuro. */
-.zt-shell--light :is(.zt-panel, .zt-card, .zt-lesson-card, .zt-academy-head, .zt-lobby-head, .zt-balance-card, .zt-dark-island, .hp-lesson, .hp-variant, .hp-disclosure, .hp-challenge, .hp-agent-numbers > div, .hp-live, [class^="bg-felt-950"], [class*=" bg-felt-950"], [class^="bg-felt-900"], [class*=" bg-felt-900"], [class^="bg-felt-850"], [class*=" bg-felt-850"], [class^="bg-felt-800"], [class*=" bg-felt-800"]) {
+.zt-shell--light :is(.zt-panel, .zt-card, .zt-gate, .zt-lesson-card, .zt-academy-head, .zt-lobby-head, .zt-balance-card, .zt-dark-island, .hp-lesson, .hp-variant, .hp-disclosure, .hp-challenge, .hp-agent-numbers > div, .hp-live, [class^="bg-felt-950"], [class*=" bg-felt-950"], [class^="bg-felt-900"], [class*=" bg-felt-900"], [class^="bg-felt-850"], [class*=" bg-felt-850"], [class^="bg-felt-800"], [class*=" bg-felt-800"]) {
   --color-red-50: oklch(97.1% 0.013 17.38);
   --color-red-100: oklch(93.6% 0.032 17.717);
   --color-red-300: oklch(80.8% 0.114 19.571);
@@ -507,18 +507,20 @@ body:has(.zt-shell--light) {
   font-size: 13px;
   color: var(--lt-muted);
 }
-.zt-shell--light .zt-wallet-step {
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--lt-accent-hover);
-}
 .zt-shell--light .zt-wallet-title {
   font-family: var(--font-ui);
   font-weight: 800;
   letter-spacing: 0;
   color: var(--lt-ink);
+}
+
+/* Janela de confirmação nas páginas claras: caixa verde, como as outras. */
+.zt-shell--light .zt-gate {
+  --dk-surface: var(--zt-box);
+  --dk-ink: #f5efe2;
+  --dk-text: #e6eee8;
+  --dk-muted: #dbe5de;
+  --dk-line-strong: rgba(255, 255, 255, 0.3);
 }
 
 /* Capas escuras das notícias e dicas: rótulo dourado original. */

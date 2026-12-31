@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router";
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router";
 import { getTable, getTableProfiles, leaveTable, sendPlayHeartbeat } from "@/api/client";
 import type {
   PlayerWsData,
@@ -10,7 +10,8 @@ import type {
   TableResponse,
 } from "@/api/types";
 import { ACTION_NOT_SENT, TableSocket, type WsStatus } from "@/api/ws";
-import { PokerTable, handNamePt } from "@/components/PokerTable";
+import { PokerTable, handNamePt, pineappleRuleNote } from "@/components/PokerTable";
+import { BrandMark } from "@/components/BrandMark";
 import { PlayingCard } from "@/components/PlayingCard";
 import { HandJournal } from "@/components/HandJournal";
 import { FairCheckList, fairStatusLabel } from "@/components/FairCheckList";
@@ -24,11 +25,13 @@ import {
 } from "@/lib/handJournal";
 import { FairTracker, type FairResult } from "@/lib/fairDeck";
 import { isAuthenticated } from "@/lib/auth";
-import { houseBotNotice } from "@/lib/gameLabels";
+import { houseBotNotice, tableNameLabel } from "@/lib/gameLabels";
 import { formatTableAmount } from "@/lib/money";
 import { TURN_SECONDS } from "@/lib/turnClock";
 import { INTEGRITY_REPLY_HOURS, integrityReportHref } from "@/lib/integrityReport";
 import { heartbeatSitOutNotice } from "@/lib/playHeartbeat";
+import { Notice } from "@/components/Notice";
+import { askConfirm } from "@/lib/confirm";
 
 function connectionLabel(status: string): string {
   if (status === "connected") return "estável";
@@ -48,6 +51,9 @@ export function TablePage() {
   // Só assistir (`/table/:id?assistir=1`, 15/12/2026): sem lugar, sem ação, cartas fechadas escondidas.
   const [searchParams] = useSearchParams();
   const watching = searchParams.get("assistir") === "1";
+  /** Acabou de sentar e a mão já corria: o servidor só o põe na mesa na próxima (31/12/2026). */
+  const arrival = useLocation();
+  const [joining, setJoining] = useState((arrival.state as { joined?: boolean } | null)?.joined === true);
   /** Quantas pessoas assistem à mesa agora (jogadores também veem). */
   const [spectators, setSpectators] = useState(0);
   const socketRef = useRef<TableSocket | null>(null);
@@ -150,6 +156,19 @@ export function TablePage() {
     result: null,
   });
   const [fairOpen, setFairOpen] = useState(false);
+  /** Celular: menu «Mais», com o que não é preciso ver na hora de decidir (31/12/2026). */
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreButtonRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setMoreOpen(false);
+      moreButtonRef.current?.focus();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [moreOpen]);
   const [turnLeft, setTurnLeft] = useState<number | null>(null);
   /** Tempo extra (5 s por jogada) que corre depois do tempo normal do turno. */
   const [reserveLeft, setReserveLeft] = useState(0);
@@ -204,6 +223,11 @@ export function TablePage() {
               }
             }
             setPlayers(msg.players ?? []);
+            if ((msg.players ?? []).some((p: { id: string }) => p.id === localIdRef.current)) {
+              setJoining(false);
+              // Recarregar a página depois não pode repetir o recado.
+              if (window.history.state?.usr?.joined) window.history.replaceState({ ...window.history.state, usr: null }, "");
+            }
             setTournamentId(msg.tournament_id ?? null);
             {
               const board = msg.community_cards ?? [];
@@ -355,7 +379,7 @@ export function TablePage() {
             setSpectators(msg.count);
             break;
           case "table_info":
-            setTableName(msg.name || id);
+            setTableName(msg.name ? tableNameLabel(msg.name) : id);
             tableNameRef.current = msg.name || id;
             break;
           case "deflator_triggered":
@@ -456,7 +480,16 @@ export function TablePage() {
       return;
     }
     const inHand = stage !== "waiting" && stage !== "finished";
-    if (inHand && !window.confirm("Sair no meio da mão? Você pode ser foldado.")) return;
+    if (inHand) {
+      const ok = await askConfirm({
+        title: "Sair no meio da mão?",
+        text: "Se você ainda estiver na mão, desiste dela agora, e o que já apostou fica no pote.",
+        action: "Sair da mesa",
+        cancel: "Continuar jogando",
+        danger: true,
+      });
+      if (!ok) return;
+    }
     try {
       await leaveTable(id);
     } catch {
@@ -477,130 +510,207 @@ export function TablePage() {
     );
   }
 
+  function toggleSitOut() {
+    setMoreOpen(false);
+    if (sittingOut) {
+      socketRef.current?.sendSitIn();
+      setSittingOut(false);
+    } else {
+      socketRef.current?.sendSitOut();
+      setSittingOut(true);
+    }
+  }
+
+  // As mesmas peças no cabeçalho do computador e no menu «Mais» do celular.
+  const metaChips = (
+    <>
+      {moneyMode === "play" ? (
+        <span className="zt-chip">Treino grátis</span>
+      ) : moneyMode === "real" ? (
+        <span className="zt-chip">Jogo Real</span>
+      ) : null}
+      {tableMeta?.max_players ? (
+        <span className="zt-chip">{tableMeta.max_players}-max</span>
+      ) : null}
+      {spectators > 0 ? (
+        <span className="zt-chip" title="Pessoas vendo a mesa sem jogar. Elas não veem as cartas fechadas.">
+          👁 {spectators} assistindo
+        </span>
+      ) : null}
+      {tableMeta?.small_blind != null && tableMeta?.big_blind != null ? (
+        <span className="zt-chip tabular-nums">
+          {formatTableAmount(tableMeta.small_blind)}/{formatTableAmount(tableMeta.big_blind)}
+        </span>
+      ) : null}
+      {fairView.hash ? (
+        fairView.result ? (
+          <button
+            type="button"
+            className={`zt-chip zt-fair-chip is-${fairView.result.status}`}
+            aria-expanded={fairOpen}
+            onClick={() => setFairOpen((open) => !open)}
+          >
+            {fairStatusLabel(fairView.result.status)}
+          </button>
+        ) : (
+          <span
+            className="zt-chip zt-fair-chip"
+            title={`Lacre desta mão: ${fairView.hash}. A semente abre no fim da mão, e o seu navegador confere.`}
+          >
+            🔒 Lacre {fairView.hash.slice(0, 8)}
+          </span>
+        )
+      ) : null}
+      {/* Denúncia de trapaça (17/12/2026): um chip, e não um quinto botão, para as
+          ferramentas continuarem numa linha no celular. Leva a mesa e o lacre da mão. */}
+      <Link
+        to={integrityReportHref({ tableId: id, tableName, seal: fairView.hash })}
+        className="zt-chip hover:underline"
+        title={`Viu algo errado nesta mesa? Abra uma denúncia. Respondemos em até ${INTEGRITY_REPLY_HOURS} horas.`}
+      >
+        ⚑ Denunciar
+      </Link>
+    </>
+  );
+  const connectionChip = (
+    <span aria-live="polite">
+      {(status === "error" || (wasConnected && status !== "connected")) && (
+        <span className={`zt-chip zt-conn ${status === "error" || status === "disconnected" ? "bad" : "warn"}`}>
+          Conexão: {connectionLabel(status)}
+          {statusDetail ? ` — ${statusDetail}` : ""}
+        </span>
+      )}
+    </span>
+  );
+  const fairPanel = fairOpen && fairView.result ? (
+    <div className="zt-panel mt-2 max-w-md p-3">
+      <FairCheckList result={fairView.result} />
+    </div>
+  ) : null;
+  const playTools = !watching && (
+    <>
+      <button
+        type="button"
+        className="zt-btn-secondary"
+        onClick={() => {
+          setReplayHand(lastJournal);
+          setMoreOpen(false);
+          setJournalOpen(true);
+        }}
+        disabled={!lastJournal}
+        title={lastJournal ? "Rever a última mão" : "Jogue uma mão até o fim"}
+      >
+        ↺ Replay
+      </button>
+      <button
+        type="button"
+        className="zt-btn-secondary"
+        onClick={() => {
+          setReplayHand(null);
+          setMoreOpen(false);
+          setJournalOpen(true);
+        }}
+      >
+        📥 Mãos{journalCount > 0 ? ` (${journalCount})` : ""}
+      </button>
+      <button
+        type="button"
+        className="zt-btn-secondary"
+        onClick={toggleSitOut}
+      >
+        {sittingOut ? "Voltar a jogar" : "Sit-out"}
+      </button>
+    </>
+  );
+  const leaveButton = (
+    <button
+      type="button"
+      className="zt-btn-secondary"
+      aria-label={watching ? "Parar de assistir" : "Sair da mesa"}
+      onClick={() => void handleLeave()}
+    >
+      {/* No celular fica só «Sair», para os quatro botões caberem numa linha. Um span só por
+          fora: o botão é flex, e dois pedaços soltos ganhariam o espaço do gap entre eles. */}
+      <span>
+        Sair<span className="zt-tool-long"> da mesa</span>
+      </span>
+    </button>
+  );
+  const modeLabel = moneyMode === "play" ? "Treino grátis" : moneyMode === "real" ? "Jogo Real" : null;
+  const blindsLabel =
+    tableMeta?.small_blind != null && tableMeta?.big_blind != null
+      ? `${formatTableAmount(tableMeta.small_blind)}/${formatTableAmount(tableMeta.big_blind)}`
+      : null;
+  const ruleNote = pineappleRuleNote(bettingStructure);
+
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="zt-play space-y-4">
+      {/* Computador: cabeçalho completo. */}
+      <div className="flex flex-wrap items-center justify-between gap-3 max-sm:hidden">
         <div>
           <h1 className="text-2xl font-extrabold text-cream">{tableName}</h1>
           {/* Topo enxuto (02/12/2026): sem a linha da modalidade (o jogador escolheu a mesa no
               lobby) e sem «Conexão: estável». A conexão só aparece quando cai, numa etiqueta. */}
           <div className="zt-table-meta mt-1 flex flex-wrap gap-1">
-            {moneyMode === "play" ? (
-              <span className="zt-chip">Treino grátis</span>
-            ) : moneyMode === "real" ? (
-              <span className="zt-chip">Jogo Real</span>
-            ) : null}
-            {tableMeta?.max_players ? (
-              <span className="zt-chip">{tableMeta.max_players}-max</span>
-            ) : null}
-            {spectators > 0 ? (
-              <span className="zt-chip" title="Pessoas vendo a mesa sem jogar. Elas não veem as cartas fechadas.">
-                👁 {spectators} assistindo
-              </span>
-            ) : null}
-            {tableMeta?.small_blind != null && tableMeta?.big_blind != null ? (
-              <span className="zt-chip tabular-nums">
-                {formatTableAmount(tableMeta.small_blind)}/{formatTableAmount(tableMeta.big_blind)}
-              </span>
-            ) : null}
-            {fairView.hash ? (
-              fairView.result ? (
-                <button
-                  type="button"
-                  className={`zt-chip zt-fair-chip is-${fairView.result.status}`}
-                  aria-expanded={fairOpen}
-                  onClick={() => setFairOpen((open) => !open)}
-                >
-                  {fairStatusLabel(fairView.result.status)}
-                </button>
-              ) : (
-                <span
-                  className="zt-chip zt-fair-chip"
-                  title={`Lacre desta mão: ${fairView.hash}. A semente abre no fim da mão, e o seu navegador confere.`}
-                >
-                  🔒 Lacre {fairView.hash.slice(0, 8)}
-                </span>
-              )
-            ) : null}
-            {/* Denúncia de trapaça (17/12/2026): um chip, e não um quinto botão, para as
-                ferramentas continuarem numa linha no celular. Leva a mesa e o lacre da mão. */}
-            <Link
-              to={integrityReportHref({ tableId: id, tableName, seal: fairView.hash })}
-              className="zt-chip hover:underline"
-              title={`Viu algo errado nesta mesa? Abra uma denúncia. Respondemos em até ${INTEGRITY_REPLY_HOURS} horas.`}
-            >
-              ⚑ Denunciar
-            </Link>
-            <span aria-live="polite">
-              {(status === "error" || (wasConnected && status !== "connected")) && (
-                <span className={`zt-chip zt-conn ${status === "error" || status === "disconnected" ? "bad" : "warn"}`}>
-                  Conexão: {connectionLabel(status)}
-                  {statusDetail ? ` — ${statusDetail}` : ""}
-                </span>
-              )}
-            </span>
+            {metaChips}
+            {connectionChip}
           </div>
-          {fairOpen && fairView.result ? (
-            <div className="zt-panel mt-2 max-w-md p-3">
-              <FairCheckList result={fairView.result} />
-            </div>
-          ) : null}
+          {fairPanel}
         </div>
         <div className="zt-table-tools flex flex-wrap gap-2">
-          {!watching && (
-            <>
-              <button
-                type="button"
-                className="zt-btn-secondary"
-                onClick={() => {
-                  setReplayHand(lastJournal);
-                  setJournalOpen(true);
-                }}
-                disabled={!lastJournal}
-                title={lastJournal ? "Rever a última mão" : "Jogue uma mão até o fim"}
-              >
-                ↺ Replay
-              </button>
-              <button
-                type="button"
-                className="zt-btn-secondary"
-                onClick={() => {
-                  setReplayHand(null);
-                  setJournalOpen(true);
-                }}
-              >
-                📥 Mãos{journalCount > 0 ? ` (${journalCount})` : ""}
-              </button>
-              <button
-                type="button"
-                className="zt-btn-secondary"
-                onClick={() => {
-                  if (sittingOut) {
-                    socketRef.current?.sendSitIn();
-                    setSittingOut(false);
-                  } else {
-                    socketRef.current?.sendSitOut();
-                    setSittingOut(true);
-                  }
-                }}
-              >
-                {sittingOut ? "Voltar a jogar" : "Sit-out"}
-              </button>
-            </>
-          )}
-          <button
-            type="button"
-            className="zt-btn-secondary"
-            aria-label={watching ? "Parar de assistir" : "Sair da mesa"}
-            onClick={() => void handleLeave()}
-          >
-            {/* No celular fica só «Sair», para os quatro botões caberem numa linha. Um span só por
-                fora: o botão é flex, e dois pedaços soltos ganhariam o espaço do gap entre eles. */}
-            <span>
-              Sair<span className="zt-tool-long"> da mesa</span>
-            </span>
-          </button>
+          {playTools}
+          {leaveButton}
         </div>
+      </div>
+
+      {/* Celular (31/12/2026): uma linha só, para a mesa inteira e os botões caberem na tela. */}
+      <div className="zt-play-bar sm:hidden">
+        <BrandMark size={32} />
+        <div className="min-w-0 flex-1">
+          <h1 className="zt-play-title">{tableName}</h1>
+          <p className="zt-play-sub">{[modeLabel, blindsLabel].filter(Boolean).join(" · ")}</p>
+        </div>
+        {sittingOut && !watching && (
+          <button type="button" className="zt-btn-primary" onClick={toggleSitOut}>
+            Voltar
+          </button>
+        )}
+        <button
+          ref={moreButtonRef}
+          type="button"
+          className="zt-btn-secondary"
+          aria-expanded={moreOpen}
+          aria-controls="zt-play-more"
+          onClick={() => setMoreOpen((open) => !open)}
+        >
+          Mais
+        </button>
+        {leaveButton}
+        {moreOpen && (
+          <>
+            <button
+              type="button"
+              className="zt-play-backdrop"
+              aria-label="Fechar o menu da mesa"
+              tabIndex={-1}
+              onClick={() => setMoreOpen(false)}
+            />
+            <div id="zt-play-more" className="zt-play-more">
+              {playTools && <div className="zt-table-tools">{playTools}</div>}
+              <div className="zt-table-meta flex flex-wrap gap-2">{metaChips}</div>
+              {fairPanel}
+              {ruleNote && <p className="text-xs leading-relaxed text-felt-200">{ruleNote}</p>}
+            </div>
+          </>
+        )}
+      </div>
+      <div className="zt-table-meta zt-play-conn sm:hidden">
+        {fairView.result?.status === "fail" && (
+          <button type="button" className="zt-chip zt-fair-chip is-fail" onClick={() => { setFairOpen(true); setMoreOpen(true); }}>
+            {fairStatusLabel("fail")}
+          </button>
+        )}
+        {connectionChip}
       </div>
 
       {watching && (
@@ -614,12 +724,12 @@ export function TablePage() {
       )}
 
       {actionError && (
-        <div className="rounded-sm border-2 border-red-800 bg-red-950/40 px-4 py-3 text-sm text-red-200" role="alert">
+        <Notice tone="error">
           {actionError}
           <button type="button" className="ml-3 text-xs underline" onClick={() => setActionError(null)}>
             fechar
           </button>
-        </div>
+        </Notice>
       )}
 
       {tournamentId ? (
@@ -632,20 +742,22 @@ export function TablePage() {
       ) : null}
 
       {playLimitNotice && (
-        <div className="rounded-sm border-2 border-amber-700 bg-amber-950/40 px-4 py-3 text-sm text-amber-100" role="alert">
+        <Notice tone="warn">
           {playLimitNotice} <Link to="/jogo-responsavel" className="font-semibold underline">Ver meus limites</Link>
-        </div>
+        </Notice>
       )}
 
       {!botNoticeClosed && botCount > 0 && (
         <div className="rounded-sm border-2 border-gold/60 bg-felt-850 px-4 py-3 text-sm text-cream" role="status">
-          <strong>{houseBotNotice(botCount).title}</strong> {houseBotNotice(botCount).body}{" "}
+          <strong>{houseBotNotice(botCount).title}</strong>{" "}
+          <span className="max-sm:hidden">{houseBotNotice(botCount).body} </span>
           <a href="/bots" target="_blank" rel="noopener" className="font-semibold underline">
-            Como funcionam os bots
+            <span className="max-sm:hidden">Como funcionam os bots</span>
+            <span className="sm:hidden">Saiba mais</span>
           </a>
           <button
             type="button"
-            className="ml-3 text-xs underline"
+            className="ml-3 text-xs underline max-sm:ml-1.5"
             onClick={() => {
               sessionStorage.setItem(`zt_bot_notice_${id}`, "1");
               setBotNoticeClosed(true);
@@ -672,7 +784,7 @@ export function TablePage() {
       {lastResult && resultOpen && (
         <div
           key={lastResult.key}
-          className="rounded-sm border-2 border-gold-bright bg-gold/15 px-4 py-3 text-sm"
+          className="max-sm:hidden rounded-sm border-2 border-gold-bright bg-gold/15 px-4 py-3 text-sm"
           role="status"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -722,6 +834,7 @@ export function TablePage() {
         stage={stage}
         pots={pots}
         localPlayerId={localPlayerId}
+        joining={joining}
         availableActions={actions}
         onAction={onAction}
         bettingStructure={bettingStructure}

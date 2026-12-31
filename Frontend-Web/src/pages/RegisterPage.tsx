@@ -4,6 +4,7 @@ import { applyAuthTokens, hasSession, register } from "@/api/client";
 import { BrandMark } from "@/components/BrandMark";
 import { LiveHandShowcase } from "@/components/home/LiveHandShowcase";
 import { saveUsername } from "@/lib/auth";
+import { Notice } from "@/components/Notice";
 
 export function RegisterPage() {
   const navigate = useNavigate();
@@ -65,7 +66,7 @@ export function RegisterPage() {
       if (hasSession(res)) {
         applyAuthTokens(res);
         saveUsername(username.trim());
-        navigate("/curso");
+        navigate("/comecar");
         return;
       }
       setError(res.message ?? "Registro incompleto — tente novamente.");
@@ -79,18 +80,18 @@ export function RegisterPage() {
   return (
     <div className="zt-auth-split">
       <div className="zt-panel">
-        <div className="zt-panel-title flex items-center gap-2">
+        <h1 className="zt-panel-title flex items-center gap-2">
           <BrandMark size={28} className="h-7 w-7 shrink-0 object-contain" />
           Criar conta
-        </div>
+        </h1>
         <form className="space-y-4 p-5" onSubmit={onSubmit}>
           <p className="text-sm text-felt-200">
-            Dois minutos. Você entra com <strong className="text-gold-soft">150 fichas</strong> de
-            Play Money para cash e <strong className="text-gold-soft">150</strong> para
-            torneio. O código de e-mail vem depois.
+            Leva dois minutos. Você ganha <strong className="text-gold-soft">150 fichas</strong> de
+            Treino grátis para as mesas e <strong className="text-gold-soft">150</strong> para
+            torneios. Para treinar, não pedimos documento.
           </p>
           {inviteCode && (
-            <div className="rounded-sm border border-gold/60 bg-felt-950/70 px-3 py-2 text-xs text-felt-200">
+            <div className="rounded-sm border border-gold/60 bg-felt-950/70 px-3 py-2 text-sm text-felt-200">
               <strong className="text-gold-bright">Convite reconhecido:</strong>{" "}
               <span className="font-mono">{inviteCode}</span>. Seu patrocinador será vinculado no
               cadastro; trocar de mesa ou clube não altera essa relação.
@@ -103,6 +104,8 @@ export function RegisterPage() {
             <input
               id="username"
               className="zt-input"
+              autoComplete="username"
+              autoCapitalize="none"
               required
               minLength={3}
               maxLength={30}
@@ -120,6 +123,7 @@ export function RegisterPage() {
               id="email"
               type="email"
               className="zt-input"
+              autoComplete="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -139,7 +143,7 @@ export function RegisterPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
-            <p className="mt-1 text-xs text-felt-400">
+            <p className="mt-1 text-sm text-felt-300">
               Mín. 8 caracteres, com maiúscula, minúscula e número.
             </p>
           </div>
@@ -167,7 +171,7 @@ export function RegisterPage() {
               className="zt-input uppercase"
               value={inviteCode}
               onChange={(e) => setInviteCode(e.target.value.toUpperCase())}
-              placeholder="Se alguém te chamou, cola aqui"
+              placeholder="Se alguém te chamou, cole aqui"
               autoComplete="off"
             />
           </div>
@@ -185,13 +189,13 @@ export function RegisterPage() {
               value={dateOfBirth}
               onChange={(e) => setDateOfBirth(e.target.value)}
             />
-            <p className="mt-1 text-xs text-felt-300">
-              Necessária para confirmar a maioridade. O jogo real exige verificação KYC.
+            <p className="mt-1 text-sm text-felt-300">
+              Confirma que você tem 18 anos ou mais. O Jogo Real pede também a verificação de identidade.
             </p>
           </div>
 
           <div className="rounded-sm border border-felt-700/80 bg-felt-950/60 p-3">
-            <label className="flex items-start gap-2.5 text-xs text-felt-200 cursor-pointer">
+            <label className="flex items-start gap-2.5 text-sm text-felt-200 cursor-pointer">
               <input
                 type="checkbox"
                 required
@@ -210,9 +214,9 @@ export function RegisterPage() {
           </div>
 
           {error && (
-            <p className="rounded-sm border border-red-800 bg-red-950/50 px-3 py-2 text-sm text-red-200">
+            <Notice tone="error">
               {error}
-            </p>
+            </Notice>
           )}
           <button type="submit" className="zt-btn-primary w-full" disabled={loading}>
             {loading ? "Criando…" : "Criar conta"}

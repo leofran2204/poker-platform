@@ -13,6 +13,7 @@ import { PlayingCard } from "@/components/PlayingCard";
 import { isAuthenticated } from "@/lib/auth";
 import { findLesson } from "@/lib/course";
 import { clock } from "@/lib/useLessonWatch";
+import { Loading } from "@/components/Loading";
 
 const errorText = (e: unknown) => (e instanceof Error ? e.message : "Não foi possível falar com o servidor. Tente de novo.");
 
@@ -30,13 +31,11 @@ function LessonLink({ id }: { id: string }) {
 
 function Shell({ children }: { children: ReactNode }) {
   return (
-    <div className="mx-auto max-w-3xl space-y-4 px-4 py-6">
-      <p className="text-xs">
-        <Link to="/curso" className="text-gold-soft hover:underline">
-          ← Voltar à Academy
-        </Link>
-      </p>
-      <h1 className="text-2xl font-bold text-cream">Certificado Zero Tilt Academy</h1>
+    <div className="zt-reading mx-auto max-w-3xl space-y-4 px-4 py-6">
+      <Link to="/curso" className="zt-back">
+        ← Academy
+      </Link>
+      <h1 className="zt-page-title">Certificado Zero Tilt Academy</h1>
       {children}
     </div>
   );
@@ -80,7 +79,7 @@ export function CertificatePage() {
     );
   }
   if (!status) {
-    return <Shell>{error ? <p className="text-xs text-red-200">{error}</p> : <p className="text-sm text-felt-300">Carregando…</p>}</Shell>;
+    return <Shell>{error ? <p className="text-xs text-red-200">{error}</p> : <Loading />}</Shell>;
   }
   if (exam) {
     return (
@@ -303,7 +302,7 @@ function ExamRunner({ exam, onDone }: { exam: CourseExam; onDone: (result: Cours
                 aria-pressed={answers[q.id] === opt}
                 disabled={sending}
                 onClick={() => setAnswers((a) => ({ ...a, [q.id]: opt }))}
-                className={answers[q.id] === opt ? "zt-btn-primary text-xs!" : "zt-btn-secondary text-xs!"}
+                className={answers[q.id] === opt ? "zt-btn-primary min-h-11" : "zt-btn-secondary min-h-11"}
               >
                 {opt}
               </button>

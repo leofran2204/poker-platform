@@ -567,15 +567,27 @@ impl BotFleet {
                 .get(index)
                 .copied()
                 .unwrap_or(BotStyle::from(Personality::Lag));
-            self.seat_bot(table_id_uuid, &bot_id, buy_in, None).await?;
-            // Registra no ator (assento auto).
+            // O assento é o gravado no banco: o ator não conhece quem reservou
+            // lugar e ainda não abriu a mesa (31/12/2026).
+            let seat = match self.seat_bot(table_id_uuid, &bot_id, buy_in, None).await? {
+                Some(seat) => seat,
+                None => sqlx::query_scalar(
+                    "SELECT seat FROM cash_game_seats \
+                     WHERE table_id = $1 AND user_id = $2::uuid AND status = 'ACTIVE'",
+                )
+                .bind(table_id_uuid)
+                .bind(&bot_id)
+                .fetch_one(&self.env.db)
+                .await
+                .map_err(|e| BotError(format!("assento do bot: {e}")))?,
+            };
             let (tx, rx) = tokio::sync::oneshot::channel();
             handle
                 .tx_cmd
                 .send(PlayerCommand::Sit {
                     player_id: bot_id.clone(),
                     username: bot_name.clone(),
-                    seat: None,
+                    seat: usize::try_from(seat).ok(),
                     chips: buy_in,
                     respond_to: tx,
                 })

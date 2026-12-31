@@ -1,5 +1,5 @@
 import { clearTokens, getLegacyRefreshToken, getLegacyToken, markSession } from "@/lib/auth";
-import { ApiError } from "./errors";
+import { ApiError, playerMessage } from "./errors";
 import {
   emitConnectionStatus,
   emitSessionExpired,
@@ -55,7 +55,7 @@ async function parseError(res: Response): Promise<string> {
   const body = await res.text();
   try {
     const json = JSON.parse(body) as { error?: string; message?: string };
-    return json.error ?? json.message ?? (body || `HTTP ${res.status}`);
+    return playerMessage(json.error ?? json.message ?? (body || `HTTP ${res.status}`));
   } catch {
     return body || `HTTP ${res.status}`;
   }

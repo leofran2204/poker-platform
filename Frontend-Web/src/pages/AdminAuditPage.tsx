@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { listAuditLogs } from "@/api/client";
 import type { AuditLogItem } from "@/api/types";
+import { auditActionLabel } from "@/lib/adminLabels";
+import { Notice } from "@/components/Notice";
 
 export function AdminAuditPage() {
   const [rows, setRows] = useState<AuditLogItem[]>([]);
@@ -12,19 +14,19 @@ export function AdminAuditPage() {
       .catch((e) => setError(e instanceof Error ? e.message : "Erro"));
   }, []);
 
-  if (error) return <p className="text-sm text-red-200">{error}</p>;
+  if (error) return <Notice tone="error">{error}</Notice>;
 
   return (
     <div className="zt-panel overflow-hidden">
-      <div className="zt-panel-title">Audit log (recentes)</div>
+      <div className="zt-panel-title">Últimas 80 ações</div>
       <div className="zt-table-wrap">
         <table className="zt-lobby-table">
           <thead>
             <tr>
               <th>Quando</th>
-              <th>Action</th>
-              <th>User</th>
-              <th>Metadata</th>
+              <th>Ação</th>
+              <th>Conta</th>
+              <th>Detalhes</th>
             </tr>
           </thead>
           <tbody>
@@ -33,9 +35,9 @@ export function AdminAuditPage() {
                 <td className="whitespace-nowrap text-xs text-felt-300">
                   {new Date(r.created_at).toLocaleString("pt-BR")}
                 </td>
-                <td className="font-mono text-gold-soft text-xs">{r.action}</td>
+                <td className="text-gold-soft">{auditActionLabel(r.action)}</td>
                 <td className="font-mono text-[12px] text-felt-400">{r.user_id}</td>
-                <td className="max-w-md truncate font-mono text-[12px] text-felt-200">
+                <td className="max-w-md break-words font-mono text-[12px] text-felt-200">
                   {JSON.stringify(r.metadata)}
                 </td>
               </tr>

@@ -3,6 +3,9 @@ import { fetchAdminLiabilities, fetchAdminStats } from "@/api/client";
 import type { AdminLiabilitiesResponse, AdminStatsResponse } from "@/api/types";
 import { computeCoverage } from "@/lib/liabilities";
 import { formatBrlFromCents, formatTableAmount, parseBrlToCents } from "@/lib/money";
+import { Loading } from "@/components/Loading";
+import { userStatusLabel } from "@/lib/adminLabels";
+import { Notice } from "@/components/Notice";
 
 function LiabilityRow({ label, cents, hint }: { label: string; cents: number; hint?: string }) {
   return (
@@ -29,7 +32,7 @@ function LiabilitiesPanel() {
     setError(null);
     fetchAdminLiabilities()
       .then(setData)
-      .catch((e) => setError(e instanceof Error ? e.message : "Erro ao carregar passivo"))
+      .catch((e) => setError(e instanceof Error ? e.message : "Erro ao carregar os valores"))
       .finally(() => setLoading(false));
   };
   useEffect(load, []);
@@ -41,7 +44,7 @@ function LiabilitiesPanel() {
   return (
     <div className="zt-panel p-4">
       <div className="flex items-center justify-between gap-3">
-        <div className="zt-panel-title border-0! px-0! pt-0!">Passivo com jogadores (Jogo Real)</div>
+        <div className="zt-panel-title border-0! px-0! pt-0!">Dinheiro que é dos jogadores (Jogo Real)</div>
         <button type="button" className="zt-btn-secondary text-xs" onClick={load} disabled={loading}>
           {loading ? "Atualizando…" : "Atualizar"}
         </button>
@@ -139,35 +142,33 @@ export function AdminOverviewPage() {
   }, []);
 
   if (error) {
-    return <p className="text-sm text-red-200">{error}</p>;
+    return <Notice tone="error">{error}</Notice>;
   }
   if (!stats) {
     return (
-      <div className="flex items-center gap-3 text-sm text-felt-300">
-        <span className="zt-spinner" aria-hidden /> Carregando…
-      </div>
+      <Loading />
     );
   }
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Users" value={stats.users_total} />
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatCard label="Contas" value={stats.users_total} />
         <StatCard label="E-mail verificado" value={stats.users_verified} />
         <StatCard label="Online agora" value={stats.online_count} />
-        <StatCard label="Saldo total play-money" value={formatTableAmount(stats.wallet_balance_sum)} />
-        <StatCard label="Mesas OPEN" value={stats.tables_open} />
-        <StatCard label="Mesas PAUSED" value={stats.tables_paused} />
+        <StatCard label="Fichas do Treino em contas" value={formatTableAmount(stats.wallet_balance_sum)} />
+        <StatCard label="Mesas abertas" value={stats.tables_open} />
+        <StatCard label="Mesas pausadas" value={stats.tables_paused} />
         <StatCard label="Torneios abertos" value={stats.tournaments_open} />
-        <StatCard label="Inscrições MTT" value={stats.tournament_registrations} />
+        <StatCard label="Inscrições em torneios" value={stats.tournament_registrations} />
       </div>
       <LiabilitiesPanel />
       <div className="zt-panel p-4">
-        <div className="zt-panel-title border-0! px-0! pt-0!">Users por status</div>
+        <div className="zt-panel-title border-0! px-0! pt-0!">Contas por situação</div>
         <ul className="mt-2 space-y-1 text-sm">
           {Object.entries(stats.users_by_status).map(([k, v]) => (
             <li key={k} className="flex justify-between border-b border-felt-700/50 py-1">
-              <span className="text-felt-300">{k}</span>
+              <span className="text-felt-300">{userStatusLabel(k)}</span>
               <span className="font-mono text-cream">{v}</span>
             </li>
           ))}

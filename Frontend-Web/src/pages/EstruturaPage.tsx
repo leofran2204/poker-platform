@@ -5,6 +5,8 @@ import type { AgentDirectPlayer, EstruturaResponse } from "@/api/types";
 import { isAuthenticated } from "@/lib/auth";
 import { formatBrlFromCents } from "@/lib/money";
 import { NgrMark, NgrNote } from "@/components/NgrNote";
+import { Notice } from "@/components/Notice";
+import { Loading } from "@/components/Loading";
 
 type MoneyMode = "play" | "real";
 
@@ -52,16 +54,17 @@ export function EstruturaPage() {
   if (!isAuthenticated()) {
     return (
       <div className="zt-panel p-8 text-center">
-        <p className="text-felt-300">Entre na conta para acessar o painel do Agente ZT.</p>
+        <h1 className="zt-page-title">Meu painel</h1>
+        <p className="mt-2 text-felt-300">Entre na conta para acessar o painel do Agente ZT.</p>
         <Link to="/login" className="zt-btn-primary mt-4 inline-flex">Entrar</Link>
       </div>
     );
   }
 
   if (error) {
-    return <div className="space-y-3"><p role="alert" className="rounded-sm border border-red-800 bg-red-950/40 px-3 py-2 text-sm text-red-200">{error}</p><button className="zt-btn-secondary" onClick={() => void load()}>Tentar novamente</button></div>;
+    return <div className="space-y-3"><Notice tone="error">{error}</Notice><button className="zt-btn-secondary" onClick={() => void load()}>Tentar novamente</button></div>;
   }
-  if (!data) return <p className="text-felt-400">Carregando…</p>;
+  if (!data) return <Loading />;
 
   const summary = mode === "play" ? data.play : data.real;
   const targetProgress = summary.target_ngr_cents > 0
@@ -84,11 +87,11 @@ export function EstruturaPage() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="zt-reading space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold-soft">Agente ZT Poker</p>
-          <h1 className="mt-1 text-2xl font-bold text-gold-bright">Meu painel</h1>
+          <p className="zt-page-eyebrow">Agente ZT Poker</p>
+          <h1 className="zt-page-title">Meu painel</h1>
           <p className="mt-1 max-w-3xl text-sm text-felt-200">
             Um nível direto. Comissão de 30% do NGR
             <NgrMark className="ml-px text-[0.8em] font-extrabold text-gold-soft" />, chegando a 35% no mês da meta.
@@ -106,8 +109,8 @@ export function EstruturaPage() {
             <p className="text-xs text-felt-300">Ciclo consultado</p>
             <p className="font-semibold capitalize text-cream">{monthLabel(data.cycle_start)}</p>
             <div className="mt-2 flex items-center gap-2">
-              <input type="month" aria-label="Consultar mês" className="zt-input w-40! py-1! text-xs" value={selectedMonth || data.cycle_start.slice(0, 7)} onChange={(e) => setSelectedMonth(e.target.value)} />
-              <button className="zt-btn-secondary py-1! text-xs!" disabled={loading} onClick={() => { if (selectedMonth) setSelectedMonth(""); else void load(); }}>Mês atual</button>
+              <input type="month" aria-label="Consultar mês" className="zt-input w-44!" value={selectedMonth || data.cycle_start.slice(0, 7)} onChange={(e) => setSelectedMonth(e.target.value)} />
+              <button className="zt-btn-secondary min-h-11" disabled={loading} onClick={() => { if (selectedMonth) setSelectedMonth(""); else void load(); }}>Mês atual</button>
             </div>
             {loading && <p role="status" className="mt-1 text-xs text-felt-400">Atualizando…</p>}
           </div>
@@ -118,19 +121,19 @@ export function EstruturaPage() {
                 type="button"
                 role="tab"
                 aria-selected={mode === item}
-                className={mode === item ? "zt-btn-primary py-1.5! text-xs!" : "zt-btn-secondary py-1.5! text-xs!"}
+                className={mode === item ? "zt-btn-primary min-h-11" : "zt-btn-secondary min-h-11"}
                 onClick={() => setMode(item)}
               >
-                {item === "play" ? "Play Money" : "Jogo Real"}
+                {item === "play" ? "Treino grátis" : "Jogo Real"}
               </button>
             ))}
           </div>
         </div>
 
         {data.agent_status !== "active" && (
-          <p className="mt-3 rounded-sm border border-amber-700/70 bg-amber-950/30 p-3 text-xs text-amber-100">
+          <Notice tone="warn" className="mt-3">
             A apuração começa quando o administrador aprovar o agente. O vínculo dos jogadores permanece preservado.
-          </p>
+          </Notice>
         )}
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -188,7 +191,7 @@ export function EstruturaPage() {
             <span className="text-xs text-felt-300">Seu convite direto</span>
             <div className="mt-1 flex flex-col gap-2 sm:flex-row sm:items-center">
               <p className="min-w-0 flex-1 break-all rounded-sm border border-felt-800 bg-felt-900/80 p-2 font-mono text-xs text-felt-200">{invite}</p>
-              <button type="button" className="zt-btn-primary shrink-0 py-1.5! text-xs!" onClick={() => void copyInvite()}>
+              <button type="button" className="zt-btn-primary shrink-0 min-h-11" onClick={() => void copyInvite()}>
                 {copyStatus === "copied" ? "Link copiado ✓" : "Copiar convite"}
               </button>
             </div>
@@ -234,8 +237,8 @@ export function EstruturaPage() {
       </section>
 
       <p className="text-xs text-felt-400">
-        Saldo fechado: {data.estrutura_points.toLocaleString("pt-BR")} ZT Points no Play Money e{" "}
-        {formatBrlFromCents(data.agent_commission_balance_cents)} em comissões do Jogo Real, separadas da carteira de jogo. Pontos Play não são convertidos em dinheiro. Valores reais dependem das condições operacionais aplicáveis.
+        Saldo fechado: {data.estrutura_points.toLocaleString("pt-BR")} ZT Points no Treino grátis e{" "}
+        {formatBrlFromCents(data.agent_commission_balance_cents)} em comissões do Jogo Real, separadas da carteira de jogo. Pontos do Treino grátis não são convertidos em dinheiro. Valores reais dependem das condições operacionais aplicáveis.
       </p>
     </div>
   );

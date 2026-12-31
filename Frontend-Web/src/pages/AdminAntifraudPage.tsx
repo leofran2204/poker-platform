@@ -2,6 +2,9 @@ import { useCallback, useEffect, useState } from "react";
 import { decideIntegrityHold, fetchAntifraudAlerts, fetchIntegrityHolds } from "@/api/client";
 import type { AntifraudAlertSummary, IntegrityHold } from "@/api/types";
 import { formatBrlFromCents } from "@/lib/money";
+import { Notice } from "@/components/Notice";
+import { Loading } from "@/components/Loading";
+import { askNote } from "@/lib/confirm";
 
 const HOLD_STATUS_LABEL: Record<IntegrityHold["status"], string> = {
   OPEN: "em análise",
@@ -37,7 +40,16 @@ function IntegrityHoldQueue() {
 
   async function decide(hold: IntegrityHold, decision: "release" | "ban") {
     const verb = decision === "release" ? "Liberar" : "Banir";
-    const note = window.prompt(`${verb} ${hold.username || hold.user_id}? Motivo (opcional):`, "");
+    const note = await askNote({
+      title: `${verb} ${hold.username || hold.user_id}?`,
+      text:
+        decision === "release"
+          ? "A conta volta a jogar, depositar e sacar no Jogo Real."
+          : "A conta é banida. Confira as mãos antes de decidir.",
+      note: "Motivo (opcional)",
+      action: `${verb} conta`,
+      danger: decision === "ban",
+    });
     if (note === null) return;
     setBusy(hold.id);
     setError(null);
@@ -93,7 +105,7 @@ function IntegrityHoldQueue() {
                     type="button"
                     disabled={busy === h.id}
                     onClick={() => void decide(h, "release")}
-                    className="rounded-sm border border-felt-600 px-3 py-1 text-xs text-cream disabled:opacity-50"
+                    className="zt-btn-secondary"
                   >
                     Liberar
                   </button>
@@ -101,7 +113,7 @@ function IntegrityHoldQueue() {
                     type="button"
                     disabled={busy === h.id}
                     onClick={() => void decide(h, "ban")}
-                    className="rounded-sm border border-red-700 px-3 py-1 text-xs text-red-200 disabled:opacity-50"
+                    className="zt-btn-danger"
                   >
                     Banir
                   </button>
@@ -151,12 +163,10 @@ export function AdminAntifraudPage() {
       .catch((e) => setError(e instanceof Error ? e.message : "Erro"));
   }, [days]);
 
-  if (error) return <p className="text-sm text-red-200">{error}</p>;
+  if (error) return <Notice tone="error">{error}</Notice>;
   if (!data) {
     return (
-      <div className="flex items-center gap-3 text-sm text-felt-300">
-        <span className="zt-spinner" aria-hidden /> Carregando…
-      </div>
+      <Loading />
     );
   }
 
@@ -166,15 +176,15 @@ export function AdminAntifraudPage() {
     <div className="space-y-3">
       <IntegrityHoldQueue />
 
-      <p className="rounded-sm border border-amber-700/50 bg-amber-950/30 px-3 py-2 text-xs text-amber-100">
+      <Notice tone="warn">
         Relatório para revisão humana. Só o cashback cruzado trava contas sozinho (fila acima);
         os outros alertas só apontam. Só Jogo Real.
         {!data.bot_detection_active && " A detecção de robô ainda não está ativa."} Histórico de
         rede guardado por {data.network_retention_days} dias, só como impressão cifrada da sub-rede.
-      </p>
+      </Notice>
 
       <div className="flex flex-wrap items-center gap-2 text-xs text-felt-300">
-        <span>Janela:</span>
+        <span>Período:</span>
         {WINDOWS.map((w) => (
           <button
             key={w}

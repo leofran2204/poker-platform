@@ -21,7 +21,7 @@ export function RedePage() {
   const authed = isAuthenticated();
 
   return (
-    <div className="space-y-8">
+    <div className="zt-reading space-y-8">
       <section className="zt-panel overflow-hidden">
         <div className="grid gap-6 p-6 sm:p-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
           <div>
@@ -89,7 +89,7 @@ export function RedePage() {
           nessa conta.
         </p>
         <Link to={authed ? "/estrutura" : "/register"} className="zt-btn-secondary mt-4 inline-flex">
-          {authed ? "Abrir meu painel →" : "Começar pelo Play Money →"}
+          {authed ? "Abrir meu painel →" : "Começar pelo Treino grátis →"}
         </Link>
       </section>
 
@@ -108,8 +108,8 @@ export function RedePage() {
           <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-amber-50/90">
             <li>Cadastro gratuito, sem kit e sem taxa de ativação.</li>
             <li>Ninguém recebe por cadastro, depósito ou recrutamento indireto.</li>
-            <li>Play Money e Jogo Real permanecem em carteiras separadas.</li>
-            <li>Pontos Play Money não são saldo real, não viram PIX e não garantem prêmio.</li>
+            <li>Treino grátis e Jogo Real permanecem em carteiras separadas.</li>
+            <li>Pontos do Treino grátis não são saldo real, não viram PIX e não garantem prêmio.</li>
             <li>O agente não recebe dinheiro nem movimenta a carteira do jogador.</li>
           </ul>
         </div>

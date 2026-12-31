@@ -210,7 +210,7 @@ export function AnimatedHand({ hand }: { hand: AnimatedHandData }) {
               return next;
             });
           }}
-          className="zt-btn-secondary px-3! py-1! text-xs!"
+          className="zt-btn-secondary min-h-11 px-3! py-1! text-sm!"
           aria-label={
             playing
               ? "Pausar replay"
@@ -236,9 +236,9 @@ export function AnimatedHand({ hand }: { hand: AnimatedHandData }) {
             aria-live="polite"
           >
             {step === allInIdx
-              ? "🔴 ALL-IN PAGO AQUI — a equity trava neste instante"
+              ? "🔴 ALL-IN PAGO AQUI: a equidade trava neste instante"
               : allInPaid
-                ? "🔴 All-in já pago — equity travada, só o baralho decide"
+                ? "🔴 All-in já pago: equidade travada, só o baralho decide"
                 : "All-in ainda não aconteceu — preste atenção nas cartas"}
           </p>
         )}
@@ -326,7 +326,7 @@ export function AnimatedHand({ hand }: { hand: AnimatedHandData }) {
               setStep((s) => Math.max(s - 1, 0));
             }}
             disabled={step === 0}
-            className="zt-btn-secondary px-3! py-1! text-xs!"
+            className="zt-btn-secondary min-h-11 px-3! py-1! text-sm!"
           >
             ← Anterior
           </button>
@@ -364,7 +364,7 @@ export function AnimatedHand({ hand }: { hand: AnimatedHandData }) {
               setPlaying(false);
               setStep((s) => Math.min(s + 1, last));
             }}
-            className="zt-btn-secondary px-3! py-1! text-xs!"
+            className="zt-btn-secondary min-h-11 px-3! py-1! text-sm!"
           >
             {finished ? "↺ Rever" : "Próxima →"}
           </button>

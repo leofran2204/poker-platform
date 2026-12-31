@@ -9,11 +9,16 @@ import {
   type TournamentRegistration,
 } from "@/api/client";
 import type { TournamentInfoResponse } from "@/api/types";
+import { RealPlayDialog } from "@/components/RealPlayDialog";
 import { isAuthenticated } from "@/lib/auth";
 import { formatStartLabel, liveTableIds, startMinPlayers } from "@/lib/countdown";
 import { deckTypeLabel, gameNameLabel, tournamentStatusLabel } from "@/lib/gameLabels";
 import { formatAmountForMode } from "@/lib/money";
+import { diagnoseRealRefusal, type RealPlayBlock } from "@/lib/newPlayer";
 import { getWalletMode } from "@/lib/walletMode";
+import { Notice } from "@/components/Notice";
+import { Loading } from "@/components/Loading";
+import { askConfirm } from "@/lib/confirm";
 
 /** Texto da regra de rebuy do evento (0 na quantidade = sem limite). */
 export function rebuyRuleText(info: TournamentInfoResponse): string {
@@ -37,6 +42,7 @@ export function TournamentPage() {
   const [info, setInfo] = useState<TournamentInfoResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [gate, setGate] = useState<RealPlayBlock | null>(null);
   const [registeredMsg, setRegisteredMsg] = useState<string | null>(null);
   const [registered, setRegistered] = useState(false);
   const [registration, setRegistration] = useState<TournamentRegistration | null>(null);
@@ -100,26 +106,37 @@ export function TournamentPage() {
     try {
       const res = await registerTournament(id, getWalletMode());
       setRegisteredMsg(
-        `Inscrito com ${res.stack.toLocaleString("pt-BR")} fichas. As 3 mesas ligam sozinhas com ≥${startMinPlayers(info?.auto_start_min_players)} inscritos — boa sorte!`,
+        `Inscrito com ${res.stack.toLocaleString("pt-BR")} fichas. O torneio começa sozinho com ${startMinPlayers(info?.auto_start_min_players)} inscritos. Boa sorte!`,
       );
       setRegistered(true);
       await load();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Falha na inscrição");
+      const block = info ? await diagnoseRealRefusal(e, info.money_mode, info.buy_in + (info.fee_cents ?? 0)) : null;
+      if (block) setGate(block);
+      else setError(e instanceof Error ? e.message : "Falha na inscrição");
     } finally {
       setBusy(false);
     }
   }
 
   async function handleUnregister() {
-    if (!window.confirm("Cancelar inscrição? Devolve buy-in + taxa de 15%. Só vale antes de começar.")) return;
+    const ok = await askConfirm({
+      title: "Cancelar a inscrição?",
+      text: "O buy-in e a taxa voltam para o seu saldo. Só vale antes de o torneio começar.",
+      action: "Cancelar inscrição",
+      cancel: "Manter inscrição",
+      danger: true,
+    });
+    if (!ok) return;
     setBusy(true);
     setError(null);
     setRegisteredMsg(null);
     try {
       const res = await unregisterTournament(id);
       setRegisteredMsg(
-        `Inscrição cancelada. Devolvidos ${formatAmountForMode(res.refunded_buy_in_cents + res.refunded_fee_cents, info?.money_mode)}.`,
+        res.refunded_buy_in_cents + res.refunded_fee_cents > 0
+          ? `Inscrição cancelada. Devolvidos ${formatAmountForMode(res.refunded_buy_in_cents + res.refunded_fee_cents, info?.money_mode)}.`
+          : "Inscrição cancelada.",
       );
       setRegistered(false);
       await load();
@@ -135,12 +152,12 @@ export function TournamentPage() {
     const cost = kind === "rebuy" ? info.rebuy_cost : info.addon_cost;
     const chips = kind === "rebuy" ? info.rebuy_chips : info.addon_chips;
     const label = kind === "rebuy" ? "Rebuy" : "Add-on";
-    if (
-      !window.confirm(
-        `${label}: ${formatAmountForMode(cost, info.money_mode)} por ${chips.toLocaleString("pt-BR")} fichas, sem taxa. O valor vai inteiro para a premiação. Confirmar?`,
-      )
-    )
-      return;
+    const ok = await askConfirm({
+      title: `Comprar ${label}?`,
+      text: `${formatAmountForMode(cost, info.money_mode)} por ${chips.toLocaleString("pt-BR")} fichas, sem taxa. O valor vai inteiro para a premiação.`,
+      action: `Comprar ${label}`,
+    });
+    if (!ok) return;
     setBusy(true);
     setError(null);
     setRegisteredMsg(null);
@@ -161,10 +178,7 @@ export function TournamentPage() {
 
   if (!info && !error) {
     return (
-      <div className="flex items-center gap-3 p-8 text-sm text-felt-300">
-        <span className="zt-spinner" aria-hidden />
-        Carregando torneio…
-      </div>
+      <Loading>Carregando torneio…</Loading>
     );
   }
 
@@ -172,7 +186,7 @@ export function TournamentPage() {
     return (
       <div className="zt-panel p-6">
         <p className="text-red-200">{error ?? "Torneio não encontrado"}</p>
-        <Link to="/lobby" className="zt-btn-secondary mt-4 inline-flex text-xs!">
+        <Link to="/lobby" className="zt-btn-secondary mt-4 inline-flex">
           Voltar ao lobby
         </Link>
       </div>
@@ -180,154 +194,109 @@ export function TournamentPage() {
   }
 
   const tables = liveTableIds(info);
+  const live = info.status === "running" || info.gameplay_ready;
+  const closed = info.status === "finished" || info.status === "cancelled";
+  const startMin = startMinPlayers(info.auto_start_min_players);
+  const missing = Math.max(0, startMin - info.registered_players);
+  const startsLater = info.scheduled_start_at != null && info.scheduled_start_at * 1000 > now;
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-end justify-between gap-2">
+      <RealPlayDialog block={gate} onClose={() => setGate(null)} />
+      <section className="zt-panel space-y-4 p-4 sm:p-5">
         <div>
-          <p className="text-sm text-felt-300">
-            <Link to="/lobby" className="hover:text-gold-soft">
-              Lobby
-            </Link>{" "}
-            / Torneio
-          </p>
-          <h1 className="text-2xl font-extrabold text-cream">
-            {gameNameLabel(info, "tournament")}
-          </h1>
-          <p className="mt-1">
-            <span
-              className={
-                deckTypeLabel(info) === "Short Deck"
-                  ? "zt-chip zt-chip-accent"
-                  : "zt-chip"
-              }
-            >
+          <Link to="/lobby" className="zt-tourney-back">
+            ← Lobby
+          </Link>
+          <h1 className="zt-page-title">{gameNameLabel(info, "tournament")}</h1>
+          <p className="mt-2 flex flex-wrap gap-1">
+            <span className={deckTypeLabel(info) === "Short Deck" ? "zt-chip zt-chip-accent" : "zt-chip"}>
               {deckTypeLabel(info)}
             </span>
-            <span className="zt-chip ml-1">{info.table_max_players}-max</span>
+            <span className="zt-chip">Mesas de {info.table_max_players} lugares</span>
+            <span className="zt-chip">{tournamentStatusLabel(info.status)}</span>
           </p>
         </div>
-        {tables.length > 0 && (info.status === "running" || info.gameplay_ready) ? (
-          <Link
-            to={`/table/${tables[0]}`}
-            className="zt-btn-primary px-3! py-1.5! text-xs!"
-          >
-            Sentar na mesa
-          </Link>
-        ) : (
-          <button
-            type="button"
-            className="zt-btn-primary px-3! py-1.5! text-xs!"
-            disabled={busy || info.status === "finished" || info.status === "cancelled" || registered}
-            onClick={() => void handleRegister()}
-          >
-            {busy
-              ? "…"
-              : registered
-                ? "Inscrito"
-                : info.is_freeroll
-                  ? "Inscrever (grátis)"
-                  : `Inscrever (${formatAmountForMode(info.buy_in + (info.fee_cents ?? 0), info.money_mode)})`}
-          </button>
+
+        {!closed && (
+          <div>
+            <p className="zt-tourney-clock">
+              {live
+                ? "Torneio em andamento"
+                : info.scheduled_start_at
+                  ? formatStartLabel(info.scheduled_start_at, info.status, info.auto_start_min_players, now)
+                  : "Aguardando horário"}
+            </p>
+            {!live && (
+              <p className="mt-1 text-sm text-felt-300">
+                {startsLater
+                  ? `${new Date(info.scheduled_start_at! * 1000).toLocaleString("pt-BR", {
+                      timeZone: "America/Sao_Paulo",
+                      dateStyle: "short",
+                      timeStyle: "short",
+                    })}, horário de Brasília. `
+                  : ""}
+                {info.status === "registering"
+                  ? missing > 0
+                    ? `${startsLater ? `Precisa de ${startMin} inscritos. ` : ""}${missing === 1 ? "Falta 1 inscrito" : `Faltam ${missing} inscritos`}.`
+                    : "Já tem inscritos suficientes para começar."
+                  : ""}
+              </p>
+            )}
+          </div>
         )}
-        {registration?.can_rebuy ? (
-          <button
-            type="button"
-            className="zt-btn-primary px-3! py-1.5! text-xs!"
-            disabled={busy}
-            onClick={() => void handleBuy("rebuy")}
-          >
-            {`Rebuy (${formatAmountForMode(info.rebuy_cost, info.money_mode)} → ${info.rebuy_chips.toLocaleString("pt-BR")} fichas)`}
-          </button>
-        ) : null}
-        {registration?.can_addon ? (
-          <button
-            type="button"
-            className="zt-btn-secondary px-3! py-1.5! text-xs!"
-            disabled={busy}
-            onClick={() => void handleBuy("addon")}
-          >
-            {`Add-on (${formatAmountForMode(info.addon_cost, info.money_mode)} → ${info.addon_chips.toLocaleString("pt-BR")} fichas)`}
-          </button>
-        ) : null}
-        {registered && info.status === "registering" ? (
-          <button
-            type="button"
-            className="zt-btn-secondary px-3! py-1.5! text-xs!"
-            disabled={busy}
-            onClick={() => void handleUnregister()}
-          >
-            Cancelar inscrição
-          </button>
-        ) : null}
-      </div>
 
-      {info.scheduled_start_at ? (
-        <div className="rounded-sm border border-gold/40 bg-felt-950/70 px-4 py-3">
-          <p className="text-sm font-bold text-cream">Relógio</p>
-          <p className="mt-1 text-lg font-semibold text-cream">
-            {formatStartLabel(info.scheduled_start_at, info.status, info.auto_start_min_players, now)}
-          </p>
-          <p className="mt-1 text-xs text-felt-300">
-            {info.scheduled_start_at * 1000 > now
-              ? `${new Date(info.scheduled_start_at * 1000).toLocaleString("pt-BR", {
-                  timeZone: "America/Sao_Paulo",
-                })} America/Sao_Paulo · `
-              : ""}
-            auto-start com ≥{startMinPlayers(info.auto_start_min_players)}
-            {info.status === "registering" && info.registered_players < startMinPlayers(info.auto_start_min_players)
-              ? ` · faltam ${startMinPlayers(info.auto_start_min_players) - info.registered_players}`
-              : ""}
-          </p>
-        </div>
-      ) : null}
+        {live && !info.gameplay_ready && !closed && (
+          <Notice tone="warn">A mesa não respondeu agora. Recarregue a página em alguns segundos.</Notice>
+        )}
+        {error && <Notice tone="error">{error}</Notice>}
+        {registeredMsg && <Notice tone="ok">{registeredMsg}</Notice>}
 
-      {!info.gameplay_ready ? (
-        <div className="rounded-sm border border-amber-700/60 bg-amber-950/30 px-3 py-2 text-xs text-amber-100">
-          {info.status === "registering"
-            ? `Aguardando início — as 3 mesas ligam sozinhas com ≥${startMinPlayers(info.auto_start_min_players)} inscritos.`
-            : "Mesa ao vivo indisponível no momento — tente recarregar."}
-        </div>
-      ) : (
-        <div className="rounded-sm border border-emerald-800/60 bg-emerald-950/30 px-3 py-2 text-xs text-emerald-100">
-          Mãos ao vivo nas mesas do torneio (mesmo WebSocket do cash). Rebalance, mesa final e
-          premiação seguem o coordenador.
-          {(info.live_table_ids?.length ? info.live_table_ids : info.live_table_id ? [info.live_table_id] : []).length >
-          0 ? (
-            <span className="mt-1 block space-x-2">
-              {(info.live_table_ids?.length
-                ? info.live_table_ids
-                : info.live_table_id
-                  ? [info.live_table_id]
-                  : []
-              ).map((tableId, index, all) => (
-                <Link key={tableId} to={`/table/${tableId}`} className="font-semibold underline">
-                  {all.length > 1 ? `Mesa ${index + 1}` : "Ir para a mesa"}
-                </Link>
-              ))}
-            </span>
+        <div className="zt-tourney-actions">
+          {tables.length > 0 && live ? (
+            tables.map((tableId, index) => (
+              <Link key={tableId} to={`/table/${tableId}`} className={index === 0 ? "zt-btn-primary" : "zt-btn-secondary"}>
+                {tables.length > 1 ? `Ir para a mesa ${index + 1}` : "Ir para a mesa"}
+              </Link>
+            ))
+          ) : registered && info.status === "registering" ? (
+            <button type="button" className="zt-btn-secondary" disabled={busy} onClick={() => void handleUnregister()}>
+              Cancelar inscrição
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="zt-btn-primary"
+              disabled={busy || closed || registered}
+              onClick={() => void handleRegister()}
+            >
+              {busy
+                ? "Aguarde…"
+                : registered
+                  ? "Inscrito"
+                  : closed
+                    ? "Inscrições encerradas"
+                    : info.is_freeroll
+                      ? "Inscrever grátis"
+                      : `Inscrever por ${formatAmountForMode(info.buy_in + (info.fee_cents ?? 0), info.money_mode)}`}
+            </button>
+          )}
+          {registration?.can_rebuy ? (
+            <button type="button" className="zt-btn-primary" disabled={busy} onClick={() => void handleBuy("rebuy")}>
+              {`Rebuy: ${info.rebuy_chips.toLocaleString("pt-BR")} fichas por ${formatAmountForMode(info.rebuy_cost, info.money_mode)}`}
+            </button>
+          ) : null}
+          {registration?.can_addon ? (
+            <button type="button" className="zt-btn-secondary" disabled={busy} onClick={() => void handleBuy("addon")}>
+              {`Add-on: ${info.addon_chips.toLocaleString("pt-BR")} fichas por ${formatAmountForMode(info.addon_cost, info.money_mode)}`}
+            </button>
           ) : null}
         </div>
-      )}
-
-      {error && (
-        <p className="rounded-sm border border-red-800 bg-red-950/40 px-3 py-2 text-sm text-red-200">
-          {error}
-        </p>
-      )}
-      {registeredMsg && (
-        <p className="rounded-sm border border-emerald-800 bg-emerald-950/30 px-3 py-2 text-sm text-emerald-100">
-          {registeredMsg}
-        </p>
-      )}
+      </section>
 
       <div className="zt-panel overflow-hidden">
         <div className="zt-panel-title">Resumo</div>
         <dl className="grid gap-2 p-4 text-sm sm:grid-cols-2">
-          <div>
-            <dt className="text-[13px] text-felt-300">Status</dt>
-            <dd className="text-cream">{tournamentStatusLabel(info.status)}</dd>
-          </div>
           <div>
             <dt className="text-[13px] text-felt-300">Buy-in</dt>
             <dd className="tabular-nums text-gold-soft">
@@ -336,30 +305,26 @@ export function TournamentPage() {
           </div>
           {!info.is_freeroll && (info.fee_cents ?? 0) > 0 ? (
             <div>
-              <dt className="text-[13px] text-felt-300">Taxa (15% p/ a rede)</dt>
+              <dt className="text-[13px] text-felt-300">Taxa (15%, por cima do buy-in)</dt>
               <dd className="tabular-nums text-cream">{formatAmountForMode(info.fee_cents ?? 0, info.money_mode)}</dd>
             </div>
           ) : null}
           <div>
-            <dt className="text-[13px] text-felt-300">Premiação garantida / premiação atual</dt>
-            <dd className="tabular-nums text-cream">
-              {formatAmountForMode(info.guaranteed_prize, info.money_mode)} / {formatAmountForMode(info.prize_pool, info.money_mode)}
-            </dd>
+            <dt className="text-[13px] text-felt-300">Premiação garantida</dt>
+            <dd className="tabular-nums text-cream">{formatAmountForMode(info.guaranteed_prize, info.money_mode)}</dd>
           </div>
           <div>
-            <dt className="text-[13px] text-felt-300">Stack inicial</dt>
+            <dt className="text-[13px] text-felt-300">Premiação acumulada até agora</dt>
+            <dd className="tabular-nums text-cream">{formatAmountForMode(info.prize_pool, info.money_mode)}</dd>
+          </div>
+          <div>
+            <dt className="text-[13px] text-felt-300">Fichas iniciais</dt>
             <dd className="tabular-nums text-cream">{info.starting_stack.toLocaleString("pt-BR")}</dd>
           </div>
           <div>
             <dt className="text-[13px] text-felt-300">Inscritos</dt>
             <dd className="tabular-nums text-cream">
-              {info.registered_players}/{info.max_players}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-[13px] text-felt-300">Formato das mesas</dt>
-            <dd className="tabular-nums text-cream">
-              {info.table_max_players}-max
+              {info.registered_players} de {info.max_players}
             </dd>
           </div>
           <div>
@@ -385,7 +350,7 @@ export function TournamentPage() {
       </div>
 
       <div className="zt-panel overflow-hidden">
-        <div className="zt-panel-title">Estrutura de blinds com Big Blind Ante (5 min)</div>
+        <div className="zt-panel-title">Níveis de blinds</div>
         <div className="zt-table-wrap">
           <table className="zt-lobby-table">
             <thead>
@@ -393,12 +358,16 @@ export function TournamentPage() {
                 <th>Nível</th>
                 <th>Blinds</th>
                 <th>Big Blind Ante</th>
-                <th>Min</th>
+                <th>Minutos</th>
               </tr>
             </thead>
             <tbody>
               {info.blind_levels.map((b) => (
-                <tr key={b.level} className="cursor-default!">
+                <tr
+                  key={b.level}
+                  className={`cursor-default! ${info.status === "running" && b.level === info.current_level ? "zt-lobby-row-selected" : ""}`}
+                  aria-current={info.status === "running" && b.level === info.current_level ? "true" : undefined}
+                >
                   <td className="tabular-nums text-cream">{b.level}</td>
                   <td className="tabular-nums text-gold-soft">
                     {b.small_blind}/{b.big_blind}

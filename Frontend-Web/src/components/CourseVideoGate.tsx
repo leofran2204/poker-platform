@@ -17,8 +17,8 @@ export function CourseVideoGate({ posterUrl, title }: { posterUrl?: string; titl
           Crie sua conta grátis para assistir a «{title}» e a todos os vídeos da Academy.
         </p>
         <div className="flex flex-wrap justify-center gap-2">
-          <Link to="/register" className="zt-btn-primary text-xs!">Criar conta grátis</Link>
-          <Link to="/login" className="zt-btn-secondary text-xs!">Entrar</Link>
+          <Link to="/register" className="zt-btn-primary min-h-11">Criar conta grátis</Link>
+          <Link to="/login" className="zt-btn-secondary min-h-11">Entrar</Link>
         </div>
       </div>
     </div>

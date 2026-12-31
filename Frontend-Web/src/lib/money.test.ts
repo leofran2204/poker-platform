@@ -17,6 +17,9 @@ describe("parseBrlToCents", () => {
 
   it("lê ponto decimal", () => {
     expect(parseBrlToCents("1.50")).toBe(150);
+    expect(parseBrlToCents("1.000")).toBe(100_000);
+    expect(parseBrlToCents("10.000.000")).toBe(1_000_000_000);
+    expect(parseBrlToCents("1000")).toBe(100_000);
   });
 
   it("rejeita inválido", () => {

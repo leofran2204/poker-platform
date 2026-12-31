@@ -94,13 +94,41 @@ Interface do jogador e painel B2B em **TypeScript + React + Vite + Tailwind CSS*
 
 ## Lobby e carteira
 
-- Header: toggle **Play Money** / **Jogo Real** (`walletMode`); no PM mostra cash e MTT
+- Caminho do jogador novo (31/12/2026): o cadastro e o código de e-mail levam a `/comecar`, com três escolhas.
+  São Treino grátis, Jogo Real (verificação) e Academy; a conta continua nascendo no Jogo Real.
+  - «Jogar no Treino grátis» (`TrainingButton`, `src/lib/newPlayer.ts`) liga o treino e senta numa mesa com gente e vaga.
+    Sem mesa assim, abre o lobby do treino e diz o motivo.
+  - Recusa no Jogo Real por verificação ou saldo abre o `RealPlayDialog`, com o passo que falta e a saída para o treino.
+    Quem decide continua sendo o servidor; as outras recusas aparecem como vieram.
+  - Quem senta com a mão em andamento lê «Você já tem lugar e entra na próxima mão.»
+- Nomes únicos nas telas (31/12/2026): **Treino grátis**, **Jogo Real**, **Academy** e **verificação de identidade**.
+  - «Play Money» só aparece nos Termos, nas aulas (acompanha a narração) e na Carteira, que explica a equivalência.
+  - `tableNameLabel` troca a sigla do cadastro da mesa («PM ·», «Real ·») pelo nome do modo.
+  - Mensagem em inglês do servidor vira texto do jogador em `src/api/errors.ts`.
+- Peças únicas: `Notice` (aviso), `Loading` (espera), `zt-page-title` (título) e `askConfirm` (`src/lib/confirm.ts`).
+  - Não use `window.confirm` nem `window.prompt`: eles congelam a página enquanto esperam a resposta.
+    Pergunta com campo de texto usa `askNote`, do mesmo arquivo.
+- Lobby (31/12/2026): no celular, a primeira mesa aparece sem rolar.
+  O jogo vira um seletor, «Com vaga» e «Sem bot» são botões, e a mesa em miniatura fica ao lado dos dados.
+- Topo: botões **Jogo Real** e **Treino grátis** (`walletMode`); no treino, mostra os saldos de Mesas e Torneios
 - Cash: filtros alinhados ao catálogo em [`../Documentacao/STATUS_OPERACIONAL.md`](../Documentacao/STATUS_OPERACIONAL.md)
 - Badges: Tradicional / Short Deck + X-max
 - Torneios: lista por modo; buy-in + taxa 15%; cancelar inscrição
-- Carteira (`/wallet`): saque Real só com verificação aprovada e para chave PIX do mesmo CPF do KYC; o formulário mostra o final do CPF verificado, valida o CPF antes do envio, envia `tax_number` quando a chave não é CPF e traduz os erros da API (`src/lib/pixWithdraw.ts`)
+- Home no celular (31/12/2026): a mesma ordem e o mesmo conteúdo, com menos vão entre as seções (`home-premium.css`, até 560 px).
+- Academy (31/12/2026): o topo mostra «Começar» ou «Continuar» com a próxima aula (`nextLesson`, `src/lib/course.ts`).
+  - Aula bloqueada diz na própria linha qual aula a libera; no celular, cada aula é uma linha.
+- Páginas de texto usam `zt-reading`: 16 px no texto, 14 px no apoio; «voltar» é `zt-back`, com 44 px de toque.
+  - Nos Termos, o índice do topo leva a cada item e não altera o texto legal.
+- Carteira (`/wallet`, 31/12/2026): mostra primeiro o saldo do modo em uso; «Depositar» e «Sacar» abrem um formulário por vez.
+  - O valor começa vazio, e o botão repete quanto vai ser pago ou sacado; «1.000» digitado vale mil (`parseBrlToCents`).
+  - Sem verificação aprovada, o passo da verificação aparece no lugar do formulário.
+- Admin (31/12/2026): estados em português em `src/lib/adminLabels.ts`; em «Contas», só a conta aberta mostra ações.
+  Bots da casa ficam escondidos da lista até marcar «Mostrar bots da casa».
+- Saque na Carteira: saque Real só com verificação aprovada e para chave PIX do mesmo CPF do KYC; o formulário mostra o final do CPF verificado, valida o CPF antes do envio, envia `tax_number` quando a chave não é CPF e traduz os erros da API (`src/lib/pixWithdraw.ts`)
 - Admin, visão geral: passivo com jogadores no Jogo Real (carteiras, fichas em cash, prêmios de MTT abertos, saques pendentes, total devido e crédito provisório à parte), comparado só na tela com o saldo informado da conta recebedora (`src/lib/liabilities.ts`, `GET /api/admin/liabilities`)
 - Home pública: hero editorial e presença no header (GET público)
+- Embaralhamento verificável (31/12/2026): a semente do navegador fica guardada por lacre (`fairDeck.ts`), porque o servidor só aceita a primeira.
+  - Quem ficou fora da mão ou abriu a mesa com ela encerrada lê «conferido em parte», e não «não confere».
 - Mesa de jogo (`.zt-felt-table`, desde 02/12/2026): borda de couro dourado com capitonê e pesponto (`TableRail`, geometria em `src/lib/tableRail.ts`) e feltro aveludado.
   - Feltro (03/12/2026): verde esmeralda, brilho suave no centro, sombra funda junto à borda e grão fino de veludo.
     Saiu a trama de linhas cruzadas; os vídeos da Academy ainda mostram o feltro antigo.
@@ -138,7 +166,13 @@ Interface do jogador e painel B2B em **TypeScript + React + Vite + Tailwind CSS*
   - O topo não repete o que o jogador já sabe: sem «Mesa ao vivo», sem a linha da modalidade e sem «Sem board» no feltro.
   - A conexão só aparece quando cai, numa etiqueta amarela («reconectando») ou vermelha («desconectada», «com problema»).
   - Blinds sem «R$», etiquetas do topo com 13 px e «Sua vez» com 16 px.
-  - No celular, Replay, Mãos, Sit-out e Sair ficam numa linha; o botão mostra «Sair», e o leitor de tela lê «Sair da mesa».
+  - Mesa no celular (`/table/:id`, abaixo de 640 px, desde 31/12/2026): a tela tem altura fixa e não rola.
+    A mesa ocupa o que sobra entre o topo de uma linha e a barra de ações (`.zt-play` e `.zt-live` em `index.css`).
+    - O topo e o rodapé do site saem (`zt-shell--play` no `Layout`); ficam o escudo, o nome da mesa, «Mais» e «Sair».
+    - «Mais» guarda Replay, Mãos, Sit-out, lacre, Denunciar e a regra do Brazilian Pineapple.
+    - Vencedor, distribuição, rodada de troca e ante dividem uma linha de altura fixa em cima da mesa.
+    - Conexão caída, baralho que não confere e «Voltar» do Sit-out continuam à vista.
+    - Abaixo de 520 px de altura, a mesa para de encolher e a página volta a rolar.
 
 ## Desenvolvimento local
 

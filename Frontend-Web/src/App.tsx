@@ -11,11 +11,13 @@ import { RegisterPage } from "@/pages/RegisterPage";
 import { RedePage } from "@/pages/RedePage";
 import { ResponsibleGamingPage } from "@/pages/ResponsibleGamingPage";
 import { IntegrityPage } from "@/pages/IntegrityPage";
+import { StartPage } from "@/pages/StartPage";
 import { SupportPage } from "@/pages/SupportPage";
 import { TermsPage } from "@/pages/TermsPage";
 import { BotsPage } from "@/pages/BotsPage";
 import { VerifyEmailPage } from "@/pages/VerifyEmailPage";
 import { WalletPage } from "@/pages/WalletPage";
+import { Loading } from "@/components/Loading";
 
 const CoursePage = lazy(() => import("@/pages/CoursePage").then(m => ({ default: m.CoursePage })));
 const LessonPage = lazy(() => import("@/pages/LessonPage").then(m => ({ default: m.LessonPage })));
@@ -67,12 +69,7 @@ const TipsPage = lazy(() =>
 );
 
 function AdminFallback() {
-  return (
-    <div className="flex items-center gap-3 p-8 text-sm text-felt-300">
-      <span className="zt-spinner" aria-hidden />
-      Carregando…
-    </div>
-  );
+  return <Loading />;
 }
 
 export default function App() {
@@ -87,6 +84,7 @@ export default function App() {
           <Route path="rede" element={<RedePage />} />
           <Route path="jogo-responsavel" element={<ResponsibleGamingPage />} />
           <Route path="integridade" element={<IntegrityPage />} />
+          <Route path="comecar" element={<StartPage />} />
           <Route path="verificacao" element={<KycPage />} />
           <Route path="suporte" element={<SupportPage />} />
           <Route path="termos" element={<TermsPage />} />

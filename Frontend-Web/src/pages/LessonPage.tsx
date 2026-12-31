@@ -104,7 +104,7 @@ export function LessonPage() {
     return (
       <div className="space-y-4">
         <p className="text-sm text-red-200">Aula não encontrada.</p>
-        <Link to="/curso" className="zt-btn-secondary text-xs!">
+        <Link to="/curso" className="zt-btn-secondary min-h-11">
           Voltar ao curso
         </Link>
       </div>
@@ -126,9 +126,9 @@ export function LessonPage() {
   const unlocked = isLessonUnlocked(lesson.id, progress);
 
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-4">
-      <Link to="/curso" className="block text-xs leading-6 text-gold-soft">
-        ← {mod?.title ?? "Curso"}
+    <div className="zt-reading mx-auto w-full max-w-4xl space-y-4">
+      <Link to="/curso" className="zt-back">
+        ← {mod?.title ?? "Academy"}
       </Link>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -137,7 +137,7 @@ export function LessonPage() {
         </div>
         {isPassed && (
           <span className="rounded-sm bg-emerald-500/20 border border-emerald-500/40 px-2.5 py-1 text-xs font-semibold text-emerald-300">
-            ✓ Aula Concluída ({currentProg?.best_score ?? lastScore ?? 100}%)
+            ✓ Aula concluída ({currentProg?.best_score ?? lastScore ?? 100}%)
           </span>
         )}
       </div>
@@ -156,11 +156,11 @@ export function LessonPage() {
               : `Atinja ${PASS_SCORE}% no pré-requisito: ${missingPrerequisite?.title ?? "aula de fundamentos"}.`}
           </p>
           {missingPrerequisite ? (
-            <Link to={`/curso/${missingPrerequisite.id}`} className="zt-btn-primary text-xs! inline-block">
+            <Link to={`/curso/${missingPrerequisite.id}`} className="zt-btn-primary min-h-11 inline-block">
               Ir para {missingPrerequisite.title} →
             </Link>
           ) : (
-            <Link to="/curso" className="zt-btn-secondary text-xs! inline-block">
+            <Link to="/curso" className="zt-btn-secondary min-h-11 inline-block">
               Voltar ao curso
             </Link>
           )}
@@ -173,8 +173,8 @@ export function LessonPage() {
             ler o material, fazer o quiz e acompanhar o progresso.
           </p>
           <div className="flex flex-wrap justify-center gap-2">
-            <Link to="/register" className="zt-btn-primary text-xs!">Criar conta</Link>
-            <Link to="/login" className="zt-btn-secondary text-xs!">Entrar</Link>
+            <Link to="/register" className="zt-btn-primary min-h-11">Criar conta</Link>
+            <Link to="/login" className="zt-btn-secondary min-h-11">Entrar</Link>
           </div>
         </div>
       ) : (
@@ -219,8 +219,8 @@ export function LessonPage() {
 
           {/* Conteúdo Textual Estruturado */}
           <div className="zt-panel space-y-3 p-4">
-            <h2 className="text-xs font-mono uppercase tracking-wider text-gold-soft">
-              Material Didático de Apoio
+            <h2 className="font-bold text-gold-soft">
+              Material de apoio
             </h2>
             {lessonBody !== undefined ? (
               <TipRichText text={lessonBody} className="space-y-3 text-sm text-felt-100" />
@@ -255,7 +255,7 @@ export function LessonPage() {
           {mod && <div className="zt-panel p-5 space-y-3 border-gold-soft/30">
             <h2 className="font-semibold text-gold-bright">Leve esta ideia para a mesa</h2>
             <p className="text-sm text-felt-200">Bots, ações reais e replay. Pratique com fichas sem valor e compare suas decisões.</p>
-            <Link className="zt-btn-primary inline-flex text-xs!" to={`/curso/mesa/${mod.id}?cenario=${TRAINING.scenarios.find(s => s.lesson === lesson.id)?.id ?? ""}`}>Abrir simulador desta aula →</Link>
+            <Link className="zt-btn-primary inline-flex min-h-11" to={`/curso/mesa/${mod.id}?cenario=${TRAINING.scenarios.find(s => s.lesson === lesson.id)?.id ?? ""}`}>Abrir simulador desta aula →</Link>
           </div>}
         </>
       )}
@@ -263,7 +263,7 @@ export function LessonPage() {
       {/* Navegação entre Aulas com Trava de Fixação */}
       <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-felt-800">
         {prev ? (
-          <Link to={`/curso/${prev.id}`} className="zt-btn-secondary text-xs!">
+          <Link to={`/curso/${prev.id}`} className="zt-btn-secondary min-h-11">
             ← {prev.title}
           </Link>
         ) : (
@@ -274,23 +274,23 @@ export function LessonPage() {
           isLessonUnlocked(next.id, { ...progress, ...(isPassed ? { [lesson.id]: { status: "completed", best_score: lastScore ?? PASS_SCORE } } : {}) }) ? (
             <Link
               to={`/curso/${next.id}`}
-              className="zt-btn-primary text-xs! animate-pulse shadow-lg shadow-gold-bright/10"
+              className="zt-btn-primary min-h-11"
             >
-              Próxima Aula: {next.title} →
+              Próxima aula: {next.title} →
             </Link>
           ) : (
             <button
               type="button"
               disabled
               title={`Atinja pelo menos ${PASS_SCORE}% no teste de fixação acima para desbloquear`}
-              className="zt-btn-secondary text-xs! opacity-50 cursor-not-allowed flex items-center gap-1.5"
+              className="zt-btn-secondary min-h-11 opacity-50 cursor-not-allowed flex items-center gap-1.5"
             >
               <span>🔒</span> {next.title} (Requer {PASS_SCORE}%)
             </button>
           )
         ) : (
-          <Link to="/curso" className="zt-btn-primary text-xs!">
-            🎉 Concluir Trilha
+          <Link to="/curso" className="zt-btn-primary min-h-11">
+            Voltar à Academy
           </Link>
         )}
       </div>

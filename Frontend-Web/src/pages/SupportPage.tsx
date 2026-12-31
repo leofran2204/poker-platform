@@ -5,6 +5,7 @@ import type { SupportTicketResponse } from "@/api/types";
 import { isAuthenticated } from "@/lib/auth";
 import { INTEGRITY_REPLY_HOURS, integrityReportDraft, readIntegrityReport } from "@/lib/integrityReport";
 import { SUPPORT_CATEGORIES, supportCategoryLabel, supportStatusLabel } from "@/lib/requestStatus";
+import { Notice } from "@/components/Notice";
 
 export function SupportPage() {
   const [tickets, setTickets] = useState<SupportTicketResponse[]>([]);
@@ -34,7 +35,7 @@ export function SupportPage() {
   useEffect(() => { void load(); }, [load]);
 
   if (!isAuthenticated()) {
-    return <div className="zt-panel p-8 text-center"><p className="text-felt-200">Entre para abrir e acompanhar chamados.</p><Link to={`/login?returnTo=${encodeURIComponent(`/suporte${search.size ? `?${search.toString()}` : ""}`)}`} className="zt-btn-primary mt-4 inline-flex">Entrar</Link></div>;
+    return <div className="zt-panel mx-auto max-w-2xl p-8 text-center"><h1 className="zt-page-title">Central de suporte</h1><p className="mt-2 text-felt-200">Entre para abrir e acompanhar chamados.</p><Link to={`/login?returnTo=${encodeURIComponent(`/suporte${search.size ? `?${search.toString()}` : ""}`)}`} className="zt-btn-primary mt-4 inline-flex">Entrar</Link></div>;
   }
 
   async function submit(e: FormEvent) {
@@ -54,7 +55,7 @@ export function SupportPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <header><p className="text-xs font-bold uppercase tracking-[0.18em] text-gold-soft">Atendimento</p><h1 className="mt-2 text-2xl font-bold text-gold-bright">Central de suporte</h1><p className="mt-2 text-sm text-felt-200">Nunca informe senha, código de e-mail, código MFA ou chave privada em um chamado.</p></header>
+      <header><p className="zt-page-eyebrow">Atendimento</p><h1 className="zt-page-title">Central de suporte</h1><p className="mt-2 text-sm text-felt-200">Nunca informe senha, código de e-mail, código MFA ou chave privada em um chamado.</p></header>
       <form className="zt-panel space-y-4 p-5" onSubmit={submit}>
         <div className="grid gap-4 sm:grid-cols-2">
           <div><label className="zt-label" htmlFor="support-category">Categoria</label><select id="support-category" className="zt-input" value={category} onChange={(e) => setCategory(e.target.value)}>{Object.entries(SUPPORT_CATEGORIES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></div>
@@ -62,8 +63,8 @@ export function SupportPage() {
         </div>
         {category === "integrity" && <p className="rounded-sm border border-gold/40 bg-felt-950/40 p-3 text-sm text-felt-100">Respondemos toda denúncia em até {INTEGRITY_REPLY_HOURS} horas. Diga o assento do jogador e o que você viu; o lacre da mão nos leva até ela. <Link to="/integridade" className="font-semibold underline">Como cuidamos da integridade</Link></p>}
         <div><label className="zt-label" htmlFor="support-message">{category === "integrity" ? "O que aconteceu?" : "Como podemos ajudar?"}</label><textarea id="support-message" className="zt-input min-h-32" required minLength={10} maxLength={5000} value={message} onChange={(e) => setMessage(e.target.value)} /></div>
-        {notice && <p className="rounded-sm border border-emerald-700 bg-emerald-950/40 p-3 text-sm text-emerald-100" role="status">{notice}</p>}
-        {error && <p className="rounded-sm border border-red-800 bg-red-950/50 p-3 text-sm text-red-200" role="alert">{error}</p>}
+        {notice && <Notice tone="ok">{notice}</Notice>}
+        {error && <Notice tone="error">{error}</Notice>}
         <button type="submit" className="zt-btn-primary" disabled={loading}>{loading ? "Enviando…" : "Abrir chamado"}</button>
       </form>
       <section><h2 className="text-lg font-bold text-gold-bright">Meus chamados</h2><div className="mt-3 space-y-3">{tickets.length === 0 ? <p className="zt-panel p-4 text-sm text-felt-300">Nenhum chamado aberto.</p> : tickets.map((ticket) => <article key={ticket.id} className="zt-panel p-4"><div className="flex flex-wrap justify-between gap-2"><div><span className="text-xs text-gold-soft">{supportCategoryLabel(ticket.category)}</span><h3 className="font-bold text-cream">{ticket.subject}</h3></div><span className="zt-chip self-start">{supportStatusLabel(ticket.status)}</span></div><p className="mt-2 whitespace-pre-wrap text-sm text-felt-200">{ticket.message}</p>{ticket.admin_response && <div className="mt-3 rounded-sm border border-gold/40 bg-felt-950/60 p-3"><strong className="text-sm text-gold-bright">Resposta do suporte</strong><p className="mt-1 whitespace-pre-wrap text-sm text-felt-200">{ticket.admin_response}</p></div>}</article>)}</div></section>

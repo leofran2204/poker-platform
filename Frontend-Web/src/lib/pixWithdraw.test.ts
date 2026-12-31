@@ -1,3 +1,4 @@
+import { playerMessage } from "@/api/errors";
 import { describe, expect, it } from "vitest";
 import {
   buildWithdrawPayload,
@@ -64,7 +65,7 @@ describe("código do e-mail (E-05)", () => {
     expect(normalizeWithdrawCode("12a34 5678")).toBe("123456");
   });
   it("traduz a falha de envio do e-mail", () => {
-    expect(translateWithdrawCodeError("Internal server error")).toContain("Não conseguimos enviar o e-mail");
+    expect(translateWithdrawCodeError(playerMessage("Internal server error"))).toContain("Não conseguimos enviar o e-mail");
     const espera = "Aguarde 60 segundos antes de pedir outro código.";
     expect(translateWithdrawCodeError(espera)).toBe(espera);
   });

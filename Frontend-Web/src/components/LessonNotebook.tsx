@@ -73,7 +73,7 @@ export function LessonNotebook({ lessonId, lessonTitle, authed }: Props) {
         className="zt-input w-full rounded-sm p-3 text-sm"
       />
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" className="zt-btn-secondary text-xs!" disabled={!notes.trim()} onClick={download}>
+        <button type="button" className="zt-btn-secondary min-h-11" disabled={!notes.trim()} onClick={download}>
           Exportar anotações
         </button>
         {status && <p role="status" className="text-xs text-felt-300">{status}</p>}

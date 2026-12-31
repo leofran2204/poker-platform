@@ -6,6 +6,10 @@ import {
 } from "@/api/client";
 import type { AdminTableListItem, AdminTableSeat } from "@/api/types";
 import { formatTableAmount } from "@/lib/money";
+import { tableNameLabel } from "@/lib/gameLabels";
+import { askConfirm } from "@/lib/confirm";
+import { tableStatusLabel } from "@/lib/adminLabels";
+import { Notice } from "@/components/Notice";
 // Valores sem «R$» (02/12/2026): a lista do admin não traz o modo da mesa, e o Play Money fica só com o número.
 
 export function AdminTablesPage() {
@@ -32,11 +36,21 @@ export function AdminTablesPage() {
     return () => window.clearInterval(t);
   }, [load]);
 
-  async function setStatus(id: string, status: string) {
-    if (!window.confirm(`Definir mesa como ${status}?`)) return;
+  async function setStatus(table: AdminTableListItem, status: "OPEN" | "PAUSED" | "CLOSED") {
+    const verb = { OPEN: "Abrir", PAUSED: "Pausar", CLOSED: "Encerrar" }[status];
+    const name = tableNameLabel(table.name);
+    const ok = await askConfirm({
+      title: `${verb} a mesa ${name}?`,
+      text: table.current_players > 0 ? `Há ${table.current_players} sentado(s) agora.` : "Ninguém está sentado agora.",
+      action: `${verb} mesa`,
+      danger: status === "CLOSED",
+    });
+    if (!ok) return;
+    setError(null);
+    setMsg(null);
     try {
-      await patchAdminTableStatus(id, status);
-      setMsg(`Mesa ${status}`);
+      await patchAdminTableStatus(table.id, status);
+      setMsg(`${name}: ${tableStatusLabel(status).toLowerCase()}.`);
       await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Erro");
@@ -45,7 +59,8 @@ export function AdminTablesPage() {
 
   async function onCreate(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const fd = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const fd = new FormData(form);
     const name = String(fd.get("name") || "").trim();
     const sb = Math.round(Number(fd.get("sb")) * 100);
     const bb = Math.round(Number(fd.get("bb")) * 100);
@@ -64,7 +79,7 @@ export function AdminTablesPage() {
         rake_cap: Math.max(bb * 5, 100),
       });
       setMsg(`Mesa criada: ${name}`);
-      e.currentTarget.reset();
+      form.reset();
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erro ao criar");
@@ -73,40 +88,43 @@ export function AdminTablesPage() {
 
   return (
     <div className="space-y-4">
-      {error && <p className="text-sm text-red-200">{error}</p>}
-      {msg && <p className="text-sm text-emerald-200">{msg}</p>}
+      {error && <Notice tone="error">{error}</Notice>}
+      {msg && <Notice tone="ok">{msg}</Notice>}
 
+      <details className="zt-admin-fold">
+        <summary className="zt-btn-secondary">Criar mesa</summary>
       <form className="zt-panel grid gap-2 p-4 sm:grid-cols-3 lg:grid-cols-6" onSubmit={(e) => void onCreate(e)}>
         <div className="sm:col-span-2">
           <label className="zt-label">Nome</label>
           <input name="name" className="zt-input" required maxLength={100} />
         </div>
         <div>
-          <label className="zt-label">SB</label>
+          <label className="zt-label">Small blind</label>
           <input name="sb" type="number" step="0.01" className="zt-input" required defaultValue={0.25} />
         </div>
         <div>
-          <label className="zt-label">BB</label>
+          <label className="zt-label">Big blind</label>
           <input name="bb" type="number" step="0.01" className="zt-input" required defaultValue={0.5} />
         </div>
         <div>
-          <label className="zt-label">Min frente</label>
+          <label className="zt-label">Entrada mínima</label>
           <input name="min" type="number" step="0.01" className="zt-input" required defaultValue={25} />
         </div>
         <div>
-          <label className="zt-label">Max</label>
+          <label className="zt-label">Entrada máxima</label>
           <input name="max" type="number" step="0.01" className="zt-input" required defaultValue={50} />
         </div>
         <div>
-          <label className="zt-label">Max players</label>
+          <label className="zt-label">Lugares</label>
           <input name="max_players" type="number" min={2} max={9} className="zt-input" defaultValue={9} />
         </div>
         <div className="flex items-end sm:col-span-2">
-          <button type="submit" className="zt-btn-primary text-xs!">
+          <button type="submit" className="zt-btn-primary">
             Criar mesa cash
           </button>
         </div>
       </form>
+      </details>
 
       <div className="zt-table-wrap zt-panel overflow-hidden">
         <div className="flex items-center justify-between px-4 pt-3 text-[12px] text-felt-300">
@@ -119,17 +137,17 @@ export function AdminTablesPage() {
               checked={showClosed}
               onChange={(e) => setShowClosed(e.target.checked)}
             />
-            Mostrar encerradas (CLOSED)
+            Mostrar encerradas
           </label>
         </div>
         <table className="zt-lobby-table">
           <thead>
             <tr>
               <th>Nome</th>
-              <th>Status</th>
+              <th>Situação</th>
               <th>Blinds</th>
-              <th>Frente</th>
-              <th>Players</th>
+              <th>Entrada</th>
+              <th>Sentados</th>
               <th>Ações</th>
             </tr>
           </thead>
@@ -138,10 +156,10 @@ export function AdminTablesPage() {
               <Fragment key={t.id}>
                 <tr className="cursor-default!">
                   <td className="font-semibold text-cream">
-                    {t.name}
-                    <div className="text-[12px] text-felt-400">{t.visibility}</div>
+                    {tableNameLabel(t.name)}
+                    {t.visibility === "private" && <div className="text-[12px] text-felt-400">Mesa privada</div>}
                   </td>
-                  <td className="font-mono text-xs text-gold-soft">{t.status}</td>
+                  <td className="text-gold-soft">{tableStatusLabel(t.status)}</td>
                   <td className="font-mono text-felt-200">
                     {formatTableAmount(t.small_blind)}/{formatTableAmount(t.big_blind)}
                   </td>
@@ -151,22 +169,30 @@ export function AdminTablesPage() {
                   <td className="font-mono">
                     {t.current_players}/{t.max_players}
                   </td>
-                  <td className="space-x-1">
-                    <button type="button" className="zt-btn-secondary px-2! py-0.5! text-[12px]!" onClick={() => void setStatus(t.id, "OPEN")}>
-                      OPEN
-                    </button>
-                    <button type="button" className="zt-btn-secondary px-2! py-0.5! text-[12px]!" onClick={() => void setStatus(t.id, "PAUSED")}>
-                      PAUSE
-                    </button>
-                    <button type="button" className="zt-btn-danger px-2! py-0.5! text-[12px]!" onClick={() => void setStatus(t.id, "CLOSED")}>
-                      CLOSE
-                    </button>
+                  <td>
+                    <div className="flex flex-wrap gap-2">
+                      {t.status !== "OPEN" && (
+                        <button type="button" className="zt-btn-secondary" onClick={() => void setStatus(t, "OPEN")}>
+                          Abrir
+                        </button>
+                      )}
+                      {t.status === "OPEN" && (
+                        <button type="button" className="zt-btn-secondary" onClick={() => void setStatus(t, "PAUSED")}>
+                          Pausar
+                        </button>
+                      )}
+                      {t.status !== "CLOSED" && (
+                        <button type="button" className="zt-btn-danger" onClick={() => void setStatus(t, "CLOSED")}>
+                          Encerrar
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
                 <tr className="cursor-default!">
                   <td colSpan={6} className="bg-felt-950/70 py-2">
                     {!(t.seats ?? []).length ? (
-                      <p className="text-[12px] text-felt-400">Nenhum assento ocupado</p>
+                      <p className="text-[12px] text-felt-400">Ninguém sentado</p>
                     ) : (
                       <ul className="grid gap-1 sm:grid-cols-2 lg:grid-cols-3">
                         {(t.seats as AdminTableSeat[]).map((s) => (

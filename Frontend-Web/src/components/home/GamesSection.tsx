@@ -11,7 +11,7 @@ export function GamesSection() {
   const active = variants.find((v) => v.id === activeId) ?? variants[0];
 
   return (
-    <section aria-labelledby="home-games" id="demonstracao" className="scroll-mt-20 space-y-4">
+    <section aria-labelledby="home-games" id="demonstracao" className="flex scroll-mt-20 flex-col gap-4">
       <div>
         <p className="hp-kicker">
           Quatro jogos. Uma única conta.

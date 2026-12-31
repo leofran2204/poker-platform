@@ -10,6 +10,8 @@ import {
 import type { DepositRequestResponse, HeldPayout } from "@/api/types";
 import { formatBrlFromCents } from "@/lib/money";
 import { depositRequestStatusLabel } from "@/lib/requestStatus";
+import { askConfirm, askNote } from "@/lib/confirm";
+import { Notice } from "@/components/Notice";
 
 /** Saques PIX retidos: acima do teto automático ou com o envio falhando (E-04). */
 function HeldPayoutsSection() {
@@ -31,10 +33,17 @@ function HeldPayoutsSection() {
   }, [load]);
 
   async function onApprove(row: HeldPayout) {
-    const ask = row.send_failed
-      ? "O envio falhou várias vezes. Confira no painel do DePix que este saque NÃO saiu. Reenviar?"
-      : "Liberar este saque para envio automático?";
-    if (!window.confirm(ask)) return;
+    const ok = await askConfirm({
+      title: `${row.send_failed ? "Reenviar" : "Liberar"} o saque de ${formatBrlFromCents(row.amount_cents)}?`,
+      text: `Conta: ${row.username}. ${
+        row.send_failed
+          ? "O envio falhou várias vezes. Antes, confira no painel do DePix que este saque NÃO saiu."
+          : "O valor vai para o envio automático."
+      }`,
+      action: row.send_failed ? "Reenviar saque" : "Liberar saque",
+    });
+    if (!ok) return;
+    setError(null);
     setMsg(null);
     try {
       await approveHeldPayout(row.tx_id);
@@ -46,10 +55,16 @@ function HeldPayoutsSection() {
   }
 
   async function onReject(row: HeldPayout) {
-    const ask = row.send_failed
-      ? "Confira no painel do DePix que este saque NÃO saiu. Recusar e devolver o saldo ao jogador?"
-      : "Recusar este saque e devolver o saldo ao jogador?";
-    if (!window.confirm(ask)) return;
+    const ok = await askConfirm({
+      title: `Recusar o saque de ${formatBrlFromCents(row.amount_cents)}?`,
+      text: `O valor volta para o saldo de ${row.username}.${
+        row.send_failed ? " Antes, confira no painel do DePix que este saque NÃO saiu." : ""
+      }`,
+      action: "Recusar e devolver",
+      danger: true,
+    });
+    if (!ok) return;
+    setError(null);
     setMsg(null);
     try {
       await rejectHeldPayout(row.tx_id);
@@ -64,12 +79,12 @@ function HeldPayoutsSection() {
     <section className="space-y-2">
       <div className="zt-lobby-toolbar">
         <h2 className="font-semibold text-cream">Saques retidos ({rows.length})</h2>
-        <button type="button" className="zt-btn-secondary py-1! text-xs!" onClick={() => void load()}>
+        <button type="button" className="zt-btn-secondary" onClick={() => void load()}>
           Atualizar
         </button>
       </div>
-      {error && <p className="text-sm text-red-200">{error}</p>}
-      {msg && <p className="text-sm text-emerald-200">{msg}</p>}
+      {error && <Notice tone="error">{error}</Notice>}
+      {msg && <Notice tone="ok">{msg}</Notice>}
       {rows.length === 0 ? (
         <p className="text-sm text-felt-400">Nenhum saque retido.</p>
       ) : (
@@ -80,7 +95,7 @@ function HeldPayoutsSection() {
                 {r.username} · {formatBrlFromCents(r.amount_cents)}
               </div>
               <div className="text-xs text-felt-400">
-                {r.created_at} ·{" "}
+                {new Date(r.created_at).toLocaleString("pt-BR")} ·{" "}
                 <span className={r.send_failed ? "text-red-200" : "text-gold-soft"}>
                   {r.send_failed
                     ? "Envio falhou: confira no DePix antes de decidir"
@@ -91,14 +106,14 @@ function HeldPayoutsSection() {
             <div className="flex gap-1">
               <button
                 type="button"
-                className="zt-btn-primary py-1! text-xs!"
+                className="zt-btn-primary"
                 onClick={() => void onApprove(r)}
               >
                 {r.send_failed ? "Reenviar" : "Liberar"}
               </button>
               <button
                 type="button"
-                className="zt-btn-danger py-1! text-xs!"
+                className="zt-btn-danger"
                 onClick={() => void onReject(r)}
               >
                 Recusar e devolver
@@ -134,11 +149,17 @@ export function AdminDepositsPage() {
     void load();
   }, [load]);
 
-  async function onApprove(id: string) {
-    if (!window.confirm("Confirmar PIX no extrato e creditar fichas?")) return;
+  async function onApprove(row: DepositRequestResponse) {
+    const ok = await askConfirm({
+      title: `Creditar ${formatBrlFromCents(row.amount_cents)}?`,
+      text: `Conta: ${row.username ?? row.user_id}. Antes, confira no extrato do banco que o Pix entrou.`,
+      action: "Creditar depósito",
+    });
+    if (!ok) return;
+    setError(null);
     setMsg(null);
     try {
-      await approveDepositRequest(id);
+      await approveDepositRequest(row.id);
       setMsg("Pedido aprovado e saldo creditado.");
       await load();
     } catch (e) {
@@ -146,16 +167,23 @@ export function AdminDepositsPage() {
     }
   }
 
-  async function onReject(id: string) {
-    const note = window.prompt("Motivo da rejeição (opcional):") ?? "";
+  async function onReject(row: DepositRequestResponse) {
+    const note = await askNote({
+      title: `Recusar o depósito de ${formatBrlFromCents(row.amount_cents)}?`,
+      text: `Conta: ${row.username ?? row.user_id}. Nada é creditado.`,
+      note: "Motivo (opcional, o jogador lê)",
+      action: "Recusar depósito",
+      danger: true,
+    });
     if (note === null) return;
+    setError(null);
     setMsg(null);
     try {
-      await rejectDepositRequest(id, note);
-      setMsg("Pedido rejeitado.");
+      await rejectDepositRequest(row.id, note);
+      setMsg("Pedido recusado.");
       await load();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Erro ao rejeitar");
+      setError(e instanceof Error ? e.message : "Erro ao recusar");
     }
   }
 
@@ -172,14 +200,14 @@ export function AdminDepositsPage() {
           <option value="pending">Em análise</option>
           <option value="approved">Aprovados</option>
           <option value="rejected">Recusados</option>
-          <option value="">todos</option>
+          <option value="">Todos</option>
         </select>
-        <button type="button" className="zt-btn-secondary py-1! text-xs!" onClick={() => void load()}>
+        <button type="button" className="zt-btn-secondary" onClick={() => void load()}>
           Atualizar
         </button>
       </div>
-      {error && <p className="text-sm text-red-200">{error}</p>}
-      {msg && <p className="text-sm text-emerald-200">{msg}</p>}
+      {error && <Notice tone="error">{error}</Notice>}
+      {msg && <Notice tone="ok">{msg}</Notice>}
 
       <div className="space-y-3">
         {rows.length === 0 ? (
@@ -201,17 +229,17 @@ export function AdminDepositsPage() {
                   <div className="flex gap-1">
                     <button
                       type="button"
-                      className="zt-btn-primary py-1! text-xs!"
-                      onClick={() => void onApprove(r.id)}
+                      className="zt-btn-primary"
+                      onClick={() => void onApprove(r)}
                     >
                       Aprovar
                     </button>
                     <button
                       type="button"
-                      className="zt-btn-danger py-1! text-xs!"
-                      onClick={() => void onReject(r.id)}
+                      className="zt-btn-danger"
+                      onClick={() => void onReject(r)}
                     >
-                      Rejeitar
+                      Recusar
                     </button>
                   </div>
                 )}

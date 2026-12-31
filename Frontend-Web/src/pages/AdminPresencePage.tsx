@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { fetchAdminPresence } from "@/api/client";
 import type { AdminPresenceResponse } from "@/api/types";
+import { Loading } from "@/components/Loading";
+import { Notice } from "@/components/Notice";
 
 export function AdminPresencePage() {
   const [data, setData] = useState<AdminPresenceResponse | null>(null);
@@ -17,12 +19,10 @@ export function AdminPresencePage() {
     return () => window.clearInterval(t);
   }, []);
 
-  if (error) return <p className="text-sm text-red-200">{error}</p>;
+  if (error) return <Notice tone="error">{error}</Notice>;
   if (!data) {
     return (
-      <div className="flex items-center gap-3 text-sm text-felt-300">
-        <span className="zt-spinner" aria-hidden /> Carregando…
-      </div>
+      <Loading />
     );
   }
 
@@ -33,9 +33,9 @@ export function AdminPresencePage() {
         <table className="zt-lobby-table">
           <thead>
             <tr>
-              <th>Username</th>
-              <th>User id</th>
-              <th>Last seen</th>
+              <th>Conta</th>
+              <th>Código da conta</th>
+              <th>Visto por último</th>
             </tr>
           </thead>
           <tbody>

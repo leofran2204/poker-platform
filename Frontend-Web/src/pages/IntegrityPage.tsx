@@ -32,10 +32,10 @@ const GUARDS: { title: string; text: string; terms?: string }[] = [
 
 export function IntegrityPage() {
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="zt-reading mx-auto max-w-4xl space-y-6">
       <header>
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold-soft">Jogo limpo</p>
-        <h1 className="mt-2 text-3xl font-bold text-gold-bright">Integridade</h1>
+        <p className="zt-page-eyebrow">Jogo limpo</p>
+        <h1 className="zt-page-title">Integridade</h1>
         <p className="mt-3 max-w-3xl text-sm leading-relaxed text-felt-200">
           Trapaça estraga o jogo de todos. Veja o que a Zero Tilt faz para impedir, o que acontece com quem
           trapaceia e como denunciar.

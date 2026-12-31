@@ -3,7 +3,6 @@ import { NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import {
   revokeSession,
   sendPresenceOffline,
-  setWalletMode as apiSetWalletMode,
 } from "@/api/client";
 import type { MeResponse, WalletMode } from "@/api/types";
 import {
@@ -11,6 +10,7 @@ import {
   reflectPresenceCount,
   reflectPresenceLogout,
 } from "@/components/OnlinePresence";
+import { ConfirmHost } from "@/components/ConfirmHost";
 import { BrandMark } from "@/components/BrandMark";
 import { IntegrityHoldBanner } from "@/components/IntegrityHoldBanner";
 import { SessionConnectivity } from "@/components/SessionConnectivity";
@@ -19,7 +19,7 @@ import { clearMeCache, getMe, isAdminRole } from "@/lib/me";
 import { formatBrlFromCents, formatTableAmount } from "@/lib/money";
 import { SESSION_EXPIRED_EVENT, SESSION_RESTORED_EVENT } from "@/lib/sessionEvents";
 import { isDarkRoute } from "@/lib/theme";
-import { getWalletMode, setWalletModeLocal } from "@/lib/walletMode";
+import { applyWalletMode, getWalletMode, switchWalletMode, WALLET_MODE_EVENT } from "@/lib/walletMode";
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   `zt-nav-link ${isActive ? "zt-nav-link-active" : ""}`;
@@ -36,6 +36,8 @@ export function Layout() {
   const homeBleed = location.pathname === "/";
   // Tema por rota: claro em tudo, menos lobby, mesa, torneio, treino e admin (src/lib/theme.ts).
   const lightShell = !isDarkRoute(location.pathname);
+  // Celular: na mesa, o topo e o rodapé do site saem, e a tela inteira fica para o jogo (31/12/2026).
+  const playShell = authed && /^\/table\/./.test(location.pathname);
   const wideMain =
     location.pathname.startsWith("/admin") || location.pathname.startsWith("/table");
   const [isAdmin, setIsAdmin] = useState(false);
@@ -59,7 +61,8 @@ export function Layout() {
       if (profile?.preferred_wallet_mode === "real" || profile?.preferred_wallet_mode === "play") {
         const m = profile.preferred_wallet_mode as WalletMode;
         setMode(m);
-        setWalletModeLocal(m);
+        // Outro aparelho pode ter trocado o modo: o lobby aberto precisa saber.
+        if (m !== getWalletMode()) applyWalletMode(m);
       }
     } catch {
       setIsAdmin(false);
@@ -84,12 +87,12 @@ export function Layout() {
     window.addEventListener("storage", bump);
     window.addEventListener(SESSION_EXPIRED_EVENT, bump);
     window.addEventListener(SESSION_RESTORED_EVENT, bump);
-    window.addEventListener("wallet-mode-changed", onWallet);
+    window.addEventListener(WALLET_MODE_EVENT, onWallet);
     return () => {
       window.removeEventListener("storage", bump);
       window.removeEventListener(SESSION_EXPIRED_EVENT, bump);
       window.removeEventListener(SESSION_RESTORED_EVENT, bump);
-      window.removeEventListener("wallet-mode-changed", onWallet);
+      window.removeEventListener(WALLET_MODE_EVENT, onWallet);
     };
   }, []);
 
@@ -103,18 +106,11 @@ export function Layout() {
   }, [moreOpen]);
 
   async function switchMode(next: WalletMode) {
-    const previous = mode;
-    setMode(next);
-    setWalletModeLocal(next);
-    window.dispatchEvent(new CustomEvent("wallet-mode-changed", { detail: next }));
     try {
-      await apiSetWalletMode(next);
-      clearMeCache();
+      await switchWalletMode(next);
       await refreshMe();
     } catch {
-      setMode(previous);
-      setWalletModeLocal(previous);
-      window.dispatchEvent(new CustomEvent("wallet-mode-changed", { detail: previous }));
+      /* switchWalletMode já voltou ao modo anterior e avisou as telas. */
     }
   }
 
@@ -170,7 +166,7 @@ export function Layout() {
   ) : null;
 
   return (
-    <div className={`zt-shell${lightShell ? " zt-shell--light" : ""}${homeBleed && !authed ? " zt-shell--home" : ""}`}>
+    <div className={`zt-shell${lightShell ? " zt-shell--light" : ""}${homeBleed && !authed ? " zt-shell--home" : ""}${playShell ? " zt-shell--play" : ""}`}>
       <a
         href="#main-content"
         className="fixed left-3 top-3 z-100 -translate-y-24 rounded-sm bg-gold px-3 py-2 text-sm font-bold text-ink transition-transform focus:translate-y-0"
@@ -178,6 +174,7 @@ export function Layout() {
         Pular para o conteúdo
       </a>
       <SessionConnectivity />
+      <ConfirmHost />
       <header className="zt-nav">
         <div className="zt-nav-inner">
           <div className="flex min-w-0 items-center gap-3">
@@ -191,7 +188,7 @@ export function Layout() {
             {authed ? (
               <>
                 <NavLink to="/curso" className={linkClass}>
-                  Curso
+                  Academy
                 </NavLink>
                 <NavLink to="/lobby" className={linkClass}>
                   Lobby
@@ -237,7 +234,7 @@ export function Layout() {
                         className="block px-3 py-1.5 text-sm text-felt-200 hover:bg-felt-800 hover:text-cream"
                         onClick={() => setMoreOpen(false)}
                       >
-                        Verificação
+                        Verificação de identidade
                       </NavLink>
                       <NavLink
                         to="/suporte"
@@ -267,10 +264,10 @@ export function Layout() {
                 ) : (
                   <span className="hidden items-center gap-1 lg:inline-flex">
                     <span className="zt-chip whitespace-nowrap">
-                      Cash {formatTableAmount(me?.balance_pm_cash ?? me?.balance ?? 0)}
+                      Mesas {formatTableAmount(me?.balance_pm_cash ?? me?.balance ?? 0)}
                     </span>
                     <span className="zt-chip whitespace-nowrap">
-                      MTT {formatTableAmount(me?.balance_pm_mtt ?? 0)}
+                      Torneios {formatTableAmount(me?.balance_pm_mtt ?? 0)}
                     </span>
                   </span>
                 )}
@@ -310,7 +307,7 @@ export function Layout() {
             {authed ? (
               <>
                 <NavLink to="/curso" className={linkClass} onClick={() => setMenuOpen(false)}>
-                  Curso
+                  Academy
                 </NavLink>
                 <NavLink to="/lobby" className={linkClass} onClick={() => setMenuOpen(false)}>
                   Lobby
@@ -323,7 +320,7 @@ export function Layout() {
                   Agente ZT
                 </NavLink>
                 <NavLink to="/verificacao" className={linkClass} onClick={() => setMenuOpen(false)}>
-                  Verificação
+                  Verificação de identidade
                 </NavLink>
                 <NavLink to="/suporte" className={linkClass} onClick={() => setMenuOpen(false)}>
                   Suporte
@@ -372,12 +369,12 @@ export function Layout() {
       >
         <Outlet />
       </main>
-      <footer className="border-t border-felt-700 px-4 py-4 text-center text-xs text-felt-300">
+      <footer className="zt-footer border-t border-felt-700 px-4 py-4 text-center text-xs text-felt-300">
         ZT Poker · Zero Tilt Academy
-        {marketingShell ? " · Estude. Jogue. Sem tilt." : " · Demo / staging"}
+        {marketingShell ? " · Estude. Jogue. Sem tilt." : " · Versão de demonstração"}
         {" · "}
         <NavLink to="/curso" className="text-gold-soft hover:underline">
-          Curso
+          Academy
         </NavLink>
         {" · "}
         <NavLink to="/noticias" className="text-gold-soft hover:underline">

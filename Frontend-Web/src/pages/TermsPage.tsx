@@ -4,9 +4,12 @@ import { Link } from "react-router";
 // Texto espelhado de Documentacao/TERMOS_DE_USO_E_SERVICO.md (dono do texto legal).
 // TermsPage.test.ts confere data e cláusulas contra o documento: altere os dois juntos.
 
+/** Índice para chegar à cláusula sem rolar tudo: número e assunto curto. */
+const INDEX = ["Quem pode jogar", "Conduta e bots", "Academy", "Agente ZT", "Privacidade", "Dinheiro e saldos", "Baralho", "Foro e aceite", "Torneios e quedas"];
+
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="space-y-2">
+    <section id={`item-${parseInt(title, 10)}`} className="scroll-mt-20 space-y-2">
       <h2 className="text-base font-bold text-gold-bright border-b border-felt-800 pb-1">{title}</h2>
       {children}
     </section>
@@ -15,16 +18,16 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 export function TermsPage() {
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-6 text-felt-100">
+    <div className="zt-reading mx-auto w-full max-w-4xl space-y-6 text-felt-100">
       <div className="border-b border-felt-800 pb-4">
-        <Link to="/" className="text-xs text-gold-soft hover:underline">
+        <Link to="/" className="zt-back">
           ← Voltar à página inicial
         </Link>
-        <h1 className="mt-2 text-2xl font-bold text-gold-bright">
+        <h1 className="zt-page-title">
           Termos de Uso e Condições do Serviço
         </h1>
         <p className="text-xs text-felt-400">
-          Última atualização: 8 de dezembro de 2026 • Zero Tilt Poker & Zero Tilt Academy
+          Última atualização: 31 de dezembro de 2026 • Zero Tilt Poker & Zero Tilt Academy
         </p>
       </div>
 
@@ -39,12 +42,20 @@ export function TermsPage() {
             <li><strong>Maioridade:</strong> apenas maiores de 18 anos, uma conta por pessoa.</li>
             <li><strong>Jogo Real:</strong> depósito, entrada e saque exigem verificação de identidade aprovada; o saque só vai para chave PIX do mesmo CPF verificado.</li>
             <li><strong>Mesma rede, mesas diferentes:</strong> duas contas do mesmo IP ou da mesma sub-rede (por exemplo, o mesmo Wi-Fi) não sentam na mesma mesa cash; nos torneios, ficam em mesas diferentes até a mesa final.</li>
-            <li><strong>Loss Deflator:</strong> vale em todas as modalidades, no cash e nos torneios, em Play Money e Jogo Real, e sai do próprio pote.</li>
+            <li><strong>Loss Deflator:</strong> vale em todas as modalidades, no cash e nos torneios, no Treino grátis e no Jogo Real, e sai do próprio pote.</li>
             <li><strong>Baralho:</strong> embaralhado por gerador criptográfico e mão assinada; no fim de cada mão, o seu navegador confere automaticamente o lacre e as cartas que você viu (Provably Fair, item 7.3).</li>
             <li><strong>Agente ZT Poker:</strong> um nível direto, sem taxa de adesão e sem comissão por cadastro.</li>
             <li><strong>Tolerância zero com trapaça:</strong> robôs, assistência em tempo real, conluio ou contas múltiplas levam à suspensão.</li>
           </ul>
         </div>
+
+        <nav aria-label="Índice dos Termos" className="flex flex-wrap gap-x-5">
+          {INDEX.map((label, i) => (
+            <a key={label} href={`#item-${i + 1}`} className="inline-flex min-h-11 items-center text-gold-soft underline underline-offset-4">
+              {i + 1}. {label}
+            </a>
+          ))}
+        </nav>
 
         <p>
           Este contrato de Termos de Uso ("Contrato") rege o uso da plataforma de poker online ("Plataforma") por qualquer usuário cadastrado ("Jogador"). Ao criar uma conta ou utilizar os serviços da Plataforma, o Jogador aceita integralmente os termos aqui descritos.
@@ -54,7 +65,7 @@ export function TermsPage() {
           <p>1.1. O acesso à Plataforma é restrito a indivíduos maiores de 18 (dezoito) anos de idade com plena capacidade civil. Ao cadastrar-se, o Jogador declara sob as penas da lei a veracidade de suas informações.</p>
           <p>1.2. A Plataforma trata o poker como esporte da mente, em que habilidade, matemática e controle emocional preponderam sobre a aleatoriedade no longo prazo, sem qualquer promessa de ganho. O Jogador deve observar a legislação aplicável à sua jurisdição.</p>
           <p>1.3. É estritamente proibida a criação de múltiplas contas por um mesmo indivíduo (<em>multi-accounting</em>).</p>
-          <p>1.4. O uso de Play Money pode permanecer disponível durante a análise da conta. Depósitos, novas entradas e ações com saldo de Jogo Real dependem de verificação de identidade aprovada e dos controles de proteção aplicáveis.</p>
+          <p>1.4. O uso do Treino grátis (“Play Money”: fichas virtuais, sem valor em dinheiro) pode permanecer disponível durante a análise da conta. Depósitos, novas entradas e ações com saldo de Jogo Real dependem de verificação de identidade aprovada e dos controles de proteção aplicáveis.</p>
         </Section>
 
         <Section title="2. Regras de Conduta, Antifraude e Proibição de RTA">
@@ -77,7 +88,7 @@ export function TermsPage() {
           <p>4.2. <strong>Cumprimento à Lei nº 1.521/1951:</strong> Não há cobrança de taxa de adesão ou compra de kits obrigatórios. Nenhuma bonificação é gerada pelo simples recrutamento ou cadastro de novos membros.</p>
           <p>4.3. A base de cálculo é o NGR direto: rake e fees atribuíveis, descontados os benefícios concedidos aos jogadores, estornos, chargebacks, tributos e custos de pagamento diretamente atribuíveis. Não há remuneração sobre cadastro, depósito, saldo, buy-in, prêmio ou perda do jogador.</p>
           <p>4.4. Indicações feitas pelos jogadores do agente não geram comissão. Autoindicação, fraude e movimentação artificial são excluídas da apuração e submetidas à auditoria.</p>
-          <p>4.5. <strong>Fechamento:</strong> a apuração usa o mês civil em <code>America/Sao_Paulo</code> e pode ser consolidada pelo administrador a partir do dia 25 do mês seguinte, após a conciliação do ciclo anterior. No Play Money, qualquer benefício permanece virtual e sem conversão em dinheiro ou PIX.</p>
+          <p>4.5. <strong>Fechamento:</strong> a apuração usa o mês civil em <code>America/Sao_Paulo</code> e pode ser consolidada pelo administrador a partir do dia 25 do mês seguinte, após a conciliação do ciclo anterior. No Treino grátis, qualquer benefício permanece virtual e sem conversão em dinheiro ou PIX.</p>
         </Section>
 
         <Section title="5. Privacidade e Proteção de Dados (LGPD — Lei nº 13.709/2018)">
@@ -86,14 +97,14 @@ export function TermsPage() {
           <p>5.3. <strong>Dados nas ferramentas de estudo:</strong> O servidor de treino processa o cenário, a distribuição, as ações e as respostas aos exercícios. As anotações do caderno são salvas neste navegador e podem ser exportadas pelo aluno. A mesa de estudo não envia esses dados a serviços externos de inteligência artificial. Quando disponibilizado, o coach virtual deve analisar somente mãos encerradas do próprio Jogador, sem assistência em tempo real e sem revelar cartas privadas de terceiros. Qualquer uso futuro de provedor externo exige atualização prévia desta política e informação ao titular.</p>
           <p>5.4. Em cumprimento à legislação antifraude, o histórico de partidas (Hand History) é retido por 5 anos (Art. 16 da LGPD).</p>
           <p>5.5. No KYC básico/manual, a Plataforma guarda nome legal, data de nascimento, estado da análise e somente HMAC do CPF com os quatro últimos dígitos; o CPF integral não é persistido nesse fluxo. O acesso administrativo deve ser limitado à análise e segurança da conta.</p>
-          <p>5.6. <strong>Estatísticas de estilo de jogo:</strong> A Plataforma calcula estatísticas de estilo de cada Jogador a partir das ações de cada mão: apostas, aumentos, pagamentos, desistências, trocas do Brazilian Pineapple e cartas mostradas no showdown. O cálculo nunca usa cartas fechadas, cartas trocadas ou descartadas nem cartas que não foram mostradas na mesa. Com essas ações, a Plataforma mostra um selo de estilo, até três características e os números VPIP, PFR, 3-bet, c-bet, desistência diante de c-bet e 3-barril, junto com o total de mãos. Os números usam as últimas 1.000 mãos do Jogador, separadas por modalidade, por cash ou torneio e por Play Money ou Jogo Real; Play Money e Jogo Real nunca se somam. O painel mostra também o total geral de mãos do Jogador no modo da mesa, somando cash e torneio. O selo Tubarão considera também o resultado do Jogador nessas mãos (lucro mínimo de 5 big blinds a cada 100 mãos), mas o valor do resultado de um Jogador nunca é exibido; só o dos bots da casa aparece, conforme o item 2.5. Só os Jogadores sentados na mesma mesa veem essas informações, e apenas enquanto estiverem sentados; não há consulta pública nem ranking. O selo e as características descrevem apenas o estilo de jogo, mudam conforme o Jogador joga e não constituem acusação nem avaliação de conduta. Por serem calculadas e exibidas pela própria Plataforma, igualmente para todos os Jogadores da mesa, essas estatísticas não são assistência proibida pelo item 2.1. As marcas de cada mão ficam guardadas junto com o histórico de partidas, pelo prazo do item 5.4. O Jogador pode pedir informações sobre esses dados pelo suporte, nos termos do art. 18 da LGPD. Como o selo e as características são definidos por tratamento automatizado, o Jogador também pode pedir, pelo suporte, a revisão deles, nos termos do art. 20 da LGPD.</p>
+          <p>5.6. <strong>Estatísticas de estilo de jogo:</strong> A Plataforma calcula estatísticas de estilo de cada Jogador a partir das ações de cada mão: apostas, aumentos, pagamentos, desistências, trocas do Brazilian Pineapple e cartas mostradas no showdown. O cálculo nunca usa cartas fechadas, cartas trocadas ou descartadas nem cartas que não foram mostradas na mesa. Com essas ações, a Plataforma mostra um selo de estilo, até três características e os números VPIP, PFR, 3-bet, c-bet, desistência diante de c-bet e 3-barril, junto com o total de mãos. Os números usam as últimas 1.000 mãos do Jogador, separadas por modalidade, por cash ou torneio e por Treino grátis ou Jogo Real; Treino grátis e Jogo Real nunca se somam. O painel mostra também o total geral de mãos do Jogador no modo da mesa, somando cash e torneio. O selo Tubarão considera também o resultado do Jogador nessas mãos (lucro mínimo de 5 big blinds a cada 100 mãos), mas o valor do resultado de um Jogador nunca é exibido; só o dos bots da casa aparece, conforme o item 2.5. Só os Jogadores sentados na mesma mesa veem essas informações, e apenas enquanto estiverem sentados; não há consulta pública nem ranking. O selo e as características descrevem apenas o estilo de jogo, mudam conforme o Jogador joga e não constituem acusação nem avaliação de conduta. Por serem calculadas e exibidas pela própria Plataforma, igualmente para todos os Jogadores da mesa, essas estatísticas não são assistência proibida pelo item 2.1. As marcas de cada mão ficam guardadas junto com o histórico de partidas, pelo prazo do item 5.4. O Jogador pode pedir informações sobre esses dados pelo suporte, nos termos do art. 18 da LGPD. Como o selo e as características são definidos por tratamento automatizado, o Jogador também pode pedir, pelo suporte, a revisão deles, nos termos do art. 20 da LGPD.</p>
         </Section>
 
         <Section title="6. Transações Financeiras e Saldos">
           <p>6.1. Todos os saldos e apostas são registrados de forma atômica no Ledger Financeiro Imutável em centavos de moeda corrente.</p>
           <p>6.2. Os depósitos e saques só serão processados após a verificação de segurança da conta.</p>
           <p>6.3. <strong>Movimentação automática via DePix:</strong> depósitos de até R$ 50 são creditados quando o provedor confirma o PIX (<code>processing</code>); o saque permanece bloqueado até a liquidação final (<code>completed</code>). Acima de R$ 50 o saldo só entra no <code>completed</code>. O crédito final corresponde ao <strong>valor líquido recebido do provedor, deduzidas as taxas dele</strong> (visível no extrato da carteira). Se o PIX for cancelado ou expirar depois do crédito provisório, a Plataforma estorna o que ainda estiver na carteira (sem saldo negativo). Saques exigem verificação de identidade aprovada e vão exclusivamente para chave PIX do mesmo CPF informado nessa verificação; chaves de terceiros e de CNPJ são recusadas sem reservar saldo. Saques automáticos seguem até o teto publicado; acima dele, o saque aguarda revisão manual em até 24h. Falhas do provedor de saque recreditam o saldo reservado, sem estorno PIX.</p>
-          <p>6.4. <strong>Cashback e Loss Deflator:</strong> O benefício vale em todas as modalidades (Texas Hold’em, Texas Hold’em Short Deck, No Limit Omaha e Brazilian Pineapple), nas mesas cash e nos torneios, tanto em Play Money quanto em Jogo Real. Após a retirada do rake do main pot e de cada side pot (torneios não cobram rake por mão), a Plataforma devolve ao perdedor all-in parte dos potes líquidos em que era elegível: 7% para equity de 56,0% a 65,9%; 15% de 66,0% a 75,9%; 25% de 76,0% a 85,9%; e 35% de 86,0% a 99,9% (abaixo de 56,0% não há devolução; 100% não tem perdedor possível). A equity considerada é a do instante em que o all-in é pago, contra os oponentes que ainda estavam na mão ao fim daquela rodada de apostas (quem desiste ainda nessa rodada não entra no cálculo; quem desiste numa rodada seguinte continua contando); no Omaha 4 ela respeita a regra de exatamente 2 cartas privadas e 3 comunitárias; no Brazilian Pineapple, usa as cartas privadas que cada jogador tinha naquele instante (3 antes do descarte, 2 depois dele), conta no máximo 2 delas na melhor mão e não considera trocas futuras (quem está all-in não troca mais); nas mesas em que o descarte é no turn, quem ainda tem 3 cartas fica com as 2 que o descarte automático escolhe, sem conhecer o river. Quando o número de desfechos possíveis é grande demais para contagem exata, a equity é estimada por simulação reproduzível: a mesma mão sempre produz o mesmo resultado. O valor devolvido sai do próprio pote, descontado de quem o venceu; nos torneios, é pago em fichas do torneio.</p>
+          <p>6.4. <strong>Cashback e Loss Deflator:</strong> O benefício vale em todas as modalidades (Texas Hold’em, Texas Hold’em Short Deck, No Limit Omaha e Brazilian Pineapple), nas mesas cash e nos torneios, tanto no Treino grátis quanto no Jogo Real. Após a retirada do rake do main pot e de cada side pot (torneios não cobram rake por mão), a Plataforma devolve ao perdedor all-in parte dos potes líquidos em que era elegível: 7% para equity de 56,0% a 65,9%; 15% de 66,0% a 75,9%; 25% de 76,0% a 85,9%; e 35% de 86,0% a 99,9% (abaixo de 56,0% não há devolução; 100% não tem perdedor possível). A equity considerada é a do instante em que o all-in é pago, contra os oponentes que ainda estavam na mão ao fim daquela rodada de apostas (quem desiste ainda nessa rodada não entra no cálculo; quem desiste numa rodada seguinte continua contando); no Omaha 4 ela respeita a regra de exatamente 2 cartas privadas e 3 comunitárias; no Brazilian Pineapple, usa as cartas privadas que cada jogador tinha naquele instante (3 antes do descarte, 2 depois dele), conta no máximo 2 delas na melhor mão e não considera trocas futuras (quem está all-in não troca mais); nas mesas em que o descarte é no turn, quem ainda tem 3 cartas fica com as 2 que o descarte automático escolhe, sem conhecer o river. Quando o número de desfechos possíveis é grande demais para contagem exata, a equity é estimada por simulação reproduzível: a mesma mão sempre produz o mesmo resultado. O valor devolvido sai do próprio pote, descontado de quem o venceu; nos torneios, é pago em fichas do torneio.</p>
           <p>6.5. O Jogador pode definir limites voluntários de depósito, perda e tempo diário. Reduções entram em vigor imediatamente; aumento ou remoção aguarda período de resfriamento de 24 horas.</p>
           <p>6.6. A autoexclusão temporária ou permanente bloqueia imediatamente depósitos, novas entradas e ações de Jogo Real. Não existe cancelamento antecipado pelo fluxo normal da Plataforma.</p>
         </Section>
@@ -115,7 +126,7 @@ export function TermsPage() {
         </Section>
 
         <div className="pt-4 border-t border-felt-800 text-center">
-          <Link to="/register" className="zt-btn-primary py-2! px-6! text-xs! inline-block">
+          <Link to="/register" className="zt-btn-primary min-h-11 px-6!">
             Entendido, ir para o Cadastro →
           </Link>
         </div>
