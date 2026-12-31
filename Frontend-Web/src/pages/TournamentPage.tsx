@@ -9,10 +9,12 @@ import {
   type TournamentRegistration,
 } from "@/api/client";
 import type { TournamentInfoResponse } from "@/api/types";
+import { RealPlayDialog } from "@/components/RealPlayDialog";
 import { isAuthenticated } from "@/lib/auth";
 import { formatStartLabel, liveTableIds, startMinPlayers } from "@/lib/countdown";
 import { deckTypeLabel, gameNameLabel, tournamentStatusLabel } from "@/lib/gameLabels";
 import { formatAmountForMode } from "@/lib/money";
+import { diagnoseRealRefusal, type RealPlayBlock } from "@/lib/newPlayer";
 import { getWalletMode } from "@/lib/walletMode";
 
 /** Texto da regra de rebuy do evento (0 na quantidade = sem limite). */
@@ -37,6 +39,7 @@ export function TournamentPage() {
   const [info, setInfo] = useState<TournamentInfoResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [gate, setGate] = useState<RealPlayBlock | null>(null);
   const [registeredMsg, setRegisteredMsg] = useState<string | null>(null);
   const [registered, setRegistered] = useState(false);
   const [registration, setRegistration] = useState<TournamentRegistration | null>(null);
@@ -105,7 +108,9 @@ export function TournamentPage() {
       setRegistered(true);
       await load();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Falha na inscrição");
+      const block = info ? await diagnoseRealRefusal(e, info.money_mode, info.buy_in + (info.fee_cents ?? 0)) : null;
+      if (block) setGate(block);
+      else setError(e instanceof Error ? e.message : "Falha na inscrição");
     } finally {
       setBusy(false);
     }
@@ -183,6 +188,7 @@ export function TournamentPage() {
 
   return (
     <div className="space-y-3">
+      <RealPlayDialog block={gate} onClose={() => setGate(null)} />
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <p className="text-sm text-felt-300">

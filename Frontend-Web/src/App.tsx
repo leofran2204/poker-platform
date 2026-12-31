@@ -11,6 +11,7 @@ import { RegisterPage } from "@/pages/RegisterPage";
 import { RedePage } from "@/pages/RedePage";
 import { ResponsibleGamingPage } from "@/pages/ResponsibleGamingPage";
 import { IntegrityPage } from "@/pages/IntegrityPage";
+import { StartPage } from "@/pages/StartPage";
 import { SupportPage } from "@/pages/SupportPage";
 import { TermsPage } from "@/pages/TermsPage";
 import { BotsPage } from "@/pages/BotsPage";
@@ -87,6 +88,7 @@ export default function App() {
           <Route path="rede" element={<RedePage />} />
           <Route path="jogo-responsavel" element={<ResponsibleGamingPage />} />
           <Route path="integridade" element={<IntegrityPage />} />
+          <Route path="comecar" element={<StartPage />} />
           <Route path="verificacao" element={<KycPage />} />
           <Route path="suporte" element={<SupportPage />} />
           <Route path="termos" element={<TermsPage />} />

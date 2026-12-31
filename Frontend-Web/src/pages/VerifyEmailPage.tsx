@@ -27,7 +27,7 @@ export function VerifyEmailPage() {
       if (hasSession(res)) {
         applyAuthTokens(res);
         if (res.username) saveUsername(res.username);
-        navigate("/lobby");
+        navigate("/comecar");
         return;
       }
       setInfo(res.message ?? "Verificação concluída.");
@@ -59,7 +59,7 @@ export function VerifyEmailPage() {
         <form className="space-y-4 p-5" onSubmit={onSubmit}>
           <p className="text-sm leading-relaxed text-felt-200">
             Enviamos um código de 6 dígitos para o seu e-mail. Confira a caixa
-            de entrada e o spam — depois disso o lobby abre.
+            de entrada e o spam. Com o código, sua conta já pode jogar.
           </p>
           <div>
             <label className="zt-label" htmlFor="email">
@@ -83,6 +83,7 @@ export function VerifyEmailPage() {
               className="zt-input font-mono tracking-[0.35em] text-center text-lg"
               required
               inputMode="numeric"
+              autoComplete="one-time-code"
               pattern="[0-9]{6}"
               maxLength={6}
               placeholder="000000"
@@ -91,7 +92,7 @@ export function VerifyEmailPage() {
             />
           </div>
           {error && (
-            <p className="rounded-sm border border-red-800 bg-red-950/50 px-3 py-2 text-sm text-red-200">
+            <p role="alert" className="rounded-sm border border-red-800 bg-red-950/50 px-3 py-2 text-sm text-red-200">
               {error}
             </p>
           )}

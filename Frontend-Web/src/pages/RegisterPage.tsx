@@ -65,7 +65,7 @@ export function RegisterPage() {
       if (hasSession(res)) {
         applyAuthTokens(res);
         saveUsername(username.trim());
-        navigate("/curso");
+        navigate("/comecar");
         return;
       }
       setError(res.message ?? "Registro incompleto — tente novamente.");
@@ -85,9 +85,9 @@ export function RegisterPage() {
         </div>
         <form className="space-y-4 p-5" onSubmit={onSubmit}>
           <p className="text-sm text-felt-200">
-            Dois minutos. Você entra com <strong className="text-gold-soft">150 fichas</strong> de
-            Play Money para cash e <strong className="text-gold-soft">150</strong> para
-            torneio. O código de e-mail vem depois.
+            Leva dois minutos. Você ganha <strong className="text-gold-soft">150 fichas</strong> de
+            Treino grátis para as mesas e <strong className="text-gold-soft">150</strong> para
+            torneios. Para treinar, não pedimos documento.
           </p>
           {inviteCode && (
             <div className="rounded-sm border border-gold/60 bg-felt-950/70 px-3 py-2 text-xs text-felt-200">
@@ -103,6 +103,8 @@ export function RegisterPage() {
             <input
               id="username"
               className="zt-input"
+              autoComplete="username"
+              autoCapitalize="none"
               required
               minLength={3}
               maxLength={30}
@@ -120,6 +122,7 @@ export function RegisterPage() {
               id="email"
               type="email"
               className="zt-input"
+              autoComplete="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -186,7 +189,7 @@ export function RegisterPage() {
               onChange={(e) => setDateOfBirth(e.target.value)}
             />
             <p className="mt-1 text-xs text-felt-300">
-              Necessária para confirmar a maioridade. O jogo real exige verificação KYC.
+              Confirma que você tem 18 anos ou mais. O Jogo Real pede também a verificação de identidade.
             </p>
           </div>
 
@@ -210,7 +213,7 @@ export function RegisterPage() {
           </div>
 
           {error && (
-            <p className="rounded-sm border border-red-800 bg-red-950/50 px-3 py-2 text-sm text-red-200">
+            <p role="alert" className="rounded-sm border border-red-800 bg-red-950/50 px-3 py-2 text-sm text-red-200">
               {error}
             </p>
           )}

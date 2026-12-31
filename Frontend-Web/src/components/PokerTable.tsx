@@ -21,6 +21,8 @@ interface Props {
   stage: string;
   pots: PotWsData[];
   localPlayerId?: string | null;
+  /** Já reservou o lugar e espera a próxima mão. */
+  joining?: boolean;
   availableActions: string[];
   onAction: (action: string, amount?: number) => void;
   bettingStructure?: string | null;
@@ -98,6 +100,7 @@ export function PokerTable({
   stage,
   pots,
   localPlayerId,
+  joining = false,
   availableActions,
   onAction,
   bettingStructure,
@@ -1118,7 +1121,9 @@ export function PokerTable({
           <span className="text-sm text-felt-400">
             {players.filter((p) => p.is_sitting !== false).length < 2
               ? "Aguardando ≥2 jogadores na mesa para começar a mão."
-              : stage === "waiting" || stage === "finished"
+              : joining
+                ? "Você já tem lugar e entra na próxima mão."
+                : stage === "waiting" || stage === "finished" || winners.length > 0
                 ? "Entre mãos."
                 : players.find((p) => p.is_active)
                   ? `Vez de ${players.find((p) => p.is_active)?.name ?? "outro jogador"}.`

@@ -1576,6 +1576,46 @@
     }
   }
 
+  /* ── Aviso do Jogo Real: o passo que falta (31/12/2026) ── */
+  .zt-gate {
+    width: min(420px, calc(100vw - 32px));
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--dk-line-strong);
+    border-radius: 14px;
+    background: var(--dk-surface);
+    color: var(--dk-text);
+  }
+  .zt-gate::backdrop {
+    background: rgb(0 0 0 / 0.65);
+  }
+  .zt-gate-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 22px;
+  }
+  .zt-gate-body h2 {
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.25;
+    color: var(--dk-ink);
+  }
+  .zt-gate-body p {
+    margin-bottom: 4px;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .zt-gate-body :is(.zt-btn-primary, .zt-btn-secondary) {
+    min-height: 44px;
+  }
+  .zt-gate-close {
+    min-height: 44px;
+    font-size: 14px;
+    color: var(--dk-muted);
+    cursor: pointer;
+  }
+
   /* ── Carteira: cartões de saldo ── */
   .zt-balance-grid {
     display: grid;

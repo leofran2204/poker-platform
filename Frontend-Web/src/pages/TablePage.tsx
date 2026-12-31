@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router";
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router";
 import { getTable, getTableProfiles, leaveTable, sendPlayHeartbeat } from "@/api/client";
 import type {
   PlayerWsData,
@@ -49,6 +49,9 @@ export function TablePage() {
   // Só assistir (`/table/:id?assistir=1`, 15/12/2026): sem lugar, sem ação, cartas fechadas escondidas.
   const [searchParams] = useSearchParams();
   const watching = searchParams.get("assistir") === "1";
+  /** Acabou de sentar e a mão já corria: o servidor só o põe na mesa na próxima (31/12/2026). */
+  const arrival = useLocation();
+  const [joining, setJoining] = useState((arrival.state as { joined?: boolean } | null)?.joined === true);
   /** Quantas pessoas assistem à mesa agora (jogadores também veem). */
   const [spectators, setSpectators] = useState(0);
   const socketRef = useRef<TableSocket | null>(null);
@@ -218,6 +221,11 @@ export function TablePage() {
               }
             }
             setPlayers(msg.players ?? []);
+            if ((msg.players ?? []).some((p: { id: string }) => p.id === localIdRef.current)) {
+              setJoining(false);
+              // Recarregar a página depois não pode repetir o recado.
+              if (window.history.state?.usr?.joined) window.history.replaceState({ ...window.history.state, usr: null }, "");
+            }
             setTournamentId(msg.tournament_id ?? null);
             {
               const board = msg.community_cards ?? [];
@@ -815,6 +823,7 @@ export function TablePage() {
         stage={stage}
         pots={pots}
         localPlayerId={localPlayerId}
+        joining={joining}
         availableActions={actions}
         onAction={onAction}
         bettingStructure={bettingStructure}

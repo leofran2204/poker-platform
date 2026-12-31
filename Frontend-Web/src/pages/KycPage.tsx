@@ -2,6 +2,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { Link } from "react-router";
 import { fetchKyc, submitKyc } from "@/api/client";
 import type { KycStatusResponse } from "@/api/types";
+import { TrainingButton } from "@/components/TrainingButton";
 import { isAuthenticated } from "@/lib/auth";
 
 const labels: Record<KycStatusResponse["status"], string> = {
@@ -27,7 +28,7 @@ export function KycPage() {
         setLegalName(result.legal_name ?? "");
         setBirthDate(result.date_of_birth ?? "");
       })
-      .catch((err) => setError(err instanceof Error ? err.message : "Falha ao carregar KYC"));
+      .catch((err) => setError(err instanceof Error ? err.message : "Falha ao carregar a verificação"));
   }, []);
 
   if (!isAuthenticated()) {
@@ -60,7 +61,7 @@ export function KycPage() {
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold-soft">Conta protegida</p>
         <h1 className="mt-2 text-2xl font-bold text-gold-bright">Verificação de identidade</h1>
         <p className="mt-2 text-sm text-felt-200">
-          Play Money continua disponível. Para depositar ou entrar em Jogo Real, a conta precisa estar verificada.
+          O Jogo Real pede esta verificação para depositar e jogar. O Treino grátis não precisa dela.
         </p>
       </header>
 
@@ -84,7 +85,7 @@ export function KycPage() {
             <div>
               <label className="zt-label" htmlFor="tax-id">CPF</label>
               <input id="tax-id" className="zt-input" required inputMode="numeric" autoComplete="off" placeholder="000.000.000-00" value={taxId} onChange={(e) => setTaxId(e.target.value)} />
-              <p className="mt-1 text-xs text-felt-300">Guardamos somente hash protegido e os quatro últimos dígitos.</p>
+              <p className="mt-1 text-xs text-felt-300">Não guardamos o número: só um código protegido e os quatro últimos dígitos.</p>
             </div>
             <div>
               <label className="zt-label" htmlFor="kyc-birth-date">Data de nascimento</label>
@@ -95,8 +96,21 @@ export function KycPage() {
           <button type="submit" className="zt-btn-primary" disabled={loading}>{loading ? "Enviando…" : "Enviar para análise"}</button>
         </form>
       ) : (
-        <div className="zt-panel p-5 text-sm text-felt-200">
-          {data?.status === "pending" ? "Seus dados foram enviados e aguardam análise." : "Sua identidade está verificada para usar o Jogo Real."}
+        <div className="zt-panel space-y-4 p-5 text-sm text-felt-200">
+          {data?.status === "pending" ? (
+            <>
+              <p>Seus dados foram enviados e aguardam análise. Enquanto isso, o Treino grátis está liberado.</p>
+              <TrainingButton />
+            </>
+          ) : (
+            <>
+              <p>Sua identidade está verificada para usar o Jogo Real.</p>
+              <div className="flex flex-wrap gap-2">
+                <Link to="/wallet" className="zt-btn-primary">Ir para a Carteira</Link>
+                <Link to="/lobby" className="zt-btn-secondary">Ver as mesas</Link>
+              </div>
+            </>
+          )}
         </div>
       )}
     </div>

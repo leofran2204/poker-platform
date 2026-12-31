@@ -94,6 +94,13 @@ Interface do jogador e painel B2B em **TypeScript + React + Vite + Tailwind CSS*
 
 ## Lobby e carteira
 
+- Caminho do jogador novo (31/12/2026): o cadastro e o código de e-mail levam a `/comecar`, com três escolhas.
+  São Treino grátis, Jogo Real (verificação) e Academy; a conta continua nascendo no Jogo Real.
+  - «Jogar no Treino grátis» (`TrainingButton`, `src/lib/newPlayer.ts`) liga o treino e senta numa mesa com gente e vaga.
+    Sem mesa assim, abre o lobby do treino e diz o motivo.
+  - Recusa no Jogo Real por verificação ou saldo abre o `RealPlayDialog`, com o passo que falta e a saída para o treino.
+    Quem decide continua sendo o servidor; as outras recusas aparecem como vieram.
+  - Quem senta com a mão em andamento lê «Você já tem lugar e entra na próxima mão.»
 - Header: toggle **Play Money** / **Jogo Real** (`walletMode`); no PM mostra cash e MTT
 - Cash: filtros alinhados ao catálogo em [`../Documentacao/STATUS_OPERACIONAL.md`](../Documentacao/STATUS_OPERACIONAL.md)
 - Badges: Tradicional / Short Deck + X-max

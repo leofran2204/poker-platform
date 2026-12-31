@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router";
 import { motion } from "motion/react";
 import {
+  fetchKyc,
   fetchTournamentRegistration,
   joinTable,
   joinWaitlist,
@@ -10,13 +11,16 @@ import {
   registerTournament,
   unregisterTournament,
 } from "@/api/client";
-import type { TableResponse, TournamentInfoResponse } from "@/api/types";
+import type { KycStatusResponse, TableResponse, TournamentInfoResponse } from "@/api/types";
+import { RealPlayDialog } from "@/components/RealPlayDialog";
+import { TrainingButton } from "@/components/TrainingButton";
 import { isAuthenticated } from "@/lib/auth";
 import { layoutForCap } from "@/lib/cards";
 import { formatCountdown, formatStartLabel, liveTableIds, nextStartEpoch } from "@/lib/countdown";
 import { deckTypeLabel, gameNameLabel } from "@/lib/gameLabels";
 import { formatAmountForMode, formatTableAmount } from "@/lib/money";
-import { getWalletMode } from "@/lib/walletMode";
+import { diagnoseRealRefusal, type RealPlayBlock } from "@/lib/newPlayer";
+import { getWalletMode, WALLET_MODE_EVENT } from "@/lib/walletMode";
 
 type LobbyTab = "cash" | "tournaments";
 type StakeFilter = "all" | "nl025" | "nl075150" | "shortdeck050" | "omaha050" | "pineapple050";
@@ -91,6 +95,7 @@ export function LobbyPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+  const arrival = useLocation();
   const [registeredIds, setRegisteredIds] = useState<Set<string>>(new Set());
   const [hideFull, setHideFull] = useState(false);
   /** «Mesas sem bot»: quem não quer jogar contra bot não encontra bot (07/12/2026). */
@@ -100,6 +105,10 @@ export function LobbyPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [registeringId, setRegisteringId] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
+  /** Jogo Real recusado: o que falta e a mesa pedida, para sugerir o treino igual (31/12/2026). */
+  const [gate, setGate] = useState<{ block: RealPlayBlock; like?: TableResponse } | null>(null);
+  const [kyc, setKyc] = useState<KycStatusResponse["status"] | null>(null);
+  const noticeRef = useRef<HTMLDivElement>(null);
   const walletMode = getWalletMode();
   const walletModeLabel = walletMode === "real" ? "Jogo Real" : "Treino grátis";
 
@@ -143,12 +152,32 @@ export function LobbyPage() {
     void load();
     const t = window.setInterval(() => void load(), 15_000);
     const onMode = () => void load();
-    window.addEventListener("wallet-mode-changed", onMode);
+    window.addEventListener(WALLET_MODE_EVENT, onMode);
     return () => {
       window.clearInterval(t);
-      window.removeEventListener("wallet-mode-changed", onMode);
+      window.removeEventListener(WALLET_MODE_EVENT, onMode);
     };
   }, [load]);
+
+  useEffect(() => {
+    if (walletMode !== "real" || !isAuthenticated()) return;
+    fetchKyc()
+      .then((r) => setKyc(r.status))
+      .catch(() => setKyc(null));
+  }, [walletMode]);
+
+  // Recado de quem chegou pelo botão do treino; fecha também o aviso do Jogo Real.
+  useEffect(() => {
+    const notice = (arrival.state as { notice?: string } | null)?.notice;
+    if (!notice) return;
+    setInfo(notice);
+    setGate(null);
+  }, [arrival]);
+
+  // No celular o botão fica longe do topo: o aviso precisa vir para a tela.
+  useEffect(() => {
+    if (error || info) noticeRef.current?.scrollIntoView({ block: "nearest" });
+  }, [error, info]);
 
   const filtered = useMemo(() => {
     return tables.filter((t) => {
@@ -202,9 +231,11 @@ export function LobbyPage() {
     setInfo(null);
     try {
       await joinTable(table.id, table.min_buy_in, getWalletMode());
-      navigate(`/table/${table.id}`);
+      navigate(`/table/${table.id}`, { state: { joined: true } });
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Não foi possível entrar na mesa");
+      const block = await diagnoseRealRefusal(e, table.money_mode, table.min_buy_in);
+      if (block) setGate({ block, like: table });
+      else setError(e instanceof Error ? e.message : "Não foi possível entrar na mesa");
     } finally {
       setJoiningId(null);
     }
@@ -219,7 +250,9 @@ export function LobbyPage() {
       setInfo("Inscrição confirmada. Abra o torneio para ver a mesa quando começar.");
       await load();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Falha na inscrição");
+      const block = await diagnoseRealRefusal(e, t.money_mode, t.buy_in + (t.fee_cents ?? 0));
+      if (block) setGate({ block });
+      else setError(e instanceof Error ? e.message : "Falha na inscrição");
     } finally {
       setRegisteringId(null);
     }
@@ -267,7 +300,13 @@ export function LobbyPage() {
           </p>
           <h1>Lobby</h1>
           <p className="zt-lobby-sub">
-            {walletMode === "real" ? (
+            {walletMode === "real" && kyc && kyc !== "verified" ? (
+              kyc === "pending" ? (
+                <>Sua verificação está em análise. O Jogo Real abre quando ela for aprovada.</>
+              ) : (
+                <>Para jogar aqui, primeiro verifique sua identidade. O Treino grátis já está liberado.</>
+              )
+            ) : walletMode === "real" ? (
               <>
                 Só saldo real nestas mesas. Sem saldo? Vá em{" "}
                 <Link to="/wallet" className="underline text-gold-soft">
@@ -279,6 +318,25 @@ export function LobbyPage() {
               <>Fichas de diversão, renovadas todo dia. Não têm valor real e não entram no Jogo Real.</>
             )}
           </p>
+          {walletMode === "real" && kyc && kyc !== "verified" && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {kyc !== "pending" && (
+                <Link to="/verificacao" className="zt-btn-primary">
+                  Verificar identidade
+                </Link>
+              )}
+              <TrainingButton className={kyc === "pending" ? "zt-btn-primary" : "zt-btn-secondary"} />
+            </div>
+          )}
+          {walletMode === "play" && !loading && !error && seated === 0 && (
+            <p className="zt-lobby-sub">
+              Ninguém nas mesas de treino agora. Sente e espere companhia, ou{" "}
+              <Link to="/curso/mesa/fundamentos" className="underline text-gold-soft">
+                pratique contra bots na Academy
+              </Link>
+              .
+            </p>
+          )}
         </div>
         <div className="zt-lobby-stats" aria-label="Movimento agora">
           <div>
@@ -315,6 +373,9 @@ export function LobbyPage() {
         </button>
       </div>
 
+      <RealPlayDialog block={gate?.block ?? null} like={gate?.like} onClose={() => setGate(null)} />
+
+      <div ref={noticeRef} className="scroll-mt-24 empty:hidden">
       {error && (
         <p className="rounded-sm border border-red-800 bg-red-950/40 px-3 py-2 text-sm text-red-200" role="alert">
           {error}
@@ -325,6 +386,7 @@ export function LobbyPage() {
           {info}
         </p>
       )}
+      </div>
 
       {tab === "cash" ? (
         <section aria-label="Mesas cash">
