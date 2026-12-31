@@ -128,7 +128,7 @@ export function LessonPage() {
   return (
     <div className="mx-auto w-full max-w-4xl space-y-4">
       <Link to="/curso" className="block text-xs leading-6 text-gold-soft">
-        ← {mod?.title ?? "Curso"}
+        ← {mod?.title ?? "Academy"}
       </Link>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>

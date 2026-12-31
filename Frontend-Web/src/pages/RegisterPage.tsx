@@ -4,6 +4,7 @@ import { applyAuthTokens, hasSession, register } from "@/api/client";
 import { BrandMark } from "@/components/BrandMark";
 import { LiveHandShowcase } from "@/components/home/LiveHandShowcase";
 import { saveUsername } from "@/lib/auth";
+import { Notice } from "@/components/Notice";
 
 export function RegisterPage() {
   const navigate = useNavigate();
@@ -213,9 +214,9 @@ export function RegisterPage() {
           </div>
 
           {error && (
-            <p role="alert" className="rounded-sm border border-red-800 bg-red-950/50 px-3 py-2 text-sm text-red-200">
+            <Notice tone="error">
               {error}
-            </p>
+            </Notice>
           )}
           <button type="submit" className="zt-btn-primary w-full" disabled={loading}>
             {loading ? "Criando…" : "Criar conta"}

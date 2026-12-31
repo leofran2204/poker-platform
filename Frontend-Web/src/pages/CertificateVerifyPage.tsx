@@ -39,7 +39,7 @@ export function CertificateVerifyPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-4 px-4 py-6">
       <div className="zt-no-print space-y-3">
-        <h1 className="text-2xl font-bold text-cream">Verificar certificado</h1>
+        <h1 className="zt-page-title">Verificar certificado</h1>
         <form
           className="flex flex-wrap gap-2"
           onSubmit={(e) => {

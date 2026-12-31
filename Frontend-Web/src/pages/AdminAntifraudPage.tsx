@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { decideIntegrityHold, fetchAntifraudAlerts, fetchIntegrityHolds } from "@/api/client";
 import type { AntifraudAlertSummary, IntegrityHold } from "@/api/types";
 import { formatBrlFromCents } from "@/lib/money";
+import { Notice } from "@/components/Notice";
+import { Loading } from "@/components/Loading";
 
 const HOLD_STATUS_LABEL: Record<IntegrityHold["status"], string> = {
   OPEN: "em análise",
@@ -154,9 +156,7 @@ export function AdminAntifraudPage() {
   if (error) return <p className="text-sm text-red-200">{error}</p>;
   if (!data) {
     return (
-      <div className="flex items-center gap-3 text-sm text-felt-300">
-        <span className="zt-spinner" aria-hidden /> Carregando…
-      </div>
+      <Loading />
     );
   }
 
@@ -166,12 +166,12 @@ export function AdminAntifraudPage() {
     <div className="space-y-3">
       <IntegrityHoldQueue />
 
-      <p className="rounded-sm border border-amber-700/50 bg-amber-950/30 px-3 py-2 text-xs text-amber-100">
+      <Notice tone="warn">
         Relatório para revisão humana. Só o cashback cruzado trava contas sozinho (fila acima);
         os outros alertas só apontam. Só Jogo Real.
         {!data.bot_detection_active && " A detecção de robô ainda não está ativa."} Histórico de
         rede guardado por {data.network_retention_days} dias, só como impressão cifrada da sub-rede.
-      </p>
+      </Notice>
 
       <div className="flex flex-wrap items-center gap-2 text-xs text-felt-300">
         <span>Janela:</span>

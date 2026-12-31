@@ -3,6 +3,7 @@ import { fetchAdminLiabilities, fetchAdminStats } from "@/api/client";
 import type { AdminLiabilitiesResponse, AdminStatsResponse } from "@/api/types";
 import { computeCoverage } from "@/lib/liabilities";
 import { formatBrlFromCents, formatTableAmount, parseBrlToCents } from "@/lib/money";
+import { Loading } from "@/components/Loading";
 
 function LiabilityRow({ label, cents, hint }: { label: string; cents: number; hint?: string }) {
   return (
@@ -143,9 +144,7 @@ export function AdminOverviewPage() {
   }
   if (!stats) {
     return (
-      <div className="flex items-center gap-3 text-sm text-felt-300">
-        <span className="zt-spinner" aria-hidden /> Carregando…
-      </div>
+      <Loading />
     );
   }
 

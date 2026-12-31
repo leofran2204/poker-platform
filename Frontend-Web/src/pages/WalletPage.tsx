@@ -40,6 +40,7 @@ import {
 } from "@/lib/pixWithdraw";
 import { ledgerForMode, ledgerReasonLabel, ledgerWalletLabel } from "@/lib/walletLedger";
 import { getWalletMode } from "@/lib/walletMode";
+import { Notice } from "@/components/Notice";
 
 function maskPixKey(key: string): string {
   const k = key.trim();
@@ -361,16 +362,16 @@ export function WalletPage() {
           </p>
           <h1>Carteira</h1>
           <p className="zt-lobby-sub">
-            Play Money e Jogo Real são saldos separados e nunca se misturam. O modo ativo é escolhido no topo da página.
+            Treino grátis e Jogo Real são saldos separados e nunca se misturam. O modo ativo é escolhido no topo da página.
           </p>
         </div>
       </header>
 
       {error && (
-        <p className="rounded-sm border border-red-800 bg-red-950/40 px-3 py-2 text-sm text-red-200">{error}</p>
+        <Notice tone="error">{error}</Notice>
       )}
       {msg && (
-        <p className="rounded-sm border border-emerald-800 bg-emerald-950/30 px-3 py-2 text-sm text-emerald-100">{msg}</p>
+        <Notice tone="ok">{msg}</Notice>
       )}
 
       <div className="zt-balance-grid">
@@ -399,7 +400,8 @@ export function WalletPage() {
       </div>
 
       <p className="text-[12px] text-felt-500">
-        Play Money renova todo dia à meia-noite (Brasília): 150 fichas para cash e 150 para torneio.
+        O Treino grátis (o «Play Money» das aulas e dos Termos) renova todo dia à meia-noite de Brasília: 150
+        fichas para as mesas e 150 para torneios.
         Sem rebuy — zerou, espera virar o dia. Entradas e reentradas são ilimitadas enquanto houver
         saldo (freerolls grátis; rebuy de torneio até o nível 6).
       </p>
@@ -418,9 +420,9 @@ export function WalletPage() {
               </Link>
               . Para depositar ou jogar com saldo real, conclua antes a{" "}
               <Link to="/verificacao" className="font-semibold text-gold-soft underline">
-                verificação da conta
+                verificação de identidade
               </Link>
-              ; o Play Money continua disponível enquanto a análise estiver pendente.
+              ; o Treino grátis continua disponível enquanto a análise estiver pendente.
             </p>
           </div>
           <button
@@ -628,18 +630,18 @@ export function WalletPage() {
                 <p className="zt-wallet-step">Saída</p>
                 <h2 className="zt-wallet-title">Saque Pix</h2>
               </div>
-              <p className="text-xs text-amber-100 rounded-sm border border-amber-700/60 bg-amber-950/30 px-3 py-2">
+              <Notice tone="warn">
                 O saque só pode ir para uma chave Pix <strong>do mesmo CPF do seu cadastro</strong>
                 {kyc?.tax_id_last4 ? <> (final {kyc.tax_id_last4})</> : null}. Chaves de outra pessoa ou de
                 CNPJ são recusadas. Recebimento em até 24h.
-              </p>
+              </Notice>
               {kyc && kyc.status !== "verified" && (
-                <p className="text-xs text-red-200 rounded-sm border border-red-700/60 bg-red-950/30 px-3 py-2">
+                <Notice tone="error">
                   Para sacar, conclua a verificação de identidade.{" "}
                   <Link to="/verificacao" className="underline">
                     Ir para a verificação
                   </Link>
-                </p>
+                </Notice>
               )}
               <form className="space-y-3" onSubmit={(e) => void onWithdraw(e)}>
                 <div>
@@ -783,8 +785,8 @@ export function WalletPage() {
         </div>
       ) : (
         <div className="zt-panel p-4 text-sm text-felt-300">
-          Em <strong className="text-cream">Play Money</strong> não há compra. As fichas renovam diariamente.
-          Para depositar via PIX, mude o header para <strong className="text-cream">Jogo Real</strong>.
+          No <strong className="text-cream">Treino grátis</strong> não há compra. As fichas renovam diariamente.
+          Para depositar via PIX, mude o topo da página para <strong className="text-cream">Jogo Real</strong>.
         </div>
       )}
 
@@ -792,7 +794,7 @@ export function WalletPage() {
         <div className="zt-panel-title">Extrato completo</div>
         <p className="px-4 pt-2 text-xs text-felt-400">
           Toda mudança de saldo, com o saldo depois de cada uma: mesa, torneio, PIX, depósitos,
-          ajustes e a renovação diária do Play Money.
+          ajustes e a renovação diária do Treino grátis.
         </p>
         <div className="zt-table-wrap">
           <table className="zt-lobby-table">

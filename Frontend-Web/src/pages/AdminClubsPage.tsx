@@ -9,6 +9,8 @@ import {
 import type { ClubAgentResponse, ClubFinancialsResponse, ClubResponse } from "@/api/types";
 import { isAuthenticated } from "@/lib/auth";
 import { formatBrlFromCents } from "@/lib/money";
+import { Notice } from "@/components/Notice";
+import { Loading } from "@/components/Loading";
 
 export function AdminClubsPage() {
   const [clubs, setClubs] = useState<ClubResponse[]>([]);
@@ -82,20 +84,20 @@ export function AdminClubsPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-2xl font-bold text-gold-bright">Gestão de clubes</h1>
+        <h2 className="text-lg font-bold text-gold-bright">Gestão de clubes</h2>
         <p className="text-sm text-felt-300">
           Rake split 15% plataforma / 85% clube · agentes e rakeback
         </p>
       </div>
 
       {error && (
-        <p className="rounded-sm border border-red-800 bg-red-950/40 px-3 py-2 text-sm text-red-200">
+        <Notice tone="error">
           {error}
-        </p>
+        </Notice>
       )}
 
       {loading ? (
-        <p className="text-sm text-felt-300">Carregando…</p>
+        <Loading />
       ) : clubs.length === 0 ? (
         <div className="zt-panel p-6 text-sm text-felt-300">
           Nenhum clube retornado pela API. Verifique permissão admin e migration 014.

@@ -13,6 +13,7 @@ import { PlayingCard } from "@/components/PlayingCard";
 import { isAuthenticated } from "@/lib/auth";
 import { findLesson } from "@/lib/course";
 import { clock } from "@/lib/useLessonWatch";
+import { Loading } from "@/components/Loading";
 
 const errorText = (e: unknown) => (e instanceof Error ? e.message : "Não foi possível falar com o servidor. Tente de novo.");
 
@@ -36,7 +37,7 @@ function Shell({ children }: { children: ReactNode }) {
           ← Voltar à Academy
         </Link>
       </p>
-      <h1 className="text-2xl font-bold text-cream">Certificado Zero Tilt Academy</h1>
+      <h1 className="zt-page-title">Certificado Zero Tilt Academy</h1>
       {children}
     </div>
   );
@@ -80,7 +81,7 @@ export function CertificatePage() {
     );
   }
   if (!status) {
-    return <Shell>{error ? <p className="text-xs text-red-200">{error}</p> : <p className="text-sm text-felt-300">Carregando…</p>}</Shell>;
+    return <Shell>{error ? <p className="text-xs text-red-200">{error}</p> : <Loading />}</Shell>;
   }
   if (exam) {
     return (

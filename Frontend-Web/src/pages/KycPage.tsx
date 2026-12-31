@@ -4,6 +4,7 @@ import { fetchKyc, submitKyc } from "@/api/client";
 import type { KycStatusResponse } from "@/api/types";
 import { TrainingButton } from "@/components/TrainingButton";
 import { isAuthenticated } from "@/lib/auth";
+import { Notice } from "@/components/Notice";
 
 const labels: Record<KycStatusResponse["status"], string> = {
   not_submitted: "Não enviada",
@@ -58,8 +59,8 @@ export function KycPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <header>
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold-soft">Conta protegida</p>
-        <h1 className="mt-2 text-2xl font-bold text-gold-bright">Verificação de identidade</h1>
+        <p className="zt-page-eyebrow">Conta protegida</p>
+        <h1 className="zt-page-title">Verificação de identidade</h1>
         <p className="mt-2 text-sm text-felt-200">
           O Jogo Real pede esta verificação para depositar e jogar. O Treino grátis não precisa dela.
         </p>
@@ -92,7 +93,7 @@ export function KycPage() {
               <input id="kyc-birth-date" type="date" className="zt-input" required autoComplete="bday" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} />
             </div>
           </div>
-          {error && <p className="rounded-sm border border-red-800 bg-red-950/50 p-3 text-sm text-red-200" role="alert">{error}</p>}
+          {error && <Notice tone="error">{error}</Notice>}
           <button type="submit" className="zt-btn-primary" disabled={loading}>{loading ? "Enviando…" : "Enviar para análise"}</button>
         </form>
       ) : (

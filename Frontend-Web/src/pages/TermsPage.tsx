@@ -20,7 +20,7 @@ export function TermsPage() {
         <Link to="/" className="text-xs text-gold-soft hover:underline">
           ← Voltar à página inicial
         </Link>
-        <h1 className="mt-2 text-2xl font-bold text-gold-bright">
+        <h1 className="zt-page-title">
           Termos de Uso e Condições do Serviço
         </h1>
         <p className="text-xs text-felt-400">

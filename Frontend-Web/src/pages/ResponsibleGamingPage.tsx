@@ -4,6 +4,7 @@ import { fetchResponsibleGaming, startSelfExclusion, updateResponsibleLimits } f
 import type { ResponsibleGamingStatus, ResponsibleLimits } from "@/api/types";
 import { isAuthenticated } from "@/lib/auth";
 import { formatBrlFromCents } from "@/lib/money";
+import { Notice } from "@/components/Notice";
 
 type LimitForm = Record<keyof ResponsibleLimits, string>;
 
@@ -98,8 +99,8 @@ export function ResponsibleGamingPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <header>
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold-soft">Proteção do jogador</p>
-        <h1 className="mt-2 text-3xl font-bold text-gold-bright">Jogo responsável</h1>
+        <p className="zt-page-eyebrow">Proteção do jogador</p>
+        <h1 className="zt-page-title">Jogo responsável</h1>
         <p className="mt-3 max-w-3xl text-sm leading-relaxed text-felt-200">
           Poker com dinheiro real envolve risco de perda. Jogue apenas se for maior de 18 anos,
           trate o valor como entretenimento e nunca conte com o jogo para pagar despesas.
@@ -113,7 +114,7 @@ export function ResponsibleGamingPage() {
             <li>Defina um orçamento que pode perder sem afetar sua vida.</li>
             <li>Escolha antecipadamente um horário para encerrar a sessão.</li>
             <li>Não jogue com dinheiro emprestado ou reservado para contas.</li>
-            <li>Use Play Money quando quiser treinar sem risco financeiro.</li>
+            <li>Use o Treino grátis quando quiser treinar sem risco financeiro.</li>
           </ul>
         </div>
         <div className="zt-panel p-5">
@@ -140,7 +141,7 @@ export function ResponsibleGamingPage() {
         <section className="space-y-4" aria-labelledby="my-protection-title">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div><h2 id="my-protection-title" className="text-xl font-bold text-gold-bright">Meus controles</h2><p className="mt-1 text-sm text-felt-200">Reduções são imediatas. Aumentos ou remoções entram em vigor após 24 horas.</p></div>
-            <Link to="/verificacao" className="zt-btn-secondary">KYC: {status?.kyc_status === "verified" ? "verificado" : "verificar conta"}</Link>
+            <Link to="/verificacao" className="zt-btn-secondary">{status?.kyc_status === "verified" ? "Identidade verificada" : "Verificar identidade"}</Link>
           </div>
 
           {status && (
@@ -160,7 +161,7 @@ export function ResponsibleGamingPage() {
               {([['loss_limit_daily_cents','Perda diária'],['loss_limit_weekly_cents','Perda semanal'],['loss_limit_monthly_cents','Perda mensal']] as const).map(([key,label]) => <div key={key}><label className="zt-label" htmlFor={key}>{label} (R$)</label><input id={key} className="zt-input" inputMode="decimal" min="0" step="0.01" value={limits[key]} onChange={(e) => setLimits((old) => ({...old,[key]:e.target.value}))} /></div>)}
             </div>
             <div className="max-w-xs"><label className="zt-label" htmlFor="play_time_limit_daily_minutes">Tempo diário de Jogo Real (minutos)</label><input id="play_time_limit_daily_minutes" className="zt-input" type="number" min="15" max="1440" value={limits.play_time_limit_daily_minutes} onChange={(e) => setLimits((old) => ({...old,play_time_limit_daily_minutes:e.target.value}))} /></div>
-            {status?.pending_limits_effective_at && <p className="rounded-sm border border-amber-700 bg-amber-950/30 p-3 text-xs text-amber-100">Há uma flexibilização agendada para {new Date(status.pending_limits_effective_at).toLocaleString("pt-BR")}.</p>}
+            {status?.pending_limits_effective_at && <Notice tone="warn">Há uma flexibilização agendada para {new Date(status.pending_limits_effective_at).toLocaleString("pt-BR")}.</Notice>}
             <button type="submit" className="zt-btn-primary" disabled={saving}>{saving ? "Salvando…" : "Salvar limites"}</button>
           </form>
 
@@ -173,8 +174,8 @@ export function ResponsibleGamingPage() {
               <button type="submit" className="zt-btn-secondary border-red-700 text-red-100" disabled={saving || confirmation.toUpperCase() !== "AUTOEXCLUIR"}>Ativar</button>
             </div>
           </form>
-          {notice && <p className="rounded-sm border border-emerald-700 bg-emerald-950/40 p-3 text-sm text-emerald-100" role="status">{notice}</p>}
-          {error && <p className="rounded-sm border border-red-800 bg-red-950/50 p-3 text-sm text-red-200" role="alert">{error}</p>}
+          {notice && <Notice tone="ok">{notice}</Notice>}
+          {error && <Notice tone="error">{error}</Notice>}
         </section>
       ) : (
         <div className="zt-panel p-4 text-sm text-felt-200">Entre na conta para definir limites, iniciar autoexclusão e acompanhar seu uso. <Link to="/login?returnTo=/jogo-responsavel" className="font-semibold text-gold-soft underline">Entrar</Link></div>
@@ -185,7 +186,7 @@ export function ResponsibleGamingPage() {
         <div className="mt-3 grid gap-3 text-sm text-felt-200 sm:grid-cols-3">
           <div className="rounded-sm border border-felt-600 bg-felt-950/50 p-3">
             <strong className="text-cream">Saldos separados</strong>
-            <p className="mt-1 text-xs">Play Money nunca se mistura com Jogo Real.</p>
+            <p className="mt-1 text-xs">O Treino grátis nunca se mistura com o Jogo Real.</p>
           </div>
           <div className="rounded-sm border border-felt-600 bg-felt-950/50 p-3">
             <strong className="text-cream">Extrato visível</strong>

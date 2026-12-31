@@ -10,6 +10,7 @@ import {
   reflectPresenceCount,
   reflectPresenceLogout,
 } from "@/components/OnlinePresence";
+import { ConfirmHost } from "@/components/ConfirmHost";
 import { BrandMark } from "@/components/BrandMark";
 import { IntegrityHoldBanner } from "@/components/IntegrityHoldBanner";
 import { SessionConnectivity } from "@/components/SessionConnectivity";
@@ -173,6 +174,7 @@ export function Layout() {
         Pular para o conteúdo
       </a>
       <SessionConnectivity />
+      <ConfirmHost />
       <header className="zt-nav">
         <div className="zt-nav-inner">
           <div className="flex min-w-0 items-center gap-3">
@@ -186,7 +188,7 @@ export function Layout() {
             {authed ? (
               <>
                 <NavLink to="/curso" className={linkClass}>
-                  Curso
+                  Academy
                 </NavLink>
                 <NavLink to="/lobby" className={linkClass}>
                   Lobby
@@ -232,7 +234,7 @@ export function Layout() {
                         className="block px-3 py-1.5 text-sm text-felt-200 hover:bg-felt-800 hover:text-cream"
                         onClick={() => setMoreOpen(false)}
                       >
-                        Verificação
+                        Verificação de identidade
                       </NavLink>
                       <NavLink
                         to="/suporte"
@@ -262,10 +264,10 @@ export function Layout() {
                 ) : (
                   <span className="hidden items-center gap-1 lg:inline-flex">
                     <span className="zt-chip whitespace-nowrap">
-                      Cash {formatTableAmount(me?.balance_pm_cash ?? me?.balance ?? 0)}
+                      Mesas {formatTableAmount(me?.balance_pm_cash ?? me?.balance ?? 0)}
                     </span>
                     <span className="zt-chip whitespace-nowrap">
-                      MTT {formatTableAmount(me?.balance_pm_mtt ?? 0)}
+                      Torneios {formatTableAmount(me?.balance_pm_mtt ?? 0)}
                     </span>
                   </span>
                 )}
@@ -305,7 +307,7 @@ export function Layout() {
             {authed ? (
               <>
                 <NavLink to="/curso" className={linkClass} onClick={() => setMenuOpen(false)}>
-                  Curso
+                  Academy
                 </NavLink>
                 <NavLink to="/lobby" className={linkClass} onClick={() => setMenuOpen(false)}>
                   Lobby
@@ -318,7 +320,7 @@ export function Layout() {
                   Agente ZT
                 </NavLink>
                 <NavLink to="/verificacao" className={linkClass} onClick={() => setMenuOpen(false)}>
-                  Verificação
+                  Verificação de identidade
                 </NavLink>
                 <NavLink to="/suporte" className={linkClass} onClick={() => setMenuOpen(false)}>
                   Suporte
@@ -372,7 +374,7 @@ export function Layout() {
         {marketingShell ? " · Estude. Jogue. Sem tilt." : " · Demo / staging"}
         {" · "}
         <NavLink to="/curso" className="text-gold-soft hover:underline">
-          Curso
+          Academy
         </NavLink>
         {" · "}
         <NavLink to="/noticias" className="text-gold-soft hover:underline">

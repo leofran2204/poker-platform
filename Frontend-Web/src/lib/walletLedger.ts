@@ -24,8 +24,8 @@ const REASON_LABELS: Record<string, string> = {
 };
 
 const WALLET_LABELS: Record<WalletLedgerEntry["wallet"], string> = {
-  pm_cash: "Play Money · mesa",
-  pm_mtt: "Play Money · torneio",
+  pm_cash: "Treino grátis · mesa",
+  pm_mtt: "Treino grátis · torneio",
   real: "Jogo Real",
 };
 

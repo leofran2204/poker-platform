@@ -1,6 +1,6 @@
 {
   "deflator": {
-    "intro": "Em todas as modalidades da ZT (Texas Hold’em, Short Deck, No Limit Omaha e Brazilian Pineapple), no cash e nos torneios, em Play Money e Jogo Real, o Loss Deflator pode redistribuir parte de potes líquidos para perdedores de all-in elegíveis, conforme a equity e as regras do mecanismo. Não elimina perdas e não usa saldo da casa.",
+    "intro": "Em todas as modalidades da ZT (Texas Hold’em, Short Deck, No Limit Omaha e Brazilian Pineapple), no cash e nos torneios, no Treino grátis e no Jogo Real, o Loss Deflator pode redistribuir parte de potes líquidos para perdedores de all-in elegíveis, conforme a equity e as regras do mecanismo. Não elimina perdas e não usa saldo da casa.",
     "steps": [
       {
         "title": "1. All-in pago",
@@ -236,7 +236,7 @@
       "hole": "3 cartas só suas; depois do descarte do turn, ficam 2",
       "make": "No flop e no turn, na sua vez, troque uma carta ou mantenha as três antes de agir. No turn, depois da troca, vem o descarte: a carta descartada fica aberta para todos, e só então você age. O river é jogado como no Hold’em, sem troca. No showdown, as 2 cartas que ficaram e as 5 da mesa formam o jogo, como no Hold’em.",
       "twist": "Ranking clássico: sequência vence trinca e full house vence flush. A diferença está nas duas trocas e no descarte aberto do turn. Quem está all-in não troca.",
-      "cap": "Mesas até 6 jogadores · primeiro no Play Money",
+      "cap": "Mesas até 6 jogadores · primeiro no Treino grátis",
       "demoHand": {
         "id": "pineapple-demo",
         "title": "Troca, descarte aberto e só então a aposta",

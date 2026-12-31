@@ -9,10 +9,10 @@ import {
 
 describe("situação dos pedidos em português", () => {
   it("análise de KYC", () => {
-    expect(kycStatusLabel("pending")).toBe("KYC pendente");
-    expect(kycStatusLabel("verified")).toBe("KYC aprovado");
-    expect(kycStatusLabel("rejected")).toBe("KYC rejeitado");
-    expect(kycStatusLabel("outro")).toBe("KYC desconhecido");
+    expect(kycStatusLabel("pending")).toBe("Verificação pendente");
+    expect(kycStatusLabel("verified")).toBe("Verificação aprovada");
+    expect(kycStatusLabel("rejected")).toBe("Verificação recusada");
+    expect(kycStatusLabel("outro")).toBe("Verificação desconhecida");
   });
 
   it("chamados de suporte", () => {

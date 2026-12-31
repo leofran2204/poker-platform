@@ -6,6 +6,7 @@ import {
 } from "@/api/client";
 import type { AdminTableListItem, AdminTableSeat } from "@/api/types";
 import { formatTableAmount } from "@/lib/money";
+import { tableNameLabel } from "@/lib/gameLabels";
 // Valores sem «R$» (02/12/2026): a lista do admin não traz o modo da mesa, e o Play Money fica só com o número.
 
 export function AdminTablesPage() {
@@ -138,7 +139,7 @@ export function AdminTablesPage() {
               <Fragment key={t.id}>
                 <tr className="cursor-default!">
                   <td className="font-semibold text-cream">
-                    {t.name}
+                    {tableNameLabel(t.name)}
                     <div className="text-[12px] text-felt-400">{t.visibility}</div>
                   </td>
                   <td className="font-mono text-xs text-gold-soft">{t.status}</td>

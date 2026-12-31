@@ -1606,7 +1606,7 @@
     font-size: 15px;
     line-height: 1.5;
   }
-  .zt-gate-body :is(.zt-btn-primary, .zt-btn-secondary) {
+  .zt-gate-body :is(.zt-btn-primary, .zt-btn-secondary, .zt-btn-danger) {
     min-height: 44px;
   }
   .zt-gate-close {
@@ -2949,6 +2949,22 @@ body {
   .zt-live .zt-draw:not(:has(> .zt-btn-secondary)) > .zt-btn-primary {
     grid-row: 1 / span 2;
   }
+}
+
+/* Título único das páginas (31/12/2026), com a chamada pequena em cima quando houver. */
+.zt-page-title {
+  font-size: clamp(24px, 3vw, 28px);
+  line-height: 1.2;
+  color: var(--color-cream);
+}
+.zt-shell--light .zt-page-title {
+  color: var(--color-gold-bright);
+}
+.zt-page-eyebrow {
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-gold-soft);
 }
 
 /* Títulos de página (h1 dentro do conteúdo): a mesma fonte do resto da interface. */

@@ -8,7 +8,7 @@ export function StartPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-5">
       <header>
-        <h1 className="text-2xl font-extrabold text-gold-bright sm:text-3xl">Conta pronta, {getUsername()}</h1>
+        <h1 className="zt-page-title">Conta pronta, {getUsername()}</h1>
         <p className="mt-1 text-base text-felt-200">Por onde você quer começar?</p>
       </header>
       <div className="grid gap-4 md:grid-cols-3">

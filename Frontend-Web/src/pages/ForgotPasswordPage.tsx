@@ -1,6 +1,7 @@
 import { FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { forgotPassword, resetPassword } from "@/api/client";
+import { Notice } from "@/components/Notice";
 
 export function ForgotPasswordPage() {
   const navigate = useNavigate();
@@ -116,8 +117,8 @@ export function ForgotPasswordPage() {
               </div>
             </>
           )}
-          {message && <p className="rounded-sm border border-felt-600 bg-felt-950/60 p-3 text-sm text-felt-200">{message}</p>}
-          {error && <p className="rounded-sm border border-red-800 bg-red-950/50 p-3 text-sm text-red-200" role="alert">{error}</p>}
+          {message && <Notice tone="info">{message}</Notice>}
+          {error && <Notice tone="error">{error}</Notice>}
           <button type="submit" className="zt-btn-primary w-full" disabled={loading}>
             {loading ? "Processando…" : codeRequested ? "Redefinir senha" : "Enviar código"}
           </button>

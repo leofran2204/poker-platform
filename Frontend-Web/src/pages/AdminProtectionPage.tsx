@@ -13,6 +13,7 @@ import type {
 } from "@/api/types";
 import { INTEGRITY_REPLY_HOURS, integrityHoursLeft } from "@/lib/integrityReport";
 import { kycStatusLabel, supportCategoryLabel, supportStatusLabel } from "@/lib/requestStatus";
+import { Notice } from "@/components/Notice";
 
 // Prazo da denúncia de trapaça, prometido na página «Integridade».
 function integrityDeadline(createdAt: string): string {
@@ -48,7 +49,7 @@ export default function AdminProtectionPage() {
 
   async function review(userId: string, status: "verified" | "rejected") {
     try { await reviewAdminKyc(userId, status); await load(); }
-    catch (err) { setError(err instanceof Error ? err.message : "Falha na análise KYC"); }
+    catch (err) { setError(err instanceof Error ? err.message : "Falha na análise da verificação"); }
   }
 
   async function answer(ticket: SupportTicketResponse) {
@@ -60,8 +61,8 @@ export default function AdminProtectionPage() {
 
   return (
     <div className="space-y-6">
-      {error && <p className="rounded-sm border border-red-800 bg-red-950/50 p-3 text-sm text-red-200" role="alert">{error}</p>}
-      <section><h2 className="text-lg font-bold text-gold-bright">KYC pendente ({kyc.length})</h2><div className="zt-table-wrap mt-3"><table className="w-full min-w-3xl text-left text-sm"><thead><tr className="text-xs uppercase text-felt-300"><th className="p-3">Conta</th><th className="p-3">Nome civil</th><th className="p-3">Nascimento</th><th className="p-3">CPF</th><th className="p-3">Ações</th></tr></thead><tbody>{kyc.map((item) => <tr key={item.user_id} className="border-t border-felt-700"><td className="p-3"><strong className="text-cream">{item.username}</strong><br/><span className="text-xs text-felt-300">{item.email}</span></td><td className="p-3">{item.legal_name}</td><td className="p-3">{item.date_of_birth}</td><td className="p-3">final {item.tax_id_last4}</td><td className="p-3"><div className="flex gap-2"><button type="button" className="zt-btn-primary py-1! text-xs!" onClick={() => void review(item.user_id,"verified")}>Aprovar</button><button type="button" className="zt-btn-secondary py-1! text-xs!" onClick={() => void review(item.user_id,"rejected")}>Rejeitar</button></div></td></tr>)}</tbody></table>{kyc.length === 0 && <p className="p-4 text-sm text-felt-300">Nenhuma análise pendente.</p>}</div></section>
+      {error && <Notice tone="error">{error}</Notice>}
+      <section><h2 className="text-lg font-bold text-gold-bright">Verificações pendentes ({kyc.length})</h2><div className="zt-table-wrap mt-3"><table className="w-full min-w-3xl text-left text-sm"><thead><tr className="text-xs uppercase text-felt-300"><th className="p-3">Conta</th><th className="p-3">Nome civil</th><th className="p-3">Nascimento</th><th className="p-3">CPF</th><th className="p-3">Ações</th></tr></thead><tbody>{kyc.map((item) => <tr key={item.user_id} className="border-t border-felt-700"><td className="p-3"><strong className="text-cream">{item.username}</strong><br/><span className="text-xs text-felt-300">{item.email}</span></td><td className="p-3">{item.legal_name}</td><td className="p-3">{item.date_of_birth}</td><td className="p-3">final {item.tax_id_last4}</td><td className="p-3"><div className="flex gap-2"><button type="button" className="zt-btn-primary py-1! text-xs!" onClick={() => void review(item.user_id,"verified")}>Aprovar</button><button type="button" className="zt-btn-secondary py-1! text-xs!" onClick={() => void review(item.user_id,"rejected")}>Rejeitar</button></div></td></tr>)}</tbody></table>{kyc.length === 0 && <p className="p-4 text-sm text-felt-300">Nenhuma análise pendente.</p>}</div></section>
       <section>
         <h2 className="text-lg font-bold text-gold-bright">Tentativas com CPF de outra conta ({duplicates.length})</h2>
         <p className="mt-1 text-sm text-felt-300">O cadastro recusou o CPF porque ele já pertence a outra conta. Pode ser multiconta. Últimos 90 dias.</p>

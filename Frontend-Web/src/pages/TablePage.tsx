@@ -25,11 +25,13 @@ import {
 } from "@/lib/handJournal";
 import { FairTracker, type FairResult } from "@/lib/fairDeck";
 import { isAuthenticated } from "@/lib/auth";
-import { houseBotNotice } from "@/lib/gameLabels";
+import { houseBotNotice, tableNameLabel } from "@/lib/gameLabels";
 import { formatTableAmount } from "@/lib/money";
 import { TURN_SECONDS } from "@/lib/turnClock";
 import { INTEGRITY_REPLY_HOURS, integrityReportHref } from "@/lib/integrityReport";
 import { heartbeatSitOutNotice } from "@/lib/playHeartbeat";
+import { Notice } from "@/components/Notice";
+import { askConfirm } from "@/lib/confirm";
 
 function connectionLabel(status: string): string {
   if (status === "connected") return "estável";
@@ -377,7 +379,7 @@ export function TablePage() {
             setSpectators(msg.count);
             break;
           case "table_info":
-            setTableName(msg.name || id);
+            setTableName(msg.name ? tableNameLabel(msg.name) : id);
             tableNameRef.current = msg.name || id;
             break;
           case "deflator_triggered":
@@ -478,7 +480,16 @@ export function TablePage() {
       return;
     }
     const inHand = stage !== "waiting" && stage !== "finished";
-    if (inHand && !window.confirm("Sair no meio da mão? Você pode ser foldado.")) return;
+    if (inHand) {
+      const ok = await askConfirm({
+        title: "Sair no meio da mão?",
+        text: "Se você ainda estiver na mão, desiste dela agora, e o que já apostou fica no pote.",
+        action: "Sair da mesa",
+        cancel: "Continuar jogando",
+        danger: true,
+      });
+      if (!ok) return;
+    }
     try {
       await leaveTable(id);
     } catch {
@@ -713,12 +724,12 @@ export function TablePage() {
       )}
 
       {actionError && (
-        <div className="rounded-sm border-2 border-red-800 bg-red-950/40 px-4 py-3 text-sm text-red-200" role="alert">
+        <Notice tone="error">
           {actionError}
           <button type="button" className="ml-3 text-xs underline" onClick={() => setActionError(null)}>
             fechar
           </button>
-        </div>
+        </Notice>
       )}
 
       {tournamentId ? (
@@ -731,9 +742,9 @@ export function TablePage() {
       ) : null}
 
       {playLimitNotice && (
-        <div className="rounded-sm border-2 border-amber-700 bg-amber-950/40 px-4 py-3 text-sm text-amber-100" role="alert">
+        <Notice tone="warn">
           {playLimitNotice} <Link to="/jogo-responsavel" className="font-semibold underline">Ver meus limites</Link>
-        </div>
+        </Notice>
       )}
 
       {!botNoticeClosed && botCount > 0 && (

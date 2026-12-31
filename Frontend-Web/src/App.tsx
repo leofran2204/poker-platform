@@ -17,6 +17,7 @@ import { TermsPage } from "@/pages/TermsPage";
 import { BotsPage } from "@/pages/BotsPage";
 import { VerifyEmailPage } from "@/pages/VerifyEmailPage";
 import { WalletPage } from "@/pages/WalletPage";
+import { Loading } from "@/components/Loading";
 
 const CoursePage = lazy(() => import("@/pages/CoursePage").then(m => ({ default: m.CoursePage })));
 const LessonPage = lazy(() => import("@/pages/LessonPage").then(m => ({ default: m.LessonPage })));
@@ -68,12 +69,7 @@ const TipsPage = lazy(() =>
 );
 
 function AdminFallback() {
-  return (
-    <div className="flex items-center gap-3 p-8 text-sm text-felt-300">
-      <span className="zt-spinner" aria-hidden />
-      Carregando…
-    </div>
-  );
+  return <Loading />;
 }
 
 export default function App() {

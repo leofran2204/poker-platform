@@ -10,6 +10,7 @@ import {
 } from "@/api/client";
 import type { AdminTournamentItem, AdminTournamentPlayer } from "@/api/types";
 import { formatTableAmount } from "@/lib/money";
+import { tableNameLabel } from "@/lib/gameLabels";
 // Valores da lista sem «R$» (02/12/2026): a lista do admin não traz o modo do torneio, e o Play Money fica só com o número.
 
 function maxSeatsForVariant(variant: string): number {
@@ -288,7 +289,7 @@ export function AdminTournamentsPage() {
           <label className="flex flex-col gap-1 text-sm">
             Modo
             <select name="mode" className="zt-input" value={newMode} onChange={(event) => setNewMode(event.target.value === "real" ? "real" : "play")}>
-              <option value="play">Play Money</option>
+              <option value="play">Treino grátis</option>
               <option value="real">Jogo Real</option>
             </select>
           </label>
@@ -323,7 +324,7 @@ export function AdminTournamentsPage() {
           <tbody>
             {items.map((t) => (
               <tr key={t.id} className="cursor-default!">
-                <td className="font-semibold text-cream">{t.name}</td>
+                <td className="font-semibold text-cream">{tableNameLabel(t.name)}</td>
                 <td className="font-mono text-gold-soft">
                   {t.is_freeroll ? "Grátis" : formatTableAmount(t.buy_in)}
                 </td>
@@ -375,7 +376,7 @@ export function AdminTournamentsPage() {
 
       {editing && (
         <form key={editing.id} onSubmit={onSaveRebuyAddon} className="zt-panel space-y-3 p-4">
-          <div className="zt-panel-title">Rebuy e add-on · {editing.name}</div>
+          <div className="zt-panel-title">Rebuy e add-on · {tableNameLabel(editing.name)}</div>
           <RebuyAddonFields item={editing} />
           <div className="flex gap-2">
             <button type="submit" className="zt-btn-primary" disabled={busy}>

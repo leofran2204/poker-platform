@@ -20,7 +20,7 @@ export function BotsPage() {
         <Link to="/lobby" className="text-xs text-gold-soft hover:underline">
           ← Voltar ao lobby
         </Link>
-        <h1 className="mt-2 text-2xl font-bold text-gold-bright">🤖 Como funcionam os bots da casa</h1>
+        <h1 className="zt-page-title">🤖 Como funcionam os bots da casa</h1>
         <p className="mt-1 text-sm text-felt-300">
           Os bots completam as mesas quando falta gente. Eles jogam pelas mesmas regras que você, sem nenhuma vantagem.
         </p>

@@ -18,7 +18,7 @@ export function LossDeflatorHero() {
         <p className="hp-badge"><span className="hp-badge-tag">Exclusivo</span> Loss Deflator em todas as mesas</p>
         <h1 id="deflator-title">Perdeu o all-in sendo favorito? Uma parte volta.</h1>
         <p className="hp-lead">Com 56% ou mais de chance no all-in, se a sorte virar, de 7% a 35% do pote líquido voltam para você, na hora.</p>
-        <p className="hp-description">Vale no Texas Hold’em, no Short Deck, no No Limit Omaha e no Brazilian Pineapple, no cash e nos torneios, no Play Money e no Jogo Real. A devolução sai do próprio pote, descontada de quem venceu.</p>
+        <p className="hp-description">Vale no Texas Hold’em, no Short Deck, no No Limit Omaha e no Brazilian Pineapple, no cash e nos torneios, no Treino grátis e no Jogo Real. A devolução sai do próprio pote, descontada de quem venceu.</p>
         <div className="hp-actions"><Link to="/register" className="hp-button">Criar conta e jogar grátis</Link></div>
         <p className="hp-note">Diminui a perda, mas não a elimina · 18+</p>
       </div>

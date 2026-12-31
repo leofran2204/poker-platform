@@ -145,7 +145,7 @@ export function AdminUsersPage() {
     const wallet = String(fd.get("wallet") || "") as "pm_cash" | "pm_mtt" | "real";
     if (!Number.isFinite(reais) || reais === 0) return;
     if (wallet !== "pm_cash" && wallet !== "pm_mtt" && wallet !== "real") {
-      setError("Escolha a carteira (PM cash, PM torneio ou Real).");
+      setError("Escolha a carteira (Treino · mesas, Treino · torneios ou Jogo Real).");
       return;
     }
     if (!window.confirm(`Ajustar ${wallet} em ${formatAmountForMode(Math.round(reais * 100), wallet)}?`)) return;
@@ -304,7 +304,7 @@ export function AdminUsersPage() {
       {closing && (
         <section className="zt-panel space-y-3 p-4" aria-label="Conferência do fechamento">
           <h2 className="font-semibold text-gold-bright">
-            Conferência · {users.find((u) => u.id === closing.id)?.username ?? closing.id} · {closing.month} · {closing.mode === "play" ? "Play Money" : "Jogo Real"}
+            Conferência · {users.find((u) => u.id === closing.id)?.username ?? closing.id} · {closing.month} · {closing.mode === "play" ? "Treino grátis" : "Jogo Real"}
           </h2>
           <div className="grid gap-3 text-sm sm:grid-cols-4">
             <p>Receita: <strong>{agentAmount(closing.summary.gross_revenue_cents, closing.mode)}</strong></p>
@@ -497,8 +497,8 @@ export function AdminUsersPage() {
                 <td>
                   <form className="flex flex-wrap items-end gap-1" onSubmit={(e) => void onAdjust(e, u.id)}>
                     <select name="wallet" className="zt-input w-28! py-1! text-xs" defaultValue="pm_cash" required>
-                      <option value="pm_cash">PM cash</option>
-                      <option value="pm_mtt">PM torneio</option>
+                      <option value="pm_cash">Treino · mesas</option>
+                      <option value="pm_mtt">Treino · torneios</option>
                       <option value="real">Jogo Real</option>
                     </select>
                     <input name="reais" type="number" step="0.01" placeholder="± valor" className="zt-input w-20! py-1! text-xs" required />

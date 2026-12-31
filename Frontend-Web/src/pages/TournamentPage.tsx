@@ -16,6 +16,9 @@ import { deckTypeLabel, gameNameLabel, tournamentStatusLabel } from "@/lib/gameL
 import { formatAmountForMode } from "@/lib/money";
 import { diagnoseRealRefusal, type RealPlayBlock } from "@/lib/newPlayer";
 import { getWalletMode } from "@/lib/walletMode";
+import { Notice } from "@/components/Notice";
+import { Loading } from "@/components/Loading";
+import { askConfirm } from "@/lib/confirm";
 
 /** Texto da regra de rebuy do evento (0 na quantidade = sem limite). */
 export function rebuyRuleText(info: TournamentInfoResponse): string {
@@ -117,7 +120,14 @@ export function TournamentPage() {
   }
 
   async function handleUnregister() {
-    if (!window.confirm("Cancelar inscrição? Devolve buy-in + taxa de 15%. Só vale antes de começar.")) return;
+    const ok = await askConfirm({
+      title: "Cancelar a inscrição?",
+      text: "O buy-in e a taxa voltam para o seu saldo. Só vale antes de o torneio começar.",
+      action: "Cancelar inscrição",
+      cancel: "Manter inscrição",
+      danger: true,
+    });
+    if (!ok) return;
     setBusy(true);
     setError(null);
     setRegisteredMsg(null);
@@ -140,12 +150,12 @@ export function TournamentPage() {
     const cost = kind === "rebuy" ? info.rebuy_cost : info.addon_cost;
     const chips = kind === "rebuy" ? info.rebuy_chips : info.addon_chips;
     const label = kind === "rebuy" ? "Rebuy" : "Add-on";
-    if (
-      !window.confirm(
-        `${label}: ${formatAmountForMode(cost, info.money_mode)} por ${chips.toLocaleString("pt-BR")} fichas, sem taxa. O valor vai inteiro para a premiação. Confirmar?`,
-      )
-    )
-      return;
+    const ok = await askConfirm({
+      title: `Comprar ${label}?`,
+      text: `${formatAmountForMode(cost, info.money_mode)} por ${chips.toLocaleString("pt-BR")} fichas, sem taxa. O valor vai inteiro para a premiação.`,
+      action: `Comprar ${label}`,
+    });
+    if (!ok) return;
     setBusy(true);
     setError(null);
     setRegisteredMsg(null);
@@ -166,10 +176,7 @@ export function TournamentPage() {
 
   if (!info && !error) {
     return (
-      <div className="flex items-center gap-3 p-8 text-sm text-felt-300">
-        <span className="zt-spinner" aria-hidden />
-        Carregando torneio…
-      </div>
+      <Loading>Carregando torneio…</Loading>
     );
   }
 
@@ -197,7 +204,7 @@ export function TournamentPage() {
             </Link>{" "}
             / Torneio
           </p>
-          <h1 className="text-2xl font-extrabold text-cream">
+          <h1 className="zt-page-title">
             {gameNameLabel(info, "tournament")}
           </h1>
           <p className="mt-1">
@@ -289,13 +296,13 @@ export function TournamentPage() {
       ) : null}
 
       {!info.gameplay_ready ? (
-        <div className="rounded-sm border border-amber-700/60 bg-amber-950/30 px-3 py-2 text-xs text-amber-100">
+        <Notice tone="warn">
           {info.status === "registering"
             ? `Aguardando início — as 3 mesas ligam sozinhas com ≥${startMinPlayers(info.auto_start_min_players)} inscritos.`
             : "Mesa ao vivo indisponível no momento — tente recarregar."}
-        </div>
+        </Notice>
       ) : (
-        <div className="rounded-sm border border-emerald-800/60 bg-emerald-950/30 px-3 py-2 text-xs text-emerald-100">
+        <Notice tone="ok">
           Mãos ao vivo nas mesas do torneio (mesmo WebSocket do cash). Rebalance, mesa final e
           premiação seguem o coordenador.
           {(info.live_table_ids?.length ? info.live_table_ids : info.live_table_id ? [info.live_table_id] : []).length >
@@ -313,18 +320,18 @@ export function TournamentPage() {
               ))}
             </span>
           ) : null}
-        </div>
+        </Notice>
       )}
 
       {error && (
-        <p className="rounded-sm border border-red-800 bg-red-950/40 px-3 py-2 text-sm text-red-200">
+        <Notice tone="error">
           {error}
-        </p>
+        </Notice>
       )}
       {registeredMsg && (
-        <p className="rounded-sm border border-emerald-800 bg-emerald-950/30 px-3 py-2 text-sm text-emerald-100">
+        <Notice tone="ok">
           {registeredMsg}
-        </p>
+        </Notice>
       )}
 
       <div className="zt-panel overflow-hidden">

@@ -11,7 +11,7 @@ export function TipsPage() {
         <Link to={backTo} className="text-xs text-gold-soft hover:underline">
           ← {authed ? "Academy" : "Início"}
         </Link>
-        <h1 className="mt-1 text-xl font-bold text-gold-bright">Dica do Pró</h1>
+        <h1 className="zt-page-title">Dica do Pró</h1>
         <p className="mt-1 text-sm text-felt-200">
           Estratégia por street — pré-flop, flop, turn e river — para estudar antes de sentar.
           Teoria completa e treino avaliado na{" "}

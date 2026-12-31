@@ -27,6 +27,11 @@ export function gameNameLabel(
   return `Texas Hold’em — ${formatName}`;
 }
 
+/** Nome da mesa ou do torneio sem a sigla do cadastro: «PM · NL 0,25» vira «Treino · NL 0,25». */
+export function tableNameLabel(name: string): string {
+  return name.replace(/^PM · /, "Treino · ").replace(/^Real · /, "Jogo Real · ");
+}
+
 export function streetLabel(stage: string): string {
   const key = (stage || "").toLowerCase();
   const map: Record<string, string> = {

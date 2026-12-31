@@ -2,6 +2,7 @@ import { FormEvent, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { applyAuthTokens, hasSession, resendVerification, verifyEmail } from "@/api/client";
 import { saveUsername } from "@/lib/auth";
+import { Notice } from "@/components/Notice";
 
 export function VerifyEmailPage() {
   const navigate = useNavigate();
@@ -92,14 +93,12 @@ export function VerifyEmailPage() {
             />
           </div>
           {error && (
-            <p role="alert" className="rounded-sm border border-red-800 bg-red-950/50 px-3 py-2 text-sm text-red-200">
+            <Notice tone="error">
               {error}
-            </p>
+            </Notice>
           )}
           {info && (
-            <p className="rounded-sm border border-rail bg-felt-850 px-3 py-2 text-sm text-gold-soft">
-              {info}
-            </p>
+            <Notice tone="info">{info}</Notice>
           )}
           <button type="submit" className="zt-btn-primary w-full" disabled={loading}>
             {loading ? "Validando…" : "Ativar conta"}

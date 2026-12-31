@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { fetchAdminPresence } from "@/api/client";
 import type { AdminPresenceResponse } from "@/api/types";
+import { Loading } from "@/components/Loading";
 
 export function AdminPresencePage() {
   const [data, setData] = useState<AdminPresenceResponse | null>(null);
@@ -20,9 +21,7 @@ export function AdminPresencePage() {
   if (error) return <p className="text-sm text-red-200">{error}</p>;
   if (!data) {
     return (
-      <div className="flex items-center gap-3 text-sm text-felt-300">
-        <span className="zt-spinner" aria-hidden /> Carregando…
-      </div>
+      <Loading />
     );
   }
 

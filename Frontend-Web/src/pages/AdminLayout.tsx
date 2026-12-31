@@ -3,6 +3,7 @@ import { NavLink, Navigate, Outlet } from "react-router";
 import { NoIndex } from "@/components/NoIndex";
 import { getMe, isAdminRole } from "@/lib/me";
 import { isAuthenticated } from "@/lib/auth";
+import { Loading } from "@/components/Loading";
 
 const subLink = ({ isActive }: { isActive: boolean }) =>
   `zt-tab ${isActive ? "zt-tab-active" : ""}`;
@@ -34,10 +35,7 @@ export function AdminLayout() {
 
   if (!ready) {
     return (
-      <div className="flex items-center gap-3 p-8 text-sm text-felt-300">
-        <span className="zt-spinner" aria-hidden />
-        Verificando acesso admin…
-      </div>
+      <Loading>Verificando acesso admin…</Loading>
     );
   }
 
@@ -61,7 +59,7 @@ export function AdminLayout() {
     <div className="space-y-4">
       <NoIndex />
       <div>
-        <h1 className="text-2xl font-extrabold text-cream">
+        <h1 className="zt-page-title">
           Painel administrativo
         </h1>
         <p className="text-sm text-felt-300">Operação da plataforma · acesso de administrador</p>

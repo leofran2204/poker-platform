@@ -78,12 +78,12 @@ export function providerStatusLabel(status: string): string {
 }
 
 const KYC: Record<string, string> = {
-  not_submitted: "KYC não enviado",
-  pending: "KYC pendente",
-  verified: "KYC aprovado",
-  rejected: "KYC rejeitado",
+  not_submitted: "Verificação não enviada",
+  pending: "Verificação pendente",
+  verified: "Verificação aprovada",
+  rejected: "Verificação recusada",
 };
 
 export function kycStatusLabel(status: string): string {
-  return KYC[status] ?? "KYC desconhecido";
+  return KYC[status] ?? "Verificação desconhecida";
 }

@@ -21,6 +21,9 @@ import { deckTypeLabel, gameNameLabel } from "@/lib/gameLabels";
 import { formatAmountForMode, formatTableAmount } from "@/lib/money";
 import { diagnoseRealRefusal, type RealPlayBlock } from "@/lib/newPlayer";
 import { getWalletMode, WALLET_MODE_EVENT } from "@/lib/walletMode";
+import { Notice } from "@/components/Notice";
+import { Loading } from "@/components/Loading";
+import { askConfirm } from "@/lib/confirm";
 
 type LobbyTab = "cash" | "tournaments";
 type StakeFilter = "all" | "nl025" | "nl075150" | "shortdeck050" | "omaha050" | "pineapple050";
@@ -259,7 +262,14 @@ export function LobbyPage() {
   }
 
   async function handleUnregister(t: TournamentInfoResponse) {
-    if (!window.confirm("Cancelar inscrição? Devolve buy-in + taxa, só antes de começar.")) return;
+    const ok = await askConfirm({
+      title: "Cancelar a inscrição?",
+      text: "O buy-in e a taxa voltam para o seu saldo. Só vale antes de o torneio começar.",
+      action: "Cancelar inscrição",
+      cancel: "Manter inscrição",
+      danger: true,
+    });
+    if (!ok) return;
     setRegisteringId(t.id);
     setError(null);
     setInfo(null);
@@ -377,14 +387,14 @@ export function LobbyPage() {
 
       <div ref={noticeRef} className="scroll-mt-24 empty:hidden">
       {error && (
-        <p className="rounded-sm border border-red-800 bg-red-950/40 px-3 py-2 text-sm text-red-200" role="alert">
+        <Notice tone="error">
           {error}
-        </p>
+        </Notice>
       )}
       {info && (
-        <p className="rounded-sm border border-emerald-800 bg-emerald-950/30 px-3 py-2 text-sm text-emerald-100" role="status">
+        <Notice tone="ok">
           {info}
-        </p>
+        </Notice>
       )}
       </div>
 
@@ -416,10 +426,7 @@ export function LobbyPage() {
           </div>
 
           {loading && tables.length === 0 ? (
-            <div className="flex items-center justify-center gap-3 p-10 text-sm text-felt-300">
-              <span className="zt-spinner" aria-hidden />
-              Carregando mesas…
-            </div>
+            <Loading>Carregando mesas…</Loading>
           ) : filtered.length === 0 ? (
             <p className="p-8 text-center text-sm text-felt-300">Nenhuma mesa com esses filtros.</p>
           ) : (
@@ -516,10 +523,7 @@ export function LobbyPage() {
           </div>
 
           {loading && tournaments.length === 0 ? (
-            <div className="flex items-center justify-center gap-3 p-10 text-sm text-felt-300">
-              <span className="zt-spinner" aria-hidden />
-              Carregando torneios…
-            </div>
+            <Loading>Carregando torneios…</Loading>
           ) : tournaments.length === 0 ? (
             <p className="p-8 text-center text-sm text-felt-300">Nenhum torneio aberto.</p>
           ) : (

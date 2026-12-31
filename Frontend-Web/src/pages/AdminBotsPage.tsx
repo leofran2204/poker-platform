@@ -18,6 +18,8 @@ import { formatBrlFromCents, formatTableAmount, parseBrlToCents } from "@/lib/mo
 import { formatProfitLoss } from "@/components/PlayerProfilePanel";
 import { BOT_MIX_PRESETS, BOT_STYLES, EMPTY_MIX, mixTotal } from "@/lib/botMix";
 import type { BotMix } from "@/lib/botMix";
+import { Notice } from "@/components/Notice";
+import { tableNameLabel } from "@/lib/gameLabels";
 
 /** Motivo do extrato em português. */
 const LEDGER_REASON: Record<string, string> = {
@@ -194,7 +196,7 @@ export function AdminBotsPage() {
     setStartError(null);
     try {
       const r = await startBots(tableId, count, strategy, groups);
-      setMsg(`${r.bots.length} bots ligados em ${r.table_name}`);
+      setMsg(`${r.bots.length} bots ligados em ${tableNameLabel(r.table_name)}`);
       await load();
     } catch (err) {
       setStartError(err instanceof Error ? err.message : "Erro ao ligar");
@@ -204,7 +206,7 @@ export function AdminBotsPage() {
   }
 
   async function onStop(tableId: string, tableName: string) {
-    if (!window.confirm(`Desligar bots de ${tableName}?`)) return;
+    if (!window.confirm(`Desligar bots de ${tableNameLabel(tableName)}?`)) return;
     setBusy(true);
     setError(null);
     try {
@@ -235,7 +237,7 @@ export function AdminBotsPage() {
     setError(null);
     try {
       const r = await startTournamentBots(tournamentId, count, "lag_v2", groups);
-      setMsg(`${r.bots.length} bots inscritos em ${r.tournament_name}`);
+      setMsg(`${r.bots.length} bots inscritos em ${tableNameLabel(r.tournament_name)}`);
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erro ao ligar no torneio");
@@ -245,7 +247,7 @@ export function AdminBotsPage() {
   }
 
   async function onStopTournament(tournamentId: string, tournamentName: string) {
-    if (!window.confirm(`Desligar bots de ${tournamentName}? (fichas seguem no torneio)`)) return;
+    if (!window.confirm(`Desligar bots de ${tableNameLabel(tournamentName)}? (fichas seguem no torneio)`)) return;
     setBusy(true);
     setError(null);
     try {
@@ -261,17 +263,17 @@ export function AdminBotsPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-bold text-gold-bright">Bots da casa</h1>
+      <h2 className="text-lg font-bold text-gold-bright">Bots da casa</h2>
       <p className="text-sm text-felt-300">
         Elenco de 72 bots da casa. Eles não prestam coaching. No Treino grátis, ligue quantos quiser por mesa. No Jogo
         Real, é 1 bot por mesa (e 1 por torneio pago; freeroll não aceita bot), pago pela carteira real dele: repasse
         saldo antes, na seção abaixo.
       </p>
       {error ? (
-        <p className="rounded-sm border border-red-800 bg-red-950/40 px-3 py-2 text-sm text-red-200">{error}</p>
+        <Notice tone="error">{error}</Notice>
       ) : null}
       {msg ? (
-        <p className="rounded-sm border border-felt-700 bg-felt-800 px-3 py-2 text-sm text-felt-200">{msg}</p>
+        <Notice tone="info">{msg}</Notice>
       ) : null}
 
       <section className="zt-panel space-y-3 p-4 text-sm" aria-label="Carteira dos bots">
@@ -376,7 +378,7 @@ export function AdminBotsPage() {
               {tables.map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.money_mode === "real" ? "[Jogo Real] " : "[Treino] "}
-                  {t.name} ({t.players}/{t.max_players})
+                  {tableNameLabel(t.name)} ({t.players}/{t.max_players})
                 </option>
               ))}
             </select>
@@ -418,7 +420,7 @@ export function AdminBotsPage() {
         <div key={t.table_id} className="zt-panel overflow-hidden">
           <div className="zt-panel-title flex flex-wrap items-center justify-between gap-2">
             <span>
-              {t.table_name} · {t.variant} · {t.bots_alive}/{t.bots_total} vivos · {t.hands_played} mãos
+              {tableNameLabel(t.table_name)} · {t.variant} · {t.bots_alive}/{t.bots_total} vivos · {t.hands_played} mãos
               {t.leader ? ` · líder ${t.leader.username} (${formatTableAmount(t.leader.chips)})` : ""}
             </span>
             <button className="zt-btn-secondary text-xs!" disabled={busy} onClick={() => onStop(t.table_id, t.table_name)}>
@@ -461,7 +463,7 @@ export function AdminBotsPage() {
               {tournaments.map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.money_mode === "real" ? "[Jogo Real] " : "[Treino] "}
-                  {t.name} ({t.registered_players}/{t.max_players})
+                  {tableNameLabel(t.name)} ({t.registered_players}/{t.max_players})
                 </option>
               ))}
             </select>
@@ -490,7 +492,7 @@ export function AdminBotsPage() {
         <div key={t.tournament_id} className="zt-panel overflow-hidden">
           <div className="zt-panel-title flex flex-wrap items-center justify-between gap-2">
             <span>
-              {t.tournament_name} · {t.strategy} · {t.bots_total} bots
+              {tableNameLabel(t.tournament_name)} · {t.strategy} · {t.bots_total} bots
             </span>
             <button className="zt-btn-secondary text-xs!" disabled={busy} onClick={() => onStopTournament(t.tournament_id, t.tournament_name)}>
               Desligar (sit-out)

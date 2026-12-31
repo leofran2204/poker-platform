@@ -16,7 +16,7 @@ describe("extrato do livro único", () => {
     expect(ledgerReasonLabel("tournament_prize")).toBe("Prêmio de torneio");
     expect(ledgerReasonLabel("pix_withdraw_reversal")).toBe("Saque devolvido");
     expect(ledgerReasonLabel("algo_novo")).toBe("Movimento");
-    expect(ledgerWalletLabel("pm_mtt")).toBe("Play Money · torneio");
+    expect(ledgerWalletLabel("pm_mtt")).toBe("Treino grátis · torneio");
   });
 
   it("mostra só as carteiras do modo em uso", () => {

@@ -101,7 +101,13 @@ Interface do jogador e painel B2B em **TypeScript + React + Vite + Tailwind CSS*
   - Recusa no Jogo Real por verificação ou saldo abre o `RealPlayDialog`, com o passo que falta e a saída para o treino.
     Quem decide continua sendo o servidor; as outras recusas aparecem como vieram.
   - Quem senta com a mão em andamento lê «Você já tem lugar e entra na próxima mão.»
-- Header: toggle **Play Money** / **Jogo Real** (`walletMode`); no PM mostra cash e MTT
+- Nomes únicos nas telas (31/12/2026): **Treino grátis**, **Jogo Real**, **Academy** e **verificação de identidade**.
+  - «Play Money» só aparece nos Termos, nas aulas (acompanha a narração) e na Carteira, que explica a equivalência.
+  - `tableNameLabel` troca a sigla do cadastro da mesa («PM ·», «Real ·») pelo nome do modo.
+  - Mensagem em inglês do servidor vira texto do jogador em `src/api/errors.ts`.
+- Peças únicas: `Notice` (aviso), `Loading` (espera), `zt-page-title` (título) e `askConfirm` (`src/lib/confirm.ts`).
+  - Nas telas do jogador, não use `window.confirm`: ele congela a mesa enquanto espera a resposta.
+- Topo: botões **Jogo Real** e **Treino grátis** (`walletMode`); no treino, mostra os saldos de Mesas e Torneios
 - Cash: filtros alinhados ao catálogo em [`../Documentacao/STATUS_OPERACIONAL.md`](../Documentacao/STATUS_OPERACIONAL.md)
 - Badges: Tradicional / Short Deck + X-max
 - Torneios: lista por modo; buy-in + taxa 15%; cancelar inscrição
